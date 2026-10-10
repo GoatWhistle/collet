@@ -4,7 +4,6 @@ import {
   Inbox,
   LoaderCircle,
   type LucideProps,
-  Monitor,
   Moon,
   RefreshCw,
   RotateCcw,
@@ -21,7 +20,6 @@ export const ICONS = {
   loader: LoaderCircle,
   refresh: RefreshCw,
   retry: RotateCcw,
-  "theme-system": Monitor,
   "theme-light": Sun,
   "theme-dark": Moon,
 } as const satisfies Record<string, ComponentType<LucideProps>>

@@ -17,12 +17,14 @@ function renderSwitch() {
 }
 
 describe("ThemeSwitch", () => {
-  it("follows the system theme until a choice is made", () => {
+  it("follows the system theme until a choice is made, without a system option", () => {
     renderSwitch()
-    expect((screen.getByRole("radio", { name: ru.theme.system }) as HTMLInputElement).checked).toBe(
+    expect(screen.getAllByRole("radio")).toHaveLength(2)
+    expect((screen.getByRole("radio", { name: ru.theme.light }) as HTMLInputElement).checked).toBe(
       true,
     )
     expect(document.documentElement.dataset.theme).toBe("light")
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
   })
 
   it("applies and stores the chosen theme", async () => {

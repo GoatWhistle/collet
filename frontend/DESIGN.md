@@ -26,7 +26,8 @@ Inter and JetBrains Mono.
 - **Motion:** every appearing and collapsing element animates, briefly and with a reason. Tokens:
   curves `--ease-*`, durations `--dur-*`, entrances `--motion-*`. Reduced motion shrinks durations
   to 1ms and turns movement into a short fade.
-- **Themes:** light and dark, system by default, chosen before first paint. Components never know
+- **Themes:** light and dark only, no system option in the switch; the system theme until the
+  user picks, applied before first paint. Components never know
   the theme: they read the semantic layer only.
 
 ## 2. Colors
