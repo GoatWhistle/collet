@@ -77,6 +77,40 @@ body {
     visibility 0s;
 }
 
+.slide-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.chrome-brand {
+  position: absolute;
+  left: var(--gutter);
+  top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-micro);
+  font-weight: var(--weight-strong);
+  color: var(--deck-fg-2);
+}
+
+.chrome-brand .mark {
+  width: 24px;
+}
+
+.chrome-num {
+  position: absolute;
+  right: 64px;
+  bottom: 44px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--deck-fg-3);
+}
+
 .blackout {
   position: absolute;
   inset: 0;

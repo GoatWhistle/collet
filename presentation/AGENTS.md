@@ -46,10 +46,11 @@ minutes, limits or criteria.
 - **The speaker never reads the slide.** Slide text is what the eye needs; the speech
   (`SPEECH.md`, `notes.js`) is what the ear needs, written separately. The speaker faces the room
   and glances at the slide only to point at the visual.
-- **Only the slide on screen.** No progress bar, slide counter, step dots, logo header, menu,
-  toolbar, hint or notes overlay: the audience sees the slide content and its animation, nothing
-  else. Navigation is hotkeys and the clicker; notes and the timer live only in the separate
-  presenter window (`S`). Do not add on-screen controls back.
+- **Only the slide on screen.** Content slides carry exactly two quiet marks: the product mark
+  and name top left, the slide number (just `5`, never `5 / 12`) bottom right. The cover and the
+  final slide have neither (`data-bare`). No progress bar, step dots, menu, toolbar, hint or notes
+  overlay. Navigation is hotkeys and the clicker; notes and the timer live only in the separate
+  presenter window (`S`). Do not add anything else on screen.
 - **No fake icons or AI punctuation on slides**: no em dashes at all, no middle dots or pipes as
   separators, no arrow, check, cross or pointer characters (→ ✓ ✗ ▶), no emoji. Use inline lucide
   icons; flags from flag-icons, company logos from theSVG (skill `asset-sources`). The build fails on
@@ -114,7 +115,7 @@ The deck is a continuation of the product, not a separate design.
   the same tokens. Use a screenshot only when the real screen is itself the proof.
 - **Logo.** One source: `<template id="brand-mark">` in `src/shell.html`. Replace its paths with
   the product symbol from `docs/brand/symbol.svg`, split into `mark-base` and `mark-accent` (more
-  parts are fine), never a redraw. Every `[data-mark]` element (cover, final, QR
+  parts are fine), never a redraw. Every `[data-mark]` element (cover, final, slide corner, QR
   center) is filled from it, so the logo changes in one place.
 
 ## Numbers
@@ -150,7 +151,7 @@ The speaker always says which of the three is on screen. A recording is never pr
 
 ```text
 src/
-  shell.html             stage, brand mark template, {{@styles}} {{@slides}} {{@scripts}}
+  shell.html             stage, slide name and number template, brand mark, {{@styles}} {{@slides}} {{@scripts}}
   core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, brand.css
   core/js/               kit.js, qr.js, presenter.js, engine.js
   locales/<lang>/        deck.json: UI strings and layout-specific key aliases
@@ -163,7 +164,7 @@ dist/deck.html           one offline file: CSS, JS, fonts, images and QR matrice
 
 - A slide folder is `NN-id`; `slide.html` starts with
   `<section class="slide" id="id" data-title="..." data-steps="N">`. Optional attributes:
-  `data-theme="dark"`, `data-kind="appendix"`.
+  `data-theme="dark"`, `data-bare` (no name and number: cover, final), `data-kind="appendix"`.
 - `style.css` scopes every rule with `#id`. Asset paths in slides are relative to `src/`.
 - `scene.js` calls `deckScene("id", { init, enter, step, leave, key })`; `notes.js` calls
   `deckNotes("id", { time, say: [...], caveat: [...] })`. `time` in seconds feeds the presenter plan.

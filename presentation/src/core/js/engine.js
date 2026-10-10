@@ -2,6 +2,7 @@
   const kit = window.deckKit
   const root = document.documentElement
   const stage = document.querySelector(".stage")
+  const chrome = document.getElementById("slide-chrome")
   const blackout = document.querySelector("[data-blackout]")
   const W = 1920
   const H = 1080
@@ -17,10 +18,18 @@
   })
   const pad = (value) => String(value).padStart(2, "0")
   const label = (s) => (s.appendix ? `${kit.t("deck.appendix")}${s.ordinal}` : pad(s.ordinal))
+  const number = (s) => (s.appendix ? `${kit.t("deck.appendix")}${s.ordinal}` : String(s.ordinal))
   const state = { index: -1, step: 0, started: null, presenter: null }
 
   stage.setAttribute("aria-roledescription", kit.t("deck.role"))
 
+  for (const s of slides) {
+    if (s.el.hasAttribute("data-bare") || !chrome) continue
+    const node = chrome.content.firstElementChild.cloneNode(true)
+    const counter = node.querySelector("[data-counter]")
+    if (counter) counter.textContent = number(s)
+    s.el.append(node)
+  }
   kit.marks(stage)
 
   const call = (s, method, ...args) => {
