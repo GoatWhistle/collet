@@ -25,11 +25,26 @@ minutes, limits or criteria.
 
 ## Deck defaults
 
-- 9–13 main slides for 5–7 minutes. Everything else goes to appendices after the final slide
+- **HTML only.** Every deck is built in this engine as one offline HTML file. If organizers demand
+  a file, ship the PDF from `npm run pdf`; a mandated `.pptx` gets the slide images, the source of
+  truth stays HTML.
+- **Language** is the one the user asks for (default: `../context/PLATFORM.md`). Every slide text,
+  `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
+  the texts, it never mixes two languages on a slide.
+- **12 main slides** by default, the template ships them in order (skill `pitch-deck`). 10–13 only
+  when the regulation forces it. Everything else goes to appendices after the final slide
   (`data-kind="appendix"`).
-- One slide is one thesis plus one living visualization: a diagram, a flow, a chart or the
-  product's own component, animated so it shows the mechanism. Text is captions to the visual,
-  about 25 words beyond the title at most, no paragraphs, nothing under 20px.
+- **Harmony of text and visual.** One slide is one thesis plus one living visualization: a
+  diagram, a flow, a chart or the product's own component, animated so it shows the mechanism.
+  Text is captions to the visual, about 25 words beyond the title at most, no paragraphs, nothing
+  under 20px. The visual carries the slide; text and picture never repeat each other.
+- **The speaker never reads the slide.** Slide text is what the eye needs; the speech
+  (`SPEECH.md`, `notes.js`) is what the ear needs, written separately. The speaker faces the room
+  and glances at the slide only to point at the visual.
+- **Everything is animated**: every slide has an entry choreography, the logo too, and nothing on
+  a slide just appears. Motion follows the speech order (skill `deck-motion`).
+- **The deck looks exactly like the product**: same tokens, fonts, radii, colors, icons, data
+  components and logo (section below, skill `deck-design-sync`).
 - The title is the thesis as one sentence in two halves, the second half accented:
   `<h2 class="title">{{claim}}, <em>{{what makes it true}}</em></h2>`. A topic label
   ("Архитектура", "Результаты") is not a title.
@@ -44,8 +59,13 @@ minutes, limits or criteria.
   the demo uses it.
 - A limitation sits on the slide that makes the claim, in the same visual weight as the claim.
 - No "Team" slide, except the kickoff pitch or when the organizer memo requires one.
-- The final slide: 3–4 proof lines (works, measured, verifiable, next), «Готовы к вопросам», one
-  QR to the repo or the live demo.
+- **Cover:** the animated logo (the mark assembles, the name appears letter by letter), the
+  product name and the team name, then the one-line promise; the event in a quiet micro line.
+  The animation acts out what the name means (skill `deck-cover-final`).
+- **Final slide:** a striking visualization of the logo and the name, the line «Готовы к вашим
+  вопросам» (or its equivalent in the deck language) and, on the same slide, QR codes to the live
+  solution and the code that assemble with animation. Never «Спасибо за внимание» or "Thank you
+  for your attention", no proof list here: the summary is slide 11.
 - Mandatory items from the organizer memo are placed first; each one maps to a slide in `plan.md`.
 
 ## Visual system: the product 1:1
@@ -79,7 +99,10 @@ The deck is a continuation of the product, not a separate design.
   actually broken or risky.
 - **Data components.** Reproduce the product's own data components (score, badge, status, chart) on
   the same tokens. Use a screenshot only when the real screen is itself the proof.
-- **Logo.** The product lockup from the product's SVG paths, never a redraw.
+- **Logo.** One source: `<template id="brand-mark">` in `src/shell.html`. Replace its paths with
+  the product symbol from `docs/brand/symbol.svg`, split into `mark-base` and `mark-accent` (more
+  parts are fine), never a redraw. Every `[data-mark]` element (cover, final, slide chrome, QR
+  center) is filled from it, so the logo changes in one place.
 
 ## Numbers
 
@@ -115,7 +138,7 @@ The speaker always says which of the three is on screen. A recording is never pr
 ```text
 src/
   shell.html             stage, chrome template, {{@styles}} {{@slides}} {{@scripts}}
-  core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css
+  core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, brand.css
   core/js/               kit.js, qr.js, presenter.js, engine.js
   locales/<lang>/        deck.json: UI strings and layout-specific key aliases
   slides/NN-id/          slide.html, style.css, scene.js, notes.js
@@ -171,7 +194,9 @@ Chrome: `CHROME_PATH` points to a binary, otherwise Playwright uses the installe
 | `demo-runbook` | Preparing the live demo, plan B, backup recording, rehearsals |
 | `jury-qa` | Preparing answers, uncomfortable questions, red lines |
 | `deck-audit` | Checking the deck, speech and numbers before a rehearsal or the defense |
-| `deck-motion` | Animating a slide, the cover, the QR; deciding when to render video instead |
+| `deck-motion` | Animating any slide: choreography, steps, runners, counters; deciding when to render video instead |
+| `deck-cover-final` | The cover and the final slide: logo assembly, name, team, «Готовы к вашим вопросам», QR assembly |
+| `deck-design-sync` | Making the deck match the product 1:1: tokens, fonts, radii, icons, data components, logo |
 | `pitch-video` | Scripting and producing the demo or promo video |
 | `submission-texts` | Submission form texts under character limits, social post series with cards |
 | `pitch-craft` | Writing the spoken words themselves: beats, word budget per window, hook, throughline, close |

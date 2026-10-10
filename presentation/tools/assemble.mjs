@@ -68,7 +68,7 @@ const slideFolders = () => {
   const dir = path.join(SRC, "slides")
   const names = fs
     .readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort()
   const bad = names.filter((name) => !SLIDE_DIR.test(name))

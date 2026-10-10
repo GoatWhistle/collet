@@ -36,8 +36,18 @@ Rules: [AGENTS.md](AGENTS.md). Proofs: [evidence.md](evidence.md).
 | ---: | --- | --- | --- | ---: | ---: |
 | 1 | cover | {{Обещание одной фразой}} | — | 0:20 | 0:20 |
 | 2 | problem | {{...}} | {{...}} | 0:40 | 1:00 |
+| 3 | solution | {{...}} | {{...}} | 0:40 | 1:40 |
+| 4 | product | {{...}} | {{...}} | 0:45 | 2:25 |
+| 5 | mechanic | {{...}} | {{...}} | 0:40 | 3:05 |
+| 6 | funnel | {{...}} | {{...}} | 0:35 | 3:40 |
+| 7 | explain | {{...}} | {{...}} | 0:35 | 4:15 |
+| 8 | measured | {{...}} | {{...}} | 0:40 | 4:55 |
+| 9 | architecture | {{...}} | {{...}} | 0:30 | 5:25 |
+| 10 | impact | {{...}} | {{...}} | 0:30 | 5:55 |
+| 11 | status | {{...}} | {{...}} | 0:30 | 6:25 |
+| 12 | final | Готовы к вашим вопросам | — | 0:15 | 6:40 |
 
-Reserve: {{0:40}}. Appendices: {{A1 metrics table, A2 data, A3 limitations}}.
+Reserve: {{0:20}}. Appendices: {{A1 metrics table, A2 data, A3 limitations}}.
 
 ## 5. Slide cards
 

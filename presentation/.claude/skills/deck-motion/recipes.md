@@ -1,8 +1,8 @@
 # Motion recipes
 
 Copy-ready snippets for the deck engine. Selectors in `style.css` are scoped with the slide `id`.
-Working examples: `src/slides/01-cover` (letters, line draw, runner), `03-solution` (pipeline,
-steps, `data-at`), `04-measured` (count-up, bars from data), `05-final-qr` (QR).
+Working examples: `src/slides/01-cover` (mark assembly, letters, brand line), `05-mechanic` (runners along curves), `03-solution` (pipeline,
+steps, `data-at`), `08-measured` (count-up, bars from data), `06-funnel` (seeded generative layout), `12-final` (QR).
 
 ## Group choreography
 
@@ -63,7 +63,7 @@ map one to one.
 <i class="bar-fill" data-bar="ours_metric"></i>
 ```
 
-`04-measured/scene.js` reads `data-value` written by the build and sets `--w` on each bar; the bar
+`08-measured/scene.js` reads `data-value` written by the build and sets `--w` on each bar; the bar
 grows with a keyframe from `scaleX(0)` to `scaleX(var(--w))`.
 
 ## Seeded generative scene
@@ -106,33 +106,39 @@ deckScene("settle", {
 A decaying oscillation that settles on its target: the calibration cover pattern. With reduced
 motion the tween calls `update(1)` once and the marker is drawn at rest.
 
-## Letters
+## Letters and the lockup
+
+```html
+<div class="lockup">
+  <span class="mark is-assemble" data-mark></span>
+  <h1 class="wordmark is-letters">{{PRODUCT}}</h1>
+</div>
+```
 
 ```js
 deckScene("cover", {
   init(el) {
-    deckKit.letters(el.querySelector(".cover-name"))
+    deckKit.letters(el.querySelector(".wordmark"))
   },
 })
 ```
 
-```css
-#cover .cover-name span { display: inline-block; }
-#cover.play .cover-name span {
-  animation: deck-rise 0.6s var(--ease-out) calc(var(--d, 0s) + var(--i, 0) * 0.035s) both;
-}
-```
+`brand.css` animates `.wordmark.is-letters span` from `--word-d` with a 70 ms stagger, the mark
+base with a clip reveal and the accent with a turning landing; `is-idle` adds a slow hover on the
+final slide. Size with `--mark-size` and `--word-size` on the lockup. Full cover and final
+procedure: skill `deck-cover-final`.
 
 ## QR with the product mark
 
 ```html
-<div class="qr" data-qr="https://github.com/{{REPO}}" data-label="QR: репозиторий" data-delay="0.5">
-  <svg class="qr-mark pop" style="--d:2.2s" viewBox="0 0 64 64"><use href="#product-mark" /></svg>
+<div class="qr" data-qr="https://github.com/{{REPO}}" data-label="QR: github.com/{{REPO}}" data-delay="1.6">
+  <span class="qr-mark" data-mark style="--d:3.8s"></span>
 </div>
 ```
 
-The mark needs a light plate behind it inside the 7×7 cleared center; keep it under 20% of the
-QR side so level H still recovers the hidden modules.
+`data-mark` fills it from the brand template; `brand.css` gives it a light plate, dark base and
+the pop after the modules land (`--d` about 2.2 s after `data-delay`). Keep it at 15% of the QR
+side so level H still recovers the hidden modules.
 
 ## Slide-specific keyframes
 

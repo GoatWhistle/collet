@@ -129,6 +129,15 @@
     })
   }
 
+  kit.marks = (scope = document) => {
+    const source = document.getElementById("brand-mark")?.content.querySelector("svg")
+    if (!source) return
+    for (const host of scope.querySelectorAll("[data-mark]")) {
+      if (host.firstElementChild) continue
+      host.append(source.cloneNode(true))
+    }
+  }
+
   kit.followPath = (runner, path) => {
     if (runner && path) runner.style.offsetPath = `path("${path.getAttribute("d")}")`
   }

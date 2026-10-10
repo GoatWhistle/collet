@@ -39,6 +39,7 @@
     }
     s.el.append(node)
   }
+  kit.marks(stage)
 
   const call = (s, method, ...args) => {
     const scene = kit.scenes[s.id]

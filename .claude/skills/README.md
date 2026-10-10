@@ -74,7 +74,9 @@ manual skill from another task, read its `SKILL.md` and follow it.
 | `demo-runbook` | auto | demo scenario, plan B, backup recording | own |
 | `jury-qa` | auto | Q&A prep, uncomfortable questions, red lines | own |
 | `deck-audit` | auto | can the jury answer from the deck alone | own |
-| `deck-motion` | auto | slide choreography, cover animation, QR assembly | own |
+| `deck-motion` | auto | slide choreography, steps, runners, counters | own |
+| `deck-cover-final` | auto | animated logo cover, final slide with «Готовы к вашим вопросам» and QR assembly | own |
+| `deck-design-sync` | auto | deck matches the product 1:1: tokens, fonts, radii, icons, data components | own |
 | `storytelling-with-data` | auto | charts and data slides | sammcj |
 | `pitch-video` | auto | video script and render via `hyperframes` | own |
 | `submission-texts` | auto | character-limited forms, social posts and cards | own |

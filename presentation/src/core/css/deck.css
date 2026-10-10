@@ -99,6 +99,10 @@ body {
   color: var(--deck-fg-2);
 }
 
+.chrome-brand .mark {
+  width: 24px;
+}
+
 .chrome-foot {
   position: absolute;
   right: var(--gutter);

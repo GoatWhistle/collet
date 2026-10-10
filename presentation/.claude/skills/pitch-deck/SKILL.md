@@ -13,6 +13,9 @@ visual system, final slide) live in [AGENTS.md](../../../AGENTS.md); this skill 
 Read `context/PLATFORM.md`, `context/requirements.md`, `context/TASK.md`,
 `docs/for-jury.md` and `evidence.md`. Fill `plan.md` §1 Regulation and §2 Criteria.
 
+The deck language is the one the user asks for; write it into §1 and set `<html lang>` in
+`src/shell.html`. Run skill `deck-design-sync` once the product has tokens.
+
 Done when: talk and Q&A minutes, format, who switches slides and the deck language are filled;
 every criterion has its weight; every organizer memo item is a row in §6. Unknowns are questions in
 `context/open-questions.md`, not guesses.
@@ -36,22 +39,25 @@ and 7 of the default order.
 
 Budget the talk minus 10–15% reserve, 30–50 s per slide. Give each criterion slides and seconds
 roughly proportional to its weight; a criterion of 25% or more gets its own slide with direct
-proof. Default order, drop or merge rows whose criterion carries no weight:
+proof. Twelve main slides by default; the template ships them in `src/slides/` in this order.
+Replace a template slide whose job carries no weight with another proof of a heavy criterion
+rather than dropping below twelve:
 
-| # | Slide | Job |
+| # | Template | Job |
 | --- | --- | --- |
-| 1 | Cover | Product name, the promise in one line, team, event. The cover animation acts out the name |
-| 2 | Problem | The example failing today, one sourced number for cost or scale |
-| 3 | Solution pipeline | Input to output on one trace, the key mechanic highlighted |
-| 4 | Working product | The example going through the real product: live demo or real screens |
-| 5–6 | Key mechanics | The 1–2 mechanisms behind the heaviest criteria, each a living diagram |
-| 7 | Explainability | Why this result for the example: sources, reasons, what is unknown |
-| 8 | Measured | Method in one line, baseline versus ours, the boundary where it fails |
-| 9 | Architecture | Only what explains quality or constraints: offline, data stays, replaceable parts |
-| 10 | Done, in progress, next | Three columns, no percentages, statuses from `evidence.md` |
-| — | Business | Only if a criterion judges it: user, cost, path to a pilot, sourced numbers. Skill `competitors` for the comparison |
-| 11 | Final | 3–4 proof lines, «Готовы к вопросам», QR |
-| A1… | Appendices | Details for questions: metric tables, data, limitations, extra screens |
+| 1 | `01-cover` | Animated logo, product name, team name, the promise in one line (skill `deck-cover-final`) |
+| 2 | `02-problem` | The example failing today, one sourced number for cost or scale |
+| 3 | `03-solution` | Input to output on one trace, the key mechanic highlighted |
+| 4 | `04-product` | The example going through the real product: live demo or real screens with callouts |
+| 5 | `05-mechanic` | The mechanism behind the heaviest criterion as a living diagram |
+| 6 | `06-funnel` | The second mechanism (selection, ranking, matching) or another proof of a heavy criterion |
+| 7 | `07-explain` | Why this result for the example: reasons, sources, what is unknown, where a human decides |
+| 8 | `08-measured` | Method in one line, baseline versus ours, the boundary where it fails |
+| 9 | `09-architecture` | Only what explains quality or constraints: offline, data stays, replaceable parts |
+| 10 | `10-impact` | Before and after for the user in one metric; who pays, if business is judged (skill `competitors`) |
+| 11 | `11-status` | Done, in progress, next: three columns, no percentages, statuses from `evidence.md` |
+| 12 | `12-final` | Logo and name visualization, «Готовы к вашим вопросам», animated QR to the solution and the code |
+| A1… | appendices | Details for questions: metric tables, data, limitations, extra screens |
 
 Fill `plan.md` §2 (criterion → slides, seconds) and §4 (slide list with cumulative time).
 
@@ -69,10 +75,13 @@ Done when: every field of every card is filled or carries a marker; every number
 
 For each card:
 
-1. Copy the closest example from `src/slides/` to `src/slides/NN-id/`, rename the section `id`.
-2. Title and on-slide text from the card; numbers through `data-num`, the source line through
-   `data-source` where the jury reads without a speaker.
-3. The visual: product components and tokens, motion per skill `deck-motion`.
+1. Start from the template slide in the same position; for a new kind of slide copy the closest
+   one to `src/slides/NN-id/` and rename the section `id`.
+2. Title and on-slide text from the card, in the deck language; numbers through `data-num`, the
+   source line through `data-source` where the jury reads without a speaker. Slide text is for
+   the eye and never the speech: the speaker does not read it.
+3. The visual: the product's own components and tokens, replacing the template's generic
+   diagram with the real mechanism; motion per skill `deck-motion`, every element animated.
 4. `notes.js`: `time` from the card, 2–4 cue lines from "Speaker says", caveats from `[HONEST]`.
 5. Check it live with `npm run dev`.
 

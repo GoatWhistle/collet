@@ -21,8 +21,11 @@ that ends inside the reserve.
 One section per slide: `## N. Title: 0:25 (1:14)`, slide time and cumulative time.
 
 - First the claim, then the proof. One idea per sentence, sentences under 15 words.
-- Say what the slide does not: the reason, the example, the consequence. Reading the slide aloud
-  wastes the slot.
+- Say what the slide does not: the reason, the example, the consequence. The speaker never reads
+  the slide: no sentence of the speech repeats the slide text word for word, the speaker faces the
+  room and turns to the slide only to point at the visual.
+- The last line of the speech is «Готовы к вашим вопросам» (in the deck language) on the final
+  slide; no «Спасибо за внимание».
 - The end-to-end example is named the same way on every slide.
 - Numbers are spoken as words, exactly as in `numbers.json`, with the unit and what was measured:
   «шестьдесят процентов на тысяче отложенных закупок», not «60%». A value in brackets `[N]` is

@@ -11,6 +11,16 @@ not measured, the whole phrase is deleted. Count words:
 | ---: | --- | --- | ---: | ---: |
 | 1 | {{Cover}} | {{name}} | 0:20 | 0:20 |
 | 2 | {{Problem}} | {{name}} | 0:40 | 1:00 |
+| 3 | {{Solution}} | {{name}} | 0:40 | 1:40 |
+| 4 | {{Product}} | {{name}} | 0:45 | 2:25 |
+| 5 | {{Mechanic}} | {{name}} | 0:40 | 3:05 |
+| 6 | {{Selection}} | {{name}} | 0:35 | 3:40 |
+| 7 | {{Explainability}} | {{name}} | 0:35 | 4:15 |
+| 8 | {{Measured}} | {{name}} | 0:40 | 4:55 |
+| 9 | {{Architecture}} | {{name}} | 0:30 | 5:25 |
+| 10 | {{Impact}} | {{name}} | 0:30 | 5:55 |
+| 11 | {{Status}} | {{name}} | 0:30 | 6:25 |
+| 12 | {{Final}} | {{name}} | 0:15 | 6:40 |
 
 ---
 

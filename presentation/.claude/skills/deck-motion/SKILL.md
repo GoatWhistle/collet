@@ -10,12 +10,15 @@ explains it. Snippets for every technique are in [recipes.md](recipes.md).
 
 ## Principles
 
+- Everything is animated: every slide has an entry choreography, every element arrives in the
+  order the speaker talks about it, the logo too. A slide where content just appears is unfinished.
 - Each movement shows a step of the mechanism: data flows along the trace, a value settles, a bar
   grows to the measured value. If removing a motion loses no meaning, remove it.
 - Content slides reach a readable state within 1.5 s; the cover within 3.5 s. Anything the speaker
   talks about later is a step (`data-s`), not a long delay.
 - Easing and durations come from the product tokens (`--ease-out`, `--ease-in-out`, `--dur-*`).
-  No bounce, no elastic. At most one quiet loop per slide (a runner), marked `only-motion`.
+  No bounce, no elastic. Quiet loops (runners, an idle accent) only on the main path of the slide,
+  marked `only-motion`.
 - Deterministic: generative scenes use `deckKit.rng(seed)`, never `Math.random`, so the rehearsal,
   the defense and the PDF show the same picture.
 - The last step is the PDF page and the reduced-motion frame: it must contain everything.
@@ -48,26 +51,10 @@ explains it. Snippets for every technique are in [recipes.md](recipes.md).
 Done when: the slide reads at 1.5 s, every step lands on its spoken sentence, `?static` and the
 PDF page show the full content, and there are no console errors.
 
-## Cover: act out the name
+## Cover, final and QR
 
-The cover animation encodes what the product name means (skill `naming` keeps the one-phrase
-origin of the name).
-
-1. Write the meaning as a verb: calibrates, connects, filters, finds, traces.
-2. Pick one movement that performs that verb in under 3.5 s using the product's real mark: a dot
-   oscillates with decaying amplitude and settles (calibrates); strokes draw the wordmark (traces,
-   schemes); scattered points snap into a grid (organizes); a scan line stops on the mark (finds).
-3. Build it from the logo's SVG paths, never a redraw. The final frame is exactly the static lockup.
-4. The promise line and team appear after the name settles.
-
-## QR on the final slide
-
-`<div class="qr" data-qr="https://..." data-delay="0.5"></div>`: the build computes the matrix at
-error-correction level H, so the deck needs no QR library at runtime. Modules fly in along rays,
-delayed by distance from the center; the three finder squares arrive separately with a quarter
-turn; a final solid layer guarantees a clean scan. A `.qr-mark` child (the product mark, about 17%
-of the side) clears the 7×7 center. Test the scan from a phone at 3 m off the projector or from
-the screen at half size.
+The logo assembly on the cover, the final lockup with «Готовы к вашим вопросам» and the QR
+assembly have their own procedure: skill `deck-cover-final`. The rules above apply to them too.
 
 ## When to render video instead
 
