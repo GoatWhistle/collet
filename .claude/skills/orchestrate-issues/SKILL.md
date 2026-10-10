@@ -27,7 +27,7 @@ Tracker, operations and labels — [`.claude/tracker.md`](../../tracker.md). Own
    - issues without overlaps run in parallel within one step;
    - an issue that replaces a mechanism others rely on goes before them;
    - short bug fixes go to the first step.
-   Slug is latin from the title, without the number: the branch name `feat/<slug>` survives the history scrub.
+   Slug is latin from the title, without the number: the branch name `<type>/<slug>` survives the history scrub.
    Done: issues of one step share no files.
 
 5. **Plan.** A table step → issue → slug → part → why here, plus the filtered issues with reasons. Into the chat and into `.claude/worktrees/logs/plan.md`, then straight to step 6.
@@ -38,8 +38,8 @@ Tracker, operations and labels — [`.claude/tracker.md`](../../tracker.md). Own
    ```
    The script creates worktree `.claude/worktrees/<slug>` from `origin/main` (or continues in an existing one) and logs to `.claude/worktrees/logs/<slug>.log`. Wait for notifications from all workers of the step.
 
-7. **Outcome per issue** — from GitHub, not from the log: `list_pull_requests` with `head: <owner>:feat/<slug>`, `state: all`.
-   - PR merged — `git worktree remove .claude/worktrees/<slug>`, `git branch -D feat/<slug>`.
+7. **Outcome per issue** — from GitHub, not from the log: `list_pull_requests` with `head: <owner>:<type>/<slug>`, `state: all`.
+   - PR merged — `git worktree remove .claude/worktrees/<slug>`, `git branch -D <type>/<slug>`.
    - PR open or no PR — one rerun of the same `run-worker.sh` with the same arguments. Still not merged — an issue comment with the reason from the log tail and a link to the PR. Issues depending on it via `Blocked by:` (transitively) drop out of the queue; other steps continue, the worktree stays.
    Done: every issue of the step is "merged" or "failed" with a comment.
 

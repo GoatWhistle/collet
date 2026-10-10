@@ -14,3 +14,4 @@
 5. `SKILL.md` "Re-syncing an existing script": timestamps are read from the final rendered video, never from planned holds.
 6. `references/timing.md`: the pacing-check formula no longer cites sidecar `t_video` deltas, and re-sync step 1 was rewritten. It now takes beat timestamps from the final rendered video (hyperframes composition timeline or scrubbing the MP4), never from planned holds. The `t_wall`, `t_proof` and `timestamps_suspect` sidecar fields were removed.
 7. `references/storytelling.md`, `references/human-voice.md`: real people, team and product names in examples were replaced with `{{Speaker}}`, `{{Speaker2}}`, `{{TEAM}}` and `{{PRODUCT}}`.
+8. `SKILL.md`: the video script and its "Screen" blocks belong to the `video-script` skill; `pitch-video` only records and renders.

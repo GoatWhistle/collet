@@ -68,6 +68,7 @@ STYLE = re.compile(
     r"является|позволяет|уникальн|инновацион|в современном мире|играет ключевую роль|не просто [^,.]+, а|\bdelve|\bleverag|seamless|cutting-edge|game-changer|in today.s",
     re.I,
 )
+STYLE_LISTS = re.compile(r"(?:^|/)locales/[^/]+/video\.json$")
 AGENT_PERSON = re.compile(
     r"claude|anthropic|codex|openai|chatgpt|copilot|cursor|devin|aider|gemini|\bgpt\b", re.I
 )
@@ -285,7 +286,11 @@ def scan(root: Path) -> tuple[list[str], list[str], list[str]]:
         for no, line in enumerate(text.splitlines(), 1):
             if TRACE.search(line):
                 traces.append(f"{rel}:{no}: {line.strip()[:120]}")
-        if rel.endswith((".md", ".html", ".json")) and (count := len(STYLE.findall(text))):
+        if (
+            rel.endswith((".md", ".html", ".json"))
+            and not STYLE_LISTS.search(rel)
+            and (count := len(STYLE.findall(text)))
+        ):
             style.append(f"{rel}: {count}")
         if rel.endswith(".md"):
             fence = False

@@ -1,7 +1,7 @@
 # Presentation rules
 
 Everything for the defense lives here: the deck engine (`src/`, `tools/`), the working files
-(`plan.md`, `SPEECH.md`, `QA.md`, `demo-runbook.md`, `evidence.md`) and the pitch skills in
+(`plan.md`, `SPEECH.md`, `QA.md`, `demo-runbook.md`, `evidence.md`, `video/`) and the pitch skills in
 `.claude/skills/`. Repo-wide rules in [../AGENTS.md](../AGENTS.md) apply too.
 
 Language: everything an agent reads (this file, skills, the working files' headings and instructions)
@@ -30,9 +30,21 @@ minutes, limits or criteria.
   Any change to a slide changes its section in the same turn; `npm run speech:check` must show 0
   errors before the work is reported. Input can be a structure, a ready text, a vibe or an edit:
   skill `presentation` routes all of them.
-- **HTML only.** Every deck is built in this engine as one offline HTML file. If organizers demand
-  a file, ship the PDF from `npm run pdf`; a mandated `.pptx` gets the slide images, the source of
-  truth stays HTML.
+- **HTML only, one file.** Every deck is built in this engine as one self-contained offline HTML
+  file: fonts, images, video, icons and QR codes are inlined, nothing is loaded from next to it or
+  from the network. `npm run final` writes the full set to `dist/`: `deck.html`, `deck.pdf`,
+  `speech.md` and `speech.pdf`. A mandated `.pptx` gets the slide images; the source of truth
+  stays HTML.
+- **Light theme.** The deck uses the product's light theme: `<html data-theme="light">` in
+  `src/shell.html`. Dark only when the user explicitly asks for it, and then the whole deck switches
+  in that one attribute. No slide sets its own theme, uses a literal color or leaves the palette;
+  the build fails on `data-theme` inside a slide and on color literals in slide HTML or CSS. The
+  cover and the final slide are light too.
+- **Slides from the library or your own.** The 12 template slides are a starting point, not a
+  fence. `library/` holds 34 more layouts collected from real defenses (catalog:
+  `library/README.md`, sheet: `npm run library`), added with `npm run slide:add`. When none fits
+  the thesis, build the slide from the blocks in `src/core/css/blocks.css`, and add a good generic
+  one back to `library/`. Neighbouring slides never share a layout.
 - **Language** is the one the user asks for (default: `../context/PLATFORM.md`). Every slide text,
   `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
   the texts, it never mixes two languages on a slide.
@@ -90,9 +102,8 @@ The deck is a continuation of the product, not a separate design.
   is the contract: it is regenerated, never edited by hand, and no other deck CSS holds color,
   radius or easing literals. The single exception is the QR code, which stays black on white to scan.
 - **Contract.** `tokens.css` declares the semantic layer twice, under `:root, [data-theme="light"]`
-  and under `[data-theme="dark"]`. Plain attribute selectors, not `:root[data-theme]`, so one slide
-  can switch theme with `data-theme="dark"`. Until the first export the file holds neutral
-  placeholders with the same names.
+  and under `[data-theme="dark"]`. The deck reads the one set on `<html>`: light unless the user
+  asked for dark. Until the first export the file holds neutral placeholders with the same names.
 
   | Group | Variables the deck reads |
   | --- | --- |
@@ -108,8 +119,8 @@ The deck is a continuation of the product, not a separate design.
   Slides read them through the `--deck-*` aliases defined in `src/core/css/deck.css`.
 - **Fonts.** The product's own font files go to `src/fonts/`, with `@font-face` rules in
   `src/core/css/fonts.css`. The build inlines them.
-- **Surfaces.** Cover and final are "moment" surfaces (`data-theme="dark"` or the product's hero
-  surface). Content slides use the base surface. One accent; danger color only for what is
+- **Surfaces.** Every slide, the cover and the final included, sits on the base surface of the
+  deck theme; cards use the raised and sunken surfaces. One accent; danger color only for what is
   actually broken or risky.
 - **Data components.** Reproduce the product's own data components (score, badge, status, chart) on
   the same tokens. Use a screenshot only when the real screen is itself the proof.
@@ -133,7 +144,7 @@ The deck is a continuation of the product, not a separate design.
   `npm run build:final` also fails on any `{{placeholder}}`, marker or digit on a slide outside
   `data-num` (mark a deliberate literal such as a year or URL with `data-plain`).
 
-The working files `plan.md`, `SPEECH.md`, `QA.md`, `demo-runbook.md` and `evidence.md` are cut from
+The working files `plan.md`, `SPEECH.md`, `QA.md`, `demo-runbook.md`, `evidence.md` and `video/` are cut from
 history at submission (`.claude/scrub-paths`); the engine, slides and data ship.
 
 ## Demo and backups
@@ -151,20 +162,23 @@ The speaker always says which of the three is on screen. A recording is never pr
 
 ```text
 src/
-  shell.html             stage, slide name and number template, brand mark, {{@styles}} {{@slides}} {{@scripts}}
-  core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, brand.css
+  shell.html             stage, slide name and number template, icon set, brand mark, {{@styles}} {{@slides}} {{@scripts}}
+  core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, blocks.css, brand.css
   core/js/               kit.js, qr.js, presenter.js, engine.js
   locales/<lang>/        deck.json: UI strings and layout-specific key aliases
   slides/NN-id/          slide.html, style.css, scene.js, notes.js
   data/numbers.json      every figure with its source
   fonts/, img/           local assets, inlined by the build
-tools/                   build, serve, pdf, shot, cards (Node, playwright-core)
+library/NN-id/           34 more layouts, same folder format as slides (catalog: library/README.md)
+tools/                   build, serve, pdf, shot, cards, library, slide-add, speech-pdf (Node, playwright-core)
 dist/deck.html           one offline file: CSS, JS, fonts, images and QR matrices inlined
 ```
 
 - A slide folder is `NN-id`; `slide.html` starts with
   `<section class="slide" id="id" data-title="..." data-steps="N">`. Optional attributes:
-  `data-theme="dark"`, `data-bare` (no name and number: cover, final), `data-kind="appendix"`.
+  `data-bare` (no name and number: cover, final), `data-kind="appendix"`. Never `data-theme`.
+- Icons: `<span class="ico" data-icon="name"></span>`, filled from `<template id="deck-icons">` in
+  `src/shell.html`.
 - `style.css` scopes every rule with `#id`. Asset paths in slides are relative to `src/`.
 - `scene.js` calls `deckScene("id", { init, enter, step, leave, key })`; `notes.js` calls
   `deckNotes("id", { time, say: [...], caveat: [...] })`. `time` in seconds feeds the presenter plan.
@@ -192,9 +206,19 @@ Run in `presentation/`:
 | `npm run build:final` | Same plus strict checks and a fully written, synced speech; must pass before the defense |
 | `npm run readme` | Renders the README banner, buttons and badges from `readme/assets.html` and `readme/readme.json` into `docs/readme/` in light and dark, rebuilds the README rows, colors mermaid blocks with product tokens |
 | `npm run readme:preview` | The README header as GitHub shows it, light and dark, in `shots/` |
+| `npm run final` | Strict build, strict speech check, then `dist/deck.html`, `dist/deck.pdf`, `dist/speech.md`, `dist/speech.pdf`: the set that goes to the jury and the speakers |
+| `npm run library` | Builds the slide library into `dist/library.html` and a contact sheet `shots/library.png` |
+| `npm run slide:add -- <layout> <NN-id>` | Copies a library layout into `src/slides/NN-id` and renames its id in HTML, CSS and JS |
+| `npm run speech:pdf` | `SPEECH.md` as a printable A4 PDF in the product fonts and colors, one slide section never split across pages, plus `dist/speech.md` |
 | `npm run speech:init` | Adds `SPEECH.md` sections for slides that have none |
 | `npm run speech:check` | Speech against slides: order, missing or stale sections, timing, key presses, thanks line |
 | `npm run speech:sync` | Writes cumulative times, the table, `notes.js` times and slide fingerprints (`speech.lock.json`) |
+| `npm run video:init -- --lang ru --target 5:00` | Writes `video/script.<lang>.md` from `video/template.md`, sections scaled to the target |
+| `npm run video:check` | Video script: timecodes, limit, fit of every section at the script pace, forbidden phrases and glyphs; writes `voice-over.<lang>.md` and `captions.<lang>.srt`; `-- --retime` makes timecodes contiguous, `-- --strict` fails on placeholders |
+| `npm run video:shots -- --site <url>` | Opens every section's path on the running site, checks status and «labels», saves the storyboard to `shots/video/<lang>/` |
+| `npm run linkedin:init -- --people N` | Scaffolds `social/posts.json` and one `social/<slug>.md` per person, angles never repeating up to five |
+| `npm run linkedin` | Renders each post's images (1080×1350), carousel PDF and feed preview, checks text and images |
+| `npm run thumbnail` | Video thumbnails from `thumbnail/thumbnail.json` into `thumbnail/out/` (1280×720 JPG), the feed preview at 360 and 168 px in `shots/thumbnail-preview.png`, title checks |
 | `npm run shots` | PNG of every slide and step into `shots/`, fails on console errors or overflow; `-- --slide 3 --at 0.5,2` captures animation frames, `-- --width 1366 --height 768` checks scaling |
 | `npm run pdf` | `dist/deck.pdf`, one page per slide at its last step |
 | `npm run cards -- <file.html>` | Renders social cards (`section.card[data-name]`) to PNG |
@@ -217,7 +241,10 @@ Chrome: `CHROME_PATH` points to a binary, otherwise Playwright uses the installe
 | `deck-motion` | Animating any slide: choreography, steps, runners, counters; deciding when to render video instead |
 | `deck-cover-final` | The cover and the final slide: logo assembly, name, team, «Готовы к вашим вопросам», QR assembly |
 | `deck-design-sync` | Making the deck match the product 1:1: tokens, fonts, radii, icons, data components, logo |
-| `pitch-video` | Scripting and producing the demo or promo video |
+| `video-script` | The demo or submission video script: structure, screens from the live site, what to say and how, voice-over and captions |
+| `linkedin-post` | LinkedIn posts, one per team member: own angle, 4–5 images in the product's design system, text in their voice |
+| `video-thumbnail` | The video thumbnail in the product's design system and 8–10 title proposals with the top three picked |
+| `pitch-video` | Recording, assembling, rendering and uploading the video once the script exists |
 | `submission-texts` | Submission form texts under character limits, social post series with cards |
 | `pitch-craft` | Writing the spoken words themselves: beats, word budget per window, hook, throughline, close |
 | `storytelling-with-data` | Any slide with a chart or a table of numbers: chart choice, decluttering, one accent |

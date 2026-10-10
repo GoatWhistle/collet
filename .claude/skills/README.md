@@ -19,6 +19,7 @@ manual skill from another task, read its `SKILL.md` and follow it.
 | `brand-identity` | auto | logo gallery, mark export, favicon set, colour and voice | own |
 | `competitors` | auto | rivals, threat tiers, honest "where they beat us" | own |
 | `readme` | auto | README in two phases, visuals rendered in the product's design system, hero shot | own |
+| `repo-meta` | auto | GitHub description (rule plus definition, no AI patterns), homepage and 10–20 topics from the real stack, `meta.mjs scan/check` | own |
 | `docs-writing` | auto | docs standard, evidence statuses, pre-submission docs audit | own |
 | `jury-route` | auto | `docs/for-jury.md`, requirements map, criteria coverage | own |
 | `submission` | manual | final day: platform checklist, fresh-clone run, scrub | own |
@@ -81,7 +82,10 @@ manual skill from another task, read its `SKILL.md` and follow it.
 | `deck-cover-final` | auto | animated logo cover, final slide with «Готовы к вашим вопросам» and QR assembly | own |
 | `deck-design-sync` | auto | deck matches the product 1:1: tokens, fonts, radii, icons, data components | own |
 | `storytelling-with-data` | auto | charts and data slides | sammcj |
-| `pitch-video` | auto | video script and render via `hyperframes` | own |
+| `video-script` | auto | 5-minute video script from the live site, RU or EN, voice-over and captions, `video:check`/`video:shots` | own |
+| `linkedin-post` | auto | LinkedIn post per team member: images in product tokens, carousel PDF, feed preview, text checks | own |
+| `video-thumbnail` | auto | YouTube thumbnail in the product tokens, four layouts, feed preview, title proposals | own |
+| `pitch-video` | auto | recording, assembly and render via `hyperframes`, upload checks | own |
 | `submission-texts` | auto | character-limited forms, social posts and cards | own |
 | `banner-design` | auto | banners and social images | ui-ux-pro-max |
 

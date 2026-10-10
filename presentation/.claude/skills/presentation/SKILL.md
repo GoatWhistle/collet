@@ -18,6 +18,7 @@ slides: [AGENTS.md](../../../AGENTS.md).
 | A rough idea or "по вайбу" | A brief. Draft the thesis, the end-to-end example and a 12-slide outline from `context/`, `docs/` and the product; show the outline in one message, then build without waiting unless a fact is missing |
 | A change: edit, add, remove, reorder slides | An update. Change the slides, then the affected speech sections in the same turn (step 5) |
 | Nothing new, "проверь презу" | An audit: skill `deck-audit` |
+| A video instead of or next to the talk | Skill `video-script` for the script and voice-over, `video-thumbnail` for the thumbnail and title, then `pitch-video` |
 
 Missing facts (numbers, links, team name) become `[N]` markers or `{{placeholders}}`, listed at the
 end; never invented. The deck language is the one the user asks for; ask only if the request and
@@ -52,6 +53,9 @@ npm run speech:check
 `init` adds sections for new slides, `check` names every stale or mismatched section, `sync`
 records the timings and slide fingerprints. A change to any slide is not done until `speech:check`
 shows 0 errors.
+
+Before the defense: `npm run final` writes the full set to `dist/`: the self-contained
+`deck.html`, `deck.pdf`, `speech.md` and `speech.pdf`.
 
 ## 6. Report
 

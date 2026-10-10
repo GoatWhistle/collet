@@ -33,7 +33,13 @@ repo-wide rules in the [root `AGENTS.md`](../AGENTS.md) apply too.
 - Secrets come only from environment variables; `.env.example` documents every variable with a safe
   placeholder. The stand starts with no `.env` at all.
 - Tests never hit paid APIs or the network. Paid or slow runs are explicit manual commands.
-- Demo data is synthetic and seeded by one command.
+- Demo data is synthetic and seeded by one command into the real database, never held in code.
+- **No stubs.** Every endpoint the frontend calls runs real logic over real storage: no hardcoded
+  or canned responses, no `if settings.mock` branches, no in-memory fake repositories, no
+  `NotImplemented` behind a 200. The deterministic fallback of a port computes its answer from the
+  input (rules, templates, retrieval over stored data); it never returns a fixed answer. An
+  endpoint that is not ready is absent from OpenAPI or answers an honest error code. Fakes and
+  fixtures live only in `tests/`.
 
 ## Defaults when nothing else is decided
 

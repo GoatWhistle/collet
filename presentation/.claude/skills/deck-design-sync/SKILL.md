@@ -22,8 +22,8 @@ invents its own style and never edits tokens by hand.
    `docs/brand/wordmark-*.svg`.
 4. **Shape and color.** Radii only through `--radius-*`; surfaces, text, lines and accent only
    through the `--deck-*` aliases in `deck.css`. One accent; status colors only for statuses.
-   Content slides on the base surface, the cover and final on the dark moment surface or the
-   product's hero surface. The QR stays black on white.
+   Every slide, the cover and final included, on the base surface of the deck theme, which is
+   light unless the user asked for dark. The QR stays black on white.
 5. **Icons.** The same icon set and stroke width as the product (the frontend `Icon` names). Copy
    the path data as inline SVG with `stroke="currentColor"`; one concept, one icon, same as in
    the product.

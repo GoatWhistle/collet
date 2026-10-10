@@ -13,7 +13,7 @@ The jury sees only what was submitted, from a clean machine, possibly offline. E
 
 ## 2. Walk the platform checklist
 
-Open `context/PLATFORM.md` and turn every requirement into a row: requirement, artifact, status, proof. Typical rows: repository with README and run instructions, deck PDF under the size limit, video within duration and resolution with voice, live URL and demo account, required docs. A row without proof is not done.
+Open `context/PLATFORM.md` and turn every requirement into a row: requirement, artifact, status, proof. Typical rows: repository with README and run instructions, the repository About (description, homepage, topics; skill `repo-meta`), deck PDF under the size limit, video within duration and resolution with voice, live URL and demo account, required docs. A row without proof is not done.
 
 ## 3. Product surfaces
 

@@ -18,14 +18,14 @@ export const launch = async () => {
   }
 }
 
-export const requireDeck = () => {
-  if (!fs.existsSync(DECK)) {
-    console.error("dist/deck.html not found, run npm run build first")
+export const requireDeck = (file = DECK) => {
+  if (!fs.existsSync(file)) {
+    console.error(`${path.relative(ROOT, file)} not found, run npm run build first`)
     process.exit(1)
   }
 }
 
-export const deckUrl = (query = "", hash = "") => `${pathToFileURL(DECK).href}${query}${hash}`
+export const deckUrl = (query = "", hash = "", file = DECK) => `${pathToFileURL(file).href}${query}${hash}`
 
 export const waitReady = (page) =>
   page.waitForFunction(() => document.documentElement.classList.contains("is-ready"), null, { timeout: 15000 })

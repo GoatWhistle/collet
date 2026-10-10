@@ -48,7 +48,7 @@ Stress-test the thesis with the `grilling` skill when the user agrees. Done: the
 ## 5. Plan the work
 
 - Spec and tickets: `to-spec`, then `to-tickets` (waves via `Blocked by:`), tracker per `.claude/tracker.md`.
-- Streams and ownership: who owns backend, frontend, defense; which shared files have one owner; the contract (OpenAPI shape, fixtures, token names) is committed first so streams do not wait on each other.
+- Streams and ownership: who owns backend, frontend, defense; which shared files have one owner; the contract (OpenAPI shape, seed data, token names) is committed first; the backend ships each endpoint thin but real before the screen that needs it, and nobody bridges a gap with mocks.
 - Order by criteria weight; P0 before anything else.
 
 ## 6. Name, brand and look
@@ -61,7 +61,7 @@ Unless `PLATFORM.md` dictates otherwise, put these checkpoints into `context/req
 
 | When | What |
 | --- | --- |
-| End of day 1 | P0 path clickable end to end on fakes, name and tokens set |
+| End of day 1 | P0 path clickable end to end on the real backend with seeded data, name and tokens set |
 | T − 24h | Feature freeze for P0/P1, measurements run, deck outline with real numbers |
 | T − 8h | Docs pass, README product phase, deck content freeze |
 | T − 4h | Backup demo recording, rehearsal with timer, `deck-audit` |

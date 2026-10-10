@@ -76,8 +76,10 @@ Done when: every field of every card is filled or carries a marker; every number
 
 For each card:
 
-1. Start from the template slide in the same position; for a new kind of slide copy the closest
-   one to `src/slides/NN-id/` and rename the section `id`.
+1. Pick the layout whose visual is the card's thesis: the template slide in that position, a
+   layout from `library/` (`npm run library`, then `npm run slide:add -- <layout> <NN-id>`), or a
+   new slide built from `src/core/css/blocks.css` when nothing fits. Neighbouring slides never
+   share a layout; a good new layout goes back into `library/`.
 2. Title and on-slide text from the card, in the deck language; numbers through `data-num`, the
    source line through `data-source` where the jury reads without a speaker. Slide text is for
    the eye and never the speech: the speaker does not read it.

@@ -1,6 +1,6 @@
 ---
 name: pitch-craft
-description: Write or fix any spoken script that has to hit a clock - demo video voiceovers, deck walkthrough narration, and live pitch speeches. Use whenever the user asks for narration, a voiceover, a timestamp script, a pitch script, a speech that fits N minutes, wants it to "sell like Steve Jobs", or needs an existing script re-synced after a re-record or re-timed to a new slot, or says a script sounds AI-written, robotic, generic, or wants it de-slopped. This is also the engine the pitch-video, pitch-deck, demo-runbook and jury-qa skills call for their scripts. Not for - written submission forms or essays (no clock), building deck HTML (pitch-deck), or recording and rendering video (pitch-video, rendered with the hyperframes plugin).
+description: Write or fix any spoken script that has to hit a clock - demo video voiceovers, deck walkthrough narration, and live pitch speeches. Use whenever the user asks for narration, a voiceover, a timestamp script, a pitch script, a speech that fits N minutes, wants it to "sell like Steve Jobs", or needs an existing script re-synced after a re-record or re-timed to a new slot, or says a script sounds AI-written, robotic, generic, or wants it de-slopped. This is also the engine the video-script, pitch-deck, demo-runbook and jury-qa skills call for their scripts. Not for - written submission forms or essays (no clock), building deck HTML (pitch-deck), or recording and rendering video (pitch-video, rendered with the hyperframes plugin).
 ---
 
 # Pitch Craft - Timed Spoken Scripts
@@ -19,7 +19,7 @@ Get three things before drafting a single sentence:
 - **The clock**: either fixed windows from an existing recording (`0:16 -> 0:43`), or a total slot to budget (a 5-minute pitch).
 - **What each beat proves**: a beat with no claim behind it gets cut, not narrated.
 
-If the beats don't exist yet, build the beat sheet first and get the user's sign-off. For a demo film that beat sheet is the `pitch-video` skill's timecoded **video script** - one section per part with "On screen" and "Say" blocks - not an ad-hoc list. Prose written before beats always runs long and anchors the story to sentences instead of evidence.
+If the beats don't exist yet, build the beat sheet first and get the user's sign-off. For a demo film that beat sheet is the `video-script` skill's timecoded `video/script.<lang>.md` - one section per part with "Screen" and "Say" blocks - not an ad-hoc list. Prose written before beats always runs long and anchors the story to sentences instead of evidence.
 
 ### 2. Budget the words
 
@@ -37,7 +37,7 @@ Then run the **per-window pacing check** in `references/timing.md`: every segmen
 
 ### 5. Honesty pass
 
-**Claim only what's wired.** Every factual sentence must be verifiable on screen or against the codebase. Over footage this is literal: point at the frame that shows each claim. Claims about agent actions ("it searched", "it remembered", "it chose the cheaper route") need visible evidence in the frame - a tool log, a state panel, a route badge - not just a plausible-looking screen. No frame, no claim (the "On screen" blocks of the `pitch-video` script name that frame). Where on-screen labels differ from reality, use generic phrasing ("a fast model, our strongest model") instead of names that contradict the pixels. Prefer precision rewrites over impressive vagueness ("tracing relationships between accounts, not claiming it's the same banknote"). Judges and buyers probe; one caught overclaim poisons every true claim.
+**Claim only what's wired.** Every factual sentence must be verifiable on screen or against the codebase. Over footage this is literal: point at the frame that shows each claim. Claims about agent actions ("it searched", "it remembered", "it chose the cheaper route") need visible evidence in the frame - a tool log, a state panel, a route badge - not just a plausible-looking screen. No frame, no claim (the "Screen" blocks of the `video-script` script name that frame). Where on-screen labels differ from reality, use generic phrasing ("a fast model, our strongest model") instead of names that contradict the pixels. Prefer precision rewrites over impressive vagueness ("tracing relationships between accounts, not claiming it's the same banknote"). Judges and buyers probe; one caught overclaim poisons every true claim.
 
 ### 6. Human voice - written to be said, not read
 

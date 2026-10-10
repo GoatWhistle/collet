@@ -53,6 +53,12 @@
   }
 }
 
+@keyframes deck-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes deck-fade {
   from {
     opacity: 0;

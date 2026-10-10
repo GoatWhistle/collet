@@ -48,6 +48,9 @@ opens logged out.
 
 ## 4. Social post series
 
+For LinkedIn use the `linkedin-post` skill: one post per team member with its own angle, 4–5
+rendered images and a feed preview. The series below is for other networks (Telegram, X, a blog).
+
 Three posts, by three team members, a few days apart:
 
 | Post | Angle | Content |

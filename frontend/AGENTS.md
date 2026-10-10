@@ -59,6 +59,11 @@ All skills below are vendored in [`frontend/.claude/skills/`](.claude/skills/); 
   the backend OpenAPI (`npm run api:types`) and never written by hand.
 - Every API request goes through TanStack Query: cache, retry, invalidation after mutations. `fetch`
   inside `useEffect` in features is forbidden.
+- No mocks. Every screen shows only data the running backend returned through `shared/api`. No mock
+  files, `__mocks__`, fixtures or hardcoded domain arrays in `src/`, no MSW, json-server or faker,
+  no `VITE_USE_MOCKS` switches, no `queryFn` or `initialData` with literal data. A missing endpoint
+  means the screen shows its error state and the endpoint is requested from the backend stream.
+  Test doubles live only in `tests/`. Check `no-mocks`.
 - Texts — `i18next` and `react-i18next`; classes — `clsx`; icons — `lucide-react` plus our own set.
 - Linter — Biome: indent 2, width 100, double quotes, no semicolons, LF. Enabled: `noDefaultExport`,
   `noExplicitAny`, `noNonNullAssertion`, `useImportType`, `noConsole` (except error/warn), cognitive
@@ -259,9 +264,9 @@ own version of what the first one already has.
   `npm run rules -- --record-missing` (`scripts/baselines/<id>.txt`). Recorded violations may only
   shrink; `--prune` lowers the baseline after fixes.
 - Checks: file-length, no-comments, package-size, package-subject, import-cycles, layers,
-  raw-requests, motion-libraries, ui-kits, remote-assets, icon-alias, consistency, cyrillic, jsx-text,
-  text-separators, symbol-glyphs, no-emoji, css-literals, css-token-refs, css-modules, global-styles,
-  css-duplicates, css-transitions, scale-tokens, token-layers, theme-parity, contrast,
+  raw-requests, no-mocks, motion-libraries, ui-kits, remote-assets, icon-alias, consistency, cyrillic,
+  jsx-text, text-separators, symbol-glyphs, no-emoji, css-literals, css-token-refs, css-modules,
+  global-styles, css-duplicates, css-transitions, scale-tokens, token-layers, theme-parity, contrast,
   no-side-stripe, no-gradients, page-width, touch-targets, hover-gate, motion-tokens, ts-timings.
 - `npm run api:types` regenerates `schema.gen.ts` from `API_SCHEMA_URL` (needs network once for
   `openapi-typescript`). The home page polls `GET /api/health` and shows an honest error with retry
@@ -276,7 +281,7 @@ The bar: a product you could put next to Linear, Stripe and Raycast.
 2. **Build.** `impeccable` new work from the spec, only from `shared/ui`.
 3. **Motion.** `find-animation-opportunities` on the screen, `animate` for each chosen spot, then
    `review-animations`. **Edges:** `break-ui` with worst-case data.
-4. **Live check** on demo data: `npm run shots` captures the matrix — widths 375, 768, 1024, 1440, 1920
+4. **Live check** on seeded demo data from the running backend: `npm run shots` captures the matrix — widths 375, 768, 1024, 1440, 1920
    × light and dark × ru and en × loading, error, empty. Look at the shots with your own eyes: tests do
    not see the screen.
 5. **Critique.** `impeccable critique`; every P0 and P1 is fixed before the next screen. Then

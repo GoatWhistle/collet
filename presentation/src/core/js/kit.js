@@ -138,6 +138,16 @@
     }
   }
 
+  kit.icons = (scope = document) => {
+    const set = document.getElementById("deck-icons")?.content
+    if (!set) return
+    for (const host of scope.querySelectorAll("[data-icon]")) {
+      if (host.firstElementChild) continue
+      const svg = set.querySelector(`svg[data-icon="${host.dataset.icon}"]`)
+      if (svg) host.append(svg.cloneNode(true))
+    }
+  }
+
   kit.followPath = (runner, path) => {
     if (runner && path) runner.style.offsetPath = `path("${path.getAttribute("d")}")`
   }

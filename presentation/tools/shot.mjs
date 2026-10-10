@@ -11,6 +11,7 @@ const { values } = parseArgs({
     out: { type: "string", default: "shots" },
     width: { type: "string", default: "1920" },
     height: { type: "string", default: "1080" },
+    deck: { type: "string" },
   },
 })
 
@@ -18,7 +19,8 @@ const pad = (value) => String(value).padStart(2, "0")
 const times = values.at ? values.at.split(",").map(Number) : null
 const outDir = path.resolve(ROOT, values.out)
 
-requireDeck()
+const deckFile = values.deck ? path.resolve(ROOT, values.deck) : undefined
+requireDeck(deckFile)
 fs.mkdirSync(outDir, { recursive: true })
 const browser = await launch()
 const page = await browser.newPage({ viewport: { width: Number(values.width), height: Number(values.height) } })
@@ -27,7 +29,7 @@ page.on("pageerror", (error) => errors.push(error.message))
 page.on("console", (message) => {
   if (message.type() === "error" || message.type() === "warning") errors.push(message.text())
 })
-await page.goto(deckUrl(times ? "" : "?static", "#1"))
+await page.goto(deckUrl(times ? "" : "?static", "#1", deckFile))
 await waitReady(page)
 await page.evaluate(() => document.fonts.ready)
 

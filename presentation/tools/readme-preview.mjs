@@ -10,7 +10,7 @@ const out = path.join(repo, "presentation", "shots")
 fs.mkdirSync(out, { recursive: true })
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 body{margin:0;font:16px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif}
-main{max-width:1012px;margin:0 auto;padding:32px}
+main{max-width:700px;margin:0 auto;padding:32px}
 p{margin:0 0 16px}
 @media (prefers-color-scheme: dark){body{background:#0d1117;color:#e6edf3}}
 @media (prefers-color-scheme: light){body{background:#ffffff;color:#1f2328}}
@@ -18,7 +18,7 @@ p{margin:0 0 16px}
 fs.writeFileSync(path.join(repo, "preview.html"), html)
 const browser = await launch()
 for (const scheme of ["light", "dark"]) {
-  const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, colorScheme: scheme })
+  const page = await browser.newPage({ viewport: { width: 764, height: 900 }, colorScheme: scheme })
   await page.goto(pathToFileURL(path.join(repo, "preview.html")).href)
   await page.waitForTimeout(300)
   await page.screenshot({ path: path.join(out, `readme-${scheme}.png`), fullPage: true })

@@ -3,6 +3,7 @@ import { fileLength } from "./rules/code/fileLength.ts"
 import { iconAlias } from "./rules/code/iconAlias.ts"
 import { importCycles } from "./rules/code/importCycles.ts"
 import { layers } from "./rules/code/layers.ts"
+import { noMocks } from "./rules/code/mocks.ts"
 import { noComments } from "./rules/code/noComments.ts"
 import { packageSize, packageSubject } from "./rules/code/packageShape.ts"
 import { remoteAssets } from "./rules/code/remoteAssets.ts"
@@ -32,6 +33,7 @@ export const CHECKS: readonly Check[] = [
   importCycles,
   layers,
   rawRequests,
+  noMocks,
   motionLibraries,
   uiKits,
   remoteAssets,

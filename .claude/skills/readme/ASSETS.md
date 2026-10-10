@@ -47,7 +47,11 @@ Icons for buttons: `external-link`, `terminal`, `book-open`, `play`, `file-text`
 <!-- readme:nav --> … <!-- /readme:nav -->
 ```
 
-Everything between a pair is regenerated; edit `readme.json`, never the rows.
+Everything between a pair is regenerated; edit `readme.json`, never the rows. Each group sits in its own
+`<p align="center">`, so status, stack and navigation are visibly separate. The generator breaks a
+group into balanced lines with `<br>` (at most 660 px per line, the README column on a laptop with
+the sidebar), so GitHub never wraps a lone badge onto its own line. `npm run readme:preview`
+renders that 700 px column.
 
 ## Text centering
 

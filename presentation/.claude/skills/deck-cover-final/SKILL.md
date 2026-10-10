@@ -56,7 +56,7 @@ in two halves, the event in a quiet micro line. Nothing else: no agenda, no «П
 | 1.8 s | team |
 | 2.1 s | event |
 
-Readable by 3.5 s. Surface: the dark moment surface or the product's hero surface.
+Readable by 3.5 s. Surface: the deck's base surface, light by default; never a separate dark slide.
 
 ## 4. Final slide
 

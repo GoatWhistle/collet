@@ -27,7 +27,7 @@ export const MIME = {
   ".webm": "video/webm",
 }
 
-const CSS_FIRST = ["tokens.css", "fonts.css", "type.css", "deck.css", "motion.css", "parts.css"]
+const CSS_FIRST = ["tokens.css", "fonts.css", "type.css", "deck.css", "motion.css", "parts.css", "blocks.css"]
 const JS_FIRST = ["kit.js", "qr.js", "presenter.js"]
 const JS_LAST = "engine.js"
 const SLIDE_DIR = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -64,8 +64,11 @@ const ordered = (dir, ext, first, last) => {
   return [...head, ...tail, ...end].map((name) => path.join(dir, name))
 }
 
-const slideFolders = () => {
-  const dir = path.join(SRC, "slides")
+export const SLIDES = path.join(SRC, "slides")
+export const LIBRARY = path.join(ROOT, "library")
+const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(|(?<![-\w])(?:white|black)(?![-\w])/i
+
+const slideFolders = (dir) => {
   const names = fs
     .readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -73,7 +76,7 @@ const slideFolders = () => {
     .sort()
   const bad = names.filter((name) => !SLIDE_DIR.test(name))
   if (bad.length) fail(`slide folders must be named NN-id (lowercase, digits, dashes): ${bad.join(", ")}`)
-  if (!names.length) fail("no slides in src/slides")
+  if (!names.length) fail(`no slides in ${rel(dir)}`)
   return names.map((name) => ({ name, id: name.slice(3), dir: path.join(dir, name) }))
 }
 
@@ -86,9 +89,9 @@ const stepNumbers = (html) => {
   return values
 }
 
-const loadSlides = () => {
+const loadSlides = (dir) => {
   const ids = new Set()
-  return slideFolders().map((slide) => {
+  return slideFolders(dir).map((slide) => {
     const file = path.join(slide.dir, "slide.html")
     if (!exists(file)) fail(`${rel(slide.dir)}: slide.html is missing`)
     const html = read(file).trim()
@@ -267,7 +270,25 @@ const visibleText = (html) => {
 const glyphProblems = (label, lines) =>
   lines.flatMap((line) => GLYPHS.filter(([pattern]) => pattern.test(line)).map(([, what]) => `${label}: ${what}: ${line.slice(0, 60)}`))
 
-export const assemble = ({ inline, strict = false }) => {
+const paletteProblems = (slide) => {
+  const found = []
+  const open = slide.html.match(/^<section\b[^>]*>/)?.[0] ?? ""
+  if (/\bdata-theme=/.test(open)) found.push(`${rel(slide.file)}: data-theme on a slide, the whole deck has one theme set on <html data-theme> in src/shell.html`)
+  if (/\bdata-theme=/.test(slide.html.slice(open.length))) found.push(`${rel(slide.file)}: data-theme inside a slide breaks the palette`)
+  for (const match of slide.html.matchAll(/\sstyle="([^"]*)"/g)) {
+    if (LITERAL_COLOR.test(match[1])) found.push(`${rel(slide.file)}: literal color in style="${match[1].slice(0, 40)}", use --deck-* tokens`)
+  }
+  if (slide.style) {
+    read(slide.style)
+      .split("\n")
+      .forEach((line, index) => {
+        if (LITERAL_COLOR.test(line.replace(/url\([^)]*\)/g, ""))) found.push(`${rel(slide.style)}:${index + 1}: literal color, use --deck-* tokens: ${line.trim().slice(0, 60)}`)
+      })
+  }
+  return found
+}
+
+export const assemble = ({ inline, strict = false, slidesDir = SLIDES }) => {
   const problems = []
   const warnings = []
   const shellFile = path.join(SRC, "shell.html")
@@ -278,7 +299,8 @@ export const assemble = ({ inline, strict = false }) => {
   if (!exists(localeFile)) fail(`locale file missing for <html lang="${lang}">: ${rel(localeFile)}`)
   const locale = JSON.parse(read(localeFile))
 
-  const slides = loadSlides()
+  const slides = loadSlides(slidesDir)
+  const theme = shell.match(/<html\b[^>]*\bdata-theme="([^"]+)"/)?.[1] ?? "light"
   const numbers = loadNumbers()
   for (const [key, entry] of Object.entries(numbers.data)) {
     const problem = sourceProblem(key, entry)
@@ -294,6 +316,7 @@ export const assemble = ({ inline, strict = false }) => {
   problems.push(...glyphProblems("src/shell.html", visibleText(shell)))
   problems.push(...glyphProblems(rel(localeFile), Object.values(locale).map(String)))
   for (const slide of slides) {
+    problems.push(...paletteProblems(slide))
     problems.push(...glyphProblems(rel(slide.file), visibleText(slide.html)))
     if (slide.style) {
       const contents = [...read(slide.style).matchAll(/content:\s*"([^"]*)"/g)].map((m) => m[1])
@@ -351,5 +374,5 @@ export const assemble = ({ inline, strict = false }) => {
     html = fill(html, "slides", body)
     html = fill(html, "scripts", [boot, ...jsFiles.map((file) => `<script src="${posix(file)}"></script>`)].join("\n"))
   }
-  return { html, warnings, slides: slides.length }
+  return { html, warnings, slides: slides.length, theme }
 }

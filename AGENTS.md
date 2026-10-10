@@ -34,6 +34,13 @@ mandatory and overrides skill recommendations.
 - **P0** is the end-to-end scenario the jury will click through. P1 and P2 never excuse an open P0.
 - Order of work follows criteria weights from `context/requirements.md`, not what is fun to build.
 - The demo must run from `docker compose up --build` on a clean machine, offline, without paid keys.
+- **No mocks in the product.** The frontend shows only what the running backend returned over the
+  real API; the backend computes every answer from its logic and its storage. Forbidden outside
+  tests: mock data files, MSW, json-server, faker, hardcoded API responses, `if (mock)` or
+  `USE_MOCKS` switches, canned `queryFn` results, fake latency. Allowed: test doubles in `tests/`,
+  synthetic demo data seeded into the real storage, a deterministic fallback that computes from
+  the input. A screen whose endpoint does not exist yet shows the honest error state, and the
+  endpoint goes to the backend stream; it is never papered over with a mock.
 - Commands do not lie: a target either works or fails loudly naming what is missing.
 - Every day ends with a working `main`, a fresh `context/README.md` entry and a recorded demo run.
 
@@ -49,24 +56,64 @@ statement, then why, then where it is enforced. Link the ADR when there is one.}
 
 ## How work is organized
 
-- One issue — a fresh session, its own worktree, branch `feat/<slug>` (no issue number in the name),
+- One issue — a fresh session, its own worktree, branch `<type>/<slug>` (no issue number in the name),
   PR into `main` with `Closes #N`. Order follows the `Blocked by:` line in the issue body. Tracker
   operations, labels and the wayfinder map: [`.claude/tracker.md`](.claude/tracker.md).
 - Progress and decisions go into issue comments; anything durable goes into `docs/` or `context/`.
   Issues are deleted before submission, so docs never link to issues.
-- Parallel work: the contract (OpenAPI, fixtures, token names) is fixed first; each stream owns
+- Parallel work: the contract (OpenAPI, seed data, token names) is fixed first; the backend ships
+  each endpoint thin but real (storage and seed) before the screen that needs it; each stream owns
   explicit paths; shared files (lockfiles, compose, OpenAPI) have one owner. In a working tree shared
   with another agent never run `stash`, `checkout`, `restore`, `reset` or switch branches.
 - Paused work is written down before stopping: the `handoff` skill, or `context/SESSION.md` with
   "how to continue", "pitfalls already hit", "done", "left in order", "red checks".
 
-## Commits
+## Commits, branches, pull requests
 
-- Subject in English, one line, imperative, no trailing period: `{type}: {desc}`, type is `feat` /
-  `fix` / `docs` / `chore` / `refactor` / `test` / `perf` / `build` / `ci`, at most 72 characters.
-- No `#N` in commit messages, code or docs: issues do not survive submission.
-- Body only when the **why** is not obvious, 2–3 lines.
-- `.claude/git-hooks/commit-msg` enforces this.
+Whoever commits, a person or an agent, the history reads as if one careful team wrote it. The format
+is [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/), one line, nothing else.
+
+- **Subject only:** `type(scope): subject`, at most 72 characters. No body, no trailers: no
+  `Co-authored-by`, `Signed-off-by`, `Generated with`, no robot lines. The why goes into the PR
+  description or `docs/`, never into the commit.
+- **Type**, one of:
+
+  | Type | When |
+  | --- | --- |
+  | `feat` | A capability the user or the jury can see |
+  | `fix` | A bug fixed |
+  | `perf` | Faster or lighter, same behaviour |
+  | `refactor` | Structure changed, behaviour not |
+  | `test` | Tests only |
+  | `docs` | Docs, README, comments in docs |
+  | `style` | Formatting only, never mixed with a change |
+  | `build` | Dependencies, Docker, bundling |
+  | `ci` | CI workflows |
+  | `chore` | Repo upkeep that fits nothing above |
+  | `revert` | Undo a commit: `revert: <subject of that commit>` |
+
+- **Scope** is optional, one of `frontend`, `backend`, `api`, `ml`, `data`, `deck`, `video`,
+  `social`, `readme`, `infra`, `deps`. Leave it out when a change spans areas.
+- **Subject**: English, imperative, lowercase first word, no trailing period, what changed for the
+  reader, not how: `feat(frontend): show refusal reason on the result card`,
+  `fix(api): return 422 on an empty request`, `docs(readme): add measured results`. Not `Update
+  files`, `WIP`, `fix stuff`, `Added X.`
+- **One logical change per commit.** Formatting goes into its own `style` commit.
+- **Authorship.** Commits are made as the machine's git user (`git config user.name` and
+  `user.email`). An agent never passes `--author`, never edits git config, never adds co-authors;
+  agent tools have attribution switched off (`.claude/settings.json`: empty `attribution`,
+  `includeCoAuthoredBy: false`).
+- **No `#N`** in commit messages, code or docs: issues do not survive submission.
+- **Branches:** `<type>/<slug>`, kebab-case English, no issue number, no agent name:
+  `feat/voice-gate`, `fix/empty-request`.
+- **Pull requests:** the title is the squash commit subject in the same format; the description
+  follows the `pr` skill (summary, evidence, merge danger) plus `Closes #N`, with no agent mentions.
+  Merge with squash and an empty body, because GitHub's default squash body lists every commit and
+  adds co-author trailers: `gh pr merge <n> --squash --subject "<title>" --body ""`.
+- **Enforced:** `.claude/git-hooks/commit-msg` checks format, scope, length, case, English, no body
+  or trailers, no `#N`, the stop list; `.claude/git-hooks/pre-push` refuses a direct push to `main`
+  and any pushed commit with a body, trailers or an agent author or committer. Older history is
+  repaired by `bash .claude/scripts/strip-ai.sh --apply --history`.
 
 ## No traces of AI agents
 
@@ -105,7 +152,8 @@ the stop list catches agents only.
   negative results are published next to positive ones.
 - "Code exists", "tested on fakes" and "verified on the stand" are different statuses; never present a
   smoke test as a quality evaluation.
-- A mock that ships is a demo that lies. Demo data is synthetic and labelled as such.
+- A mock that ships is a demo that lies, so nothing ships on mocks (see Priorities). Demo data is
+  synthetic, seeded into the real storage and labelled as such.
 - Limitations are stated first: README "Ограничения", `docs/limitations.md`.
 - Tests and checks never burn paid credits; paid runs are explicit manual commands.
 
@@ -122,8 +170,9 @@ the stop list catches agents only.
 - **Setup once per clone:** `bash .claude/scripts/setup.sh` — enables git hooks
   (`core.hooksPath .claude/git-hooks`) and mirrors skills into `.agents/skills/` for Codex. Rerun after
   changing skills.
-- **Hooks:** `commit-msg` — format, length, no `#N`, stop list; `pre-commit` — stop list in added
-  lines; `pre-push` — refuses a direct push to `main`.
+- **Hooks:** `commit-msg` — Conventional Commits, subject only, no `#N`, stop list; `pre-commit` —
+  stop list in added lines; `pre-push` — refuses a direct push to `main` and pushed commits with a
+  body, trailers or an agent author.
 - **Submission:** the `submission` skill. `.claude/scripts/scrub-history.sh` builds a bare copy
   without `.claude/`, `.agents/`, `.mcp.json`, any `AGENTS.md`/`CLAUDE.md`, `context/`, `PROMPT-*`,
   `TASK-*`, the paths in `.claude/scrub-paths` and without `#N` in history. Team-only parts of the README sit inside
@@ -147,11 +196,13 @@ the stop list catches agents only.
 | Design tokens → deck | `cd frontend && npm run tokens:export` |
 | Deck build | `cd presentation && npm run build` |
 | Speech in sync with the deck | `cd presentation && npm run speech:check` |
+| Video script and voice-over | `cd presentation && npm run video:check` |
 | Backend checks | see `backend/AGENTS.md` |
 
 ## Definition of done
 
-- The acceptance scenario of the task passes, and every previously finished scenario still passes.
+- The acceptance scenario of the task passes on the real backend and storage, and every previously
+  finished scenario still passes. No mock anywhere on the path.
 - The area's verify command is green (`npm run verify`, backend checks).
 - Visible changes were looked at in a real browser at 375px and 1440px, both themes, both languages.
 - Docs that describe the changed behaviour are updated in the same PR.

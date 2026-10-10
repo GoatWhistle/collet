@@ -31,6 +31,7 @@
     s.el.append(node)
   }
   kit.marks(stage)
+  kit.icons(stage)
 
   const call = (s, method, ...args) => {
     const scene = kit.scenes[s.id]

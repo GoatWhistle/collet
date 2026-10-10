@@ -39,7 +39,7 @@ For an English-speaking jury, judging from a submitted PDF, or a deck that runs 
 - Sources are visible on the slide (`data-source`), with sample size in the caption.
 - Meaning never depends on motion or steps: the PDF shows each slide at its last step, so the last
   step must be complete. Check `npm run pdf` page by page.
-- Demo and narration move to the video: skill `pitch-video`. The deck links to it by QR.
+- Demo and narration move to the video: script with `video-script`, recording with `pitch-video`. The deck links to it by QR.
 
 ## 3-minute slot
 
