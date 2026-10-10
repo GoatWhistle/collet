@@ -47,7 +47,22 @@ Then: seed demo data, walk the jury route, open the deck, play the video. Repeat
 3. Show the user the push commands it prints; the user pushes. If the old repo had PRs, push into a new empty repository.
 4. Clone the published repo fresh and repeat step 4 against it.
 
-## 7. Submit
+## 7. Clean the defense machine
+
+The laptop that shows the demo must hold no agent files either: an open IDE or terminal is part of
+the show.
+
+1. Best: run the demo from a fresh clone of the published, scrubbed repository.
+2. Otherwise, in the working copy: commit everything, then `bash .claude/scripts/strip-ai.sh`
+   (dry run: removals, edits, any trace or broken link that would remain, and the history report).
+   Fix every reported line with a commit, then `bash .claude/scripts/strip-ai.sh --apply` for the
+   files only, or `--apply --history` to also rewrite the whole history in place (subjects only,
+   no co-authors, agent authors reassigned, agent files removed from every commit). Both write a
+   backup first and print the restore command; `--history` leaves the force-push to the user.
+   Internal docs that must not ship are listed in `.claude/scrub-paths` (globs allowed).
+3. Run the demo once after the cleanup: `docker compose up --build`, the jury route, the deck.
+
+## 8. Submit
 
 Fill the platform forms (`submission-texts` skill in `presentation/` for character-limited fields), attach the PDF and the video, and screenshot the confirmation into `context/` with the time.
 

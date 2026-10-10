@@ -246,6 +246,27 @@ const fill = (html, token, value) => html.split(`{{@${token}}}`).join(value)
 
 const scan = (label, text, pattern) => (text.match(pattern) ?? []).map((hit) => `${label}: ${hit}`)
 
+const GLYPHS = [
+  [/[·•∙]/u, "dot separator"],
+  [/—/u, "em dash"],
+  [/\s\|\s/u, "pipe separator"],
+  [/[←-⇿⟰-⟿⤀-⥿➔➜➝➡]/u, "arrow glyph, use an icon"],
+  [/[✅✓-✘❌❎]/u, "check or cross glyph, use an icon"],
+  [/[▶▸►◀◂◄]/u, "triangle pointer glyph, use an icon"],
+  [/[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{FE0F}]/u, "emoji, use an icon"],
+]
+
+const visibleText = (html) => {
+  const attrs = [...html.matchAll(/\s(?:alt|title|aria-label|data-title|placeholder)="([^"]*)"/g)].map((m) => m[1])
+  const text = html
+    .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, "\n")
+  return [...text.split("\n"), ...attrs].map((line) => line.trim()).filter(Boolean)
+}
+
+const glyphProblems = (label, lines) =>
+  lines.flatMap((line) => GLYPHS.filter(([pattern]) => pattern.test(line)).map(([, what]) => `${label}: ${what}: ${line.slice(0, 60)}`))
+
 export const assemble = ({ inline, strict = false }) => {
   const problems = []
   const warnings = []
@@ -270,6 +291,15 @@ export const assemble = ({ inline, strict = false }) => {
   }
 
   const review = []
+  problems.push(...glyphProblems("src/shell.html", visibleText(shell)))
+  problems.push(...glyphProblems(rel(localeFile), Object.values(locale).map(String)))
+  for (const slide of slides) {
+    problems.push(...glyphProblems(rel(slide.file), visibleText(slide.html)))
+    if (slide.style) {
+      const contents = [...read(slide.style).matchAll(/content:\s*"([^"]*)"/g)].map((m) => m[1])
+      problems.push(...glyphProblems(rel(slide.style), contents))
+    }
+  }
   review.push(...scan("src/shell.html", shell, PLACEHOLDER))
   review.push(...scan("src/data/numbers.json", numbers.raw, PLACEHOLDER))
   slides.forEach((slide, index) => {

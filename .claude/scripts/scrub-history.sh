@@ -14,8 +14,13 @@ extra=()
 if [[ -s $root/.claude/scrub-paths ]]; then
   while IFS= read -r p; do
     [[ -n $p ]] || continue
-    extra+=(--path "$p")
-    names_re+="|^${p//./\.}"
+    p=${p%$'\r'}
+    if [[ $p == *[*?[]* ]]; then
+      extra+=(--path-glob "$p")
+    else
+      extra+=(--path "$p")
+      names_re+="|^${p//./\.}"
+    fi
   done <"$root/.claude/scrub-paths"
 fi
 

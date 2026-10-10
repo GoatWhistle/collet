@@ -110,7 +110,7 @@ describe("collectFiles", () => {
       "vite.config.ts": "",
       "tsconfig.json": "",
       "node_modules/x/index.js": "",
-      "src/.impeccable/cache.json": "",
+      "src/.cache/state.json": "",
     })
     expect(collectFiles(root).map((item) => item.path)).toEqual([
       "Dockerfile",

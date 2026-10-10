@@ -63,6 +63,7 @@ Every mandatory item from `context/PLATFORM.md` is covered or has an owner and a
 
 ## 6. Timing
 
+- `npm run speech:check`: 0 errors, no unwritten section, no slide changed since the last sync.
 - `npm run words -- SPEECH.md 125` against the regulation.
 - Times in `notes.js`, `SPEECH.md` and `demo-runbook.md` agree.
 - The last rehearsal log entry is inside the reserve.

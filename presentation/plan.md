@@ -7,7 +7,7 @@ Rules: [AGENTS.md](AGENTS.md). Proofs: [evidence.md](evidence.md).
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Talk | {{7:00}} | `../context/PLATFORM.md` |
+| Talk | {{6:00}} | `../context/PLATFORM.md` |
 | Q&A | {{5:00}} | |
 | Format | {{on site / online call / recorded video}} | |
 | Demo | {{inside the talk / separate slot / video only}} | |
@@ -34,18 +34,18 @@ Rules: [AGENTS.md](AGENTS.md). Proofs: [evidence.md](evidence.md).
 
 | # | id | Title (thesis) | Criterion | Time | Cumulative |
 | ---: | --- | --- | --- | ---: | ---: |
-| 1 | cover | {{Обещание одной фразой}} | — | 0:20 | 0:20 |
-| 2 | problem | {{...}} | {{...}} | 0:40 | 1:00 |
-| 3 | solution | {{...}} | {{...}} | 0:40 | 1:40 |
-| 4 | product | {{...}} | {{...}} | 0:45 | 2:25 |
-| 5 | mechanic | {{...}} | {{...}} | 0:40 | 3:05 |
-| 6 | funnel | {{...}} | {{...}} | 0:35 | 3:40 |
-| 7 | explain | {{...}} | {{...}} | 0:35 | 4:15 |
-| 8 | measured | {{...}} | {{...}} | 0:40 | 4:55 |
-| 9 | architecture | {{...}} | {{...}} | 0:30 | 5:25 |
-| 10 | impact | {{...}} | {{...}} | 0:30 | 5:55 |
-| 11 | status | {{...}} | {{...}} | 0:30 | 6:25 |
-| 12 | final | Готовы к вашим вопросам | — | 0:15 | 6:40 |
+| 1 | cover | {{Обещание одной фразой}} | — | 0:15 | 0:15 |
+| 2 | problem | {{...}} | {{...}} | 0:35 | 0:50 |
+| 3 | solution | {{...}} | {{...}} | 0:30 | 1:20 |
+| 4 | product | {{...}} | {{...}} | 0:40 | 2:00 |
+| 5 | mechanic | {{...}} | {{...}} | 0:35 | 2:35 |
+| 6 | funnel | {{...}} | {{...}} | 0:30 | 3:05 |
+| 7 | explain | {{...}} | {{...}} | 0:30 | 3:35 |
+| 8 | measured | {{...}} | {{...}} | 0:35 | 4:10 |
+| 9 | architecture | {{...}} | {{...}} | 0:25 | 4:35 |
+| 10 | impact | {{...}} | {{...}} | 0:25 | 5:00 |
+| 11 | status | {{...}} | {{...}} | 0:25 | 5:25 |
+| 12 | final | Готовы к вашим вопросам | — | 0:15 | 5:40 |
 
 Reserve: {{0:20}}. Appendices: {{A1 metrics table, A2 data, A3 limitations}}.
 

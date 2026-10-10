@@ -6,14 +6,14 @@
 > сценария, слои и то, что заменяется без правки сценариев.
 
 **Читайте, если** вы проверяете техническую проработку или добавляете код · **Связано:**
-[API](api.md) · [проектные решения](design-decisions.md) · [зависимости](dependencies.md) ·
-[запуск](running.md)
+[API](api.md) · [зависимости](dependencies.md) · [запуск](running.md)
 
 ---
 
 ## Кто что делает в системе?
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#1a1a1e","primaryBorderColor":"#3d5bd9","secondaryColor":"#ececee","tertiaryColor":"#f6f6f7","lineColor":"#686872","textColor":"#1a1a1e","noteBkgColor":"#ececee","noteTextColor":"#54545c","actorBkg":"#ffffff","actorBorder":"#3d5bd9","fontFamily":"Inter Variable"}}}%%
 flowchart LR
     U1["{{Роль 1}}<br/>{{действие}}"] --> M1["{{Механика 1}}"]
     U2["{{Роль 2}}<br/>{{действие}}"] --> M2["{{Механика 2}}"]
@@ -33,6 +33,7 @@ flowchart LR
 ## Из каких частей собран стенд?
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#1a1a1e","primaryBorderColor":"#3d5bd9","secondaryColor":"#ececee","tertiaryColor":"#f6f6f7","lineColor":"#686872","textColor":"#1a1a1e","noteBkgColor":"#ececee","noteTextColor":"#54545c","actorBkg":"#ffffff","actorBorder":"#3d5bd9","fontFamily":"Inter Variable"}}}%%
 flowchart LR
     B["Браузер"] -->|":{{порт}}"| FE["frontend<br/>nginx и React SPA"]
     FE -->|"/api"| BE["backend<br/>FastAPI"]
@@ -54,6 +55,7 @@ flowchart LR
 ## Как проходит основной сценарий?
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#1a1a1e","primaryBorderColor":"#3d5bd9","secondaryColor":"#ececee","tertiaryColor":"#f6f6f7","lineColor":"#686872","textColor":"#1a1a1e","noteBkgColor":"#ececee","noteTextColor":"#54545c","actorBkg":"#ffffff","actorBorder":"#3d5bd9","fontFamily":"Inter Variable"}}}%%
 sequenceDiagram
     actor U as {{Пользователь}}
     participant FE as frontend
@@ -98,8 +100,7 @@ frontend/src/
 ```
 
 Импорты идут только вниз: `app → pages → features → entities → shared`. Типы API генерируются из
-OpenAPI бэкенда и руками не пишутся. Тексты интерфейса — только из словарей RU и EN. Спецификация
-каждого экрана — в [`screens/`](screens/).
+OpenAPI бэкенда и руками не пишутся. Тексты интерфейса — только из словарей RU и EN.
 
 ## Что заменяется без правки сценариев?
 
@@ -117,7 +118,7 @@ OpenAPI бэкенда и руками не пишутся. Тексты инт�
 |---|---|---|
 | {{Новое правило предметной области}} | `{{путь}}` | `{{существующий файл}}` |
 | {{Новый метод API}} | `{{путь}}` | `{{существующий файл}}` |
-| {{Новый экран}} | `frontend/src/pages/` и спецификация в `screens/` | `{{существующий экран}}` |
+| {{Новый экран}} | `frontend/src/pages/` | `{{существующий экран}}` |
 
 ---
 

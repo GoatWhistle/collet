@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   noEmoji,
   separatorProblems,
+  symbolGlyphs,
   textSeparators,
 } from "../../../scripts/checks/rules/text/separators.ts"
 import { cyrillic, jsxText } from "../../../scripts/checks/rules/text/texts.ts"
@@ -112,6 +113,28 @@ describe("text-separators", () => {
       "src/shared/i18n/locales/en/common.json",
       "src/features/x/a.ts",
     ])
+  })
+})
+
+describe("symbol-glyphs", () => {
+  it.each([0x2192, 0x2190, 0x21d2, 0x2713, 0x2714, 0x2717, 0x2715, 0x25b6, 0x279c])(
+    "reports U+%s in dictionaries and sources",
+    (code) => {
+      const glyph = String.fromCodePoint(code)
+      const files = [
+        dictionary("en", `Next ${glyph}`),
+        file(
+          "src/features/x/a.tsx",
+          `export const mark = "${glyph}"
+`,
+        ),
+      ]
+      expect(symbolGlyphs.run(files)).toHaveLength(2)
+    },
+  )
+
+  it("passes plain words", () => {
+    expect(symbolGlyphs.run([dictionary("en", "Next step")])).toEqual([])
   })
 })
 

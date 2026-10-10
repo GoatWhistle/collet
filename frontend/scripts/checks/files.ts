@@ -5,7 +5,7 @@ import type { SourceFile } from "./types.ts"
 export const SCANNED_DIRECTORIES = ["src", "tests", "scripts", "e2e", "public"]
 const ROOT_FILE =
   /^(index\.html|Dockerfile|nginx\.conf|[\w.-]+\.config\.ts|biome\.json|package\.json|tsconfig[\w.-]*\.json)$/
-const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist", ".git", ".impeccable", "baselines"])
+const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist", "baselines"])
 const TEXT_FILE = /(\.(ts|tsx|mts|cts|mjs|cjs|js|jsx|css|html|json|sh|template|conf)|^Dockerfile)$/
 const REQUIRED_DIRECTORY = "src"
 
@@ -18,7 +18,7 @@ export class MissingSourcesError extends Error {
 
 function walk(root: string, directory: string, found: string[]): void {
   for (const entry of readdirSync(directory)) {
-    if (SKIPPED_DIRECTORIES.has(entry)) continue
+    if (entry.startsWith(".") || SKIPPED_DIRECTORIES.has(entry)) continue
     const absolute = join(directory, entry)
     if (statSync(absolute).isDirectory()) walk(root, absolute, found)
     else if (TEXT_FILE.test(entry)) found.push(relative(root, absolute).split(sep).join("/"))

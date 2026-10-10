@@ -37,7 +37,8 @@ and 7 of the default order.
 
 ## 4. Slides and time by weight
 
-Budget the talk minus 10–15% reserve, 30–50 s per slide. Give each criterion slides and seconds
+Regulation 6:00 by default (`data-duration` in `src/shell.html`): 5:40 of speech plus a 20 s
+reserve over twelve slides, 15–40 s each. Give each criterion slides and seconds
 roughly proportional to its weight; a criterion of 25% or more gets its own slide with direct
 proof. Twelve main slides by default; the template ships them in `src/slides/` in this order.
 Replace a template slide whose job carries no weight with another proof of a heavy criterion
@@ -90,5 +91,6 @@ every slide's last step reads correctly with the sound off.
 
 ## 7. Hand-off
 
-Speech: skill `speaker-script`. Demo: `demo-runbook`. Questions: `jury-qa`. Before the first full
+The speech is written in the same pass, never later: skill `speaker-script`, then
+`npm run speech:sync` and `npm run speech:check` with 0 errors. Demo: `demo-runbook`. Questions: `jury-qa`. Before the first full
 rehearsal and again before the defense: `deck-audit`, then `npm run build:final` and `npm run pdf`.

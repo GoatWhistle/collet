@@ -52,6 +52,11 @@ Pages one folder down point the footer at `../README.md` and `../../README.md`. 
   a source read on a date).
 - **Code has no comments**, so the non-obvious lives in `design-decisions.md` as a row:
   Правило · Какой сбой предотвращает · Чем закреплено · Остаточный предел.
+- **Internal pages stay internal.** `design-decisions.md`, `audits/`, `screens/`, `research/` are
+  team working docs listed in `.claude/scrub-paths`: never linked from README or product pages,
+  removed before the defense.
+- **Diagrams in product colors.** Every mermaid block gets its `%%{init…}%%` line from
+  `cd presentation && npm run readme`; never hand-pick colors.
 - **One fact, one page.** Others link to it with an anchor; a repeated fact goes stale in one place.
 - **Links**: relative between docs, repo-relative paths to code from docs (`../backend/…`). Never into
   `context/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, issues or PRs: all vanish at submission. The

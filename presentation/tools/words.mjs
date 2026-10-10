@@ -20,7 +20,7 @@ for (const section of text.split(/^## /m).slice(1)) {
   const [head, ...rest] = section.split("\n")
   if (!/^\d+\./.test(head)) continue
   const count = spoken(rest.join("\n")).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
-  const planned = /:\s*(\d+):(\d{2})/.exec(head)
+  const planned = /\] (\d+):(\d{2}) \(/.exec(head)
   const target = planned ? Number(planned[1]) * 60 + Number(planned[2]) : null
   const seconds = (count / pace) * 60
   total += seconds

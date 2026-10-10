@@ -53,7 +53,7 @@ Stress-test the thesis with the `grilling` skill when the user agrees. Done: the
 
 ## 6. Name, brand and look
 
-Run `naming`, then `brand-identity`, then write `frontend/PRODUCT.md` and `frontend/DESIGN.md`. A name and a mark on day one make the stand, the deck and the README feel like one product.
+Run `naming`; then `refero-style`: the user picks a style on <https://styles.refero.design/> and the agent maps it onto the tokens (the agent never picks the style); then `brand-identity` for the mark; then `frontend/PRODUCT.md` and `frontend/DESIGN.md`. A name and a mark on day one make the stand, the deck and the README feel like one product.
 
 ## 7. Timeline
 

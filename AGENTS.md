@@ -128,6 +128,14 @@ the stop list catches agents only.
   without `.claude/`, `.agents/`, `.mcp.json`, any `AGENTS.md`/`CLAUDE.md`, `context/`, `PROMPT-*`,
   `TASK-*`, the paths in `.claude/scrub-paths` and without `#N` in history. Team-only parts of the README sit inside
   `<!-- scrub:start -->` … `<!-- scrub:end -->`.
+- **Before the defense:** `bash .claude/scripts/strip-ai.sh` is a dry run on a temporary copy: what
+  goes, what traces would remain, and a history report (commit bodies, co-author trailers, agent
+  authors, `#N`, agent files in old commits). `--apply` on a committed tree backs up and deletes
+  every agent folder and file at any depth, `context/`, internal docs from `.claude/scrub-paths`
+  (design decisions, audits, screen specs, `PRODUCT.md`, `DESIGN.md`, pitch working files), scrub
+  blocks, agent entries in ignore and JSON configs, and links to removed pages. `--apply --history`
+  also rewrites every commit in place after a backup bundle: subject only, no trailers, agent
+  authors reassigned to `git config user.name`, agent files gone. Pushing is left to the user.
 
 ## Commands
 
@@ -138,6 +146,7 @@ the stop list catches agents only.
 | Frontend screenshots | `cd frontend && npm run shots` |
 | Design tokens → deck | `cd frontend && npm run tokens:export` |
 | Deck build | `cd presentation && npm run build` |
+| Speech in sync with the deck | `cd presentation && npm run speech:check` |
 | Backend checks | see `backend/AGENTS.md` |
 
 ## Definition of done

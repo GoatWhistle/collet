@@ -2,9 +2,7 @@
   const kit = window.deckKit
   const root = document.documentElement
   const stage = document.querySelector(".stage")
-  const drawer = document.querySelector("[data-notes]")
   const blackout = document.querySelector("[data-blackout]")
-  const chrome = document.getElementById("slide-chrome")
   const W = 1920
   const H = 1080
   const duration = Number(stage.dataset.duration || 420)
@@ -15,7 +13,7 @@
     const appendix = el.dataset.kind === "appendix"
     const ordinal = appendix ? ++appendixCount : ++mainCount
     const title = el.dataset.title || el.querySelector("h1, h2")?.textContent.trim() || el.id
-    return { el, index, id: el.id, appendix, ordinal, title, steps: Number(el.dataset.steps || 0), ready: false, dots: null }
+    return { el, index, id: el.id, appendix, ordinal, title, steps: Number(el.dataset.steps || 0), ready: false }
   })
   const pad = (value) => String(value).padStart(2, "0")
   const label = (s) => (s.appendix ? `${kit.t("deck.appendix")}${s.ordinal}` : pad(s.ordinal))
@@ -23,22 +21,6 @@
 
   stage.setAttribute("aria-roledescription", kit.t("deck.role"))
 
-  for (const s of slides) {
-    if (s.el.hasAttribute("data-bare") || !chrome) continue
-    const node = chrome.content.firstElementChild.cloneNode(true)
-    const counter = node.querySelector("[data-counter]")
-    if (counter) {
-      const b = document.createElement("b")
-      b.textContent = label(s)
-      counter.append(b)
-      if (!s.appendix) counter.append(` / ${pad(mainCount)}`)
-    }
-    s.dots = node.querySelector("[data-steps-dots]")
-    if (s.dots) {
-      for (let k = 0; k <= s.steps && s.steps > 0; k += 1) s.dots.append(document.createElement("i"))
-    }
-    s.el.append(node)
-  }
   kit.marks(stage)
 
   const call = (s, method, ...args) => {
@@ -61,7 +43,6 @@
       node.classList.toggle("at", node.dataset.at.split(",").map(Number).includes(step))
     }
     s.el.dataset.step = String(step)
-    s.dots?.querySelectorAll("i").forEach((dot, k) => dot.classList.toggle("on", k <= step))
   }
 
   const init = (s) => {
@@ -77,23 +58,6 @@
     kit.count(s.el)
     kit.qr?.play(s.el)
     call(s, "enter", step, dir)
-  }
-
-  const renderDrawer = () => {
-    const s = slides[state.index]
-    const note = kit.notes[s.id]
-    drawer.replaceChildren()
-    const head = document.createElement("h4")
-    head.textContent = [label(s), s.title, note?.time ? kit.t("notes.time", { time: note.time }) : ""].filter(Boolean).join("   ")
-    drawer.append(head)
-    const lines = note ? [...(note.say || []).map((t) => [t, ""]), ...(note.caveat || []).map((t) => [t, "caveat"])] : []
-    if (!lines.length) lines.push([kit.t("notes.empty"), "caveat"])
-    for (const [text, cls] of lines) {
-      const p = document.createElement("p")
-      p.innerHTML = text
-      if (cls) p.className = cls
-      drawer.append(p)
-    }
   }
 
   const syncHash = () => {
@@ -147,7 +111,6 @@
       call(s, "step", nextStep, dir)
     }
     if (state.started === null && (state.index > 0 || state.step > 0)) state.started = Date.now()
-    renderDrawer()
     syncHash()
     post()
   }
@@ -178,10 +141,7 @@
       return
     }
     state.presenter = kit.presenter?.open() ?? null
-    if (!state.presenter) {
-      toggle(drawer, true)
-      return
-    }
+    if (!state.presenter) return
     setTimeout(post, 300)
   }
 
@@ -191,14 +151,13 @@
   }
 
   const ACTIONS = {
-    notes: () => toggle(drawer),
     presenter: openPresenter,
     fullscreen,
     replay,
     blackout: () => toggle(blackout),
   }
-  const CODES = { KeyN: "notes", KeyS: "presenter", KeyF: "fullscreen", KeyR: "replay", KeyB: "blackout", Period: "blackout" }
-  const CHARS = { n: "notes", s: "presenter", f: "fullscreen", r: "replay", b: "blackout", ".": "blackout" }
+  const CODES = { KeyS: "presenter", KeyF: "fullscreen", KeyR: "replay", KeyB: "blackout", Period: "blackout" }
+  const CHARS = { s: "presenter", f: "fullscreen", r: "replay", b: "blackout", ".": "blackout" }
   for (const action of Object.keys(ACTIONS)) {
     for (const char of kit.t(`keys.${action}`).replace(`keys.${action}`, "")) CHARS[char] = action
   }
@@ -208,7 +167,6 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const key = event.key
     if (key === "Escape") {
-      toggle(drawer, false)
       toggle(blackout, false)
       return
     }
@@ -243,7 +201,7 @@
   }
 
   const onClick = (event) => {
-    if (event.target.closest("a, button, input, [data-interactive], .notes-drawer")) return
+    if (event.target.closest("a, button, input, [data-interactive]")) return
     if (event.clientX < window.innerWidth / 3) prev()
     else next()
   }

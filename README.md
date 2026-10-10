@@ -1,187 +1,169 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.svg"/>
-    <img src="docs/brand/wordmark-light.svg" alt="{{PRODUCT}}" width="360"/>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner.dark.png">
+    <img src="docs/readme/banner.light.png" alt="{{PRODUCT}}: {{обещание одной фразой}}" width="880" height="300">
   </picture>
 </p>
 
 <p align="center">
-  <b>{{Обещание одной фразой: что продукт делает и для кого. Глагол, без прилагательных.}}</b><br/>
-  {{Первая строка: как это выглядит на одном конкретном примере пользователя.}}<br/>
-  {{Вторая строка: условие, которое отличает решение, например «работает без сети и без ключей».}}
+  {{Кто пользователь и что у него меняется, одной строкой. Не повторяет обещание с баннера: называет
+  человека, его задачу и результат его словами.}}
 </p>
 
 <p align="center">
-  <a href="#запуск"><img src="https://img.shields.io/badge/Запустить-docker_compose_up-0969da?style=for-the-badge&labelColor=24292f" alt="Запустить: docker compose up"/></a>
-  <a href="docs/README.md"><img src="https://img.shields.io/badge/Документация-docs-57606a?style=for-the-badge&labelColor=24292f" alt="Документация"/></a>
-  <a href="docs/for-jury.md"><img src="https://img.shields.io/badge/Для_жюри-маршрут_и_критерии-0969da?style=for-the-badge&labelColor=24292f" alt="Для жюри: маршрут и критерии"/></a>
-  <a href="https://{{DOMAIN}}"><img src="https://img.shields.io/badge/Открыть_вживую-{{DOMAIN}}-0969da?style=for-the-badge&labelColor=24292f" alt="Открыть вживую: {{DOMAIN}}"/></a>
+  <!-- readme:buttons -->
+  <a href="https://{{DOMAIN}}"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-live.dark.png"><img src="docs/readme/cta-live.light.png" alt="Открыть стенд" width="172" height="44"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-run.dark.png"><img src="docs/readme/cta-run.light.png" alt="Запустить локально" width="212" height="44"></picture></a>
+  <a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-docs.dark.png"><img src="docs/readme/cta-docs.light.png" alt="Документация" width="173" height="44"></picture></a>
+  <!-- /readme:buttons -->
 </p>
 
 <p align="center">
-  <a href="#идея"><img src="https://img.shields.io/badge/Идея-24292f?style=flat-square" alt="Идея"/></a>
-  <a href="#три-решения"><img src="https://img.shields.io/badge/Три_решения-24292f?style=flat-square" alt="Три решения"/></a>
-  <a href="#как-это-работает"><img src="https://img.shields.io/badge/Как_это_работает-24292f?style=flat-square" alt="Как это работает"/></a>
-  <a href="#посмотреть-за-две-минуты"><img src="https://img.shields.io/badge/За_две_минуты-24292f?style=flat-square" alt="За две минуты"/></a>
-  <a href="#что-измерено"><img src="https://img.shields.io/badge/Что_измерено-24292f?style=flat-square" alt="Что измерено"/></a>
-  <a href="#критерии-тз"><img src="https://img.shields.io/badge/Критерии_ТЗ-24292f?style=flat-square" alt="Критерии ТЗ"/></a>
-  <a href="#запуск"><img src="https://img.shields.io/badge/Запуск-24292f?style=flat-square" alt="Запуск"/></a>
-  <a href="#документация"><img src="https://img.shields.io/badge/Документация-24292f?style=flat-square" alt="Документация"/></a>
-  <a href="#ограничения"><img src="https://img.shields.io/badge/Ограничения-9a6700?style=flat-square" alt="Ограничения"/></a>
+  <!-- readme:status -->
+  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-1.dark.png"><img src="docs/readme/badge-status-1.light.png" alt="{{M1}}: {{значение на n}}" width="180" height="28"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-2.dark.png"><img src="docs/readme/badge-status-2.light.png" alt="офлайн: без ключей" width="159" height="28"></picture></a>
+  <a href="docs/running.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-3.dark.png"><img src="docs/readme/badge-status-3.light.png" alt="тесты: {{N пройдено}}" width="167" height="28"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-4.dark.png"><img src="docs/readme/badge-status-4.light.png" alt="интерфейс: RU и EN" width="155" height="28"></picture>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-5.dark.png"><img src="docs/readme/badge-status-5.light.png" alt="лицензия: MIT" width="121" height="28"></picture></a>
+  <!-- /readme:status -->
+  <br>
+  <!-- readme:stack -->
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-1.dark.png"><img src="docs/readme/badge-stack-1.light.png" alt="фронтенд: React 19 и TypeScript" width="227" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-2.dark.png"><img src="docs/readme/badge-stack-2.light.png" alt="API: {{FastAPI}}" width="122" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-3.dark.png"><img src="docs/readme/badge-stack-3.light.png" alt="хранилище: {{PostgreSQL 16}}" width="212" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-4.dark.png"><img src="docs/readme/badge-stack-4.light.png" alt="модель: {{название, локально}}" width="225" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-5.dark.png"><img src="docs/readme/badge-stack-5.light.png" alt="запуск: Docker Compose" width="181" height="28"></picture>
+  <!-- /readme:stack -->
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/{{роль}}-{{Технология_версия}}-0969da?style=flat-square&labelColor=24292f" alt="{{роль}}: {{Технология версия}}"/>
-  <img src="https://img.shields.io/badge/API-FastAPI_·_OpenAPI-0969da?style=flat-square&labelColor=24292f" alt="API: FastAPI, OpenAPI"/>
-  <img src="https://img.shields.io/badge/хранилище-PostgreSQL_16-0969da?style=flat-square&labelColor=24292f" alt="Хранилище: PostgreSQL 16"/>
-  <img src="https://img.shields.io/badge/интерфейс-React_19_·_RU_и_EN-0969da?style=flat-square&labelColor=24292f" alt="Интерфейс: React 19, RU и EN"/>
-  <img src="https://img.shields.io/badge/запуск-Docker_Compose-0969da?style=flat-square&labelColor=24292f" alt="Запуск: Docker Compose"/>
+  <!-- readme:nav -->
+  <a href="#зачем-это"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-1.dark.png"><img src="docs/readme/badge-nav-1.light.png" alt="Зачем это" width="86" height="26"></picture></a>
+  <a href="#как-это-работает"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-2.dark.png"><img src="docs/readme/badge-nav-2.light.png" alt="Как это работает" width="128" height="26"></picture></a>
+  <a href="#попробовать-за-две-минуты"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-3.dark.png"><img src="docs/readme/badge-nav-3.light.png" alt="Попробовать" width="109" height="26"></picture></a>
+  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-4.dark.png"><img src="docs/readme/badge-nav-4.light.png" alt="Результаты" width="94" height="26"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-5.dark.png"><img src="docs/readme/badge-nav-5.light.png" alt="Запуск" width="67" height="26"></picture></a>
+  <a href="#устройство"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-6.dark.png"><img src="docs/readme/badge-nav-6.light.png" alt="Устройство" width="95" height="26"></picture></a>
+  <a href="#ограничения"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-7.dark.png"><img src="docs/readme/badge-nav-7.light.png" alt="Ограничения" width="108" height="26"></picture></a>
+  <!-- /readme:nav -->
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="{{Что на скриншоте: экран, данные, состояние — так, чтобы понял человек, не видящий картинки}}" width="900"/>
+  <img src="docs/images/hero.png" alt="{{Что на экране: какой экран, какие данные, какое состояние; так, чтобы понял человек, не видящий картинки}}" width="880">
+  <br>
+  <sub>{{Реальный прогон на демо-данных: что ввели, что система сделала, что видно в кадре.}}</sub>
 </p>
 
-<p align="center"><sub>{{Подпись о реальном прогоне: на каких данных, что система сделала и что видно на экране.
-Например: «Экран разбора на демо-заявке №3: система нашла два противоречия и показала, откуда взято каждое».}}</sub></p>
+> **{{Главное правило продукта одной фразой.}}** {{Чем оно закреплено в коде и что гарантирует
+> пользователю. Правило сформулировано так, чтобы его нарушение можно было поймать.}}
 
-> **{{Главное правило продукта одной фразой.}}** {{Два-три предложения: чем правило закреплено в коде
-> и что оно гарантирует пользователю. Правило формулируется так, чтобы его можно было нарушить и
-> поймать на этом, а не как пожелание.}}
+## Зачем это
 
----
+{{Как задачу решают сейчас и где это ломается: конкретный случай, одно число с источником в
+[доказательствах](docs/evidence.md).}}
 
-## Идея
+{{Что меняет продукт, на том же сквозном примере: что вводит пользователь, что делает система, что он
+получает. Три предложения, ключевое жирным.}}
 
-{{Проблема: как это делают сейчас и где это ломается. Цифра — только с источником в
-[доказательствах](docs/evidence.md). Три-пять предложений.}}
+Название — {{происхождение одной фразой: какую механику оно называет}}.
 
-{{Решение: что продукт делает иначе, одним абзацем. Ключевое — жирным. Кто что делает в
-продукте и что получает на выходе.}}
+## Как это работает
 
-Название — {{происхождение названия одной фразой}}.
-
-## Три решения
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#1a1a1e","primaryBorderColor":"#3d5bd9","secondaryColor":"#ececee","tertiaryColor":"#f6f6f7","lineColor":"#686872","textColor":"#1a1a1e","noteBkgColor":"#ececee","noteTextColor":"#54545c","actorBkg":"#ffffff","actorBorder":"#3d5bd9","fontFamily":"Inter Variable"}}}%%
+flowchart LR
+    A["{{Вход}}<br/>{{что приходит}}"] --> B["{{Механизм 1}}"]
+    B --> C["{{Механизм 2}}"]
+    C --> D{"{{Решение}}"}
+    D -- "{{условие}}" --> E["{{Результат}}<br/>{{что видит пользователь}}"]
+    D -- "{{другое условие}}" --> F["{{Отказ или вопрос}}<br/>{{с причиной}}"]
+```
 
 <table>
 <tr>
 <td valign="top" width="33%">
 
-**{{Решение 1 как утверждение}}**
+**{{1. Механизм как утверждение}}**
 
-{{Как это устроено и почему это важно, три-четыре предложения. Число или правило, которое можно
-проверить.}}
+{{Как устроен и почему без него не работает, два-три предложения.}}
 
-</td>
-<td valign="top" width="33%">
-
-**{{Решение 2 как утверждение}}**
-
-{{Как устроено и почему важно.}}
+<sub>{{Чем проверено: тест, метрика или шаг маршрута, со ссылкой}}</sub>
 
 </td>
 <td valign="top" width="33%">
 
-**{{Решение 3 как утверждение}}**
+**{{2. Механизм как утверждение}}**
 
-{{Как устроено и почему важно.}}
+{{Как устроен и почему важен.}}
+
+<sub>{{Чем проверено}}</sub>
+
+</td>
+<td valign="top" width="33%">
+
+**{{3. Механизм как утверждение}}**
+
+{{Как устроен и почему важен.}}
+
+<sub>{{Чем проверено}}</sub>
 
 </td>
 </tr>
 </table>
 
-## Как это работает
-
-```mermaid
-flowchart LR
-    A["{{Вход}}<br/>{{что приходит}}"] --> B["{{Шаг 1}}<br/>{{что делает}}"]
-    B --> C{"{{Решение}}"}
-    C -- "{{условие}}" --> D["{{Шаг 2}}"]
-    C -- "{{другое условие}}" --> E["{{Отказ или вопрос}}<br/>{{с причиной}}"]
-    D --> F["{{Результат}}<br/>{{что видит пользователь}}"]
-```
-
-**{{Этап 1}}.** {{Что происходит, какое правило действует, какое число его задаёт. Два-четыре
-предложения.}}
-
-**{{Этап 2}}.** {{Что происходит и чем проверено.}}
-
-**{{Этап 3}}.** {{Что происходит и что видит пользователь.}}
-
-Устройство кода — в [архитектуре](docs/architecture.md), неочевидные правила — в
-[проектных решениях](docs/design-decisions.md).
-
-## Посмотреть за две минуты
+## Попробовать за две минуты
 
 На [стенде](https://{{DOMAIN}}) или после [запуска](#запуск). Демо-учётка: `{{login}}` / `{{password}}`.
 
-| Шаг | Что сделать | Что увидите | Что это доказывает |
+| | Что сделать | Что увидите |
+|---|---|---|
+| 1 | {{Адрес и действие}} | {{Наблюдаемый результат: текст, число, состояние}} |
+| 2 | {{Действие, на котором видно главное правило}} | {{Результат}} |
+| 3 | {{Действие, которое система не даёт сделать}} | {{Отказ и его причина на экране}} |
+
+Полный маршрут, что доказывает каждый шаг и где ответ на каждый критерий оценки — в
+[маршруте для жюри](docs/for-jury.md). Каждое требование ТЗ по пунктам — в
+[карте требований](docs/requirements-map.md).
+
+## Результаты
+
+{{Метод одной фразой: на каких данных, сколько объектов, откуда они.}} План с метриками и порогами
+зафиксирован до первого прогона — [план валидации](docs/validation-plan.md).
+
+| Метрика | {{PRODUCT}} | База | Порог |
 |---|---|---|---|
-| 1 | {{Адрес и действие}} | {{Наблюдаемый результат}} | {{Требование или обещание}} |
-| 2 | {{Действие, на котором видно главное правило}} | {{Результат}} | {{Требование или обещание}} |
-| 3 | {{Действие, которое система не даёт сделать}} | {{Отказ и его причина}} | {{Какая защита работает}} |
-| 4 | {{Действие}} | {{Результат}} | {{Требование или обещание}} |
+| {{M1. Метрика}} | **{{значение}}** | {{значение}}, {{что за база}} | {{≥ X}} |
+| {{M2. Метрика}} | **{{значение}}** | {{значение}}, {{что за база}} | {{≤ X}} |
+| {{M3. Цена решения}} | **{{значение}}** | {{значение}} | {{≤ X}} |
 
-Полный маршрут и где ответ на каждый критерий — в [маршруте для жюри](docs/for-jury.md).
-
-## Что измерено
-
-{{Метод одним абзацем: на каких данных, откуда они, почему им можно верить. План с метриками и
-порогами зафиксирован до прогона — [план валидации](docs/validation-plan.md).}} Выборка: {{n и что
-это}}.
-
-| Метрика | Порог | Наше | База |
-|---|---|---|---|
-| {{M1. Метрика}} | {{≥ X}} | **{{значение}}** | {{значение}} — {{что за база}} |
-| {{M2. Метрика}} | {{≤ X}} | **{{значение}}** | {{значение}} — {{что за база}} |
-| {{M3. Цена решения}} | {{≤ X}} | {{значение}} | {{значение}} |
-
-**Где проигрываем.** {{Метрика, по которой база лучше или порог не взят, и почему — честно, с
-числом. Если такой нет, так и написать: «все пороги взяты на D1; на D2 …».}}
-
-```bash
-{{команда, которая пересобирает все числа этого раздела}}
-```
-
-Статус каждого утверждения проекта, от измеренного до допущения, — в [доказательствах](docs/evidence.md).
-
-## Критерии ТЗ
+**Где проигрываем.** {{Метрика, по которой база лучше или порог не взят, с числом и причиной.}}
 
 <details>
-<summary><b>Где закрыт каждый ключевой пункт ТЗ</b> — «стенд»: проверено на запущенном стенде, «код»: есть код и тесты</summary>
-<br/>
+<summary><b>Пересчитать все числа раздела</b></summary>
+<br>
 
-| Требование | Чем закрыто | Статус |
-|---|---|---|
-| {{Требование ТЗ коротко}} | {{Экран, механизм или модуль}} | стенд |
-| {{Требование}} | {{Чем закрыто}} | код |
-| {{Требование}} | {{Чем закрыто частично}} | {{стенд, кроме …}} |
+```bash
+{{команда, которая пересобирает отчёт}}
+```
 
-Полная карта с тестами и границами — [карта требований](docs/requirements-map.md).
+{{Время прогона и машина. Без сети и платных ключей; отчёт пишется в `{{путь}}`.}}
 
 </details>
 
 ## Запуск
-
-Нужен Docker с Compose v2. Из корня репозитория:
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-{{Команда засева демо-данных, если засев отдельный.}} Без ключей и без сети работает весь основной
-сценарий; {{что включает необязательный ключ}}.
-
-| Что | Адрес |
-|---|---|
-| Интерфейс | http://localhost:{{порт}} |
-| API, Swagger | http://localhost:{{порт}}/docs |
-| {{Вспомогательный сервис}} | http://localhost:{{порт}} |
+Интерфейс — http://localhost:{{8080}}, API и Swagger — http://localhost:{{8000}}/docs.
+{{Команда засева демо-данных, если засев отдельный.}} Основной сценарий работает без сети и без
+ключей; {{что включает необязательный ключ}}.
 
 <details>
-<summary><b>Разработка без Docker</b></summary>
-<br/>
+<summary><b>Разработка, проверки, переменные</b></summary>
+<br>
 
 ```bash
 docker compose up -d db
@@ -189,63 +171,60 @@ cd backend && uv sync && uv run {{команда запуска API}}
 cd frontend && npm ci --silent && npm run dev
 ```
 
-Проверки: `cd frontend && npm run verify`, бэкенд — {{команда проверок}}. Переменные, тесты и деплой —
-в [запуске и проверках](docs/running.md).
+Проверки: `cd frontend && npm run verify`, бэкенд — `{{команда проверок}}`. Переменные окружения,
+демо-учётки, тесты и деплой — в [запуске и проверках](docs/running.md).
 
 </details>
 
-## Документация
+## Устройство
 
-| Раздел | Что внутри |
+{{Два предложения: из каких частей собран стенд и в какой точке принимается ключевое решение
+продукта.}}
+
+| Документ | Что внутри |
 |---|---|
+| [Архитектура](docs/architecture.md) | Роли, части стенда, путь данных основного сценария, что заменяется без правки кода |
+| [API](docs/api.md) | Вход и права, формат ошибок, методы; OpenAPI генерируется из кода |
+| [Зависимости](docs/dependencies.md) | Компоненты, библиотеки и модели с версиями и лицензиями |
+| [Глоссарий](docs/glossary.md) | Термины предметной области, одно понятие — одно слово |
 | [Оглавление](docs/README.md) | Все страницы и где ответ на каждый пункт ТЗ о документации |
-| [Для жюри](docs/for-jury.md) | Маршрут по стенду и где ответ на каждый критерий оценки |
-| [Архитектура](docs/architecture.md) | Роли, части стенда, путь данных, слои, что заменяемо |
-| [Карта требований](docs/requirements-map.md) | Каждое требование ТЗ: реализация, проверка, стенд или код |
-| [Доказательства](docs/evidence.md) | Каждое утверждение со статусом и командой |
-| [План валидации](docs/validation-plan.md) | Метрики и пороги до прогона, журнал правок |
-| [Ограничения](docs/limitations.md) | Что не доказано и не работает, в полную силу |
-| [API](docs/api.md) | Вход, права, ошибки, разделы; OpenAPI из кода |
-| [Запуск и проверки](docs/running.md) | Compose, переменные, демо-данные, тесты, деплой |
 
 ## Ограничения
 
-- **{{Ограничение как утверждение.}}** {{Что именно не работает или не проверено, с числом, и что
-  смягчает.}}
-- **{{Ограничение.}}** {{Подробности.}}
+- **{{Самое сильное ограничение как утверждение.}}** {{Что именно не доказано или не работает, с числом,
+  и что смягчает.}}
 - **{{На каких данных всё проверено.}}** {{Синтетика или реальные данные, сколько, чего они не
   покрывают.}}
-- **{{Что работает только как заглушка.}}** {{Что подменено и что изменится при подключении
-  настоящего.}}
+- **{{Что работает как заглушка.}}** {{Что подменено и что изменится при подключении настоящего.}}
 
-Каждое — со статусом и тем, что его закрыло бы, — в [ограничениях](docs/limitations.md).
+Все ограничения, со статусом и тем, что закрыло бы каждое, — в [ограничениях](docs/limitations.md).
 
 <!-- scrub:start -->
 ## Для команды
 
-Этот блок вырезается из истории при сдаче вместе с маркерами `scrub:start` и `scrub:end`.
-
-Как начать проект с этого шаблона:
+Этот блок вырезается при сдаче вместе с маркерами `scrub:start` и `scrub:end`.
 
 1. `bash .claude/scripts/setup.sh` — один раз на клон: хуки коммитов и зеркало скилов.
-2. Исходные материалы организаторов — в `context/sources/` с SHA-256 в `context/sources/README.md`.
-3. Скил `hack-kickoff` заполняет `context/` (`TASK.md`, `QA.md`, `PLATFORM.md`, `requirements.md`,
-   `open-questions.md`) и шапку `AGENTS.md`, фиксирует тезис и P0-сценарий.
-4. Название и знак — скилы `naming` и `brand-identity`; файлы знака ложатся в `docs/brand/`.
-5. Этот README ведёт скил `readme`: рабочая версия во время хакатона, продуктовая к сдаче. Маршрут
-   жюри и карта требований — `jury-route`, документация — `docs-writing`, сдача — `submission`.
+2. Материалы организаторов — в `context/sources/`, затем скил `hack-kickoff`: `context/`, шапка
+   `AGENTS.md`, тезис и P0-сценарий.
+3. Название и знак — скилы `naming` и `brand-identity`.
+4. Визуал README — в стиле сайта: `cd frontend && npm run tokens:export`, затем
+   `cd presentation && npm run readme` пересобирает `docs/readme/*.png` из `presentation/readme/assets.html`
+   и красит mermaid-диаграммы цветами продукта. Бейджи shields.io не используются.
+5. Этот README ведёт скил `readme`: рабочая версия во время хакатона, продуктовая к сдаче.
+   Маршрут жюри и карта требований — `jury-route`, документация — `docs-writing`, сдача — `submission`.
 
-Если хакатон международный, README, `docs/` и слайды пишутся по-английски: заголовки разделов,
-якоря бейджей и подписи переводятся вместе, а `Ограничения` становится `Limitations`.
+Международный хакатон: README, `docs/`, ассеты и слайды по-английски, заголовки и якоря переводятся
+вместе.
 
-Хуки: `commit-msg` проверяет формат `{type}: {desc}` и стоп-лист, `pre-commit` — стоп-лист в
-добавленных строках, `pre-push` не пускает прямой push в `main`.
+Перед защитой: `bash .claude/scripts/strip-ai.sh` показывает на копии, что будет удалено, какие
+следы останутся и что не так в истории коммитов. `--apply` удаляет файлы агентов и внутренние
+доки (список в `.claude/scrub-paths`), `--apply --history` ещё и переписывает всю историю: только
+заголовки, без соавторов и агентов. Перед изменениями скрипт сохраняет бэкап.
 <!-- scrub:end -->
 
----
-
 <p align="center">
-  <img src="docs/brand/symbol.svg" alt="" width="40"/>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark.dark.png"><img src="docs/readme/mark.light.png" alt="" width="32" height="32"></picture>
+  <br>
+  <sub>Команда {{TEAM}}, {{HACKATHON}}, {{YEAR}}.</sub>
 </p>
-
-<p align="center"><sub>Команда {{TEAM}}, {{HACKATHON}}, {{YEAR}}.</sub></p>

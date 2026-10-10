@@ -25,6 +25,11 @@ minutes, limits or criteria.
 
 ## Deck defaults
 
+- **Deck and speech are one artifact.** Every deck comes with `SPEECH.md`, about 6 minutes (regulation
+  `data-duration` 360 s in `src/shell.html`, speech 5:40 plus a 20 s reserve), one section per slide.
+  Any change to a slide changes its section in the same turn; `npm run speech:check` must show 0
+  errors before the work is reported. Input can be a structure, a ready text, a vibe or an edit:
+  skill `presentation` routes all of them.
 - **HTML only.** Every deck is built in this engine as one offline HTML file. If organizers demand
   a file, ship the PDF from `npm run pdf`; a mandated `.pptx` gets the slide images, the source of
   truth stays HTML.
@@ -41,6 +46,14 @@ minutes, limits or criteria.
 - **The speaker never reads the slide.** Slide text is what the eye needs; the speech
   (`SPEECH.md`, `notes.js`) is what the ear needs, written separately. The speaker faces the room
   and glances at the slide only to point at the visual.
+- **Only the slide on screen.** No progress bar, slide counter, step dots, logo header, menu,
+  toolbar, hint or notes overlay: the audience sees the slide content and its animation, nothing
+  else. Navigation is hotkeys and the clicker; notes and the timer live only in the separate
+  presenter window (`S`). Do not add on-screen controls back.
+- **No fake icons or AI punctuation on slides**: no em dashes at all, no middle dots or pipes as
+  separators, no arrow, check, cross or pointer characters (→ ✓ ✗ ▶), no emoji. Use inline lucide
+  icons; flags from flag-icons, company logos from theSVG (skill `asset-sources`). The build fails on
+  these characters in slide text, alt texts, deck strings and CSS `content`.
 - **Everything is animated**: every slide has an entry choreography, the logo too, and nothing on
   a slide just appears. Motion follows the speech order (skill `deck-motion`).
 - **The deck looks exactly like the product**: same tokens, fonts, radii, colors, icons, data
@@ -101,7 +114,7 @@ The deck is a continuation of the product, not a separate design.
   the same tokens. Use a screenshot only when the real screen is itself the proof.
 - **Logo.** One source: `<template id="brand-mark">` in `src/shell.html`. Replace its paths with
   the product symbol from `docs/brand/symbol.svg`, split into `mark-base` and `mark-accent` (more
-  parts are fine), never a redraw. Every `[data-mark]` element (cover, final, slide chrome, QR
+  parts are fine), never a redraw. Every `[data-mark]` element (cover, final, QR
   center) is filled from it, so the logo changes in one place.
 
 ## Numbers
@@ -137,7 +150,7 @@ The speaker always says which of the three is on screen. A recording is never pr
 
 ```text
 src/
-  shell.html             stage, chrome template, {{@styles}} {{@slides}} {{@scripts}}
+  shell.html             stage, brand mark template, {{@styles}} {{@slides}} {{@scripts}}
   core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, brand.css
   core/js/               kit.js, qr.js, presenter.js, engine.js
   locales/<lang>/        deck.json: UI strings and layout-specific key aliases
@@ -150,7 +163,7 @@ dist/deck.html           one offline file: CSS, JS, fonts, images and QR matrice
 
 - A slide folder is `NN-id`; `slide.html` starts with
   `<section class="slide" id="id" data-title="..." data-steps="N">`. Optional attributes:
-  `data-theme="dark"`, `data-bare` (no chrome), `data-kind="appendix"`.
+  `data-theme="dark"`, `data-kind="appendix"`.
 - `style.css` scopes every rule with `#id`. Asset paths in slides are relative to `src/`.
 - `scene.js` calls `deckScene("id", { init, enter, step, leave, key })`; `notes.js` calls
   `deckNotes("id", { time, say: [...], caveat: [...] })`. `time` in seconds feeds the presenter plan.
@@ -159,8 +172,8 @@ dist/deck.html           one offline file: CSS, JS, fonts, images and QR matrice
 - Animation contract (classes, steps, QR, reduced motion): skill `deck-motion`.
 
 Keys: arrows, space, Enter, PageUp/PageDown (clickers) and Home/End move; ArrowUp/ArrowDown skip
-steps; `N` notes, `S` presenter window (timer, plan, notes, next slide), `F` fullscreen, `R`
-replay the slide, `B` or `.` blackout, `Esc` close. Letter keys work on the Russian layout too.
+steps; `S` presenter window in a separate window (timer, plan, notes, next slide), `F`
+fullscreen, `R` replay the slide, `B` or `.` blackout, `Esc` close. Letter keys work on the Russian layout too.
 Click on the left third goes back, elsewhere forward. Hash `#5.2` opens slide 5, step 2.
 Modes: `?static` (final frames, no motion), `?print` (all slides at their last step, for PDF).
 Reduced motion, `?static` and `?print` share one flag: CSS, tweens, counters and QR jump to the
@@ -174,8 +187,13 @@ Run in `presentation/`:
 | --- | --- |
 | `npm install --silent` | Installs `qrcode` and `playwright-core` |
 | `npm run dev` | Serves `src/` on `http://localhost:4173`, reloads on change, shows build errors |
-| `npm run build` | Checks and writes `dist/deck.html` |
-| `npm run build:final` | Same plus strict checks; must pass before the defense |
+| `npm run build` | Checks and writes `dist/deck.html`, prints the speech status |
+| `npm run build:final` | Same plus strict checks and a fully written, synced speech; must pass before the defense |
+| `npm run readme` | Renders the README banner, buttons and badges from `readme/assets.html` and `readme/readme.json` into `docs/readme/` in light and dark, rebuilds the README rows, colors mermaid blocks with product tokens |
+| `npm run readme:preview` | The README header as GitHub shows it, light and dark, in `shots/` |
+| `npm run speech:init` | Adds `SPEECH.md` sections for slides that have none |
+| `npm run speech:check` | Speech against slides: order, missing or stale sections, timing, key presses, thanks line |
+| `npm run speech:sync` | Writes cumulative times, the table, `notes.js` times and slide fingerprints (`speech.lock.json`) |
 | `npm run shots` | PNG of every slide and step into `shots/`, fails on console errors or overflow; `-- --slide 3 --at 0.5,2` captures animation frames, `-- --width 1366 --height 768` checks scaling |
 | `npm run pdf` | `dist/deck.pdf`, one page per slide at its last step |
 | `npm run cards -- <file.html>` | Renders social cards (`section.card[data-name]`) to PNG |
@@ -189,8 +207,9 @@ Chrome: `CHROME_PATH` points to a binary, otherwise Playwright uses the installe
 
 | Skill | Reach for it when |
 | --- | --- |
+| `presentation` | Any request for a deck or speech: structure, text, vibe or an edit; deck and speech together |
 | `pitch-deck` | Planning or rebuilding the deck: outline by criteria, slide cards, kickoff and no-speaker variants |
-| `speaker-script` | Writing or timing the speech, handoffs, the 3-minute cut |
+| `speaker-script` | Writing, timing and syncing the speech, handoffs, the 3-minute cut |
 | `demo-runbook` | Preparing the live demo, plan B, backup recording, rehearsals |
 | `jury-qa` | Preparing answers, uncomfortable questions, red lines |
 | `deck-audit` | Checking the deck, speech and numbers before a rehearsal or the defense |

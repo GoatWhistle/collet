@@ -14,9 +14,11 @@ manual skill from another task, read its `SKILL.md` and follow it.
 | --- | --- | --- | --- |
 | `hack-kickoff` | auto | first hours: `context/`, criteria, thesis, P0, timeline | own |
 | `naming` | auto | product name, tagline, name origin | own |
+| `refero-style` | auto | the user picks a style on styles.refero.design; pull tokens, type, components, DESIGN.md, study the source site, map onto product tokens | own |
+| `asset-sources` | auto | icons, flags from flag-icons, company logos from theSVG; no glyph icons, em dashes or dot separators | own |
 | `brand-identity` | auto | logo gallery, mark export, favicon set, colour and voice | own |
 | `competitors` | auto | rivals, threat tiers, honest "where they beat us" | own |
-| `readme` | auto | README in two phases, badges, hero shot | own |
+| `readme` | auto | README in two phases, visuals rendered in the product's design system, hero shot | own |
 | `docs-writing` | auto | docs standard, evidence statuses, pre-submission docs audit | own |
 | `jury-route` | auto | `docs/for-jury.md`, requirements map, criteria coverage | own |
 | `submission` | manual | final day: platform checklist, fresh-clone run, scrub | own |
@@ -68,8 +70,9 @@ manual skill from another task, read its `SKILL.md` and follow it.
 
 | Skill | Mode | Use for | Origin |
 | --- | --- | --- | --- |
+| `presentation` | auto | any deck or speech request: structure, text, vibe or edit; deck and speech in sync | own |
 | `pitch-deck` | auto | deck from criteria and evidence, slide cards, variants | own |
-| `speaker-script` | auto | `SPEECH.md` with timing and handoffs | own |
+| `speaker-script` | auto | 6-minute `SPEECH.md` per slide, timing, handoffs, `speech:check`/`speech:sync` | own |
 | `pitch-craft` | auto | the spoken words: beats, word budget, hook, close | ooiyeefei |
 | `demo-runbook` | auto | demo scenario, plan B, backup recording | own |
 | `jury-qa` | auto | Q&A prep, uncomfortable questions, red lines | own |

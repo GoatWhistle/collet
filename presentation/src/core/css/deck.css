@@ -4,8 +4,6 @@
   --gutter: 120px;
   --title-top: 140px;
   --facts-top: 900px;
-  --chrome-top: 56px;
-  --chrome-bottom: 48px;
   color-scheme: light dark;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
@@ -79,100 +77,6 @@ body {
     visibility 0s;
 }
 
-.slide-chrome {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  color: var(--deck-fg-3);
-}
-
-.chrome-brand {
-  position: absolute;
-  left: var(--gutter);
-  top: var(--chrome-top);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--deck-fg-2);
-}
-
-.chrome-brand .mark {
-  width: 24px;
-}
-
-.chrome-foot {
-  position: absolute;
-  right: var(--gutter);
-  bottom: var(--chrome-bottom);
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.chrome-steps {
-  display: flex;
-  gap: 8px;
-}
-
-.chrome-steps i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--deck-line-strong);
-}
-
-.chrome-steps i.on {
-  background: var(--deck-accent);
-}
-
-.chrome-num b {
-  font-weight: var(--weight-strong);
-  color: var(--deck-fg);
-}
-
-.notes-drawer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  max-height: 46%;
-  overflow: auto;
-  padding: 32px var(--gutter) 40px;
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  border-top: 1px solid var(--border-strong);
-  font-family: var(--font-sans);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-body);
-  transform: translateY(100%);
-  transition: transform var(--dur-panel) var(--ease-drawer);
-}
-
-.notes-drawer.open {
-  transform: none;
-}
-
-.notes-drawer h4 {
-  margin: 0 0 16px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  font-weight: var(--weight-strong);
-  color: var(--text-muted);
-}
-
-.notes-drawer p {
-  margin: 0 0 12px;
-  max-width: 70ch;
-}
-
-.notes-drawer .caveat {
-  color: var(--status-warning);
-}
-
 .blackout {
   position: absolute;
   inset: 0;
@@ -224,7 +128,6 @@ body {
   break-after: page;
 }
 
-.is-print .notes-drawer,
 .is-print .blackout {
   display: none;
 }

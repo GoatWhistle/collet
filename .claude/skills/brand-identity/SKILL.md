@@ -33,7 +33,7 @@ Record the choice and rationale in `context/brand/brand.md`, then produce:
 
 ## 3. Colour and voice
 
-- One accent colour that carries meaning (action or the product's key state); neutrals tinted towards it; danger and success colours used only for their meaning. Check 4.5:1 contrast for text in both themes.
+- Colours, type and shape come from the style the user picked (skill `refero-style`); the mark uses that palette. Without a picked style: one accent colour that carries meaning, neutrals tinted towards it, danger and success colours only for their meaning. Check 4.5:1 contrast for text in both themes.
 - Values go only into `frontend/src/shared/styles/tokens/palette.css` and the semantic layer; then `npm run tokens:export` so the deck matches.
 - Voice: three adjectives the product is, three it never is, and two example sentences in each language. Write them into `frontend/PRODUCT.md` (Brand Personality, Anti-references) and colour/type roles into `frontend/DESIGN.md`.
 

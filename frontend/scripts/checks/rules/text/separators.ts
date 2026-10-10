@@ -14,6 +14,8 @@ const PIPE_SEPARATOR = /\s\|\s/
 const EN_DASH = /–/g
 const NUMERIC_SIDE = /(\d|\}\})\s*$/
 const NUMERIC_START = /^\s*(\d|\{\{)/
+const GLYPH =
+  /[\u2190-\u21FF\u27F0-\u27FF\u2900-\u297F\u2794\u279C\u279D\u27A1\u2705\u2713-\u2718\u274C\u274E\u25B6\u25B8\u25BA\u25C0\u25C2\u25C4]/u
 const EMOJI = /(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]|\u{FE0F})/u
 
 type Tree = { readonly [key: string]: unknown }
@@ -82,6 +84,21 @@ export const textSeparators: Check = {
           }),
         ),
       ),
+    ),
+}
+
+export const symbolGlyphs: Check = {
+  id: "symbol-glyphs",
+  run: (files) =>
+    uiTexts(files).flatMap(([file, texts]) =>
+      texts
+        .filter((text) => GLYPH.test(text))
+        .map(
+          (text): Violation => ({
+            file: file.path,
+            message: `arrow, check or pointer glyph, use an Icon: ${text.slice(0, 60)}`,
+          }),
+        ),
     ),
 }
 

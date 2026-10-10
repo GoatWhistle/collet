@@ -1,85 +1,86 @@
 ---
 name: readme
-description: Write or upgrade the root README.md in two phases, a working README while building and the product README at submission, with the section order, badge rules, hero screenshot and honesty checks. Use when creating, filling or rewriting README.md, adding badges or a hero screenshot, or the user says "README", "ридми", "оформи README", "витрина репо".
+description: Write or upgrade the root README.md — a working README while building, the product README at submission — with visuals rendered in the product's own design system (banner, buttons, key numbers, stack, mermaid colors), one mention of each doc where it is needed, and honesty checks. Use when creating, filling or rewriting README.md, its banner, buttons or hero screenshot, or the user says "README", "ридми", "оформи README", "витрина репо".
 ---
 
 # README
 
-The README is the product's front page: a judge reads it for two minutes and decides whether the
-promise is real. The template is the root `README.md`; every `{{…}}` placeholder carries its own
-guidance. Product language: Russian for a Russian jury, English for an international one (translate
-headings, badge texts and anchors together, since anchors derive from headings).
+The README is the product's front page: a judge decides in two minutes whether the promise is real.
+It looks like the product (same fonts, colors, radii, logo) and says each thing once. The template is
+the root `README.md`; every `{{…}}` placeholder carries its guidance. Language: Russian for a Russian
+jury, English for an international one; headings, anchors and asset texts are translated together.
 
-## Honesty rules (every phase)
+## Structure
+
+| Block | Content | Rule |
+| --- | --- | --- |
+| Banner | Rendered lockup and promise, `docs/readme/banner.*.png` | Alt text says the product name and the promise |
+| One line | Who the user is and what changes for them | Never repeats the banner promise |
+| Buttons | Rendered: Открыть стенд (primary), Запустить локально, Документация | Three at most; drop one whose target does not exist |
+| Status badges | Rendered: the key metric (accent), офлайн без ключей, тесты, интерфейс RU и EN, лицензия | Facts with a source one click away; numbers equal «Результаты» |
+| Stack badges | Rendered: фронтенд, API, хранилище, модель, запуск | Only what is in the code |
+| Navigation badges | Rendered: one per `##` section, Ограничения in the warning tone | Anchors equal the heading slugs |
+| Hero | One real screenshot, `width="880"`, `<sub>` caption about the run | Rules in `docs/images/README.md` |
+| Main rule | `> **Rule.**` plus how code enforces it | Falsifiable: a reader could catch it broken |
+| Зачем это | The case where today's way breaks, one sourced number, the change on the same example, the name origin | Problem before product |
+| Как это работает | `flowchart LR` up to ~8 nodes including the refusal path, then three mechanisms in a 3-column table, each with how it is checked | Mechanisms, not features |
+| Попробовать за две минуты | Stand, demo account, 3 steps: Что сделать, Что увидите | The first steps of `docs/for-jury.md`; the proof column lives there |
+| Результаты | Method in one phrase, Метрика, Продукт, База, Порог, «Где проигрываем», reproduce command in `<details>` | Values copied from the report the command writes |
+| Запуск | Two commands, the two addresses, dev, checks and variables in `<details>` | Works with no `.env` and no network |
+| Устройство | Two sentences, a table of the docs not linked above | Only pages that exist |
+| Ограничения | Three strongest, bold lead, numbers, link to `docs/limitations.md` | Never empty, same as the limitations page |
+| Team block | Inside `<!-- scrub:start -->` … `<!-- scrub:end -->` | Removed at submission |
+| Footer | Rendered mark, `<sub>Команда {{TEAM}}, {{HACKATHON}}, {{YEAR}}.</sub>` | Add licence attributions when a model licence requires them |
+
+Each doc is linked once, where the reader needs it: evidence in «Зачем это», the jury route and the
+requirements map in «Попробовать», the validation plan in «Результаты», running in «Запуск», the rest
+in the «Устройство» table, limitations in «Ограничения». Internal pages (design decisions, audits,
+screen specs) are never linked: they are removed before the defense.
+
+## Visuals in the product's design system
+
+No shields.io badges and no hand-made images. The visuals are rendered from
+`presentation/readme/assets.html` with the product tokens, fonts and mark, in light and dark
+variants that GitHub switches by theme: [ASSETS.md](ASSETS.md).
+
+1. `cd frontend && npm run tokens:export -- --fonts` (tokens and fonts into the deck).
+2. Edit `presentation/readme/readme.json` (buttons, status, stack and navigation badges) and the
+   promise in `presentation/readme/assets.html`.
+3. `cd presentation && npm run readme`: renders `docs/readme/*.{light,dark}.png` at 2x, rebuilds the
+   rows between the `<!-- readme:… -->` markers, sets exact image sizes, colors every mermaid block.
+4. `cd presentation && npm run readme:preview`: look at `shots/readme-light.png` and
+   `shots/readme-dark.png` before committing.
+
+## Honesty rules
 
 - A number exists only with its command or source one click away. Unmeasured is not claimed.
-- "стенд" means walked on the running stand; code with tests is "код". Never round one up to the other.
-- "Ограничения" is never empty and says the same as `docs/limitations.md`, strongest limit first.
-- Describe the product as it is now. No development story ("сначала", "после аудита", "исправили").
+- "стенд" means walked on the running stand; code with tests is "код". Never round one up.
+- Describe the product as it is now: no development story, no "сначала", "после аудита".
 - No marketing words: уникальный, инновационный, мощный, революционный, высокая точность,
-  масштабируется, «Добро пожаловать», no emoji. A claim names the mechanism or the number instead.
-- The team is the author. No agent or AI-tool names as author or source.
-- No links into `context/`, `.claude/`, any `AGENTS.md`/`CLAUDE.md`, issues or PRs: they vanish at
-  submission. Team-only text lives inside `<!-- scrub:start -->` … `<!-- scrub:end -->`.
+  масштабируется, «Добро пожаловать»; no emoji. Name the mechanism or the number instead.
+- The team is the author. No agent or AI-tool names anywhere outside the scrub block.
+- No links into `context/`, `.claude/`, any `AGENTS.md`/`CLAUDE.md`, issues or PRs.
 
 ## Phase 1: working README (kickoff → T − 8h)
 
-Fill only what is true on `main` today; everything else keeps its template placeholder. Never put an
-expected number or a planned feature into prose.
-
-1. Header: name, promise and its two lines once the thesis is fixed (`hack-kickoff`), wordmark
-   once `brand-identity` has produced `docs/brand/`.
-2. "Запуск": the commands that work from a fresh clone today, the real ports.
-3. "Ограничения": the current known gaps.
-4. Update in the same PR whenever run commands, ports, the promise or a limitation change.
-
-Done: every non-placeholder sentence is true on `main`, and the "Запуск" commands work from a fresh clone.
+Fill only what is true on `main` today. Banner and buttons once the name and the stand exist; «Запуск»
+with commands that work from a fresh clone; «Ограничения» with the known gaps. Update in the same PR
+whenever commands, ports, the promise or a limitation change.
 
 ## Phase 2: product README (T − 8h, before `submission`)
 
-Inputs: the thesis and three solutions from kickoff, `docs/for-jury.md`, `docs/requirements-map.md`,
-`docs/evidence.md` with the validation report, `docs/limitations.md`. Finish those first (`jury-route`,
-`docs-writing`); the README condenses them and never says more than they do.
-
-Fill the sections in this order:
-
-| Section | Content | Rule |
-| --- | --- | --- |
-| Header | `<picture>` wordmark, bold promise, two lines, CTA badges, anchor badges, stack badges | Badges per [BADGES.md](BADGES.md) |
-| Hero | One screenshot of the main screen in a real run, `width="900"`, `<sub>` caption | See "Hero screenshot" below |
-| Main rule | `> **Rule in one phrase.**` plus how code enforces it | Falsifiable: a reader could catch it broken |
-| Идея | Problem with a sourced number, solution paragraph, name origin in one phrase | Problem before product |
-| Три решения | Three columns: a claim, the mechanism, a checkable number or rule | Mechanisms, not features |
-| Как это работает | `flowchart LR` up to ~8 nodes, one bold-lead paragraph per stage, links to architecture | The diagram shows the refusal path too |
-| Посмотреть за две минуты | Шаг · Что сделать · Что увидите · Что это доказывает, 3–6 rows | Identical to the first steps of `docs/for-jury.md` |
-| Что измерено | Method, sample, Метрика · Порог · Наше · База, "Где проигрываем", reproduce command | Numbers copied from the report the command writes. Nothing measured: drop the section and its badge |
-| Критерии ТЗ | `<details>` table Требование · Чем закрыто · Статус | Statuses equal `docs/requirements-map.md` |
-| Запуск | `cp .env.example .env`, `docker compose up --build`, addresses, dev mode in `<details>` | Works with no `.env` and no network |
-| Документация | Table of the docs pages | Only pages that exist |
-| Ограничения | Bold-lead bullets, strongest first, link to `docs/limitations.md` | Full strength, with numbers |
-| Team block | Inside the scrub markers | Stays; removed by the scrub |
-| Footer | `docs/brand/symbol.svg`, `<sub>Команда {{TEAM}}, {{HACKATHON}}, {{YEAR}}.</sub>` | Add model licence attributions when a licence requires them |
-
-Delete a section rather than leave it hollow; delete its anchor badge with it.
-
-### Hero screenshot
-
-- A real run on demo data, the screen where the promise is visible, not a landing page or a mock.
-- One window width for every image in the repo (default 1440 px at 2× scale); same theme as the
-  wordmark default; no personal data or keys. Rules for files: `docs/images/README.md`.
-- The `alt` describes what is on screen for someone who cannot see it; the `<sub>` caption names the
-  data and what the system did in that run.
+Finish `docs/for-jury.md`, `docs/requirements-map.md`, `docs/evidence.md`, `docs/limitations.md`
+first (`jury-route`, `docs-writing`); the README condenses them and never says more. Fill the blocks
+top to bottom, render the visuals, take the hero shot, then run the final check. Delete a block
+rather than leave it hollow, together with its button.
 
 ## Final check
 
-Run each; the README is done when all pass.
-
-1. `grep -rn "{{" README.md docs/` prints nothing.
-2. `node .claude/skills/docs-writing/check-links.mjs README.md docs` prints nothing: every relative
-   link, image and `#anchor` resolves.
-3. Every shields URL renders (open each once) and its `alt` repeats the badge text.
-4. Every figure equals the latest output of its command; the reproduce command runs offline.
-5. The two-minute steps pass on the live stand and match `docs/for-jury.md` and the e2e test.
-6. GitHub preview of the branch: mermaid renders, the wordmark switches in dark theme, the
-   `<details>` blocks open, tables do not overflow.
-7. The scrub block holds only team text, and nothing outside it mentions agents or `context/`.
+1. `grep -rn "{{" README.md docs/ presentation/readme/` prints nothing.
+2. `node .claude/skills/docs-writing/check-links.mjs README.md docs` prints nothing.
+3. `cd presentation && npm run readme` was run after the last change of tokens, texts or numbers;
+   the strip numbers equal «Результаты» and `docs/evidence.md`.
+4. GitHub preview of the branch in light and dark themes: banner, buttons and mermaid switch with the
+   theme and read well, `<details>` open, tables fit.
+5. The two-minute steps pass on the live stand and match the start of `docs/for-jury.md`.
+6. The `humanizer` skill pass over the prose; nothing outside the scrub block mentions agents.

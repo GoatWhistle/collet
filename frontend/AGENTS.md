@@ -3,9 +3,10 @@
 These rules override any skill's recommendations. If a skill says otherwise, this file wins.
 The repo-wide rules in the [root `AGENTS.md`](../AGENTS.md) apply here too.
 
-The visual system is set on day one: `PRODUCT.md` and `DESIGN.md` next to this file, values only in
-`src/shared/styles/tokens/`. Until then the tokens hold neutral placeholders; nothing below depends on
-them.
+The visual system is set on day one from a style the user picks on <https://styles.refero.design/>
+(skill `refero-style`); the agent never picks a style itself. The result lives in `PRODUCT.md` and
+`DESIGN.md` next to this file and as values only in `src/shared/styles/tokens/`. Until then the tokens
+hold neutral placeholders; nothing below depends on them.
 
 ## Skills
 
@@ -116,9 +117,13 @@ src/
 - The data model stores no phrases. Statuses render through `Record<Status, MessageKey>`.
 - Errors render by key `errors:api.<code>`, falling back to `errors:kind.<kind>`. The backend
   `message` field never reaches the UI.
-- Em dashes and middle dots as separators are forbidden in the UI: "A · B", "x — y — z" read as AI
-  output. Show several attributes as separate elements with an icon and `gap`; an explanation is a
-  separate sentence. A short `–` is allowed only in numeric ranges.
+- No em dashes anywhere in UI text, not even inside a sentence, and no middle dots or pipes as
+  separators: "A · B", "x — y" read as AI output. Rephrase with a colon, a comma or a new sentence;
+  show several attributes as separate elements with an icon and `gap`. A short `–` is allowed only
+  in numeric ranges.
+- No characters that imitate icons: arrows (→ ← ⇒ ➜), checks and crosses (✓ ✔ ✗ ✕), pointer
+  triangles (▶ ▸). Use `Icon` (`arrow-right`, `check`, `x`, `chevron-right`) or `StatusBadge`. Skill
+  `asset-sources`.
 - The EN version is fully English. Assets with text exist in two versions, `.ru.svg` and `.en.svg`.
 - Backend data (LLM output, user content) is not translated and is rendered with its own `lang`.
 
@@ -198,6 +203,10 @@ Icons are mandatory on navigation items, action buttons, statuses, field prefixe
 (48px). No icons above section titles or inside prose. An icon button has `aria-label` and a tooltip; a
 decorative icon has `aria-hidden`. One concept, one icon, one canonical name.
 
+Country flags come only from `flag-icons` through a `Flag` component; logos of companies, partners and
+technologies only from theSVG, downloaded into `src/shared/ui/brand-logos/`. Never emoji flags, CDN
+links or hand-drawn logos. How to fetch both: skill `asset-sources`.
+
 Primitives are added when needed, but immediately by these rules: the second screen never writes its
 own version of what the first one already has.
 
@@ -251,7 +260,7 @@ own version of what the first one already has.
   shrink; `--prune` lowers the baseline after fixes.
 - Checks: file-length, no-comments, package-size, package-subject, import-cycles, layers,
   raw-requests, motion-libraries, ui-kits, remote-assets, icon-alias, consistency, cyrillic, jsx-text,
-  text-separators, no-emoji, css-literals, css-token-refs, css-modules, global-styles,
+  text-separators, symbol-glyphs, no-emoji, css-literals, css-token-refs, css-modules, global-styles,
   css-duplicates, css-transitions, scale-tokens, token-layers, theme-parity, contrast,
   no-side-stripe, no-gradients, page-width, touch-targets, hover-gate, motion-tokens, ts-timings.
 - `npm run api:types` regenerates `schema.gen.ts` from `API_SCHEMA_URL` (needs network once for

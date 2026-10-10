@@ -20,7 +20,7 @@ import { contrast, themeParity } from "./rules/css/themeTokens.ts"
 import { touchTargets } from "./rules/css/touchTargets.ts"
 import { motionTokens } from "./rules/motion/motionTokens.ts"
 import { tsTimings } from "./rules/motion/tsTimings.ts"
-import { noEmoji, textSeparators } from "./rules/text/separators.ts"
+import { noEmoji, symbolGlyphs, textSeparators } from "./rules/text/separators.ts"
 import { cyrillic, jsxText } from "./rules/text/texts.ts"
 import type { Check } from "./types.ts"
 
@@ -40,6 +40,7 @@ export const CHECKS: readonly Check[] = [
   cyrillic,
   jsxText,
   textSeparators,
+  symbolGlyphs,
   noEmoji,
   cssLiterals,
   cssTokenRefs,
