@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+msg_file=$1
+here=$(dirname "$0")
+stop=$(<"$here/stopwords")
+files=$(<"$here/agent-files")
+
+msg=$(sed -e '/^# ------------------------ >8 ------------------------$/,$d' -e '/^#/d' "$msg_file")
+subject=$(printf '%s\n' "$msg" | sed -n '/./{p;q;}')
+
+case $subject in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+fail() { printf 'commit-msg: %s\n' "$1" >&2; exit 1; }
+
+hit=$(printf '%s\n' "$msg" | grep -oiE "$stop" | head -1 || true)
+[[ -z $hit ]] || fail "agent mention in the message: \"$hit\""
+
+ref=$(printf '%s\n' "$msg" | grep -oE '(^|[^[:alnum:]&/])#[0-9]+' | head -1 || true)
+[[ -z $ref ]] || fail "issue/PR reference \"${ref#?}\": issues are deleted before submission, describe the change instead"
+
+[[ $subject =~ ^(feat|fix|docs|chore|refactor|test|perf|build|ci):\ (.+)$ ]] \
+  || fail "subject is not \`{type}: {desc}\` (feat|fix|docs|chore|refactor|test|perf|build|ci): \"$subject\""
+
+desc=${BASH_REMATCH[2]}
+(( ${#subject} <= 72 )) || fail "subject is ${#subject} characters, limit 72"
+[[ ! $desc =~ \.$ ]] || fail "no trailing period in the subject"
+if printf '%s' "$subject" | LC_ALL=C grep -q $'[\xD0\xD1]'; then
+  fail "subject must be in English"
+fi
+if printf '%s\n' "$subject" | grep -qE "$files"; then
+  fail "subject names agent files; they are scrubbed before submission, describe the change neutrally"
+fi

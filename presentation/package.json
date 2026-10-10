@@ -1,0 +1,22 @@
+{
+  "name": "presentation",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:final": "node tools/build.mjs --strict",
+    "dev": "node tools/serve.mjs",
+    "pdf": "node tools/build.mjs && node tools/pdf.mjs",
+    "shots": "node tools/build.mjs && node tools/shot.mjs",
+    "cards": "node tools/cards.mjs",
+    "words": "node tools/words.mjs",
+    "chars": "node tools/chars.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.63.0",
+    "qrcode": "^1.5.4"
+  }
+}

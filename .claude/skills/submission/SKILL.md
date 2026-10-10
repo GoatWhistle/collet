@@ -1,0 +1,54 @@
+---
+name: submission
+description: Final-day submission routine — platform checklist, one-version rule, README and docs final pass, offline and fresh-clone run, secrets check, history scrub into a clean repo, verification of what the jury will actually get. Use when the deadline is near, the user says "сдача", "сабмит", "финальный день", "submit", "prepare submission", or before pushing to the organizers' repo.
+disable-model-invocation: true
+---
+
+The jury sees only what was submitted, from a clean machine, possibly offline. Everything here checks that experience, not our working copy.
+
+## 1. Freeze and version
+
+- Feature freeze is announced; only fixes to the P0 scenario go in.
+- One version: the service, the code, the deck and the video describe the same build. Tag it (`git tag submission-<n>`) and put the short SHA into `context/README.md`.
+
+## 2. Walk the platform checklist
+
+Open `context/PLATFORM.md` and turn every requirement into a row: requirement, artifact, status, proof. Typical rows: repository with README and run instructions, deck PDF under the size limit, video within duration and resolution with voice, live URL and demo account, required docs. A row without proof is not done.
+
+## 3. Product surfaces
+
+- README in its product phase — `readme` skill.
+- Docs pass, one file at a time — `docs-writing` skill (audit section). `docs/for-jury.md` route matches the e2e test and the live stand — `jury-route` skill.
+- Deck and speech audited — `presentation/` skills `deck-audit` and `speaker-script`; PDF exported from the final deck.
+- Limitations are stated first and match reality.
+- No product file links into `context/`, `.claude/` or any `AGENTS.md`: those disappear in the scrub.
+
+## 4. Run it like the jury
+
+On a clean directory (ideally another machine), with no `.env`:
+
+```bash
+git clone <repo> fresh && cd fresh
+docker compose up --build
+```
+
+Then: seed demo data, walk the jury route, open the deck, play the video. Repeat once with the network off: fonts load, no CDN calls, no paid API is required, the LLM fallback works. Fix and retag if anything fails.
+
+## 5. Secrets and licences
+
+- `git grep -nE '(api[_-]?key|secret|token|password)\s*[:=]\s*\S{8,}'` over the tree and `git log -p` for anything that was committed and removed; rotate every leaked key, do not just delete it.
+- `.env` files are not tracked; `.env.example` holds placeholders only.
+- `LICENSE` has the team name; `docs/dependencies.md` lists versions and licences when the task asks.
+
+## 6. Scrub and publish
+
+1. Extra paths that must not ship (internal plans, rehearsal notes) go into `.claude/scrub-paths`, one per line.
+2. `bash .claude/scripts/scrub-history.sh` → a bare repo in a temp dir. If it stops on a commit subject, add `old<TAB>new` to `.claude/scrub-subjects.tsv` and rerun. If it reports traces in content, fix them in the working repo with a commit and rerun.
+3. Show the user the push commands it prints; the user pushes. If the old repo had PRs, push into a new empty repository.
+4. Clone the published repo fresh and repeat step 4 against it.
+
+## 7. Submit
+
+Fill the platform forms (`submission-texts` skill in `presentation/` for character-limited fields), attach the PDF and the video, and screenshot the confirmation into `context/` with the time.
+
+Done: every `PLATFORM.md` row has proof, the published repo passes a fresh-clone run, and the confirmation is saved before the deadline.

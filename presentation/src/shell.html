@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PRODUCT}}: защита</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffffff'/%3E%3C/svg%3E">
+{{@styles}}
+</head>
+<body>
+<div class="viewport">
+<div class="stage" role="application" data-duration="420">
+<main class="slides">
+{{@slides}}
+</main>
+<aside class="notes-drawer" data-notes></aside>
+<div class="blackout" data-blackout></div>
+</div>
+</div>
+<template id="slide-chrome">
+<div class="slide-chrome" aria-hidden="true">
+<span class="chrome-brand">{{PRODUCT}}</span>
+<span class="chrome-foot"><span class="chrome-steps" data-steps-dots></span><span class="chrome-num" data-counter></span></span>
+</div>
+</template>
+{{@scripts}}
+</body>
+</html>

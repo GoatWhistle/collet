@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="%theme.light%" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="%theme.dark%" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="%meta.description%" />
+    <meta name="application-name" content="%meta.title%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="%meta.title%" />
+    <meta property="og:description" content="%meta.description%" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>%meta.title%</title>
+    <script>
+      try {
+        const theme = localStorage.getItem("app-theme")
+        const systemDark = matchMedia("(prefers-color-scheme: dark)").matches
+        const dark = theme === "dark" || (theme !== "light" && systemDark)
+        document.documentElement.dataset.theme = dark ? "dark" : "light"
+        const stored = localStorage.getItem("app-locale")
+        const preferred = (navigator.languages || [])
+          .map((language) => language.slice(0, 2).toLowerCase())
+          .find((language) => language === "ru" || language === "en")
+        const locale = stored === "ru" || stored === "en" ? stored : preferred
+        if (locale !== undefined) document.documentElement.lang = locale
+      } catch {
+        document.documentElement.dataset.theme = "light"
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "deck.role": "презентация",
+  "deck.appendix": "П",
+  "notes.empty": "Заметок к этому слайду нет.",
+  "notes.time": "{time} с",
+  "presenter.title": "Окно докладчика",
+  "presenter.of": "из {total}",
+  "presenter.plan": "к концу слайда по плану {time}",
+  "presenter.step": "шаг {n} из {total}",
+  "presenter.next": "Дальше",
+  "presenter.prev": "Назад",
+  "presenter.reset": "Сбросить таймер",
+  "presenter.end": "Конец",
+  "presenter.upnext": "Следующий слайд",
+  "presenter.hint": "Стрелки и пробел листают слайды",
+  "keys.notes": "тТ",
+  "keys.presenter": "ыЫ",
+  "keys.fullscreen": "аА",
+  "keys.replay": "кК",
+  "keys.blackout": "иИю"
+}

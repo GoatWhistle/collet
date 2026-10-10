@@ -1,0 +1,35 @@
+#final-qr .final-title {
+  width: 1000px;
+  font-size: 96px;
+}
+
+#final-qr .final-proof {
+  position: absolute;
+  left: var(--gutter);
+  top: 420px;
+  width: 1040px;
+}
+
+#final-qr .final-qr {
+  position: absolute;
+  right: var(--gutter);
+  top: 240px;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+#final-qr .final-qr .qr {
+  width: 480px;
+}
+
+#final-qr .final-meta {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 96px;
+  display: flex;
+  gap: 48px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--deck-fg-3);
+}

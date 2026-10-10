@@ -1,0 +1,49 @@
+#cover .cover-path {
+  position: absolute;
+  left: var(--gutter);
+  top: 230px;
+  width: 1680px;
+  height: 200px;
+}
+
+#cover .cover-trace {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#cover .cover-name {
+  position: absolute;
+  left: var(--gutter);
+  top: 470px;
+  max-width: 1680px;
+  white-space: nowrap;
+}
+
+#cover .cover-name span {
+  display: inline-block;
+}
+
+#cover.play .cover-name span {
+  animation: deck-rise 0.6s var(--ease-out) calc(var(--d, 0s) + var(--i, 0) * 0.035s) both;
+}
+
+#cover .cover-promise {
+  position: absolute;
+  left: var(--gutter);
+  top: 690px;
+  width: 1400px;
+}
+
+#cover .cover-meta {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 96px;
+  display: flex;
+  gap: 48px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--deck-fg-3);
+}
