@@ -4,6 +4,8 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        SITE_URL: ${SITE_URL:-}
     environment:
       API_UPSTREAM: ${API_UPSTREAM:-http://backend:8000}
     ports:

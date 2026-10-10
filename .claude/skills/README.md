@@ -16,7 +16,8 @@ manual skill from another task, read its `SKILL.md` and follow it.
 | `naming` | auto | product name, tagline, name origin | own |
 | `refero-style` | auto | the user picks a style on styles.refero.design; pull tokens, type, components, DESIGN.md, study the source site, map onto product tokens | own |
 | `asset-sources` | auto | icons, flags from flag-icons, company logos from theSVG; no glyph icons, em dashes or dot separators | own |
-| `brand-identity` | auto | logo gallery, mark export, favicon set, colour and voice | own |
+| `brand-identity` | auto | logo gallery, mark export, colour and voice | own |
+| `site-identity` | auto | favicons for every device and theme, PWA icons and manifest, RU and EN social cards, `Page | Product` tab titles, `npm run brand:assets` | own |
 | `competitors` | auto | rivals, threat tiers, honest "where they beat us" | own |
 | `readme` | auto | README in two phases, visuals rendered in the product's design system, hero shot | own |
 | `repo-meta` | auto | GitHub description (rule plus definition, no AI patterns), homepage and 10–20 topics from the real stack, `meta.mjs scan/check` | own |

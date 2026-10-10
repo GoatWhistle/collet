@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Product",
-    "pageTitle": "Product: {{page}}"
+    "tagline": "Product interface skeleton"
   },
   "meta": {
     "description": "Product interface skeleton: shell, themes, languages and shared states."
@@ -22,7 +22,6 @@
   },
   "theme": {
     "legend": "Theme",
-    "system": "System theme",
     "light": "Light theme",
     "dark": "Dark theme"
   },

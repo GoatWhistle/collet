@@ -6,7 +6,7 @@ import styles from "./home-page.module.css"
 
 export function HomePage() {
   const { t } = useTranslation()
-  useDocumentTitle(t("home:title"))
+  useDocumentTitle(null)
   return (
     <div className={styles.page}>
       <PageHeader title={t("home:title")} description={t("home:description")} />

@@ -6,6 +6,7 @@ import { layers } from "./rules/code/layers.ts"
 import { noMocks } from "./rules/code/mocks.ts"
 import { noComments } from "./rules/code/noComments.ts"
 import { packageSize, packageSubject } from "./rules/code/packageShape.ts"
+import { pageTitles } from "./rules/code/pageTitles.ts"
 import { remoteAssets } from "./rules/code/remoteAssets.ts"
 import { rawRequests } from "./rules/code/requests.ts"
 import { motionLibraries, uiKits } from "./rules/code/stack.ts"
@@ -34,6 +35,7 @@ export const CHECKS: readonly Check[] = [
   layers,
   rawRequests,
   noMocks,
+  pageTitles,
   motionLibraries,
   uiKits,
   remoteAssets,

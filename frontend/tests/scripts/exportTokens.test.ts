@@ -62,7 +62,8 @@ describe("htmlMeta", () => {
   it("fills title, description and theme colors from dictionaries and tokens", () => {
     const values = metaValues(ROOT)
     const tokens = readTokenSources(ROOT)
-    expect(values["%meta.title%"]).not.toBe("")
+    expect(values["%meta.title%"]).toMatch(/^.+ \| .+$/)
+    expect(values["%meta.ogImage%"]).toMatch(/og\/og-ru\.png$/)
     expect(values["%meta.description%"]).not.toBe("")
     expect(values["%theme.light%"]).toBe(themeColor(tokens, "light", "--surface-base"))
     expect(values["%theme.dark%"]).toMatch(/^#[0-9a-f]{6}$/)

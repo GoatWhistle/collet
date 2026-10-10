@@ -8,6 +8,7 @@ import {
   type Violation,
 } from "../../types.ts"
 
+export const TITLE_FILE = "src/shared/i18n/document-title.ts"
 const MIDDLE_DOT = /[·•∙]/
 const EM_DASH = /—/
 const PIPE_SEPARATOR = /\s\|\s/
@@ -77,12 +78,14 @@ export const textSeparators: Check = {
   run: (files) =>
     uiTexts(files).flatMap(([file, texts]) =>
       texts.flatMap((text) =>
-        separatorProblems(text).map(
-          (problem): Violation => ({
-            file: file.path,
-            message: `${problem}: ${text.slice(0, 60)}`,
-          }),
-        ),
+        separatorProblems(text)
+          .filter((problem) => !(file.path === TITLE_FILE && problem === "pipe separator"))
+          .map(
+            (problem): Violation => ({
+              file: file.path,
+              message: `${problem}: ${text.slice(0, 60)}`,
+            }),
+          ),
       ),
     ),
 }

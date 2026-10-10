@@ -1,6 +1,7 @@
 import type { i18n as I18nInstance } from "i18next"
 import { createContext, type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
 import { I18nextProvider } from "react-i18next"
+import { documentTitle } from "./document-title"
 import { i18n as defaultInstance } from "./instance"
 import { DEFAULT_LOCALE, isLocale, type Locale, storeLocale } from "./locale"
 import { NAMESPACES } from "./resources"
@@ -36,8 +37,7 @@ export function LocaleProvider({ children, instance = defaultInstance }: LocaleP
     document.documentElement.lang = locale
     if (instance.language !== locale) void instance.changeLanguage(locale)
     const t = instance.getFixedT(locale, NAMESPACES)
-    document.title =
-      pageTitle === null ? t("common:app.name") : t("common:app.pageTitle", { page: pageTitle })
+    document.title = documentTitle(t("common:app.name"), t("common:app.tagline"), pageTitle)
   }, [instance, locale, pageTitle])
 
   const value = useMemo(() => ({ locale, setLocale, setPageTitle }), [locale, setLocale])

@@ -40,15 +40,15 @@ describe("LocaleProvider", () => {
     renderProbe()
     expect(screen.getByRole("button").textContent).toBe(ru.action.retry)
     expect(document.documentElement.lang).toBe("ru")
-    expect(document.title).toBe(ru.app.name)
+    expect(document.title).toBe(`${ru.app.name} | ${ru.app.tagline}`)
   })
 
   it("puts the page title into the tab title in the current language", async () => {
     setLanguages(["ru-RU"])
     renderProbe("Orders")
-    expect(document.title).toBe(ru.app.pageTitle.replace("{{page}}", "Orders"))
+    expect(document.title).toBe(`Orders | ${ru.app.name}`)
     await act(async () => screen.getByRole("button").click())
-    expect(document.title).toBe(en.app.pageTitle.replace("{{page}}", "Orders"))
+    expect(document.title).toBe(`Orders | ${en.app.name}`)
   })
 
   it("switches language, stores the choice and updates lang", async () => {

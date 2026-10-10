@@ -27,9 +27,8 @@ Done: the user has picked one variant by number.
 Record the choice and rationale in `context/brand/brand.md`, then produce:
 
 - `docs/brand/wordmark-light.svg`, `docs/brand/wordmark-dark.svg`, `docs/brand/symbol.svg` — optimized, `viewBox` set, no embedded raster, text converted to paths;
-- `frontend/public/`: `favicon.svg` (with a `prefers-color-scheme` variant inside), `favicon.ico` (16/32/48), `apple-touch-icon.png` (180), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` (safe zone 80%), `site.webmanifest`, `theme-color` meta for both themes;
-- OG images 1200×630 in RU and EN (`og-ru.png`, `og-en.png`) rendered from HTML with the product tokens;
-- a test or check that every file above exists and the manifest points to real files.
+- the symbol paths split into `mark-base` and `mark-accent` parts, the same split as the deck's `brand-mark` template;
+- then the skill `site-identity`: `cd frontend && npm run brand:assets` renders every favicon, the app and PWA icons, the manifest and the RU and EN social cards from `symbol.svg` and the tokens; its tests guard them.
 
 ## 3. Colour and voice
 

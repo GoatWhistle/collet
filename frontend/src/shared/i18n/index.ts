@@ -1,3 +1,4 @@
+export { documentTitle, TITLE_SEPARATOR } from "./document-title"
 export { errorMessageKey } from "./error-key"
 export { createFormatters, type DateInput, type Formatters } from "./formatters"
 export type { MessageKey } from "./i18next"

@@ -194,6 +194,7 @@ the stop list catches agents only.
 | Frontend checks | `cd frontend && npm run verify` |
 | Frontend screenshots | `cd frontend && npm run shots` |
 | Design tokens → deck | `cd frontend && npm run tokens:export` |
+| Favicons, app icons, social cards | `cd frontend && npm run brand:assets` |
 | Deck build | `cd presentation && npm run build` |
 | Speech in sync with the deck | `cd presentation && npm run speech:check` |
 | Video script and voice-over | `cd presentation && npm run video:check` |
