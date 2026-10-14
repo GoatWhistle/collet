@@ -49,8 +49,13 @@ uv sync
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy .
-uv run pytest
+uv run pytest tests/unit
+uv run pytest tests/integration
 ```
+
+`tests/unit` работает без базы и сети; `tests/integration` требует локальную инфраструктуру
+(PostgreSQL, запущенный стенд). `uv run pytest` запускает обе группы. Число процессов pytest-xdist
+зависит от размера набора: маленький идёт в один процесс.
 
 Тесты адаптера Claude подменяют вызов SDK и не ходят в сеть. Реальный вызов требует
 `ANTHROPIC_API_KEY` или вход в Claude Code и расходует оплату.

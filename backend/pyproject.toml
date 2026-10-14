@@ -10,6 +10,7 @@ dependencies = [
 dev = [
     "mypy>=1.18",
     "pytest>=8.4",
+    "pytest-xdist>=3.8",
     "ruff>=0.14",
 ]
 
@@ -23,6 +24,10 @@ packages = ["src/app"]
 [tool.ruff]
 line-length = 100
 src = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-n", "auto", "--strict-markers"]
 
 [tool.mypy]
 strict = true

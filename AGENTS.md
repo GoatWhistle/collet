@@ -111,6 +111,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
   bare copy; source history stays unchanged. Review the copy before manually publishing it.
 - Frontend verification: `cd frontend && npm run verify`. Deck: `cd presentation && npm run build`
   and `npm run speech:check`. Backend: `cd backend && uv run ruff check . && uv run mypy . &&
-  uv run pytest`.
+  uv run pytest tests/unit`, plus `uv run pytest tests/integration` for storage or stand changes.
+  The pre-commit hook runs backend unit tests when `backend/` is staged.
 - Verify the changed scenario, update its docs and inspect visible changes at 375px/1440px, both
   themes and languages when requested. Report which checks actually ran and remaining limitations.

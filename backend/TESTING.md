@@ -3,10 +3,19 @@
 Read before changing tests or reporting a backend change as validated. The architecture contract is
 in [ARCHITECTURE.md](ARCHITECTURE.md); test doubles and fixtures live only in `backend/tests/`.
 
-Test folders mirror layer responsibilities: `domain/`, `usecase/`, `repository/`, `adapter/` and
-`controller/`. Keep import-contract checks in `architecture/` and full running-stand scenarios in
-`e2e/`. The default PostgreSQL repository has `repository/postgres/`; add provider-specific
-`adapter/<provider>/` folders when implemented.
+Tests are split by what they need to run:
+
+- `tests/unit/` runs in-process with no database, container, network or running stand. It holds
+  `domain/`, `usecase/`, `adapter/`, `controller/` and the import-contract checks in
+  `architecture/`. Adapter tests here replace the provider client or SDK call. Add
+  provider-specific `adapter/<provider>/` folders when implemented.
+- `tests/integration/` needs real local infrastructure: `repository/postgres/` uses disposable
+  PostgreSQL, `e2e/` uses the seeded running stand. An adapter test against a local container or
+  server goes to `integration/adapter/<provider>/`.
+
+Inside each group, folders mirror layer responsibilities. Put a test in `unit/` only if it passes
+on a clean checkout after `uv sync`, with nothing else started. The pre-commit hook runs
+`tests/unit` whenever `backend/` is staged, so unit tests stay fast and deterministic.
 
 ## Test by responsibility
 
@@ -26,8 +35,12 @@ or a completed end-to-end scenario. Database-dependent acceptance paths use real
 
 - Automated checks never call external internet services or paid providers. Local disposable
   PostgreSQL and local test servers are permitted; they require no paid key.
-- Keep unit tests runnable without databases. Give integration tests an explicit command and
-  isolated database configuration; they fail clearly when the required database is unavailable.
+- Keep unit tests runnable without databases. Integration tests run with
+  `uv run pytest tests/integration`, use isolated database configuration and fail clearly when the
+  required database is unavailable.
+- `addopts` passes `-n auto`; `tests/conftest.py` turns it into one xdist worker per 16 test files
+  and runs serially below 32 files. Tests sharing a database isolate per worker through
+  `worker_id`. Override with `-n <count>` or `-n 0` for debugging.
 - Keep slow benchmarks, quality experiments and paid runs behind separate manual commands. Default
   test collection does not spend credits, download models or silently skip a required integration
   suite while reporting the full scenario as verified.
@@ -57,8 +70,12 @@ Once `pyproject.toml` declares the tools and the runtime exists, run from `backe
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy .
-uv run pytest
+uv run pytest tests/unit
+uv run pytest tests/integration
 ```
+
+`uv run pytest` runs both groups. An empty integration group exits with code 5 ("no tests ran");
+that is not evidence of integration coverage.
 
 Configure the commands to include `src/app/`, the applicable scripts and tests. Declare the
 architecture check and integration command alongside them in the implemented project and product
