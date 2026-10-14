@@ -41,8 +41,9 @@ Compose service before the backend starts. Use Ruff with line length 100, mypy s
 
 The template contains backend instructions, `pyproject.toml` with `uv.lock`, the `LanguageModel`
 and `Embeddings` ports in `usecase/interface.py` with their types in `domain/inference.py`, and
-`adapter/llm/claude_agent.py` implementing `LanguageModel` through `claude-agent-sdk`. Other
-implementations go to `adapter/llm/` and `adapter/embeddings/`; empty layer folders keep `.gitkeep`.
+`adapter/llm/claude_agent.py` and `adapter/llm/codex_agent.py` implementing `LanguageModel` through
+`claude-agent-sdk` and `openai-codex`. Other implementations go to `adapter/llm/` and
+`adapter/embeddings/`; empty layer folders keep `.gitkeep`.
 When bootstrapping a project, add `main.py`, migrations, Docker service and real first scenario
 together. Remove a folder's `.gitkeep` when it gains source files. Follow
 the dependency rules from the first implementation; validation commands apply once those tools

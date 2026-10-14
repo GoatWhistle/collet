@@ -40,8 +40,8 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
   `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
   on domain/usecase interfaces. Read the backend topic documents before implementation.
 - The current template has a frontend Compose service and a backend package with LLM/embedding
-  ports and a Claude Agent SDK adapter; no API, database or Compose service yet. Add them when
-  implementing the project; document only commands that exist.
+  ports and Claude Agent SDK and Codex SDK adapters; no API, database or Compose service yet. Add
+  them when implementing the project; document only commands that exist.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a
   main scenario that works without paid keys. An LLM lives behind a port with a deterministic fallback.
 - Product screens consume real API responses. Missing endpoints show an honest error state.
