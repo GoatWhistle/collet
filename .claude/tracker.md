@@ -1,13 +1,22 @@
 # Issue tracker: GitHub Issues
 
-Issues and specs live in `https://github.com/{{REPO}}/issues`. All operations go through the MCP
-server **`github`** (configured in `.mcp.json`, token from `GITHUB_PERSONAL_ACCESS_TOKEN`); every call
-uses `owner` and `repo` from `{{REPO}}`. Who is working in the session: `get_me` (the login is needed
-for assignee).
+Use this workflow when the user requests GitHub tickets or an issue queue. A direct local task does
+not require an issue, MCP connection, fresh session or worktree.
+
+Choose an available adapter:
+
+1. GitHub MCP `github`, configured in `.mcp.json`, if `GITHUB_PERSONAL_ACCESS_TOKEN` is available.
+2. Authenticated `gh` CLI (`gh auth status`), if MCP is unavailable. Use `gh issue` / `gh pr` and
+   preserve the same issue bodies, labels and dependency rules.
+3. Otherwise keep the plan in `work/plan.md`, with acceptance criteria, dependencies and status.
+   Implement locally; publish only when credentials and user authorization are available.
+
+Derive owner/repo from `git remote get-url origin`; derive branch/SHA from Git. Never invent a token
+or print its value. Determine the current account only when an assignee is needed.
 
 Issues are working material and **are deleted before submission**. Hence two rules:
 
-- anything durable (intent, decision, acceptance criterion) lives in the repo: `docs/` or `context/`;
+- anything durable (intent, decision, acceptance criterion) lives in the repo: `docs/`, or `brief/` for organizer facts; `context/` holds only the current state;
   an issue links to a doc, a doc never links to an issue;
 - `#N` exists only inside issues and PR descriptions — never in commits, code or docs (the
   `commit-msg` hook checks this).
@@ -53,8 +62,8 @@ the spec section and the native relations.
 
 ## Branches and PRs
 
-**One issue — one fresh session and its own worktree.** Parallel sessions never share a working copy
-and the context holds no foreign issues.
+Use separate worktrees for concurrent issue workers. A single local task may continue in its current
+session and branch.
 
 1. Worktree from a fresh `main` (`EnterWorktree`, it lands in `.claude/worktrees/`, which is ignored),
    branch `<type>/<slug>` (`feat/voice-gate`) — no issue number: the branch name ends up in the merge commit and survives the

@@ -1,24 +1,25 @@
 # Presentation rules
 
 Everything for the defense lives here: the deck engine (`src/`, `tools/`), the working files
-(`plan.md`, `SPEECH.md`, `QA.md`, `demo-runbook.md`, `evidence.md`, `video/`) and the pitch skills in
-`.claude/skills/`. Repo-wide rules in [../AGENTS.md](../AGENTS.md) apply too.
+(`plan.md`, `SPEECH.md`, `jury-qa.md`, `demo-runbook.md`, `pitch-evidence.md`, `video/`). Pitch skills live in
+the shared root [`skills/`](../skills/) directory, discovered by both agents through their root
+skill symlinks. Repo-wide rules in [../AGENTS.md](../AGENTS.md) apply too.
 
 Language: everything an agent reads (this file, skills, the working files' headings and instructions)
 is English. Everything the audience sees or hears (slide text, `notes.js`, spoken lines, on-screen
-labels) is in the defense language from `../context/PLATFORM.md`, Russian by default. Code follows
+labels) is in the defense language from `../brief/PLATFORM.md`, Russian by default. Code follows
 the repo code rules: no comments, English identifiers, Cyrillic only in `src/locales/ru/`.
 
 ## Inputs
 
 Read these before planning or changing any slide:
 
-- `../context/TASK.md`: the task statement.
-- `../context/PLATFORM.md`: the regulation (talk and Q&A minutes, on site or online, video limits,
+- `../brief/TASK.md`: the task statement.
+- `../brief/PLATFORM.md`: the regulation (talk and Q&A minutes, on site or online, video limits,
   submission fields and character limits) and the organizer memo with mandatory slides.
-- `../context/requirements.md`: judging criteria with weights. Slide time follows the weights.
+- `../brief/requirements.md`: judging criteria with weights. Slide time follows the weights.
 - `../docs/for-jury.md`: what the jury must take away. The deck tells the same story.
-- `evidence.md`: what is proven, how and when. A claim without a row there is not made.
+- `pitch-evidence.md`: what is proven, how and when. A claim without a row there is not made.
 
 Missing or ambiguous regulation goes to `../context/open-questions.md` as a question. Never guess
 minutes, limits or criteria.
@@ -45,7 +46,7 @@ minutes, limits or criteria.
   `library/README.md`, sheet: `npm run library`), added with `npm run slide:add`. When none fits
   the thesis, build the slide from the blocks in `src/core/css/blocks.css`, and add a good generic
   one back to `library/`. Neighbouring slides never share a layout.
-- **Language** is the one the user asks for (default: `../context/PLATFORM.md`). Every slide text,
+- **Language** is the one the user asks for (default: `../brief/PLATFORM.md`). Every slide text,
   `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
   the texts, it never mixes two languages on a slide.
 - **12 main slides** by default, the template ships them in order (skill `pitch-deck`). 10–13 only
@@ -136,7 +137,7 @@ The deck is a continuation of the product, not a separate design.
 - `value`: a number (formatted for the deck language, animatable) or a string.
 - `source`: a repo-relative file path, optionally with `#anchor`, or an http(s) URL. The file
   must exist and must ship: point into `docs/` (validation report, evidence), never into
-  `context/` or the working files below. The row in that file states sample size, date and how it
+  `brief/`, `context/`, `work/` or the working files below. The row in that file states sample size, date and how it
   was measured.
 - On a slide: `<span class="num" data-num="key"></span>` prints the value, add class `count` to
   count up; `<span data-source="key"></span>` prints the source. Both elements hold plain text only.
@@ -144,7 +145,7 @@ The deck is a continuation of the product, not a separate design.
   `npm run build:final` also fails on any `{{placeholder}}`, marker or digit on a slide outside
   `data-num` (mark a deliberate literal such as a year or URL with `data-plain`).
 
-The working files `plan.md`, `SPEECH.md`, `QA.md`, `demo-runbook.md`, `evidence.md` and `video/` are cut from
+The working files `plan.md`, `SPEECH.md`, `jury-qa.md`, `demo-runbook.md`, `pitch-evidence.md` and `video/` are cut from
 history at submission (`.claude/scrub-paths`); the engine, slides and data ship.
 
 ## Demo and backups

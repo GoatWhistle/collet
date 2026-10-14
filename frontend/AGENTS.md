@@ -10,8 +10,8 @@ hold neutral placeholders; nothing below depends on them.
 
 ## Skills
 
-All skills below are vendored in [`frontend/.claude/skills/`](.claude/skills/); the catalog is
-[`.claude/skills/README.md`](../.claude/skills/README.md).
+The skills below live in the shared root [`skills/`](../skills/) directory. Both agents discover
+that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
 
 - Any UI work (screens, components, layout, UX, a11y) goes through `impeccable` and `ui-ux-pro-max`.
   Take structure and UX/a11y checks from `ui-ux-pro-max`, never its ready-made palettes, fonts or
@@ -284,7 +284,7 @@ own version of what the first one already has.
 The bar: a product you could put next to Linear, Stripe and Raycast.
 
 1. **Shape before code.** `impeccable shape <screen>`: task, states, hierarchy, panels;
-   `ui-ux-pro-max` checks against domain rules. Output: a screen spec in `docs/screens/<screen>.md`.
+   `ui-ux-pro-max` checks against domain rules. Output: a screen spec in `work/screens/<screen>.md`.
 2. **Build.** `impeccable` new work from the spec, only from `shared/ui`.
 3. **Motion.** `find-animation-opportunities` on the screen, `animate` for each chosen spot, then
    `review-animations`. **Edges:** `break-ui` with worst-case data.

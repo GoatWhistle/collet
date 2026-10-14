@@ -4,29 +4,39 @@ set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-mapfile -t sources < <(find . -maxdepth 3 -type d -path '*/.claude/skills' \
-  -not -path './node_modules/*' -not -path '*/worktrees/*' | sort)
+skills=()
+for skill in skills/*/; do
+  [[ -f $skill/SKILL.md ]] || continue
+  skills+=("$(basename "$skill")")
+done
+[[ ${#skills[@]} -gt 0 ]] || { echo "no skills found in skills/" >&2; exit 1; }
 
-rm -rf .agents/skills
-mkdir -p .agents/skills
-declare -A owner=()
-clashes=0
-
-for src in "${sources[@]}"; do
-  area=${src%/.claude/skills}
-  area=${area#./}
-  [[ $area == . ]] && area=root
-  for skill in "$src"/*/; do
-    [[ -f $skill/SKILL.md ]] || continue
-    name=$(basename "$skill")
-    if [[ -n ${owner[$name]:-} ]]; then
-      printf 'skip %s from %s: name already taken by %s\n' "$name" "$area" "${owner[$name]}" >&2
-      clashes=$((clashes + 1))
-      continue
+for destination in .claude/skills .agents/skills; do
+  [[ ! -L $destination ]] || { echo "expected a directory: $destination" >&2; exit 1; }
+  for name in "${skills[@]}"; do
+    link=$destination/$name
+    target=../../skills/$name
+    if [[ -e $link || -L $link ]]; then
+      if [[ ! -L $link || $(readlink "$link") != "$target" ]]; then
+        echo "refusing to replace an existing skill: $link" >&2
+        exit 1
+      fi
     fi
-    owner[$name]=$area
-    cp -R "$skill" ".agents/skills/$name"
   done
 done
 
-printf 'codex skills: %d in .agents/skills, %d name clashes skipped\n' "${#owner[@]}" "$clashes"
+for destination in .claude/skills .agents/skills; do
+  mkdir -p "$destination"
+  for link in "$destination"/*; do
+    [[ -L $link ]] || continue
+    target=$(readlink "$link")
+    if [[ $target == ../../skills/* && ! -f $link/SKILL.md ]]; then
+      rm "$link"
+    fi
+  done
+  for name in "${skills[@]}"; do
+    link=$destination/$name
+    [[ -L $link ]] || ln -s "../../skills/$name" "$link"
+  done
+  printf '%s: %d links to skills/\n' "$destination" "${#skills[@]}"
+done

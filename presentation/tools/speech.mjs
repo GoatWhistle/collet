@@ -213,6 +213,11 @@ const init = () => {
   console.log(`added ${missing.length} sections${orphans.length ? `; sections without a slide, delete them: ${orphans.join(", ")}` : ""}`)
 }
 
+if (warnOnly && !fs.existsSync(SPEECH)) {
+  console.log("speech check skipped: working speech file is absent")
+  process.exit(0)
+}
+
 if (command === "init") init()
 else if (command === "sync") sync()
 else {

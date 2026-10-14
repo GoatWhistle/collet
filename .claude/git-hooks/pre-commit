@@ -5,6 +5,10 @@ here=$(dirname "$0")
 root=$(git rev-parse --show-toplevel)
 stop=$(<"$here/stopwords")
 
+if git diff --cached --quiet -- context/; then :; else
+  python3 "$root/.claude/scripts/context_budget.py" --staged >/dev/null || exit 1
+fi
+
 excludes=(
   ':(exclude,glob).claude/**' ':(exclude,glob)**/.claude/**'
   ':(exclude,glob).agents/**' ':(exclude,glob)**/.agents/**'

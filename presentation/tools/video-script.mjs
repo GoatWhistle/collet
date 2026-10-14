@@ -147,7 +147,7 @@ const timingProblems = (script, conf, report) => {
     if (s.end <= s.start) report.error(s, "ends before it starts")
   })
   const total = sections.at(-1)?.end ?? 0
-  if (conf.limit === null) report.warn(null, "limit unknown: set limit from context/PLATFORM.md")
+  if (conf.limit === null) report.warn(null, "limit unknown: set limit from brief/PLATFORM.md")
   else if (total > conf.limit) report.error(null, `total ${clock(total)} is over the limit ${clock(conf.limit)}`)
   else if (conf.limit - total < 5) report.warn(null, `total ${clock(total)} leaves less than 5 s under the limit`)
   if (conf.target !== null && Math.abs(total - conf.target) > 15)

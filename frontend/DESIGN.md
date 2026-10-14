@@ -8,7 +8,7 @@ description: "{{One-line visual direction, e.g. calm workspace where data is the
 {{Two sentences: the visual idea and the one thing every screen must make obvious.}}
 
 Source style, picked by the user: {{https://styles.refero.design/style/<uuid>}}, extracted from
-{{source site URL}}. Full extraction and conflicts resolved with the user: `context/design/style.md`.
+{{source site URL}}. Full extraction and conflicts resolved with the user: `work/design/style.md`.
 
 Values live only in `src/shared/styles/tokens/`. This file names roles, usage and rules and never
 copies a hex, px or ms value: change the token, not this file. `npm run tokens:export -- --print`

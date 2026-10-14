@@ -1,7 +1,7 @@
 # Demo runbook: {{PRODUCT}}
 
 Not shown to the audience. Slot in the talk: {{1:45–3:45}} (`SPEECH.md` §{{N}}). Facts:
-[evidence.md](evidence.md). Run commands: `../docs/running.md`.
+[pitch-evidence.md](pitch-evidence.md). Run commands: `../docs/running.md`.
 
 Mode: {{live on our laptop / remote stand / recording only}}. Version: {{commit}}.
 Operator: {{name}}. Timer: {{name, not a speaker}}.
@@ -62,5 +62,5 @@ If running late: {{skip steps N and M; they are in the recording}}.
 
 1. Record the version and what the jury saw: live or recording.
 2. Save screenshots and exported results into `{{artifacts/defense/YYYY-MM-DD/}}`.
-3. Every failure seen on stage becomes an `evidence.md` row with its date, and a `QA.md` answer if
+3. Every failure seen on stage becomes an `pitch-evidence.md` row with its date, and a `jury-qa.md` answer if
    a juror noticed it.

@@ -9,7 +9,7 @@ theme: light
 
 # {{PRODUCT}}: video script
 
-Platform limits: `../context/PLATFORM.md`. Every number: `src/data/numbers.json` and `evidence.md`.
+Platform limits: `../brief/PLATFORM.md`. Every number: `src/data/numbers.json` and `pitch-evidence.md`.
 UI labels in «» are copied from `frontend/src/shared/i18n/locales/{{lang}}/` and checked on the live
 page by `npm run video:shots`. Skill `video-script`.
 

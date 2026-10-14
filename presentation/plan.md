@@ -1,13 +1,13 @@
 # Deck plan: {{PRODUCT}}
 
 Status: {{draft | ready for audit | final}}. Updated {{YYYY-MM-DD}}.
-Rules: [AGENTS.md](AGENTS.md). Proofs: [evidence.md](evidence.md).
+Rules: [AGENTS.md](AGENTS.md). Proofs: [pitch-evidence.md](pitch-evidence.md).
 
 ## 1. Regulation
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Talk | {{6:00}} | `../context/PLATFORM.md` |
+| Talk | {{6:00}} | `../brief/PLATFORM.md` |
 | Q&A | {{5:00}} | |
 | Format | {{on site / online call / recorded video}} | |
 | Demo | {{inside the talk / separate slot / video only}} | |
@@ -28,7 +28,7 @@ Rules: [AGENTS.md](AGENTS.md). Proofs: [evidence.md](evidence.md).
 - **Product output:** {{what the product returns for it}}
 - **Checked by hand:** {{who, when, verdict}}
 - **On slides:** {{2 fails today; 4 processed; 7 explained}}
-- **On the demo stand:** {{works, last run date, evidence.md row}}
+- **On the demo stand:** {{works, last run date, pitch-evidence.md row}}
 
 ## 4. Slide list
 

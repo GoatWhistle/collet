@@ -68,7 +68,7 @@ const init = () => {
   text = text
     .replaceAll("{{lang}}", lang)
     .replace("{{target}}", clock(target))
-    .replace("{{limit}}", limit === null ? "{{limit from context/PLATFORM.md}}" : clock(limit))
+    .replace("{{limit}}", limit === null ? "{{limit from brief/PLATFORM.md}}" : clock(limit))
     .replace("{{wpm}}", String((DEFAULTS[lang] ?? DEFAULTS.en).wpm))
   fs.writeFileSync(file, text)
   console.log(`${rel(file)}: ${heads.length} sections, ${clock(target)}`)
