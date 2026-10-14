@@ -37,8 +37,8 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 
 - P0 is the scenario the jury will use. Order work by criteria weights; finish P0 before P1/P2.
 - Frontend: React, Vite and TypeScript. Backend: Clean Architecture under
-  `src/app/{domain,application,adapter,controller}`, wired in `main.py`. Inner layers depend on
-  domain/application interfaces. Read the backend topic documents before implementation.
+  `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
+  on domain/usecase interfaces. Read the backend topic documents before implementation.
 - The current template has a frontend Compose service and an empty backend scaffold. Add runtime
   manifests, services and commands when implementing the project; document only commands that exist.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a

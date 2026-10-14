@@ -19,9 +19,12 @@ section.
 - 2026-10-12: Keep one root `skills/` source, referenced by both Claude Code and Codex.
 - 2026-10-13: Keep backend instructions as organized Markdown files inside `backend/`; remove
   them through the submission cleanup script. Use Clean Architecture with `domain`, `application`,
-  `adapter`, `controller` and `main.py` under `src/app/`.
+  `adapter`, `controller` and `main.py` under `src/app/`. Layer names replaced on 2026-10-14 below.
 - 2026-10-13: Create the backend folder layout now and preserve empty folders with `.gitkeep`.
 - 2026-10-14: Commit all current template changes and push the `refactor/template` branch.
+- 2026-10-14: «сделай слой repository и вынесы из adapter postgres»; «application переименой в
+  usecase»; reference layout: `tender/.claude/worktrees/clean-arch/src/rag`. Layers are now
+  `domain`, `usecase`, `repository`, `adapter`, `controller`; branch `refactor/backend-layers`.
 
 ## Current state
 
@@ -50,7 +53,7 @@ template itself rather than a specific hackathon scenario.
 - Backend instruction layout and dependency contract are written in `backend/AGENTS.md` and
   `backend/ARCHITECTURE.md`, with topic rules in `API.md`, `DATABASE.md` and `TESTING.md`. The four
   topic documents are listed in `.claude/scrub-paths` for submission cleanup.
-- Backend source layers, PostgreSQL adapter folder, migrations, tests by layer, scripts and
+- Backend source layers, PostgreSQL repository folder, migrations, tests by layer, scripts and
   benchmarks are scaffolded with `.gitkeep`, included in `ee9ef76`.
 
 ## Left, in order

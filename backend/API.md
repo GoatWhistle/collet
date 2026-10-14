@@ -6,7 +6,7 @@ Read before changing routes, HTTP schemas, errors or authentication. Layer place
 ## Request path
 
 The controller validates request shape, obtains the authenticated actor from trusted server state,
-maps input into an application command and calls a use case. It maps the result or known business
+maps input into a use case command and calls the use case. It maps the result or known business
 failure into an explicit HTTP response. Business rules and access decisions execute in the use case
 and domain even when the same action arrives through a worker or script.
 
@@ -32,7 +32,7 @@ Use one error envelope, including validation errors:
 ```
 
 `code` is a stable machine-readable `snake_case` identifier. `message` is safe English diagnostic
-text; the frontend displays its own localized dictionary entry for the code. Domain/application
+text; the frontend displays its own localized dictionary entry for the code. Domain/usecase
 failures know no HTTP status; controller error mapping assigns it.
 
 - Define statuses and error codes for each scenario in the generated contract and product docs.
