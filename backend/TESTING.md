@@ -3,17 +3,18 @@
 Read before changing tests or reporting a backend change as validated. The architecture contract is
 in [ARCHITECTURE.md](ARCHITECTURE.md); test doubles and fixtures live only in `backend/tests/`.
 
-Test folders mirror layer responsibilities: `domain/`, `application/`, `adapter/` and `controller/`.
-Keep import-contract checks in `architecture/` and full running-stand scenarios in `e2e/`. The
-default PostgreSQL adapter has `adapter/postgres/`; add provider-specific folders when implemented.
+Test folders mirror layer responsibilities: `domain/`, `usecase/`, `repository/`, `adapter/` and
+`controller/`. Keep import-contract checks in `architecture/` and full running-stand scenarios in
+`e2e/`. The default PostgreSQL repository has `repository/postgres/`; add provider-specific
+`adapter/<provider>/` folders when implemented.
 
 ## Test by responsibility
 
 | Scope | Exercise | Evidence |
 | --- | --- | --- |
 | Domain | Pure rules and state transitions on ordinary Python values | Valid cases, boundary values and rejection without mutation |
-| Application | Use cases through their public interface, supplying test implementations of ports | Access decisions, orchestration, expected failures and transaction behavior |
-| PostgreSQL adapter | Real disposable PostgreSQL with the actual migrations | Queries, constraints, rollback and concurrent operations |
+| Use case | Use cases through their public interface, supplying test implementations of ports | Access decisions, orchestration, expected failures and transaction behavior |
+| PostgreSQL repository | Real disposable PostgreSQL with the actual migrations | Queries, constraints, rollback and concurrent operations |
 | Provider adapter | Local deterministic responses or a local test server | Mapping, timeout/error handling and malformed provider responses |
 | HTTP | Requests through the configured app and real use cases | Schemas, statuses, error envelope and visibility |
 | End to end | The seeded running stand on the jury route | The actual user scenario across HTTP and storage |
@@ -32,16 +33,16 @@ or a completed end-to-end scenario. Database-dependent acceptance paths use real
   suite while reporting the full scenario as verified.
 - Supply fixed clocks, seeds and identifiers where behavior depends on them. Tests own their data
   and cleanup; order and parallel execution do not change the result.
-- Use fakes for an application's external ports, while testing each production adapter against its
-  real or local protocol. Assert business outcomes instead of reproducing the implementation.
+- Use fakes for a use case's ports, while testing each production repository and adapter against
+  its real or local protocol. Assert business outcomes instead of reproducing the implementation.
 
 ## Architecture checks
 
 When the runtime package is introduced, add an automated check for its allowed imports:
 
 - `domain` depends on domain code and permitted pure libraries.
-- `application` depends on application/domain code, never on frameworks or concrete adapters.
-- `controller` does not import `adapter`; `adapter` does not import `controller`.
+- `usecase` depends on usecase/domain code, never on frameworks, repositories or adapters.
+- `controller`, `repository` and `adapter` do not import each other.
 - Inner modules do not import `main.py`, composition code or settings bound to the environment.
 - Imports and re-exports remain acyclic. Cover annotation imports and package `__init__.py` files.
 

@@ -3,12 +3,12 @@
 Read before changing storage, migrations, transactions or seed data. PostgreSQL 16 and Alembic are
 the default; layer ownership follows [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Persistence adapter
+## Persistence repository
 
 - Put database connection/session factories, queries, ORM models and row mappings in
-  `src/app/adapter/postgres/`. If an ORM is used, its types remain inside this adapter.
-- Implement application ports with methods matching the scenarios' actual query and write needs.
-  Inputs and outputs are ordinary application/domain types, including pagination results.
+  `src/app/repository/postgres/`. If an ORM is used, its types remain inside this repository.
+- Implement `usecase/interface.py` ports with methods matching the scenarios' actual query and
+  write needs. Inputs and outputs are ordinary usecase/domain types, including pagination results.
 - Parameterize values in queries. Allow dynamic identifiers or ordering only from an explicit
   allowlist; user input never becomes executable SQL.
 - Keep pools shared by lifecycle, and transactions/sessions scoped to one operation. Close or
@@ -18,15 +18,15 @@ the default; layer ownership follows [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Transactions and concurrency
 
-- The application use case defines which changes are atomic. A transaction port supplies the
-  repositories for that scope; the PostgreSQL adapter performs commit/rollback.
+- The use case defines which changes are atomic. A transaction port supplies the repositories for
+  that scope; the PostgreSQL repository performs commit/rollback.
 - An exception or rejected operation rolls back its changes. Repositories do not independently
   commit steps of a use case that must succeed together.
 - State checks followed by writes must remain valid under concurrent requests. Use constraints,
   conditional updates, version checks or appropriate locks; a prior unlocked read alone is not a
   concurrency guarantee.
 - Constraints protect uniqueness, references and supported value bounds. Translate known constraint
-  violations into defined application failures; do not swallow unrelated database errors.
+  violations into defined use case failures; do not swallow unrelated database errors.
 - Keep external network calls outside transactions that hold database locks. If a scenario needs
   both persistence and an external effect, define its retry/idempotency behavior and failure state
   before implementation. Record the chosen mechanism in an ADR when warranted.
@@ -38,7 +38,7 @@ the default; layer ownership follows [ARCHITECTURE.md](ARCHITECTURE.md).
 - Store Alembic revisions under `backend/migrations/`. Every persistent schema change has a revision
   and a reviewed data migration when existing records need conversion.
 - Run migrations once, before the backend starts, through a dedicated Compose service. Request
-  handlers and application workers do not create tables on startup.
+  handlers and background workers do not create tables on startup.
 - Treat shared or deployed revisions as immutable. Add a new revision for a correction; use a fresh
   disposable database when validating a rewritten local migration chain.
 - Assess defaults, nullability, uniqueness, indexes and existing data together. Define rollback or
@@ -48,7 +48,7 @@ the default; layer ownership follows [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Seed data
 
 - Provide one documented command that seeds synthetic demo data into the real database. Seed scripts
-  call application use cases, preserving business rules and permissions.
+  call use cases, preserving business rules and permissions.
 - Keep fixtures for unit tests in `tests/`. Demo source records may live in an explicitly named data
   file read by the seed command; they are never returned as canned API responses.
 - Use stable seed identifiers and explicit inputs so repeating the command does not duplicate

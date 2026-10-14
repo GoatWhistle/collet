@@ -18,17 +18,19 @@ backend/
   TESTING.md
   src/app/
     domain/
-    application/
-    adapter/
+    usecase/
+    repository/
       postgres/
+    adapter/
     controller/
   migrations/
     versions/
   tests/
     domain/
-    application/
-    adapter/
+    usecase/
+    repository/
       postgres/
+    adapter/
     controller/
     architecture/
     e2e/
@@ -41,7 +43,7 @@ adding actual content. During bootstrap, add `pyproject.toml`, `uv.lock`, `Docke
 package modules and `src/app/main.py`; the folder scaffold alone is not a runnable backend.
 
 The Markdown instructions are internal and scrubbed before submission. Runtime source, migrations,
-tests and project configuration ship. Benchmarks and scripts call the same application logic as the
+tests and project configuration ship. Benchmarks and scripts call the same use cases as the
 product. Reference material stays outside the runtime package and is read only by its explicit owner.
 
 ## Responsibilities and imports
@@ -49,19 +51,20 @@ product. Reference material stays outside the runtime package and is read only b
 | Module | Owns | Allowed project dependencies |
 | --- | --- | --- |
 | `domain` | Entities, value objects, business invariants, state transitions, pure calculations, domain errors | `domain` |
-| `application` | Use cases, commands/results, authorization decisions, ports, transaction scope | `application`, `domain` |
-| `adapter` | Database access, ORM models, external clients, provider implementations, file/queue access | `adapter`, `application`, `domain` |
-| `controller` | HTTP routes, Pydantic schemas, request/result mapping, authentication extraction, HTTP error mapping | `controller`, `application`, `domain` |
+| `usecase` | Use cases, commands/results, authorization decisions, ports, transaction scope | `usecase`, `domain` |
+| `repository` | Persistence: database sessions, queries, ORM models and row mapping, stored files | `repository`, `usecase`, `domain` |
+| `adapter` | External clients and provider implementations: LLM, embeddings, HTTP APIs, queues, file import | `adapter`, `usecase`, `domain` |
+| `controller` | HTTP routes, Pydantic schemas, request/result mapping, authentication extraction, HTTP error mapping | `controller`, `usecase`, `domain` |
 | `main.py` | Configuration, concrete dependency construction, lifecycle, router registration | All runtime modules |
 
-`domain` and `application` use ordinary Python types. They do not import FastAPI, Pydantic,
-SQLAlchemy, database drivers, provider SDKs, `adapter`, `controller` or `main.py`. Pure computation
-libraries require an explicit project decision when standard Python is insufficient. Dependencies
-stay acyclic, including imports used only for annotations or hidden inside functions.
+`domain` and `usecase` use ordinary Python types. They do not import FastAPI, Pydantic, SQLAlchemy,
+database drivers, provider SDKs, `repository`, `adapter`, `controller` or `main.py`. Pure
+computation libraries require an explicit project decision when standard Python is insufficient.
+Dependencies stay acyclic, including imports used only for annotations or hidden inside functions.
 
-Controllers do not import adapters. Adapters do not import controllers. The composition root is the
-place that knows both. Internal calculations stay inside their owning module; an interface is needed
-where a use case depends on an external capability.
+`controller`, `repository` and `adapter` do not import each other; they meet only through `usecase`
+ports. The composition root is the place that knows all of them. Internal calculations stay inside
+their owning module; an interface is needed where a use case depends on an external capability.
 
 ## Domain
 
@@ -73,12 +76,13 @@ where a use case depends on an external capability.
 - Time, randomness and identifiers affecting business behavior arrive as values or supplied
   dependencies; pure rules do not reach for environment variables, global clocks or network clients.
 
-## Application
+## Use cases
 
 - A use case represents a user or system action with a small typed input and result. It loads the
   required state, checks the actor's access, invokes domain rules and coordinates persistence.
-- Declare ports next to the scenarios that use them, using typed protocols or abstract interfaces.
-  Name methods after required operations; expose domain values or application results.
+- Declare ports as typed protocols in `usecase/interface.py`; split it into `usecase/interface/`
+  by subject when it outgrows the file limit. Name methods after required operations; expose domain
+  values or use case results.
 - Keep database sessions, ORM rows, HTTP requests/responses and provider objects outside port
   signatures. Commands/results may be dataclasses; they carry no framework validation behavior.
 - Supply repositories, transaction scopes, providers and clocks through constructors. Construction
@@ -86,12 +90,16 @@ where a use case depends on an external capability.
 - The use case owns the consistency boundary. Database commits and rollbacks are performed through
   its transaction port; controllers and domain entities do not commit.
 
-## Adapters and controllers
+## Repositories, adapters and controllers
 
-- Map ORM rows to domain values inside the database adapter. Map external provider responses inside
-  that provider's adapter. Translate provider-specific failures into failures defined by the port.
-- Repositories implement persistence/query operations. Decisions about allowed business actions
-  remain in the domain and application; database constraints support those rules under concurrency.
+- Map ORM rows to domain values inside the repository. Map external provider responses inside
+  that provider's adapter. Translate storage- and provider-specific failures into failures defined
+  by the port.
+- Repositories implement persistence/query operations, one folder per storage
+  (`repository/postgres/`, `repository/memory/`). Adapters implement non-storage external
+  capabilities. Repositories and adapters do not call each other; a use case coordinates both.
+- Decisions about allowed business actions remain in the domain and use cases; database
+  constraints support those rules under concurrency.
 - HTTP schemas live in `controller/`. Validate request shape there, invoke the use case and map its
   result to an explicit response schema. HTTP mapping is specified in [API.md](API.md).
 - Keep parsing and persistence models separate even when they initially share fields. Public input
@@ -104,18 +112,19 @@ where a use case depends on an external capability.
 - Database pools and provider clients are started and closed through the application lifecycle.
   Transaction/session resources have request or operation scope, not shared mutable global state.
 - A worker or script may have its own entry point and reuse common composition functions. It calls
-  the same application interfaces; it does not depend on HTTP controllers.
-- Add a separate composition module when wiring outgrows `main.py`. Domain and application modules
+  the same use case interfaces; it does not depend on HTTP controllers.
+- Add a separate composition module when wiring outgrows `main.py`. Domain and usecase modules
   never import the composition root, including through re-exports in `__init__.py`.
 
 ## Where new code belongs
 
 | Change | Location |
 | --- | --- |
-| New invariant or state transition | `domain/<subject>/` |
-| New action or access decision | `application/<subject>/` |
-| Port required by an action | Its owning `application/<subject>/` module |
-| PostgreSQL query or ORM mapping | `adapter/postgres/` |
+| New invariant or state transition | `domain/<subject>.py` |
+| New action or access decision | `usecase/<subject>.py` |
+| Port required by an action | `usecase/interface.py` |
+| PostgreSQL query or ORM mapping | `repository/postgres/` |
+| In-memory or file storage | `repository/memory/`, `repository/files.py` |
 | External provider implementation | `adapter/<provider>/` |
 | HTTP endpoint or schema | `controller/<subject>/` |
 | Schema change | `migrations/` |

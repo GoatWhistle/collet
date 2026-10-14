@@ -18,11 +18,13 @@ implemented system; product files must not link to these internal instructions.
 
 ## Architecture contract
 
-- Use `src/app/{domain,application,adapter,controller}` and a `main.py` composition root.
+- Use `src/app/{domain,usecase,repository,adapter,controller}` and a `main.py` composition root.
   `app` is the template's default package name. If renamed during kickoff, update paths, imports,
   startup commands and package configuration together.
-- `domain` owns business rules; `application` owns use cases and ports. Neither imports framework,
-  persistence or provider code. HTTP and storage models belong to their respective outer modules.
+- `domain` owns business rules; `usecase` owns use cases and ports. Neither imports framework,
+  persistence or provider code. `repository` implements storage ports (`repository/postgres/`),
+  `adapter` implements external providers, `controller` owns HTTP. These three never import each
+  other.
 - Supply dependencies through use case constructors. Concrete implementations are selected at
   startup in `main.py`; controllers call use cases rather than storage or provider SDKs.
 - Type hints are required. Explain any necessary `Any` in `docs/design-decisions.md`.
