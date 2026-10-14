@@ -27,6 +27,8 @@ section.
   `domain`, `usecase`, `repository`, `adapter`, `controller`; branch `refactor/backend-layers`.
 - 2026-10-14: «давай сразу добавим интерфейсы для эмбедера и llm» from the same tender reference;
   branch `feat/backend-inference-ports`.
+- 2026-10-14: «добавим сразу адаптер под claude agent sdk», taken from tender history
+  (`db97ea7^:src/rag/adapter/llm/claude_agent.py`); added to PR #4.
 
 ## Current state
 
