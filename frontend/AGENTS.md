@@ -276,7 +276,7 @@ own version of what the first one already has.
   global-styles, css-duplicates, css-transitions, scale-tokens, token-layers, theme-parity, contrast,
   no-side-stripe, no-gradients, page-width, touch-targets, hover-gate, motion-tokens, ts-timings.
 - `npm run api:types` regenerates `schema.gen.ts` from `API_SCHEMA_URL` (needs network once for
-  `openapi-typescript`). The home page polls `GET /api/health` and shows an honest error with retry
+  `openapi-typescript`). The home page polls `GET /api/v1/health` and shows an honest error with retry
   until the backend exists.
 
 ## 10. The cycle for every screen

@@ -29,7 +29,8 @@ On a clean directory (ideally another machine), with no `.env`:
 
 ```bash
 git clone <repo> fresh && cd fresh
-docker compose up --build
+docker buildx bake
+docker compose up
 ```
 
 Then: seed demo data, walk the jury route, open the deck, play the video. Repeat once with the network off: fonts load, no CDN calls, no paid API is required, the LLM fallback works. Fix and retag if anything fails.
@@ -60,7 +61,7 @@ the show.
    no co-authors, agent authors reassigned, agent files removed from every commit). Both write a
    backup first and print the restore command; `--history` leaves the force-push to the user.
    Internal docs that must not ship are listed in `.claude/scrub-paths` (globs allowed).
-3. Run the demo once after the cleanup: `docker compose up --build`, the jury route, the deck.
+3. Run the demo once after the cleanup: `docker buildx bake && docker compose up`, the jury route, the deck.
 
 ## 8. Submit
 

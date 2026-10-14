@@ -44,7 +44,7 @@ flowchart LR
 | Контейнер | Образ | Роль |
 |---|---|---|
 | `frontend` | `node:22-alpine` → `nginx:{{версия}}-alpine` | Сборка SPA, раздача статики, прокси `/api` на бэкенд |
-| `backend` | `python:3.12-slim` | API и сценарии; проверка здоровья — `GET /api/health` |
+| `backend` | `python:3.12-slim` | API и сценарии; проверка здоровья — `GET /api/v1/health` |
 | `migrate` | образ бэкенда | Миграции схемы одной разовой задачей до старта бэкенда |
 | `db` | `postgres:16-alpine` | {{Какие данные хранятся}} |
 | `{{сервис}}` | `{{образ}}` | {{Роль; необязательный — под своим profile}} |
@@ -62,7 +62,7 @@ sequenceDiagram
     participant BE as backend
     participant DB as db
     U->>FE: {{действие}}
-    FE->>BE: {{METHOD /api/path}}
+    FE->>BE: {{METHOD /api/v1/path}}
     BE->>DB: {{что читает или пишет}}
     DB-->>BE: {{что возвращает}}
     BE-->>FE: {{ответ: поля, статус}}

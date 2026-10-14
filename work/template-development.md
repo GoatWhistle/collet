@@ -39,6 +39,9 @@ section.
   files; rules in `backend/DATABASE.md`; branch `docs/backend-repository-rules`.
 - 2026-10-14: «dbmate, pydantic в контроллерах оставь, пушь». Migrations use dbmate 2.36.0; Pydantic
   stays for HTTP schemas in `controller/`.
+- 2026-10-14: «как сейчас выглядит точка сборки приложения?» → «делай». FastAPI composition root
+  `main.py` + `settings.py`, `/api/health`, error envelope, backend Dockerfile and Compose service;
+  no storage (DATABASE.md requires asking first); branch `feat/backend-composition-root`.
 
 ## Current state
 

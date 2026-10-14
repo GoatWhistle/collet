@@ -1,5 +1,5 @@
 export interface paths {
-  "/api/health": {
+  "/api/v1/health": {
     parameters: {
       query?: never
       header?: never

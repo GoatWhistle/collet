@@ -25,12 +25,13 @@
 
 | Библиотека | Версия | Лицензия | Зачем |
 |---|---|---|---|
-| FastAPI | {{версия}} | MIT | HTTP API и OpenAPI |
-| Pydantic | {{версия}} | MIT | Схемы запросов и ответов |
+| FastAPI | 0.143.1 | MIT | HTTP API и OpenAPI |
+| Pydantic | 2.14.1 | MIT | Схемы запросов и ответов |
+| uvicorn | 0.54.0 | BSD-3-Clause | ASGI-сервер |
 | psycopg / aiosqlite | {{версия}} | LGPL-3.0 / MIT | Драйвер выбранной базы, SQL без ORM |
 | dbmate | 2.36.0 | MIT | SQL-миграции, одноразовый сервис Compose |
-| claude-agent-sdk | 0.2.166 | MIT; встроенный CLI Claude Code — по условиям Anthropic | Вызов Claude для порта `LanguageModel` |
-| openai-codex | 0.162.1 | Apache-2.0, вместе со встроенным `openai-codex-cli-bin` | Вызов моделей Codex для порта `LanguageModel` |
+| claude-agent-sdk | 0.2.166 | MIT; встроенный CLI Claude Code — по условиям Anthropic | Группа `llm`, в образе при `LLM=true`. Вызов Claude для порта `LanguageModel` |
+| openai-codex | 0.162.1 | Apache-2.0, вместе со встроенным `openai-codex-cli-bin` | Группа `llm`, в образе при `LLM=true`. Вызов моделей Codex для порта `LanguageModel` |
 | httpx | 0.28.1 | BSD-3-Clause | Асинхронный HTTP-клиент порта `DecisionModel` (`/v1/systemone`) |
 | {{Библиотека}} | {{версия}} | {{лицензия}} | {{зачем, одной фразой}} |
 

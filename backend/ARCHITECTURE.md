@@ -40,7 +40,8 @@ backend/
 
 Each empty leaf folder contains `.gitkeep` so Git can preserve the layout. Remove that file when
 adding actual content. During bootstrap, add `pyproject.toml`, `uv.lock`, `Dockerfile`, the
-dbmate `migrate` Compose service, package modules and `src/app/main.py`; the folder scaffold alone is not a runnable backend.
+dbmate `migrate` Compose service and package modules. The template already ships `Dockerfile`,
+the `backend` Compose service, `src/app/main.py` and `src/app/settings.py`.
 
 The Markdown instructions are internal and scrubbed before submission. Runtime source, migrations,
 tests and project configuration ship. Benchmarks and scripts call the same use cases as the

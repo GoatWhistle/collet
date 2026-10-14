@@ -57,8 +57,8 @@ failures know no HTTP status; controller error mapping assigns it.
 
 ## Health and configuration
 
-- Implement `GET /api/health` for the Compose healthcheck. Report the actual health policy; document
-  whether it represents process liveness or dependency readiness.
+- Implement `GET /api/v1/health` for the Compose healthcheck. Report the actual health policy;
+  document whether it represents process liveness or dependency readiness.
 - Configuration is validated at startup. Required capabilities fail with a safe, actionable error;
   optional paid providers use the configured deterministic implementation when no key is present.
 - Construct clients and use cases in the composition root. Routers receive use cases through

@@ -52,7 +52,19 @@ covers typed-decision models: `adapter/decision/system_one.py` speaks the `/v1/s
 of TypeSafe Jev, `laya-serve` and the OpenJev decider; `adapter/decision/lexical.py` is the offline
 fallback. Other implementations go to `adapter/llm/`, `adapter/embeddings/` and
 `adapter/decision/`; empty layer folders keep `.gitkeep`.
-When bootstrapping a project, add `main.py`, migrations, Docker service and real first scenario
-together. Remove a folder's `.gitkeep` when it gains source files. Follow
+
+`main.py` exposes `create_app()` (run as `uvicorn app.main:create_app --factory`). It reads
+`Settings` from `settings.py` (`DECISION_MODEL`, `LANGUAGE_MODEL`, `DECISION_MODEL_*`), builds
+`Providers` in the lifespan, keeps them on `app.state.providers` and closes them at shutdown. Wire a
+new use case there from `Providers` and pass it to its router; extend `build_providers` when adding
+a port implementation. `controller/errors.py` owns the error envelope and `STATUS_BY_ERROR`;
+`controller/router.py` holds `api_router_v1` with the `/api/v1` prefix; feature routers carry no
+prefix and are included there, and `main.py` mounts only `api_router_v1`. `controller/health/` is the
+Compose healthcheck. `docker-bake.hcl` builds `backend/Dockerfile`; the `backend` Compose service
+only runs the built image. `claude-agent-sdk` and `openai-codex` form the `llm` dependency group: installed by
+default locally, in the image only with `LLM=true` (`LLM=true docker buildx bake`), so
+`main.py` imports the LLM adapters inside `build_language_model`. Add new dependencies with
+`uv add`; the Dockerfile installs strictly from `uv.lock`. When bootstrapping a project, add migrations, the storage service and the real first
+scenario together. Remove a folder's `.gitkeep` when it gains source files. Follow
 the dependency rules from the first implementation; validation commands apply once those tools
 and files exist.

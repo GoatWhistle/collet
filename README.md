@@ -159,12 +159,13 @@ flowchart LR
 
 ```bash
 cp .env.example .env
-docker compose up --build
+docker buildx bake
+docker compose up
 ```
 
-Интерфейс шаблона — http://localhost:8080. Сейчас Compose запускает только фронтенд.
-Бэкенд содержит каркас каталогов; API, Swagger, база и засев данных появятся при реализации проекта.
-Карточка состояния API показывает ошибку, пока сервис не подключён. Сборка образа требует сети.
+Интерфейс шаблона — http://localhost:8080, Swagger бэкенда — http://localhost:8000/docs.
+У бэкенда пока один метод — `GET /api/v1/health`; сценарии, база и засев данных появятся при реализации
+проекта. Сборка образов требует сети.
 
 <details>
 <summary><b>Разработка, проверки, переменные</b></summary>
@@ -174,7 +175,7 @@ docker compose up --build
 cd frontend && npm ci --silent && npm run dev
 ```
 
-Проверки: `cd frontend && npm run verify`, инструменты проверок бэкенда ещё предстоит добавить. Переменные окружения,
+Проверки: `cd frontend && npm run verify`; бэкенд — `cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit`. Переменные окружения,
 демо-учётки, тесты и деплой — в [запуске и проверках](docs/running.md).
 
 </details>

@@ -39,10 +39,11 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - Frontend: React, Vite and TypeScript. Backend: Clean Architecture under
   `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
   on domain/usecase interfaces. Read the backend topic documents before implementation.
-- The current template has a frontend Compose service and a backend package with LLM/embedding
-  ports and Claude Agent SDK and Codex SDK adapters, plus a decision-model port with a System One
-  HTTP adapter and a lexical fallback; no API, database or Compose service yet. Add
-  them when implementing the project; document only commands that exist.
+- The current template has frontend and backend Compose services. The backend has LLM/embedding
+  ports with Claude Agent SDK and Codex SDK adapters, a decision-model port with a System One HTTP
+  adapter and a lexical fallback, and a FastAPI composition root in `main.py` serving only
+  `GET /api/v1/health`; no use cases, database or migrations yet. Add them when implementing the
+  project; document only commands that exist.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a
   main scenario that works without paid keys. An LLM lives behind a port with a deterministic fallback.
 - Product screens consume real API responses. Missing endpoints show an honest error state.
