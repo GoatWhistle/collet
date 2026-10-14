@@ -39,8 +39,11 @@ Unless the task or an explicit project decision chooses otherwise: Python 3.12+,
 Pydantic at the HTTP/configuration edge, uv, PostgreSQL 16 and Alembic. Run migrations as a one-shot
 Compose service before the backend starts. Use Ruff with line length 100, mypy strict and pytest.
 
-The template contains backend instructions and empty layer folders preserved by `.gitkeep`. When
-bootstrapping a project, add package modules, the dependency manifest, migrations, Docker service
-and real first scenario together. Remove a folder's `.gitkeep` when it gains source files. Follow
+The template contains backend instructions, `pyproject.toml` with `uv.lock`, the `LanguageModel`
+and `Embeddings` ports in `usecase/interface.py` with their types in `domain/inference.py`, and
+`adapter/llm/claude_agent.py` implementing `LanguageModel` through `claude-agent-sdk`. Other
+implementations go to `adapter/llm/` and `adapter/embeddings/`; empty layer folders keep `.gitkeep`.
+When bootstrapping a project, add `main.py`, migrations, Docker service and real first scenario
+together. Remove a folder's `.gitkeep` when it gains source files. Follow
 the dependency rules from the first implementation; validation commands apply once those tools
 and files exist.

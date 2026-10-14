@@ -68,5 +68,6 @@ For behavior changes, validate the affected use case and applicable HTTP/databas
 concurrency rules, exercise overlapping operations. For documentation-only changes, check affected
 links and cleanup paths; a runtime suite does not demonstrate that the instructions are coherent.
 
-The template's folder scaffold has no backend manifest or runtime yet. Report that state directly;
-do not claim the commands above passed until there is an implementation to check.
+The template has `pyproject.toml`, the inference ports and the Claude Agent SDK adapter, but no
+`main.py`, HTTP API, database or architecture check. Its adapter tests replace the SDK `query`
+function and make no network calls; they do not prove that a real Claude call works.

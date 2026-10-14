@@ -39,8 +39,9 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - Frontend: React, Vite and TypeScript. Backend: Clean Architecture under
   `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
   on domain/usecase interfaces. Read the backend topic documents before implementation.
-- The current template has a frontend Compose service and an empty backend scaffold. Add runtime
-  manifests, services and commands when implementing the project; document only commands that exist.
+- The current template has a frontend Compose service and a backend package with LLM/embedding
+  ports and a Claude Agent SDK adapter; no API, database or Compose service yet. Add them when
+  implementing the project; document only commands that exist.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a
   main scenario that works without paid keys. An LLM lives behind a port with a deterministic fallback.
 - Product screens consume real API responses. Missing endpoints show an honest error state.
@@ -109,6 +110,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - `bash .claude/scripts/scrub-history.sh [source [output]]` uses the same engine to create a cleaned
   bare copy; source history stays unchanged. Review the copy before manually publishing it.
 - Frontend verification: `cd frontend && npm run verify`. Deck: `cd presentation && npm run build`
-  and `npm run speech:check`. Backend verification commands are added with its runtime.
+  and `npm run speech:check`. Backend: `cd backend && uv run ruff check . && uv run mypy . &&
+  uv run pytest`.
 - Verify the changed scenario, update its docs and inspect visible changes at 375px/1440px, both
   themes and languages when requested. Report which checks actually ran and remaining limitations.

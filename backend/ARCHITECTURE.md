@@ -124,6 +124,7 @@ their owning module; an interface is needed where a use case depends on an exter
 | New action or access decision | `usecase/<subject>.py` |
 | Port required by an action | `usecase/interface.py` |
 | PostgreSQL query or ORM mapping | `repository/postgres/` |
+| Vector similarity search (numpy matrix, pgvector) | Vector index in `repository/`, behind a port |
 | In-memory or file storage | `repository/memory/`, `repository/files.py` |
 | External provider implementation | `adapter/<provider>/` |
 | HTTP endpoint or schema | `controller/<subject>/` |
