@@ -9,6 +9,12 @@ if git diff --cached --quiet -- context/; then :; else
   python3 "$root/.claude/scripts/context_budget.py" --staged >/dev/null || exit 1
 fi
 
+if ! git diff --cached --quiet -- backend/; then
+  command -v uv >/dev/null || { echo 'pre-commit: uv is required for backend unit tests' >&2; exit 1; }
+  (cd "$root/backend" && uv run --frozen pytest tests/unit -q --no-header -p no:cacheprovider) \
+    || { echo 'pre-commit: backend unit tests failed' >&2; exit 1; }
+fi
+
 excludes=(
   ':(exclude,glob).claude/**' ':(exclude,glob)**/.claude/**'
   ':(exclude,glob).agents/**' ':(exclude,glob)**/.agents/**'
