@@ -89,6 +89,8 @@ concurrency rules, exercise overlapping operations. For documentation-only chang
 links and cleanup paths; a runtime suite does not demonstrate that the instructions are coherent.
 
 The template has `pyproject.toml`, the inference ports and the Claude Agent SDK and Codex SDK adapters,
-but no `main.py`, HTTP API, database or architecture check. Adapter tests replace the SDK `query`
+and the import-contract check `tests/unit/architecture/test_dependency_rule.py`, but no `main.py`,
+HTTP API or database. The check parses every module under `src/app` with `ast`; allowed layers live
+in `ALLOWED_LAYERS`, extra pure libraries for `domain`/`usecase` in `PURE_LIBRARIES`. Adapter tests replace the SDK `query`
 function or `AsyncCodex` client, and the System One adapter receives an `httpx.MockTransport`; they
 make no network calls and do not prove that a real model call works.
