@@ -115,10 +115,23 @@ Decision-модели не пишут текст. Они получают сос
 | Неизвестное значение переменной — `ConfigError` с её именем и допустимыми значениями | Опечатка в `.env` молча включает офлайн-режим | `test_invalid_value_names_the_variable` | Ключи провайдеров не проверяются до первого вызова |
 | Клиенты создаются в lifespan и закрываются в `finally` | Пул соединений живёт после остановки или создаётся до запуска event loop | `test_lifespan_exposes_and_closes_providers` | Клиенты Claude и Codex создают процесс на каждый вызов и закрытия не требуют |
 | `GET /api/v1/health` отвечает `ok`, пока жив процесс, и не опрашивает провайдеров | Платный или медленный провайдер роняет healthcheck и перезапускает контейнер | `controller/health/router.py`, `test_health_reports_liveness` | Это liveness, не готовность: недоступная модель видна только по ошибке сценария |
-| Все ошибки — `{code, message}`; `STATUS_BY_ERROR` ищет статус по MRO доменной ошибки; для 5xx уходит общее сообщение класса | Текст ответа провайдера (тело, токены) попадает клиенту; забытая ошибка выглядит как 400 | `controller/errors.py`, `tests/unit/controller/test_errors.py` | Неотображённая `DomainError` — 500 `internal_error` с записью в лог: её надо добавить в таблицу |
+| Все ошибки — `{code, message}`; `STATUS_BY_ERROR` ищет статус по MRO доменной ошибки; для 5xx уходит общее сообщение класса | Текст ответа провайдера (тело, токены) попадает клиенту; забытая ошибка выглядит как 400 | `controller/errors.py`, `tests/unit/controller/test_errors.py` | Неотображённая `DomainError` — 500 `internal_error` с событием `unmapped_domain_error` в `Logger`: её надо добавить в таблицу |
 
 `LANGUAGE_MODEL=claude` и `codex` в контейнере не проверены: образ не передаёт ключи провайдеров и
 не содержит сохранённой авторизации Codex.
+
+## Почему логирование идёт через порт `Logger`?
+
+Порт `Logger` объявлен в `backend/src/app/usecase/interface.py`, реализация на `logging` —
+`backend/src/app/adapter/log/stdlib.py`. `create_app()` создаёт один логгер `app`, передаёт его в
+`ErrorHandlers` и кладёт в `Providers.logger` для use case.
+
+| Правило | Какой сбой предотвращает | Чем закреплено | Остаточный предел |
+|---|---|---|---|
+| Use case и контроллеры получают `Logger` через конструктор или аргумент, а не `logging.getLogger` | Слой привязан к stdlib-логгеру: нельзя сменить формат (JSON, OTel) или проверить запись без `caplog` | `test_server_failures_are_logged_through_port` с фейковым логгером | Импорт `logging` вне `adapter` проверкой импортов не запрещён |
+| Запись — имя события и поля `LogValue` (`str`, `int`, `float`, `bool`, `None`) | В лог попадает `repr` произвольного объекта с токеном или телом ответа | `mypy --strict` | Строковое поле всё равно может содержать секрет; `domain_failure` пишет `detail` из сообщения ошибки |
+| `error(exc=...)` передаёт исключение адаптеру | Трассировка теряется при переходе с `logger.exception` | `test_error_keeps_traceback`, `test_unexpected_error_passes_exception_to_logger` | — |
+| 4xx не логируются | Ошибки ввода клиента забивают лог | `test_client_errors_are_not_logged` | — |
 
 ## Почему SDK LLM — отдельная группа зависимостей?
 

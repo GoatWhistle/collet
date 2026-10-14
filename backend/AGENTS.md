@@ -50,12 +50,15 @@ and `Embeddings` ports in `usecase/interface.py` with their types in `domain/inf
 `claude-agent-sdk` and `openai-codex`. The `DecisionModel` port (types in `domain/decision.py`)
 covers typed-decision models: `adapter/decision/system_one.py` speaks the `/v1/systemone` contract
 of TypeSafe Jev, `laya-serve` and the OpenJev decider; `adapter/decision/lexical.py` is the offline
-fallback. Other implementations go to `adapter/llm/`, `adapter/embeddings/` and
-`adapter/decision/`; empty layer folders keep `.gitkeep`.
+fallback. The `Logger` port takes an event name and `LogValue` fields; `adapter/log/stdlib.py`
+implements it over `logging`, and layers outside `adapter/log/` do not call `logging` directly.
+Other implementations go to `adapter/llm/`, `adapter/embeddings/`, `adapter/decision/` and
+`adapter/log/`; empty layer folders keep `.gitkeep`.
 
 `main.py` exposes `create_app()` (run as `uvicorn app.main:create_app --factory`). It reads
 `Settings` from `settings.py` (`DECISION_MODEL`, `LANGUAGE_MODEL`, `DECISION_MODEL_*`), builds
-`Providers` in the lifespan, keeps them on `app.state.providers` and closes them at shutdown. Wire a
+a `StdlibLogger` passed to `ErrorHandlers` and `Providers` in the lifespan, keeps them on
+`app.state.providers` and closes them at shutdown. Wire a
 new use case there from `Providers` and pass it to its router; extend `build_providers` when adding
 a port implementation. `controller/errors.py` owns the error envelope and `STATUS_BY_ERROR`;
 `controller/router.py` holds `api_router_v1` with the `/api/v1` prefix; feature routers carry no

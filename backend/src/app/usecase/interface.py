@@ -4,6 +4,18 @@ from typing import Protocol
 from app.domain.decision import Decision, DecisionRequest
 from app.domain.inference import Completion, StructuredRequest, Vector
 
+type LogValue = str | int | float | bool | None
+
+
+class Logger(Protocol):
+    def info(self, event: str, **fields: LogValue) -> None: ...
+
+    def warning(self, event: str, **fields: LogValue) -> None: ...
+
+    def error(
+        self, event: str, *, exc: BaseException | None = None, **fields: LogValue
+    ) -> None: ...
+
 
 class LanguageModel(Protocol):
     async def complete(self, request: StructuredRequest) -> Completion: ...

@@ -7,16 +7,18 @@ from fastapi import FastAPI
 
 from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
-from app.controller.errors import register_error_handlers
+from app.adapter.log.stdlib import StdlibLogger
+from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.settings import ConfigError, DecisionProvider, LanguageProvider, Settings, load_settings
-from app.usecase.interface import DecisionModel, LanguageModel
+from app.usecase.interface import DecisionModel, LanguageModel, Logger
 
 
 @dataclass(frozen=True, slots=True)
 class Providers:
     decision: DecisionModel
     language: LanguageModel | None
+    logger: Logger
 
     async def aclose(self) -> None:
         await self.decision.aclose()
@@ -62,10 +64,13 @@ def _missing_llm_group(settings: Settings, exc: ModuleNotFoundError) -> ConfigEr
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or load_settings(os.environ)
     language = build_language_model(config)
+    logger = StdlibLogger("app")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        providers = Providers(decision=build_decision_model(config), language=language)
+        providers = Providers(
+            decision=build_decision_model(config), language=language, logger=logger
+        )
         app.state.providers = providers
         try:
             yield
@@ -73,6 +78,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await providers.aclose()
 
     app = FastAPI(title="app", lifespan=lifespan)
-    register_error_handlers(app)
+    ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)
     return app
