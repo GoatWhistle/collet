@@ -85,6 +85,7 @@ For behavior changes, validate the affected use case and applicable HTTP/databas
 concurrency rules, exercise overlapping operations. For documentation-only changes, check affected
 links and cleanup paths; a runtime suite does not demonstrate that the instructions are coherent.
 
-The template has `pyproject.toml`, the inference ports and the Claude Agent SDK adapter, but no
-`main.py`, HTTP API, database or architecture check. Its adapter tests replace the SDK `query`
-function and make no network calls; they do not prove that a real Claude call works.
+The template has `pyproject.toml`, the inference ports and the Claude Agent SDK and Codex SDK adapters,
+but no `main.py`, HTTP API, database or architecture check. Adapter tests replace the SDK `query`
+function or `AsyncCodex` client and make no network calls; they do not prove that a real model
+call works.

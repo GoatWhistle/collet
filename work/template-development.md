@@ -31,6 +31,8 @@ section.
   (`db97ea7^:src/rag/adapter/llm/claude_agent.py`); added to PR #4.
 - 2026-10-14: «Нужно тесты бэкенда поделить на интеграционные и на unit и чтобы в precommit только
   unit запускались, причем быстро и желательно паралельно»; branch `test/backend-unit-split`.
+- 2026-10-14: «Давай добавим адаптер для codex agents sdk, сначала прочитай его доку»; branch
+  `feat/backend-codex-adapter`. Docs read from `openai/codex` `sdk/python`; SDK `openai-codex` 0.162.1.
 
 ## Current state
 

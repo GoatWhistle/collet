@@ -61,6 +61,21 @@
 | Ошибки SDK, пустой или неструктурированный результат превращаются в `ModelFailure` | Исключение SDK проходит в контроллер как неизвестная 500 | `ClaudeAgentModel.complete` | Нет повторов: временный сбой сразу становится ошибкой |
 | `Tier` сопоставляется с алиасом модели (`haiku`, `sonnet`) в конструкторе | Имя модели жёстко зашито в use case | `DEFAULT_MODELS`, параметр `models` | Алиас указывает на версию, выбранную SDK; для воспроизводимых замеров передайте точный ID |
 
+## Почему модель Codex вызывается через `openai-codex` без инструментов?
+
+Адаптер `CodexAgentModel` в `backend/src/app/adapter/llm/codex_agent.py` реализует порт
+`LanguageModel` через Python SDK `openai-codex`. SDK запускает локальный `codex app-server` из
+пакета `openai-codex-cli-bin` и переиспользует сохранённую авторизацию Codex.
+
+| Правило | Какой сбой предотвращает | Чем закреплено | Остаточный предел |
+|---|---|---|---|
+| `--config` отключает `shell_tool`, `unified_exec`, `view_image`, веб-поиск и `AGENTS.md` (`project_doc_max_bytes=0`); `cwd` — временная пустая папка; `Sandbox.read_only`, `ApprovalMode.deny_all`, `ephemeral=True` | Агент выполняет команды, читает файлы стенда или инструкции проекта, сохраняет историю на диск | `ISOLATION_OVERRIDES`, `CodexAgentModel._run` | `app-server` молча принимает неизвестные ключи `features.*`: запуск потока не доказывает, что инструменты отключены. `~/.codex/config.toml` и глобальный `AGENTS.md` из `CODEX_HOME` продолжают действовать |
+| `base_instructions` заменяет системный промпт Codex на `StructuredRequest.system` | Инструкции агента-программиста влияют на ответ продукта | `CodexAgentModel._run` | Поведение без базовых инструкций Codex не проверено живым вызовом |
+| Ответ — `final_response` турна с `output_schema`, разобранный как JSON-объект | Use case парсит прозу | `CodexAgentModel.complete` | Схему проверяет модель, а не SDK: адаптер проверяет только, что пришёл объект |
+| `CodexError`, `RuntimeError` упавшего турна, статус не `completed`, пустой или не-JSON ответ превращаются в `ModelFailure` | Исключение SDK доходит до контроллера как неизвестная 500 | `CodexAgentModel.complete` | SDK бросает `RuntimeError` при `TurnStatus.failed`; нет повторов, `retry_on_overload` не используется |
+| `Tier.FAST` → `gpt-6-luna`, `Tier.SMART` → `gpt-6.1-sol` | Имя модели зашито в use case | `DEFAULT_MODELS`, параметр `models` | Выбор по описаниям каталога `models()` в `openai-codex` 0.162.1 на 2026-10-14, без замеров; `cost_usd` не заполняется — SDK не отдаёт стоимость |
+| Каждый вызов запускает свой `app-server` | Общее состояние процесса между запросами | `async with AsyncCodex(...)` в `_run` | Запуск процесса добавляет задержку к каждому запросу |
+
 ## Почему тесты бэкенда разделены на unit и integration?
 
 Pre-commit запускает только `backend/tests/unit`, поэтому коммит не ждёт базу и стенд.

@@ -30,6 +30,7 @@
 | SQLAlchemy | {{версия}} | MIT | Доступ к базе |
 | Alembic | {{версия}} | MIT | Миграции схемы |
 | claude-agent-sdk | 0.2.166 | MIT; встроенный CLI Claude Code — по условиям Anthropic | Вызов Claude для порта `LanguageModel` |
+| openai-codex | 0.162.1 | Apache-2.0, вместе со встроенным `openai-codex-cli-bin` | Вызов моделей Codex для порта `LanguageModel` |
 | {{Библиотека}} | {{версия}} | {{лицензия}} | {{зачем, одной фразой}} |
 
 ## Какие библиотеки у фронтенда?
