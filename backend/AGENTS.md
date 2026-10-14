@@ -42,8 +42,11 @@ Compose service before the backend starts. Use Ruff with line length 100, mypy s
 The template contains backend instructions, `pyproject.toml` with `uv.lock`, the `LanguageModel`
 and `Embeddings` ports in `usecase/interface.py` with their types in `domain/inference.py`, and
 `adapter/llm/claude_agent.py` and `adapter/llm/codex_agent.py` implementing `LanguageModel` through
-`claude-agent-sdk` and `openai-codex`. Other implementations go to `adapter/llm/` and
-`adapter/embeddings/`; empty layer folders keep `.gitkeep`.
+`claude-agent-sdk` and `openai-codex`. The `DecisionModel` port (types in `domain/decision.py`)
+covers typed-decision models: `adapter/decision/system_one.py` speaks the `/v1/systemone` contract
+of TypeSafe Jev, `laya-serve` and the OpenJev decider; `adapter/decision/lexical.py` is the offline
+fallback. Other implementations go to `adapter/llm/`, `adapter/embeddings/` and
+`adapter/decision/`; empty layer folders keep `.gitkeep`.
 When bootstrapping a project, add `main.py`, migrations, Docker service and real first scenario
 together. Remove a folder's `.gitkeep` when it gains source files. Follow
 the dependency rules from the first implementation; validation commands apply once those tools

@@ -87,5 +87,5 @@ links and cleanup paths; a runtime suite does not demonstrate that the instructi
 
 The template has `pyproject.toml`, the inference ports and the Claude Agent SDK and Codex SDK adapters,
 but no `main.py`, HTTP API, database or architecture check. Adapter tests replace the SDK `query`
-function or `AsyncCodex` client and make no network calls; they do not prove that a real model
-call works.
+function or `AsyncCodex` client, and the System One adapter receives an `httpx.MockTransport`; they
+make no network calls and do not prove that a real model call works.

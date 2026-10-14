@@ -16,3 +16,13 @@ class ModelFailure(DomainError):
 class EmbeddingsFailure(ModelFailure):
     code = "embeddings_failure"
     message = "Embeddings service unavailable"
+
+
+class DecisionFailure(ModelFailure):
+    code = "decision_failure"
+    message = "Decision model failed"
+
+
+class InvalidQuestion(DomainError):
+    code = "invalid_question"
+    message = "Decision question is invalid"
