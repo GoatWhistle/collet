@@ -25,6 +25,8 @@ section.
 - 2026-10-14: «сделай слой repository и вынесы из adapter postgres»; «application переименой в
   usecase»; reference layout: `tender/.claude/worktrees/clean-arch/src/rag`. Layers are now
   `domain`, `usecase`, `repository`, `adapter`, `controller`; branch `refactor/backend-layers`.
+- 2026-10-14: «давай сразу добавим интерфейсы для эмбедера и llm» from the same tender reference;
+  branch `feat/backend-inference-ports`.
 
 ## Current state
 
