@@ -17,6 +17,7 @@ ALLOWED_LAYERS = {
 }
 INNER_LAYERS = {"domain", "usecase"}
 PURE_LIBRARIES: frozenset[str] = frozenset()
+OWNED_LIBRARIES = {"logging": "adapter.log"}
 
 
 @dataclass(frozen=True)
@@ -65,9 +66,24 @@ def layer_of(module: str) -> str:
     return parts[1] if len(parts) > 1 else "<package root>"
 
 
+def owner_violation(item: Import, package: str) -> str | None:
+    library = item.target.split(".")[0]
+    owner = OWNED_LIBRARIES.get(library)
+    if owner is None:
+        return None
+    prefix = f"{package}.{owner}"
+    if item.source == prefix or item.source.startswith(f"{prefix}."):
+        return None
+    return f"{item.source}:{item.line} imports {item.target}: only {prefix} may use {library}"
+
+
 def layer_violations(root: Path, package: str) -> list[str]:
     violations = []
     for item in collect_imports(discover_modules(root, package)):
+        owned = owner_violation(item, package)
+        if owned is not None:
+            violations.append(owned)
+            continue
         source_layer = layer_of(item.source)
         allowed = ALLOWED_LAYERS.get(source_layer)
         if allowed is None:
@@ -133,6 +149,7 @@ CLEAN_PACKAGE = {
     "pkg/adapter/client.py": "import httpx\nfrom ..usecase import interface\n",
     "pkg/main.py": "from pkg.adapter import client\nfrom pkg.controller import routes\n",
     "pkg/controller/routes.py": "import fastapi\nfrom pkg.domain.entity import dataclass\n",
+    "pkg/adapter/log/stdlib.py": "import logging\n",
 }
 
 
@@ -184,6 +201,22 @@ def test_clean_package_passes(tmp_path: Path) -> None:
         (
             {"pkg/usecase/port.py": "import pkg\n"},
             "pkg.usecase.port:1 imports pkg",
+        ),
+        (
+            {"pkg/controller/routes.py": "import logging\n"},
+            "pkg.controller.routes:1 imports logging",
+        ),
+        (
+            {"pkg/adapter/client.py": "from logging import getLogger\n"},
+            "pkg.adapter.client:1 imports logging",
+        ),
+        (
+            {"pkg/main.py": "import logging.handlers\n"},
+            "pkg.main:1 imports logging.handlers",
+        ),
+        (
+            {"pkg/adapter/logbook.py": "import logging\n"},
+            "pkg.adapter.logbook:1 imports logging",
         ),
     ],
 )

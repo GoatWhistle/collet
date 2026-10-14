@@ -61,6 +61,8 @@ When the runtime package is introduced, add an automated check for its allowed i
 - `controller`, `repository` and `adapter` do not import each other.
 - Inner modules do not import `main.py`, composition code or settings bound to the environment.
 - Imports and re-exports remain acyclic. Cover annotation imports and package `__init__.py` files.
+- A library listed in `OWNED_LIBRARIES` is imported only by its owner module (`logging` by
+  `adapter.log`).
 
 The check must inspect the package rather than a hand-maintained list of selected files. Confirm
 that a forbidden dependency is detected before treating the guard as evidence.

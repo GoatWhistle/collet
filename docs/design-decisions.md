@@ -128,7 +128,7 @@ Decision-модели не пишут текст. Они получают сос
 
 | Правило | Какой сбой предотвращает | Чем закреплено | Остаточный предел |
 |---|---|---|---|
-| Use case и контроллеры получают `Logger` через конструктор или аргумент, а не `logging.getLogger` | Слой привязан к stdlib-логгеру: нельзя сменить формат (JSON, OTel) или проверить запись без `caplog` | `test_server_failures_are_logged_through_port` с фейковым логгером | Импорт `logging` вне `adapter` проверкой импортов не запрещён |
+| Use case и контроллеры получают `Logger` через конструктор или аргумент, а не `logging.getLogger` | Слой привязан к stdlib-логгеру: нельзя сменить формат (JSON, OTel) или проверить запись без `caplog` | `test_server_failures_are_logged_through_port` с фейковым логгером; `OWNED_LIBRARIES` в `test_dependency_rule.py` валит импорт `logging` вне `app.adapter.log`, включая `main.py` | Сторонние библиотеки пишут в `logging` сами; правило касается только кода пакета `app` |
 | Запись — имя события и поля `LogValue` (`str`, `int`, `float`, `bool`, `None`) | В лог попадает `repr` произвольного объекта с токеном или телом ответа | `mypy --strict` | Строковое поле всё равно может содержать секрет; `domain_failure` пишет `detail` из сообщения ошибки |
 | `error(exc=...)` передаёт исключение адаптеру | Трассировка теряется при переходе с `logger.exception` | `test_error_keeps_traceback`, `test_unexpected_error_passes_exception_to_logger` | — |
 | 4xx не логируются | Ошибки ввода клиента забивают лог | `test_client_errors_are_not_logged` | — |

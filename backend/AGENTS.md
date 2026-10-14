@@ -51,7 +51,8 @@ and `Embeddings` ports in `usecase/interface.py` with their types in `domain/inf
 covers typed-decision models: `adapter/decision/system_one.py` speaks the `/v1/systemone` contract
 of TypeSafe Jev, `laya-serve` and the OpenJev decider; `adapter/decision/lexical.py` is the offline
 fallback. The `Logger` port takes an event name and `LogValue` fields; `adapter/log/stdlib.py`
-implements it over `logging`, and layers outside `adapter/log/` do not call `logging` directly.
+implements it over `logging`. Modules outside `adapter/log/`, `main.py` included, do not import
+`logging`; the import check enforces it.
 Other implementations go to `adapter/llm/`, `adapter/embeddings/`, `adapter/decision/` and
 `adapter/log/`; empty layer folders keep `.gitkeep`.
 
