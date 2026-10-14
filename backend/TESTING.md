@@ -5,11 +5,12 @@ in [ARCHITECTURE.md](ARCHITECTURE.md); test doubles and fixtures live only in `b
 
 Tests are split by what they need to run:
 
-- `tests/unit/` runs in-process with no database, container, network or running stand. It holds
-  `domain/`, `usecase/`, `adapter/`, `controller/` and the import-contract checks in
-  `architecture/`. Adapter tests here replace the provider client or SDK call. Add
+- `tests/unit/` runs in-process with no database server, container, network or running stand. It
+  holds `domain/`, `usecase/`, `adapter/`, `controller/`, `repository/memory/` and the import-contract
+  checks in `architecture/`. Adapter tests here replace the provider client or SDK call. Add
   provider-specific `adapter/<provider>/` folders when implemented.
-- `tests/integration/` needs real local infrastructure: `repository/postgres/` uses disposable
+- `tests/integration/` needs real local infrastructure and the `dbmate` binary:
+  `repository/sqlite/` uses a temporary database file, `repository/postgres/` uses disposable
   PostgreSQL, `e2e/` uses the seeded running stand. An adapter test against a local container or
   server goes to `integration/adapter/<provider>/`.
 
@@ -23,6 +24,8 @@ on a clean checkout after `uv sync`, with nothing else started. The pre-commit h
 | --- | --- | --- |
 | Domain | Pure rules and state transitions on ordinary Python values | Valid cases, boundary values and rejection without mutation |
 | Use case | Use cases through their public interface, supplying test implementations of ports | Access decisions, orchestration, expected failures and transaction behavior |
+| Repository contract | The same tests over every kept implementation through its UoW factory | Memory, SQLite and PostgreSQL return equal DTOs and failures |
+| SQLite repository | Temporary database file migrated by dbmate | Queries, constraints and rollback |
 | PostgreSQL repository | Real disposable PostgreSQL with the actual migrations | Queries, constraints, rollback and concurrent operations |
 | Provider adapter | Local deterministic responses or a local test server | Mapping, timeout/error handling and malformed provider responses |
 | HTTP | Requests through the configured app and real use cases | Schemas, statuses, error envelope and visibility |

@@ -9,7 +9,7 @@ code style, language, file limits and the requirement to use real logic and stor
 | --- | --- |
 | Any backend implementation or refactor | [ARCHITECTURE.md](ARCHITECTURE.md): layers, imports, ports and composition |
 | Changing routes, schemas, errors or authentication | [API.md](API.md): HTTP contracts and permission handling |
-| Changing persistence, migrations, transactions or seed data | [DATABASE.md](DATABASE.md): storage and concurrency |
+| Changing persistence, repositories, migrations, transactions or seed data | [DATABASE.md](DATABASE.md): storage choice, SQL repositories, Unit of Work |
 | Adding or changing tests, or reporting validation | [TESTING.md](TESTING.md): test scope and checks |
 
 Read every matching document when a task spans several areas. These four files are internal working
@@ -22,7 +22,7 @@ implemented system; product files must not link to these internal instructions.
   `app` is the template's default package name. If renamed during kickoff, update paths, imports,
   startup commands and package configuration together.
 - `domain` owns business rules; `usecase` owns use cases and ports. Neither imports framework,
-  persistence or provider code. `repository` implements storage ports (`repository/postgres/`),
+  persistence or provider code. `repository` implements storage ports (`repository/<storage>/`),
   `adapter` implements external providers, `controller` owns HTTP. These three never import each
   other.
 - Supply dependencies through use case constructors. Concrete implementations are selected at
@@ -36,8 +36,13 @@ implemented system; product files must not link to these internal instructions.
 ## Default stack
 
 Unless the task or an explicit project decision chooses otherwise: Python 3.12+, FastAPI,
-Pydantic at the HTTP/configuration edge, uv, PostgreSQL 16 and Alembic. Run migrations as a one-shot
-Compose service before the backend starts. Use Ruff with line length 100, mypy strict and pytest.
+Pydantic only for HTTP schemas in `controller/`, standard `dataclasses` everywhere else, uv, Ruff
+with line length 100, mypy strict and pytest.
+
+Persistence has fixed rules, detailed in [DATABASE.md](DATABASE.md): ask the user whether storage is
+in-memory only or a database (SQLite or PostgreSQL 16) before the first repository; no ORM, only
+SQL through the driver; SQL migrations applied by dbmate in a one-shot Compose service; dataclass DTOs
+at repository ports; Unit of Work for transactions.
 
 The template contains backend instructions, `pyproject.toml` with `uv.lock`, the `LanguageModel`
 and `Embeddings` ports in `usecase/interface.py` with their types in `domain/inference.py`, and

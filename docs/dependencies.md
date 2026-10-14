@@ -27,8 +27,8 @@
 |---|---|---|---|
 | FastAPI | {{версия}} | MIT | HTTP API и OpenAPI |
 | Pydantic | {{версия}} | MIT | Схемы запросов и ответов |
-| SQLAlchemy | {{версия}} | MIT | Доступ к базе |
-| Alembic | {{версия}} | MIT | Миграции схемы |
+| psycopg / aiosqlite | {{версия}} | LGPL-3.0 / MIT | Драйвер выбранной базы, SQL без ORM |
+| dbmate | 2.36.0 | MIT | SQL-миграции, одноразовый сервис Compose |
 | claude-agent-sdk | 0.2.166 | MIT; встроенный CLI Claude Code — по условиям Anthropic | Вызов Claude для порта `LanguageModel` |
 | openai-codex | 0.162.1 | Apache-2.0, вместе со встроенным `openai-codex-cli-bin` | Вызов моделей Codex для порта `LanguageModel` |
 | httpx | 0.28.1 | BSD-3-Clause | Асинхронный HTTP-клиент порта `DecisionModel` (`/v1/systemone`) |

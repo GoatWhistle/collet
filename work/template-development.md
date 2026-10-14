@@ -33,6 +33,12 @@ section.
   unit запускались, причем быстро и желательно паралельно»; branch `test/backend-unit-split`.
 - 2026-10-14: «Давай добавим адаптер для codex agents sdk, сначала прочитай его доку»; branch
   `feat/backend-codex-adapter`. Docs read from `openai/codex` `sdk/python`; SDK `openai-codex` 0.162.1.
+- 2026-10-14: «Давай добавим правила как писать репозитории: 1. Никаких ORM, только sql 2. Миграции
+  тоже в orm формате 3. Использовать DTO 4. Никакого pydatinc только dataclass 5. Паттерн UoW
+  6. Справшивай нужно только in memory или всё таки бд (sqlite, pg)». Item 2 read as SQL migration
+  files; rules in `backend/DATABASE.md`; branch `docs/backend-repository-rules`.
+- 2026-10-14: «dbmate, pydantic в контроллерах оставь, пушь». Migrations use dbmate 2.36.0; Pydantic
+  stays for HTTP schemas in `controller/`.
 
 ## Current state
 
