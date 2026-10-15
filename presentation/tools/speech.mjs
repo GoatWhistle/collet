@@ -188,7 +188,7 @@ const init = () => {
       "",
       "{{PRODUCT}}, {{TEAM}}.",
       "",
-      "Pace 125 words per minute. `[→]` is a key press: the next step or slide.",
+      "Pace 125 words per minute. `[→]` is a key press: the next slide.",
       "",
       TABLE_HEAD,
       "| ---: | --- | --- | ---: | ---: |",

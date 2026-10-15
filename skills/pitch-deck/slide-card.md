@@ -9,7 +9,7 @@ audit, so every field is either filled or marked.
 | --- | --- |
 | Goal | What the jury knows after this slide that it did not know before. One sentence |
 | Criterion (weight) | The judging criterion this slide earns points on, with its weight |
-| Title | The thesis in two halves, exact text in the defense language; the second half is accented |
+| Title | The thesis in at most 40 characters, one line, exact text in the defense language; `<em>` marks the words that make it true |
 | On-slide text | Exact text beyond the title, about 25 words at most; numbers as `numbers.json` keys |
 | Visual | The one living visualization: what is drawn, what moves, what the last step shows |
 | Speaker says | The spoken text, exact, in the defense language. Goes to `SPEECH.md` |
@@ -38,12 +38,12 @@ deck every number is a `numbers.json` key.
 
 - **Goal:** extraction quality was measured on invoices the model never saw, and the weak spot is known.
 - **Criterion (weight):** Quality of results (30).
-- **Title:** «Поля счёта извлекаются точнее шаблонов, *кроме рукописных правок*»
+- **Title:** «Точнее шаблонов, *кроме рукописи*»
 - **On-slide text:** method line «Отложенные счета, разбиение по поставщикам»; bars `baseline_f1`
   and `ours_f1`; boundary «Граница: рукописные исправления» with `handwritten_f1`.
-- **Visual:** two bars grow to measured values; step 1 adds the boundary box under them.
+- **Visual:** two bars grow to measured values; the boundary box arrives under them last.
 - **Speaker says:** «Проверяли на счетах поставщиков, которых модель не видела. Шаблоны дают
-  `baseline_f1`, мы `ours_f1`. [→] Слабое место видим сами: рукописные правки, там `handwritten_f1`.»
+  `baseline_f1`, мы `ours_f1`. Слабое место видим сами: рукописные правки, там `handwritten_f1`.»
 - **Key sentence:** quality is measured on unseen suppliers, and the boundary is named.
 - **What to prove:** `pitch-evidence.md` rows for all three keys with sample size, split and date;
   the evaluation command reproduces the numbers.

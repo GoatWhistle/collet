@@ -1,6 +1,6 @@
 ---
 name: deck-motion
-description: "Use when animating slides with the presentation engine, steps, replay and seeded scenes."
+description: "Use when animating slides with the presentation engine: entry choreography, charts from data-viz, replay and seeded scenes."
 ---
 
 # Deck motion
@@ -14,27 +14,30 @@ explains it. Snippets for every technique are in [recipes.md](recipes.md).
   order the speaker talks about it, the logo too. A slide where content just appears is unfinished.
 - Each movement shows a step of the mechanism: data flows along the trace, a value settles, a bar
   grows to the measured value. If removing a motion loses no meaning, remove it.
-- Content slides reach a readable state within 1.5 s; the cover within 3.5 s. Anything the speaker
-  talks about later is a step (`data-s`), not a long delay.
+- No hidden steps. A key press always moves to the next slide; nothing on a slide waits for a
+  press. Everything the speaker talks about arrives in the entry choreography, in speaking order,
+  and the slide is complete within 2.5 s (the cover within 3.5 s). If a part needs its own press,
+  it is its own slide. The build fails on `data-steps`, `data-s`, `data-at` and `data-until`.
 - Easing and durations come from the product tokens (`--ease-out`, `--ease-in-out`, `--dur-*`).
   No bounce, no elastic. Quiet loops (runners, an idle accent) only on the main path of the slide,
   marked `only-motion`.
 - Deterministic: generative scenes use `deckKit.rng(seed)`, never `Math.random`, so the rehearsal,
   the defense and the PDF show the same picture.
-- The last step is the PDF page and the reduced-motion frame: it must contain everything.
+- The final frame is the PDF page and the reduced-motion frame: it must contain everything.
 
 ## Engine contract
 
 | Need | How |
 | --- | --- |
 | Enter choreography | Classes `.a` rise, `.f` fade, `.s` scale in, `.pop`, `.w` wipe, `.dr` line draw. `--d` delay and `--t` duration in seconds, inherited, so set them on a group. Runs when the slide gets `.play` |
-| Steps | `data-steps="N"` on the section; `data-s="k"` shows from step k, `data-until="k"` hides after k, `data-at="1,3"` adds class `.at` exactly at those steps. A step element is not also an `.a/.f` element: wrap it |
-| Address | Hash `#5.2` is slide 5, step 2; the build fails on a step above `data-steps` |
+| Slide-level animation | The engine puts `.play` on the slide element itself, so a slide rule is `#id.play .part`, never `.play #id .part` |
+| Charts | `<div data-viz="columns" data-values="..." data-labels="a;b">`: the chart is drawn from data and animated with the same classes. Types and attributes: `presentation/library/README.md`, section Chart engine |
+| Address | Hash `#5` opens slide 5 |
 | Replay | `R` re-adds `.play`, restarts counters and QR, calls `scene.enter` again |
 | Line drawing | `<path pathLength="1" class="dr">`; works for any SVG shape |
 | Runner along a path | `.runner` inside a box the size of the SVG viewBox, `deckKit.followPath(runner, path)` in `init` |
 | Count-up | `data-num="key"` plus class `count`; counts to the value from `numbers.json` |
-| Scene logic | `scene.js`: `deckScene(id, { init(el), enter(el, step, dir), step(el, step, dir), leave(el), key(el, event) })` |
+| Scene logic | `scene.js`: `deckScene(id, { init(el), enter(el), leave(el), key(el, event) })` |
 | Tween | `deckKit.tween({ from, to, dur, delay, curve: "out" \| "inOut" \| "linear", update, done })` returns a cancel function |
 | Letters | `deckKit.letters(el)` splits text into spans with `--i` for staggered reveals |
 | Reduced motion | `deckKit.reduced` and class `html.is-reduced`: one flag for prefers-reduced-motion, `?static` and `?print`. CSS animations jump to the end, tweens and the QR draw the final frame, `only-motion` elements hide |
@@ -42,13 +45,14 @@ explains it. Snippets for every technique are in [recipes.md](recipes.md).
 ## Animate a slide
 
 1. Write the sequence as sentences first: what appears, in which order, and which spoken words
-   each part lands on. Map spoken pauses to steps.
-2. Build the static last frame; check it with `?static`.
-3. Add choreography classes and `--d` per group; steps for what the speaker introduces later.
+   each part lands on. The order of `--d` delays follows the order of the speech.
+2. Build the static final frame; check it with `?static`.
+3. Add choreography classes and `--d` per group. A part that cannot arrive on entry becomes the
+   next slide, never a step.
 4. Add `scene.js` only for what CSS cannot do: values from data, generative layouts, tweens.
 5. Check frames: `npm run shots -- --slide <n> --at 0.3,0.8,1.5,3`, then press `R` live.
 
-Done when: the slide reads at 1.5 s, every step lands on its spoken sentence, `?static` and the
+Done when: the slide is complete within 2.5 s, a key press changes the slide, `?static` and the
 PDF page show the full content, and there are no console errors.
 
 ## Cover, final and QR
@@ -62,4 +66,4 @@ Use the `hyperframes` plugin when the output is a file, not a live deck: the sub
 a teaser, a social clip, an animated title for video, anything synced to voice-over or music, or a
 continuous sequence longer than about 20 s. The deck stays in this engine because the speaker
 controls the pace and the deck runs offline from one file. Embedding a rendered clip into a slide
-is a last resort: it inflates `dist/deck.html` and cannot step with the speech.
+is a last resort: it inflates `dist/deck.html` and cannot follow the speaker.

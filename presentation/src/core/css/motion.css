@@ -33,19 +33,6 @@
   transform-origin: center;
 }
 
-[data-s] {
-  opacity: 0;
-  translate: 0 12px;
-  transition:
-    opacity var(--dur-slow) var(--ease-out),
-    translate var(--dur-slow) var(--ease-out);
-}
-
-[data-s].on {
-  opacity: 1;
-  translate: 0 0;
-}
-
 @keyframes deck-rise {
   from {
     opacity: 0;

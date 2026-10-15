@@ -1,8 +1,9 @@
 # Motion recipes
 
 Copy-ready snippets for the deck engine. Selectors in `style.css` are scoped with the slide `id`.
-Working examples: `src/slides/01-cover` (mark assembly, letters, brand line), `05-mechanic` (runners along curves), `03-solution` (pipeline,
-steps, `data-at`), `08-measured` (count-up, bars from data), `06-funnel` (seeded generative layout), `12-final` (QR).
+Working examples: `src/slides/01-cover` (mark assembly, letters, brand line), `05-mechanic` (runners along curves), `03-solution` (pipeline),
+`08-measured` (count-up, bars from data), `06-funnel` (seeded generative layout), `12-final` (QR). Charts drawn from data:
+`library/35-column-peak` to `library/90-versions`.
 
 ## Group choreography
 
@@ -15,20 +16,35 @@ steps, `data-at`), `08-measured` (count-up, bars from data), `06-funnel` (seeded
 
 `--d` is inherited, so children of a group share its delay unless they set their own.
 
-## Steps that land on speech
+## Order that follows the speech
 
 ```html
-<section class="slide" id="mechanics" data-steps="2">
-  <p class="claim" data-s="1">Шаг первый, появляется на первом нажатии</p>
-  <p class="claim" data-s="2">Шаг второй</p>
-  <span class="node" data-at="1">подсвечен только на шаге 1</span>
-  <p class="hint" data-until="0">видно только до первого нажатия</p>
+<section class="slide" id="mechanics">
+  <p class="claim a" style="--d:0.3s">Первое, о чём говорим</p>
+  <p class="claim a" style="--d:0.9s">Второе</p>
+  <p class="limit a" style="--d:1.6s"><b>Граница.</b> Последнее, о чём говорим</p>
 </section>
 ```
 
-```css
-#mechanics .node.at { scale: 1.2; }
+There are no key-press steps: a press always changes the slide. A part that needs its own
+moment is the next slide.
+
+## A chart from data
+
+```html
+<div class="peak" data-viz="columns" data-from="weekly_load" data-labels="Пн;Вт;Ср;Чт;Пт" data-accent="4"></div>
 ```
+
+`data-from` reads the series from `src/data/numbers.json` at build time; the library layouts use
+inline `data-values` as a placeholder, and `npm run build:final` asks to move them.
+
+## Animation on the slide element
+
+```css
+#kanban.play .mover { animation: move 2.4s var(--ease-in-out) 0.6s both; }
+```
+
+The engine adds `.play` to the section itself, so `.play #kanban .mover` never matches.
 
 ## Line drawing and a runner
 

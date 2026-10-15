@@ -42,10 +42,13 @@ minutes, limits or criteria.
   the build fails on `data-theme` inside a slide and on color literals in slide HTML or CSS. The
   cover and the final slide are light too.
 - **Slides from the library or your own.** The 12 template slides are a starting point, not a
-  fence. `library/` holds 34 more layouts collected from real defenses (catalog:
-  `library/README.md`, sheet: `npm run library`), added with `npm run slide:add`. When none fits
-  the thesis, build the slide from the blocks in `src/core/css/blocks.css`, and add a good generic
-  one back to `library/`. Neighbouring slides never share a layout.
+  fence. `library/` holds 200 layouts by category: problem, charts, quality and evidence,
+  mechanism diagrams, product screens, people and team, business, closing (catalog:
+  `library/README.md`, sheets: `npm run library`), added with `npm run slide:add`. Charts are
+  drawn from data by the `data-viz` engine. When none fits the thesis, build the slide from the
+  blocks in `src/core/css/blocks.css` and the chart types, and add a good generic one back to
+  `library/`. Neighbouring slides never share a layout; a deck uses at least eight different
+  layouts and at least three kinds of visual (chart, diagram, screen, number).
 - **Language** is the one the user asks for (default: `../brief/PLATFORM.md`). Every slide text,
   `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
   the texts, it never mixes two languages on a slide.
@@ -70,11 +73,16 @@ minutes, limits or criteria.
   these characters in slide text, alt texts, deck strings and CSS `content`.
 - **Everything is animated**: every slide has an entry choreography, the logo too, and nothing on
   a slide just appears. Motion follows the speech order (skill `deck-motion`).
+- **No hidden steps.** A key press always changes the slide. Nothing on a slide waits for a press:
+  everything arrives in the entry choreography within 2.5 s. A part that needs its own moment is
+  its own slide. The build fails on `data-steps`, `data-s`, `data-at` and `data-until`.
 - **The deck looks exactly like the product**: same tokens, fonts, radii, colors, icons, data
   components and logo (section below, skill `deck-design-sync`).
-- The title is the thesis as one sentence in two halves, the second half accented:
-  `<h2 class="title">{{claim}}, <em>{{what makes it true}}</em></h2>`. A topic label
-  ("Архитектура", "Результаты") is not a title.
+- **The title is short**: the thesis in at most 40 characters and 8 words, so it fits one line;
+  `<em>` accents the words that make it true: `<h2 class="title">{{claim}} <em>{{proof}}</em></h2>`,
+  for example «Ошибок втрое <em>меньше</em>», «Ответ <em>за 4 минуты</em>». The detail goes to the
+  visual and the speech, never into the title. A topic label ("Архитектура", "Результаты") is not
+  a title. The build fails on a longer title.
 - Every figure on a slide comes from `src/data/numbers.json` with a source (see Numbers). An
   unmeasured figure is not claimed: the phrase is dropped from the slide and the speech, never
   softened to "about" or «примерно».
@@ -85,7 +93,8 @@ minutes, limits or criteria.
   shows it failing today, the product slide processes it, the explainability slide explains it,
   the demo uses it.
 - A limitation sits on the slide that makes the claim, in the same visual weight as the claim.
-- No "Team" slide, except the kickoff pitch or when the organizer memo requires one.
+- A team slide only in the kickoff pitch, when the organizer memo requires one or when the user
+  asks for it; layouts `33-team` and `124-team-grid` to `128-team-cards`.
 - **Cover:** the animated logo (the mark assembles, the name appears letter by letter), the
   product name and the team name, then the one-line promise; the event in a quiet micro line.
   The animation acts out what the name means (skill `deck-cover-final`).
@@ -164,34 +173,37 @@ The speaker always says which of the three is on screen. A recording is never pr
 ```text
 src/
   shell.html             stage, slide name and number template, icon set, brand mark, {{@styles}} {{@slides}} {{@scripts}}
-  core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, blocks.css, brand.css
-  core/js/               kit.js, qr.js, presenter.js, engine.js
+  core/css/              tokens.css (exported), fonts.css, type.css, deck.css, motion.css, parts.css, blocks.css, brand.css, viz*.css
+  core/js/               kit.js, qr.js, presenter.js, viz.js and viz-*.js (charts by family), engine.js
   locales/<lang>/        deck.json: UI strings and layout-specific key aliases
   slides/NN-id/          slide.html, style.css, scene.js, notes.js
   data/numbers.json      every figure with its source
   fonts/, img/           local assets, inlined by the build
-library/NN-id/           34 more layouts, same folder format as slides (catalog: library/README.md)
+library/NNN-id/          200 layouts, same folder format as slides (catalog: library/README.md)
 tools/                   build, serve, pdf, shot, cards, library, slide-add, speech-pdf (Node, playwright-core)
 dist/deck.html           one offline file: CSS, JS, fonts, images and QR matrices inlined
 ```
 
 - A slide folder is `NN-id`; `slide.html` starts with
-  `<section class="slide" id="id" data-title="..." data-steps="N">`. Optional attributes:
+  `<section class="slide" id="id" data-title="...">`. Optional attributes:
   `data-bare` (no name and number: cover, final), `data-kind="appendix"`. Never `data-theme`.
 - Icons: `<span class="ico" data-icon="name"></span>`, filled from `<template id="deck-icons">` in
   `src/shell.html`.
 - `style.css` scopes every rule with `#id`. Asset paths in slides are relative to `src/`.
-- `scene.js` calls `deckScene("id", { init, enter, step, leave, key })`; `notes.js` calls
+- `scene.js` calls `deckScene("id", { init, enter, leave, key })`; `notes.js` calls
   `deckNotes("id", { time, say: [...], caveat: [...] })`. `time` in seconds feeds the presenter plan.
 - `<html lang>` in `shell.html` picks the locale and number formatting; `data-duration` on
   `.stage` is the talk length in seconds for the presenter timer.
-- Animation contract (classes, steps, QR, reduced motion): skill `deck-motion`.
+- Animation contract (classes, charts, QR, reduced motion): skill `deck-motion`. The engine puts
+  `.play` on the section itself, so slide CSS animates with `#id.play .part`.
+- Charts: `<div data-viz="type" data-values="...">` or `data-from="key"` for a series from
+  `numbers.json`; core files `src/core/js/viz*.js` and `src/core/css/viz*.css`, types in
+  `library/README.md`.
 
-Keys: arrows, space, Enter, PageUp/PageDown (clickers) and Home/End move; ArrowUp/ArrowDown skip
-steps; `S` presenter window in a separate window (timer, plan, notes, next slide), `F`
+Keys: arrows, space, Enter, PageUp/PageDown (clickers) and Home/End move between slides; `S` presenter window in a separate window (timer, plan, notes, next slide), `F`
 fullscreen, `R` replay the slide, `B` or `.` blackout, `Esc` close. Letter keys work on the Russian layout too.
-Click on the left third goes back, elsewhere forward. Hash `#5.2` opens slide 5, step 2.
-Modes: `?static` (final frames, no motion), `?print` (all slides at their last step, for PDF).
+Click on the left third goes back, elsewhere forward. Hash `#5` opens slide 5.
+Modes: `?static` (final frames, no motion), `?print` (all slides in their final frame, for PDF).
 Reduced motion, `?static` and `?print` share one flag: CSS, tweens, counters and QR jump to the
 final frame.
 
@@ -208,7 +220,7 @@ Run in `presentation/`:
 | `npm run readme` | Renders the README banner, buttons and badges from `readme/assets.html` and `readme/readme.json` into `docs/readme/` in light and dark, rebuilds the README rows, colors mermaid blocks with product tokens |
 | `npm run readme:preview` | The README header as GitHub shows it, light and dark, in `shots/` |
 | `npm run final` | Strict build, strict speech check, then `dist/deck.html`, `dist/deck.pdf`, `dist/speech.md`, `dist/speech.pdf`: the set that goes to the jury and the speakers |
-| `npm run library` | Builds the slide library into `dist/library.html` and a contact sheet `shots/library.png` |
+| `npm run library` | Builds the slide library into `dist/library.html` and contact sheets `shots/library-1.png` to `library-5.png` |
 | `npm run slide:add -- <layout> <NN-id>` | Copies a library layout into `src/slides/NN-id` and renames its id in HTML, CSS and JS |
 | `npm run speech:pdf` | `SPEECH.md` as a printable A4 PDF in the product fonts and colors, one slide section never split across pages, plus `dist/speech.md` |
 | `npm run speech:init` | Adds `SPEECH.md` sections for slides that have none |
@@ -220,8 +232,8 @@ Run in `presentation/`:
 | `npm run linkedin:init -- --people N` | Scaffolds `social/posts.json` and one `social/<slug>.md` per person, angles never repeating up to five |
 | `npm run linkedin` | Renders each post's images (1080×1350), carousel PDF and feed preview, checks text and images |
 | `npm run thumbnail` | Video thumbnails from `thumbnail/thumbnail.json` into `thumbnail/out/` (1280×720 JPG), the feed preview at 360 and 168 px in `shots/thumbnail-preview.png`, title checks |
-| `npm run shots` | PNG of every slide and step into `shots/`, fails on console errors or overflow; `-- --slide 3 --at 0.5,2` captures animation frames, `-- --width 1366 --height 768` checks scaling |
-| `npm run pdf` | `dist/deck.pdf`, one page per slide at its last step |
+| `npm run shots` | PNG of every slide into `shots/`, fails on console errors or overflow; `-- --slide 3 --at 0.5,2` captures animation frames, `-- --width 1366 --height 768` checks scaling |
+| `npm run pdf` | `dist/deck.pdf`, one page per slide in its final frame |
 | `npm run cards -- <file.html>` | Renders social cards (`section.card[data-name]`) to PNG |
 | `npm run words -- SPEECH.md 125` | Words and seconds per `## N.` section of the speech at the given pace |
 | `npm run chars -- submission.md` | Characters per `## Field (limit N, min M)` section, fails on a violation |
@@ -239,7 +251,7 @@ Chrome: `CHROME_PATH` points to a binary, otherwise Playwright uses the installe
 | `demo-runbook` | Preparing the live demo, plan B, backup recording, rehearsals |
 | `jury-qa` | Preparing answers, uncomfortable questions, red lines |
 | `deck-audit` | Checking the deck, speech and numbers before a rehearsal or the defense |
-| `deck-motion` | Animating any slide: choreography, steps, runners, counters; deciding when to render video instead |
+| `deck-motion` | Animating any slide: choreography, charts, runners, counters; deciding when to render video instead |
 | `deck-cover-final` | The cover and the final slide: logo assembly, name, team, «Готовы к вашим вопросам», QR assembly |
 | `deck-design-sync` | Making the deck match the product 1:1: tokens, fonts, radii, icons, data components, logo |
 | `video-script` | The demo or submission video script: structure, screens from the live site, what to say and how, voice-over and captions |

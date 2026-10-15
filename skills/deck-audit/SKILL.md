@@ -16,7 +16,7 @@ Run in `presentation/` and record the result lines:
 - `npm run build:final`: lists every placeholder, marker, unsourced digit and source problem.
 - `npm run shots`: console errors and overflow per slide; open the PNGs and look at every one.
 - `npm run shots -- --width 1366 --height 768 --out shots/small`: scaling on a small projector.
-- `npm run pdf`: open the PDF, every page readable at its last step.
+- `npm run pdf`: open the PDF, every page readable in its final frame.
 
 ## 2. Deck-only test
 
@@ -70,7 +70,7 @@ Every mandatory item from `brief/PLATFORM.md` is covered or has an owner and a d
 
 ## 7. Wording and visual
 
-- Every title is a thesis in two halves; no topic labels.
+- Every title is a thesis of at most 40 characters on one line; no topic labels. A key press always changes the slide.
 - No filler from the list in `presentation/AGENTS.md` at the repository root; search `src/slides`, `SPEECH.md`,
   `jury-qa.md` with the Grep tool for
   `уникальн|высок\w* точн|масштабир|мощн\w* платформ|инновацион|добро пожаловать|unique|high accuracy|scalab`.

@@ -28,9 +28,11 @@ export const MIME = {
 }
 
 const CSS_FIRST = ["tokens.css", "fonts.css", "type.css", "deck.css", "motion.css", "parts.css", "blocks.css"]
-const JS_FIRST = ["kit.js", "qr.js", "presenter.js"]
+const JS_FIRST = ["kit.js", "qr.js", "presenter.js", "viz.js"]
 const JS_LAST = "engine.js"
-const SLIDE_DIR = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/
+const SLIDE_DIR = /^\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*$/
+const TITLE_CHARS = 40
+const TITLE_WORDS = 8
 const PLACEHOLDER = /\{\{(?!@)[^{}]+\}\}/g
 const MARKER = /\[(?:NEED [A-Z ]+|HONEST|DO NOT SHOW)\]/g
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i
@@ -73,11 +75,11 @@ const slideFolders = (dir) => {
     .readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
-    .sort()
+    .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b))
   const bad = names.filter((name) => !SLIDE_DIR.test(name))
   if (bad.length) fail(`slide folders must be named NN-id (lowercase, digits, dashes): ${bad.join(", ")}`)
   if (!names.length) fail(`no slides in ${rel(dir)}`)
-  return names.map((name) => ({ name, id: name.slice(3), dir: path.join(dir, name) }))
+  return names.map((name) => ({ name, id: name.replace(/^\d+-/, ""), dir: path.join(dir, name) }))
 }
 
 const stepNumbers = (html) => {
@@ -260,7 +262,7 @@ const GLYPHS = [
 ]
 
 const visibleText = (html) => {
-  const attrs = [...html.matchAll(/\s(?:alt|title|aria-label|data-title|placeholder)="([^"]*)"/g)].map((m) => m[1])
+  const attrs = [...html.matchAll(/\s(?:alt|title|aria-label|data-title|placeholder|data-labels|data-names|data-caption|data-now|data-target-label|data-now-label|data-marks|data-center)="([^"]*)"/g)].map((m) => m[1])
   const text = html
     .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, "\n")
@@ -269,6 +271,38 @@ const visibleText = (html) => {
 
 const glyphProblems = (label, lines) =>
   lines.flatMap((line) => GLYPHS.filter(([pattern]) => pattern.test(line)).map(([, what]) => `${label}: ${what}: ${line.slice(0, 60)}`))
+
+const titleProblems = (slide) => {
+  const open = slide.html.match(/^<section\b[^>]*>/)?.[0] ?? ""
+  if (/\sdata-bare\b/.test(open)) return []
+  const match = slide.html.match(/<(h[12])\b[^>]*\bclass="[^"]*\btitle\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/)
+  if (!match) return []
+  const title = match[2].replace(/<[^>]+>/g, "").replace(/\{\{|\}\}/g, "").replace(/&[a-z]+;/gi, " ").replace(/\s+/g, " ").trim()
+  const words = title.split(" ").filter((word) => /[\p{L}\p{N}]/u.test(word)).length
+  if (title.length <= TITLE_CHARS && words <= TITLE_WORDS) return []
+  return [`${rel(slide.file)}: title is ${title.length} characters and ${words} words, the limit is ${TITLE_CHARS} and ${TITLE_WORDS} so it fits one line: "${title}"`]
+}
+
+const stepProblems = (slide) => {
+  const found = []
+  const steps = Number(slide.html.match(/^<section\b[^>]*\bdata-steps="(\d+)"/)?.[1] ?? 0)
+  if (steps > 0) found.push(`${rel(slide.file)}: data-steps="${steps}": a key press always moves to the next slide, everything on a slide appears in its entry choreography`)
+  if (/\sdata-(?:s|at|until)="/.test(slide.html)) found.push(`${rel(slide.file)}: data-s, data-at or data-until hides content behind a key press; use an entry delay (--d) instead`)
+  return found
+}
+
+const fillCharts = (html, numbers, where, problems, used) =>
+  html.replace(/\sdata-from="([^"]*)"/g, (match, key) => {
+    const entry = numbers[key]
+    if (!entry) {
+      problems.push(`${where}: data-from="${key}" is not defined in src/data/numbers.json`)
+      return match
+    }
+    used.add(key)
+    const rows = Array.isArray(entry.value) ? entry.value : [entry.value]
+    const values = rows.map((row) => (Array.isArray(row) ? row.join(",") : String(row))).join(Array.isArray(rows[0]) ? "|" : ",")
+    return `${match} data-values="${escapeHtml(values)}"`
+  })
 
 const paletteProblems = (slide) => {
   const found = []
@@ -307,7 +341,7 @@ export const assemble = ({ inline, strict = false, slidesDir = SLIDES }) => {
     if (problem) problems.push(`src/data/numbers.json: ${problem}`)
   }
   const used = new Set()
-  const bodies = slides.map((slide) => fillNumbers(slide, numbers.data, lang, problems, used))
+  const bodies = slides.map((slide) => fillCharts(fillNumbers(slide, numbers.data, lang, problems, used), numbers.data, rel(slide.file), problems, used))
   for (const key of Object.keys(numbers.data)) {
     if (!used.has(key)) warnings.push(`src/data/numbers.json: "${key}" is not used on any slide`)
   }
@@ -317,6 +351,8 @@ export const assemble = ({ inline, strict = false, slidesDir = SLIDES }) => {
   problems.push(...glyphProblems(rel(localeFile), Object.values(locale).map(String)))
   for (const slide of slides) {
     problems.push(...paletteProblems(slide))
+    problems.push(...titleProblems(slide))
+    problems.push(...stepProblems(slide))
     problems.push(...glyphProblems(rel(slide.file), visibleText(slide.html)))
     if (slide.style) {
       const contents = [...read(slide.style).matchAll(/content:\s*"([^"]*)"/g)].map((m) => m[1])
@@ -333,6 +369,7 @@ export const assemble = ({ inline, strict = false, slidesDir = SLIDES }) => {
       review.push(...scan(rel(slide.notes), notes, PLACEHOLDER))
       review.push(...scan(rel(slide.notes), notes, MARKER))
     }
+    if (/\sdata-values="/.test(slide.html)) review.push(`${rel(slide.file)}: chart data written inline in data-values, move it to src/data/numbers.json and use data-from`)
     const digits = bareDigits(bodies[index])
     if (digits.length) {
       review.push(`${rel(slide.file)}: digits outside data-num: ${digits.map((d) => `"${d}"`).join(", ")}`)

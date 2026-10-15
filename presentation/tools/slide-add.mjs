@@ -10,10 +10,11 @@ if (!wanted || !target || !/^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target)) {
   process.exit(2)
 }
 
-const layouts = fs.readdirSync(LIBRARY).filter((name) => /^\d{2}-/.test(name))
-const source = layouts.find((name) => name.slice(3) === wanted || name.slice(0, 2) === wanted.padStart(2, "0") || name === wanted)
+const layouts = fs.readdirSync(LIBRARY).filter((name) => /^\d{2,3}-/.test(name))
+const idOf = (name) => name.replace(/^\d+-/, "")
+const source = layouts.find((name) => idOf(name) === wanted || parseInt(name, 10) === Number(wanted) || name === wanted)
 if (!source) {
-  console.error(`layout "${wanted}" not found; layouts: ${layouts.map((name) => name.slice(3)).join(", ")}`)
+  console.error(`layout "${wanted}" not found; layouts: ${layouts.map(idOf).join(", ")}`)
   process.exit(1)
 }
 
@@ -23,7 +24,7 @@ if (fs.existsSync(dest)) {
   process.exit(1)
 }
 
-const from = source.slice(3)
+const from = idOf(source)
 const to = target.slice(3)
 const taken = fs.readdirSync(SLIDES).filter((name) => name.slice(3) === to)
 if (taken.length) {

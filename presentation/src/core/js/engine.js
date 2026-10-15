@@ -30,6 +30,7 @@
     if (counter) counter.textContent = number(s)
     s.el.append(node)
   }
+  kit.viz?.render(stage)
   kit.marks(stage)
   kit.icons(stage)
 

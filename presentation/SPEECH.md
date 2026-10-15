@@ -2,7 +2,7 @@
 
 {{PRODUCT}}, {{TEAM}}.
 
-Pace 125 words per minute. `[→]` is a key press: the next step or slide.
+Pace 125 words per minute. `[→]` is a key press: the next slide.
 
 | # | Slide | Speaker | Time | Cumulative |
 | ---: | --- | --- | ---: | ---: |
@@ -37,8 +37,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 
 {{Сквозной пример: реальный вход и что с ним происходит сегодня}}
 
-`[→]`
-
 {{Где именно ломается и сколько это стоит, число из numbers.json}}
 
 {{Вывод: что нужно, чтобы разрыв закрылся}}
@@ -51,8 +49,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 
 {{Путь сквозного примера через продукт: вход, обработка, результат}}
 
-`[→]`
-
 {{Ключевая механика: почему результату можно верить}}
 
 `[→]`
@@ -63,11 +59,7 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 
 {{Сквозной пример в продукте: что вводим}}
 
-`[→]`
-
 {{Что видно в выделенной зоне}}
-
-`[→]`
 
 {{Что получил пользователь}}
 
@@ -78,8 +70,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 **{{Speaker}}.**
 
 {{Какие сигналы входят и почему именно они}}
-
-`[→]`
 
 {{Что механика делает с ними на сквозном примере}}
 
@@ -93,8 +83,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 
 {{Сколько вариантов на входе и откуда они}}
 
-`[→]`
-
 {{Сколько остаётся и почему именно эти}}
 
 {{Правило отбора}}
@@ -106,8 +94,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 **{{Speaker}}.**
 
 {{Почему для примера получился именно этот результат}}
-
-`[→]`
 
 {{Каждая причина ведёт к источнику: какому}}
 
@@ -121,8 +107,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 
 {{Как проверяли одной фразой: выборка, разбиение, базовая линия}}
 
-`[→]`
-
 {{Результат словами: было и стало, числа как в numbers.json}}
 
 {{Граница: где метод ошибается, и что мы с этим делаем}}
@@ -135,8 +119,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 
 {{Четыре части и что делает каждая}}
 
-`[→]`
-
 {{Почему всё работает без интернета и без ключей}}
 
 {{Узкое место, названное первыми}}
@@ -148,8 +130,6 @@ Pace 125 words per minute. `[→]` is a key press: the next step or slide.
 **{{Speaker}}.**
 
 {{Как сегодня: число словами и откуда оно}}
-
-`[→]`
 
 {{Как с продуктом на той же выборке}}
 

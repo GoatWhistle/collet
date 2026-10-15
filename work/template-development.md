@@ -42,6 +42,14 @@ section.
 - 2026-10-14: «как сейчас выглядит точка сборки приложения?» → «делай». FastAPI composition root
   `main.py` + `settings.py`, `/api/health`, error envelope, backend Dockerfile and Compose service;
   no storage (DATABASE.md requires asking first); branch `feat/backend-composition-root`.
+- 2026-10-15: Decks: «слишком длинное название слайда», «получаются одинаковые», «желательно
+  больше сотни слайдов… с графиками, визуализациями, анимациями», «не должно быть неявных
+  слайдов… прослистнул дальше и там появилось что-то на слайде», «несколько слайдов отображения
+  команды». Titles are capped at 40 characters by the build, steps are banned by the build, the
+  library has 150 layouts with the `data-viz` chart engine and six team layouts.
+- 2026-10-15: «добавь еще 50 слайдов… потом пройдись по каждому из 200… пустоты, анимации,
+  визуал, приятность, гармоничность… поштучно, по второму кругу». Library grew to 200 layouts
+  (151–200); every layout was reviewed frame by frame and fixed; catalog lists all 200.
 
 ## Current state
 

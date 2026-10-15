@@ -89,7 +89,7 @@ For each card:
 5. Check it live with `npm run dev`.
 
 Done when: `npm run build` passes, `npm run shots` reports no console errors and no overflow, and
-every slide's last step reads correctly with the sound off.
+every slide's final frame reads correctly with the sound off.
 
 ## 7. Hand-off
 

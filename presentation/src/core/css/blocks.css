@@ -2,7 +2,7 @@
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: 330px;
+  top: 280px;
   bottom: 170px;
 }
 
@@ -504,6 +504,34 @@
 
 .legend i.is-danger {
   background: var(--deck-danger);
+}
+
+.legend i.is-line {
+  width: 28px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--deck-fg);
+  vertical-align: 5px;
+}
+
+.legend i.is-line.is-accent {
+  background: var(--deck-accent);
+}
+
+.legend i.is-band {
+  width: 28px;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--deck-accent) 22%, transparent);
+  vertical-align: -3px;
+}
+
+.legend i.is-ink {
+  width: 6px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--deck-fg);
+  vertical-align: -5px;
 }
 
 .strike {

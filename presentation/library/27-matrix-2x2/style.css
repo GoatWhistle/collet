@@ -95,3 +95,29 @@
   background: var(--deck-accent);
   box-shadow: 0 0 0 10px color-mix(in oklab, var(--deck-accent) 20%, transparent);
 }
+
+#matrix-2x2 .mx-notes {
+  display: grid;
+  align-content: center;
+  gap: 28px;
+}
+
+#matrix-2x2 .mx-notes li {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+#matrix-2x2 .mx-notes li > span:last-child {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-snug);
+  color: var(--deck-fg-2);
+}
+
+#matrix-2x2 .mx-notes b {
+  font-size: var(--fs-body);
+  color: var(--deck-fg);
+}

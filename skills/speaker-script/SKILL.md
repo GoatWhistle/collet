@@ -36,8 +36,8 @@ numbers, so only the slide seconds are edited by hand.
   «шестьдесят процентов на тысяче отложенных закупок», not «60%». A value not measured yet is
   `[N]`; if it never comes, the whole phrase is deleted, never replaced by «примерно».
 - Limitations marked `[HONEST]` in the cards are said aloud on their slide.
-- `` `[→]` `` on its own line marks every key press: one per step (`data-steps`) and one per
-  slide change, exactly where the press happens.
+- `` `[→]` `` on its own line marks the key press that changes the slide, once per section at its
+  end. Slides have no steps, so there are no presses inside a section.
 - Greeting and team: one sentence on the cover, then the promise.
 - The last words are «Готовы к вашим вопросам» (in the deck language), never «Спасибо за
   внимание».
@@ -54,7 +54,7 @@ numbers, so only the slide seconds are edited by hand.
 Run after writing and after every change to the deck:
 
 1. `npm run speech:check` lists every mismatch: a slide without a section, a section without a
-   slide, a different order, a slide changed since the last sync (its text, steps or numbers),
+   slide, a different order, a slide changed since the last sync (its text or numbers),
    seconds that differ from `notes.js`, a total over the regulation, a section whose words do not
    fit its seconds, too few `[→]`, a thanks line.
 2. Rewrite every section it names. A slide added: `npm run speech:init` inserts its section;

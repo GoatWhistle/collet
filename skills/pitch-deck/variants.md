@@ -37,8 +37,8 @@ For an English-speaking jury, judging from a submitted PDF, or a deck that runs 
   the engine switches to `src/locales/en/` and English number formatting.
 - Titles carry the full claim; each slide adds a 1–2 line caption that replaces the speech.
 - Sources are visible on the slide (`data-source`), with sample size in the caption.
-- Meaning never depends on motion or steps: the PDF shows each slide at its last step, so the last
-  step must be complete. Check `npm run pdf` page by page.
+- Meaning never depends on motion: the PDF shows each slide in its final frame, so the final
+  frame must be complete. Check `npm run pdf` page by page.
 - Demo and narration move to the video: script with `video-script`, recording with `pitch-video`. The deck links to it by QR.
 
 ## 3-minute slot
