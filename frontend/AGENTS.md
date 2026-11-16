@@ -284,13 +284,16 @@ own version of what the first one already has.
 The bar: a product you could put next to Linear, Stripe and Raycast.
 
 1. **Shape before code.** `impeccable shape <screen>`: task, states, hierarchy, panels;
-   `ui-ux-pro-max` checks against domain rules. Output: a screen spec in `work/screens/<screen>.md`.
+   `ui-ux-pro-max` checks against domain rules; `mobile-first` adds the phone map, where every
+   element has its phone pattern. Output: a screen spec in `work/screens/<screen>.md`.
 2. **Build.** `impeccable` new work from the spec, only from `shared/ui`.
 3. **Motion.** `find-animation-opportunities` on the screen, `animate` for each chosen spot, then
    `review-animations`. **Edges:** `break-ui` with worst-case data.
 4. **Live check** on seeded demo data from the running backend: `npm run shots` captures the matrix — widths 375, 768, 1024, 1440, 1920
    × light and dark × ru and en × loading, error, empty. Look at the shots with your own eyes: tests do
-   not see the screen.
+   not see the screen. Phones are checked in device emulation, not a narrow window:
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route>` must print
+   `no blocking findings`; a desktop screen brought to phones later goes through `mobile-adapt`.
 5. **Critique.** `impeccable critique`; every P0 and P1 is fixed before the next screen. Then
    `impeccable audit`.
 6. **Polish.** `impeccable polish`, texts via `clarify`, edges and errors via `harden`, empty states

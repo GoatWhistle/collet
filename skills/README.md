@@ -70,6 +70,8 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 | `ui-ux-pro-max` | auto | UX rules, a11y checks, searchable design data | ui-ux-pro-max |
 | `frontend-design` | auto | aesthetic direction for new surfaces | Anthropic |
 | `frontend-audit` | auto | the five audits before polish | own |
+| `mobile-first` | auto | phone layout first: desktop-to-phone pattern map, platform rules, phone motion | own |
+| `mobile-adapt` | auto | bring a desktop screen to phones: inventory, parity, pitfalls, `phone-audit.mjs` | own |
 | `animate` | auto | build a new animation step by step | emilkowalski |
 | `emil-design-eng` | auto | polish and motion philosophy | emilkowalski |
 | `review-animations` | manual | strict motion review against `STANDARDS.md` | emilkowalski |
