@@ -51,10 +51,25 @@ Stress-test the thesis with the `grilling` skill when the user agrees. Done: the
 - Write the P0 plan in `work/plan.md` with acceptance criteria, dependencies and ownership. If the user requests tickets, use explicit `to-spec` / `to-tickets` through an adapter from `.claude/tracker.md`.
 - Streams and ownership: who owns backend, frontend, defense; which shared files have one owner; the contract (OpenAPI shape, seed data, token names) is committed first; the backend ships each endpoint thin but real before the screen that needs it, and nobody bridges a gap with mocks.
 - Order by criteria weight; P0 before anything else.
+- For each frontend slice start [frontend-delivery](../frontend-delivery/SKILL.md). Pin the
+  first jury journey to a seeded object, supported devices and a result visible in the UI.
 
 ## 6. Name, brand and look
 
-Run `naming`; then `refero-style`: the user picks a style on <https://styles.refero.design/> and the agent maps it onto the tokens (the agent never picks the style); then `brand-identity` for the mark; then `frontend/PRODUCT.md` and `frontend/DESIGN.md`. A name and a mark on day one make the stand, the deck and the README feel like one product.
+Once the P0 route is known, start [product-design-system](../product-design-system/SKILL.md)
+as part of kickoff. Reuse the team's name, mark and references, or use `naming` for a new name.
+Fill `frontend/PRODUCT.md` and create or complete `frontend/DESIGN.md` around the jury's actual task.
+Continue into [design-system-catalog](../design-system-catalog/SKILL.md) and give the user a
+working preview of the proposed system. Track its revision alongside the P0 plan.
+
+After the user accepts a revision, run [design-system-apply](../design-system-apply/SKILL.md)
+for its approved scope, including the product, motion, identity and submission materials.
+For a changed brief, check which decisions it affects. Carry forward existing approvals and
+show the changed examples for review. Backend and other independent kickoff work can proceed.
+
+If jury handouts are in scope, use [brochure](../brochure/SKILL.md) after the product tokens,
+font imports and symbol are set. Run `npm run brochure:sync` in `presentation/` and inspect
+both sides of each fold; this carries the same identity into the handouts.
 
 ## 7. Timeline
 
@@ -62,7 +77,7 @@ Unless `PLATFORM.md` dictates otherwise, put these checkpoints into `brief/requi
 
 | When | What |
 | --- | --- |
-| End of day 1 | P0 path clickable end to end on the real backend with seeded data, name and tokens set |
+| End of day 1 | P0 path clickable on the real backend with seeded data, design catalog ready for review, accepted decisions applied |
 | T − 24h | Feature freeze for P0/P1, measurements run, deck outline with real numbers |
 | T − 8h | Docs pass, README product phase, deck content freeze |
 | T − 4h | Backup demo recording, rehearsal with timer, `deck-audit` |

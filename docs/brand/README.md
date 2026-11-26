@@ -1,14 +1,14 @@
-# Знак и логотип
+# Brand masters
 
-Исходники знака в SVG. Из них собираются favicon и иконки приложения, знак в презентации и картинки README в `docs/readme/`.
+Use the SVG masters for browser and app icons, the presentation mark and README graphics.
 
-| Файл | Где используется | Требования |
-|---|---|---|
-| `wordmark-light.svg` | Интерфейс и материалы на светлом фоне | Текст переведён в кривые, `viewBox` без лишних полей, читается при ширине 280–420 px |
-| `wordmark-dark.svg` | Интерфейс и материалы на тёмном фоне | Та же геометрия, цвета для тёмного фона |
-| `symbol.svg` | Favicon, иконки приложения, знак в презентации и в картинках README | Читается при 16 px, один цвет допустим |
+| File | Use | Requirements |
+| --- | --- | --- |
+| `wordmark-light.svg` | Light surfaces | Outline the lettering, crop the viewBox to the artwork and check legibility at 280–420 px |
+| `wordmark-dark.svg` | Dark surfaces | Preserve the geometry and use the approved colors for a dark background |
+| `symbol.svg` | Browser tab, app icon, deck and README | Check at 16 px, including a single-color rendering |
 
-Цвета знака совпадают с токенами интерфейса из `frontend/src/shared/styles/tokens/`. Исходники и
-варианты, которые не используются, здесь не хранятся.
+Use the product colors from `frontend/src/shared/styles/tokens/`. Keep master artwork that has
+an active consumer here.
 
-<sub>[Оглавление документации](../README.md) · [README проекта](../../README.md)</sub>
+[Documentation index](../README.md) · [Project README](../../README.md)

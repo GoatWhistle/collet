@@ -204,29 +204,35 @@ cd frontend && npm ci --silent && npm run dev
 Все ограничения, со статусом и тем, что закрыло бы каждое, — в [ограничениях](docs/limitations.md).
 
 <!-- scrub:start -->
-## Для команды
+## Team workflow
 
-Этот блок вырезается при сдаче вместе с маркерами `scrub:start` и `scrub:end`.
+This block is removed during submission cleanup.
 
-1. `bash .claude/scripts/setup.sh` — один раз на клон: хуки коммитов и ссылки на общий каталог `skills/` для Claude Code и Codex.
-   Все скилы лежат в `skills/`; `.claude/skills/<имя>` и `.agents/skills/<имя>` ссылаются на одни
-   и те же исходники. После добавления или удаления скила — `bash .claude/scripts/sync-agents.sh`.
-2. Материалы организаторов — в `brief/sources/`, затем скил `hack-kickoff`: `brief/` и `context/`, шапка
-   `AGENTS.md`, тезис и P0-сценарий.
-3. Название и знак — скилы `naming` и `brand-identity`.
-4. Визуал README — в стиле сайта: `cd frontend && npm run tokens:export`, затем
-   `cd presentation && npm run readme` пересобирает `docs/readme/*.png` из `presentation/readme/assets.html`
-   и красит mermaid-диаграммы цветами продукта. Бейджи shields.io не используются.
-5. Этот README ведёт скил `readme`: рабочая версия во время хакатона, продуктовая к сдаче.
-   Маршрут жюри и карта требований — `jury-route`, документация — `docs-writing`, сдача — `submission`.
+1. Run `bash .claude/scripts/setup.sh` once per clone to enable hooks and link both agents to
+   `skills/`. After changing the list of skills, run `bash .claude/scripts/sync-agents.sh`.
+2. Put organizer materials in `brief/sources/`. Use `hack-kickoff` to establish the thesis,
+   criteria, jury journey and initial project context.
+3. [Specify the design system](skills/product-design-system/SKILL.md) in `frontend/DESIGN.md`
+   and [review the working catalog](skills/design-system-catalog/SKILL.md). Use `naming` and
+   `brand-identity` when the project needs a name or mark.
+4. After approval, [apply the accepted design](skills/design-system-apply/SKILL.md) to its
+   consumers. For each product screen, follow [frontend delivery](skills/frontend-delivery/SKILL.md)
+   from phone layout and real API wiring through [browser tests](skills/frontend-e2e/SKILL.md).
+   Run `npm run verify:full` in `frontend/`. Start here for [setup and results](docs/running.md).
+5. Use `readme` for the working and submission versions, `jury-route` for the requirements map,
+   `docs-writing` for product documentation and `submission` for handoff. Export frontend tokens
+   and fonts before running `npm run readme` in `presentation/`.
+6. For printed handouts, use [brochure](skills/brochure/SKILL.md) and the selected fold skill.
+   In `presentation/`, `npm run brochure:sync` exports tokens and local fonts and checks all
+   folds. `npm run brochure:dev` opens the desktop preview at `http://localhost:4174/`.
+   The product mark follows the brand master. The original team goat goes on the back.
 
-Международный хакатон: README, `docs/`, ассеты и слайды по-английски, заголовки и якоря переводятся
-вместе.
+Engineering instructions are in English. Set the product and jury language from the brief.
+For an international event, update README and document headings, anchors, assets and slides together.
 
-Перед защитой: `bash .claude/scripts/strip-ai.sh` показывает на копии, что будет удалено, какие
-следы останутся и что не так в истории коммитов. `--apply` удаляет файлы агентов и внутренние
-доки (список в `.claude/scrub-paths`), `--apply --history` ещё и переписывает всю историю: только
-заголовки, без соавторов и агентов. Перед изменениями скрипт сохраняет бэкап.
+Before the defense, `bash .claude/scripts/strip-ai.sh` previews cleanup on a copy. The
+`--apply` option backs up the tree and removes internal files listed in `.claude/scrub-paths`.
+Adding `--history` also rewrites commit subjects and attribution.
 <!-- scrub:end -->
 
 <p align="center">

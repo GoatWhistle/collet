@@ -2,12 +2,11 @@
 
 - Upstream: https://github.com/ibelick/ui-skills, path `skills/fixing-motion-performance`
 - License: MIT, see [LICENSE](LICENSE) (kept unchanged)
-- Upstream commit date: 2026-02-19
-- Vendored: 2026-10-10
+- Last upstream skill change: `df4eb34`. Source tree checked at `1a2f2bf` on 2026-11-26.
 
 ## Local edits
 
-None; copied as-is.
+The entrypoint uses the template's discovery description. The upstream guidance is unchanged.
 
 ## Note
 

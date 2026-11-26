@@ -2,8 +2,7 @@
 
 - Upstream: https://github.com/rampstackco/claude-skills, path `skills/logo-design`
 - License: MIT, see [LICENSE](LICENSE) (kept unchanged)
-- Upstream commit date: 2026-10-05
-- Vendored: 2026-10-10
+- Last upstream skill change: `aa49e0d`. Source tree checked at `9d281db` on 2026-11-26.
 
 ## Local edits
 

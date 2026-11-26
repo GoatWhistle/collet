@@ -6,6 +6,12 @@
     "node": ">=20.11"
   },
   "scripts": {
+    "brochure": "node tools/brochure.mjs build",
+    "brochure:dev": "node tools/brochure.mjs serve",
+    "brochure:pdf": "node tools/brochure.mjs pdf",
+    "brochure:check": "node --test tests/brochure.test.mjs && node tools/brochure-check.mjs",
+    "brochure:sync": "npm --prefix ../frontend run tokens:export -- --fonts && npm run brochure:check",
+    "brochure:final": "node tools/brochure.mjs pdf --strict",
     "build": "node tools/build.mjs && node tools/speech.mjs check --warn",
     "build:final": "node tools/build.mjs --strict && node tools/speech.mjs check --strict",
     "dev": "node tools/serve.mjs",

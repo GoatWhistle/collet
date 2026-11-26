@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Движение интерфейса</title>
+<script>{{SCRIPT}}</script>
+<style>{{STYLES}}</style>
+</head>
+<body>
+<header class="bar">
+  <b data-copy="brand">День защиты</b>
+  <nav aria-label="Настройки" data-label="preferences">
+    <button id="theme" type="button"></button>
+    <button id="locale" type="button"></button>
+  </nav>
+</header>
+<main>
+  <div id="reading">
+    <section id="agenda">
+      <h1 tabindex="-1" data-copy="agenda">Программа</h1>
+      <a class="event" href="#demo"><time id="time" datetime="14:30"></time><strong data-copy="demo">Демонстрация продукта</strong><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    </section>
+    <section id="demo" hidden>
+      <a href="#agenda" data-copy="back">В программу</a>
+      <h1 tabindex="-1" data-copy="demo">Демонстрация продукта</h1>
+      <label for="note" data-copy="note">Заметка к выступлению</label>
+      <input id="note" autocomplete="off">
+    </section>
+  </div>
+  <section class="timings">
+    <h2 data-copy="timings">Длительности переходов</h2>
+    <dl>
+      <div><dt data-copy="pageEffect"></dt><dd data-duration="--dur-base"></dd></div>
+      <div><dt data-copy="themeEffect"></dt><dd data-duration="--dur-panel"></dd></div>
+      <div><dt data-copy="localeEffect"></dt><dd data-duration="--dur-fast"></dd></div>
+    </dl>
+    <p id="motion-mode"></p>
+  </section>
+</main>
+</body>
+</html>

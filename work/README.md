@@ -8,7 +8,7 @@ that owns each one. Scrubbed at submission.
 |---|---|---|
 | `naming.md` | `naming` | Name candidates, scores, finalists, taglines, name origin |
 | `brand/` | `brand-identity` | Logo gallery and the chosen mark's rationale |
-| `design/` | `refero-style` | Style extraction, source-site screenshots, conflicts resolved |
+| `design/` | `product-design-system`, `design-system-catalog`, `refero-style` | Candidate tokens, browsable catalog, proposed revisions and browser evidence in `review/`; source research when applicable |
 | `competitors.md` | `competitors` | Rivals, threat tiers, criterion scores |
 | `repo.json` | `repo-meta` | GitHub description and topics proposal |
 | `screens/` | frontend workflows | Screen specifications |

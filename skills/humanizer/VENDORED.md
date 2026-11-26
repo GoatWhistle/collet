@@ -2,8 +2,7 @@
 
 - Upstream: https://github.com/blader/humanizer
 - License: MIT, see [LICENSE](LICENSE) (kept unchanged)
-- Upstream version: v3.1.0, commit date 2026-09-28
-- Vendored: 2026-10-10
+- Upstream version: 4.0.0 plus subsequent editorial changes, `a32f244` (2026-11-19). Checked 2026-11-26.
 
 ## Local edits
 

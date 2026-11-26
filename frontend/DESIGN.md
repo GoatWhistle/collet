@@ -7,13 +7,13 @@ description: "{{One-line visual direction, e.g. calm workspace where data is the
 
 {{Two sentences: the visual idea and the one thing every screen must make obvious.}}
 
-Source style, picked by the user: {{https://styles.refero.design/style/<uuid>}}, extracted from
-{{source site URL}}. Full extraction and conflicts resolved with the user: `work/design/style.md`.
+Design source: {{team identity, selected reference, or provisional direction and why it fits}}.
+Review revision: {{identifier shared with the catalog}}. Catalog: {{local entry and P0 deep link}}.
+Status and scope: {{proposed, or accepted by the user for specific surfaces and decisions}}.
 
-Values live only in `src/shared/styles/tokens/`. This file names roles, usage and rules and never
-copies a hex, px or ms value: change the token, not this file. `npm run tokens:export -- --print`
-shows the current values. Until the brand is chosen the tokens hold a neutral placeholder palette,
-Inter and JetBrains Mono.
+The catalog reads candidate values from its review stylesheet. Once accepted, implemented values
+live in `src/shared/styles/tokens/`. Use `npm run tokens:export -- --print` to inspect them.
+This document explains when to use each role and what the user should see or be able to do.
 
 ## 1. Overview
 
@@ -23,9 +23,8 @@ Inter and JetBrains Mono.
   detail, filters with results. Grids use `minmax()` and `fr`. Only prose (`--prose-measure`) and a
   single field (`--field-max-width`) are capped.
 - **Breakpoints:** 30, 48, 64, 75, 90 and 120rem, the same values in `matchMedia`.
-- **Motion:** every appearing and collapsing element animates, briefly and with a reason. Tokens:
-  curves `--ease-*`, durations `--dur-*`, entrances `--motion-*`. Reduced motion shrinks durations
-  to 1ms and turns movement into a short fade.
+- **Motion:** identify what each transition tells the user. Specify the timing and reduced-motion
+  behavior in the interaction table below. Shared components use the motion tokens.
 - **Themes:** light and dark only, no system option in the switch; the system theme until the
   user picks, applied before first paint. Components never know
   the theme: they read the semantic layer only.
@@ -93,6 +92,23 @@ primitive.
   overlays fade and scale from 0.95 at the anchor and close faster than they open; screen changes
   use View Transitions. Values: `src/shared/styles/tokens/motion.css` and `keyframes.css`.
 
+### Interaction timelines
+
+Record page navigation, theme, language, overlays, feedback and the product's main interaction
+for the supported surfaces. Include opening and closing, reverse navigation and first paint.
+State when the URL, focus, selection or preference changes and what survives an interruption.
+Link each decision to a working action in the catalog. The engineering workflow and its
+examples are in [motion-spec](../skills/motion-spec/SKILL.md).
+
+| Action, input and design status | Surface and start → end | Timing, easing and phase order | State, interruption and reduced motion | Catalog action / test |
+| --- | --- | --- | --- | --- |
+| {{P0 action, direction, pointer or keyboard, proposed/accepted/implemented}} | {{element, property, distance, origin}} | {{token = ms, curve, delay and overlap, total ms}} | {{commit, focus/scroll/draft, repeat or cancel, fallback}} | {{link to specimen and regression}} |
+
+For a first review, the [working reference](../skills/motion-spec/starter.md) demonstrates
+page entry at 200 ms (`--dur-base`), theme reveal at 260 ms (`--dur-panel`) and language
+change at 160 ms (`--dur-fast`). Each uses `--ease-out`, with zero delay. All three apply
+instantly with reduced motion. Replace the example with decisions for this product at kickoff.
+
 ## 6. Do's and Don'ts
 
 ### Do:
@@ -111,3 +127,26 @@ primitive.
 - No dash or middle dot as a separator; no `null` or "Loading..." text instead of a skeleton.
 - No colour as the only signal of state; no text below 4.5:1 in either theme.
 - {{Product-specific don't.}}
+
+## 7. Identity in use
+
+{{Link the master symbol and wordmark. Identify which belongs in the header, browser tab,
+app icon and share card. Show the smallest legible version and the treatment on each background.}}
+
+## 8. The jury's working scenario
+
+{{Name the person, object and decision. Link the catalog entry that lets a reviewer make that
+decision. Explain how the layout helps them see the relevant evidence first.}}
+
+| Screen or domain object | Trigger and visible result | Evidence, units or source | Failure, retained context and recovery | Catalog example |
+| --- | --- | --- | --- | --- |
+| {{P0 step}} | {{what changes}} | {{what the person can verify}} | {{how to resume}} | {{section or route}} |
+
+{{Describe how controls, overlays, navigation and feedback participate in this flow. Include the
+relevant data, conversation, capture or live-input states. Mark concept-only surfaces explicitly.}}
+
+## 9. Review and adoption
+
+{{Link the keyboard path, narrow layout when supported, reduced-motion example and browser
+evidence. Record open decisions, the approved revision and its scope. Link verified consumers
+as the product, README and submission materials adopt that revision.}}

@@ -1,16 +1,11 @@
-# Аудиты
+# Engineering audits
 
-Результаты проверок на дату: доступность, производительность, интерфейс, документация, безопасность.
-Файл называется `ГГГГ-ММ-ДД-<область>.md` и отвечает на четыре вопроса:
+Store internal audits by date or by the existing numbered workflow. Write findings in English.
+Each finding identifies the revision, route, starting data, device or browser, steps, expected
+and observed result, severity and the check that verifies the fix. Link the before/after evidence.
+The [frontend audit format](../../skills/frontend-audit/FORMAT.md) includes the review checklist.
 
-| Вопрос | Что писать |
-|---|---|
-| Что проверено? | Охват: экраны, файлы, эндпоинты; версия кода — короткий хеш коммита |
-| Чем? | Команда или метод, чтобы проверку можно было повторить |
-| Что найдено? | Таблица: находка, серьёзность, где |
-| Что в силе сейчас? | Что исправлено и чем это подтверждено, что осталось и куда записано |
+An audit describes the measured revision. Keep current product claims in
+[evidence](../../docs/evidence.md) and outstanding constraints in [limitations](../../docs/limitations.md).
 
-Аудит фиксирует состояние на свою дату. Если код с тех пор менялся, действующий результат — в
-[доказательствах](../../docs/evidence.md) и [ограничениях](../../docs/limitations.md), а не здесь.
-
-<sub>[Рабочие материалы](../README.md) · [README проекта](../../README.md)</sub>
+[Working artifacts](../README.md) · [Project README](../../README.md)

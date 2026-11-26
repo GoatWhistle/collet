@@ -1,90 +1,66 @@
-# Экран «{{Название экрана}}»
+# {{Screen name}}
 
-> {{Кто открывает экран, зачем и что считается успехом — два-три предложения. Например: «Оператор
-> разбирает очередь заявок и за один проход принимает или отклоняет каждую. Успех — заявка ушла
-> дальше с причиной решения, без перехода на другой экран».}}
+{{Who opens this screen, which decision they make and what they can verify afterwards.}}
 
-**Читайте, если** вы собираете, правите или проверяете этот экран · **Связано:**
-[архитектура](../../docs/architecture.md) · [API](../../docs/api.md) · [глоссарий](../../docs/glossary.md)
+Route: `/{{path}}` · Role: {{role}} · Feature: `frontend/src/features/{{feature}}/`
+Dictionary: `{{ns}}` · [Architecture](../../docs/architecture.md) · [API](../../docs/api.md) · [Glossary](../../docs/glossary.md)
 
-Маршрут: `/{{path}}` · Роль: {{роль}} · Фича: `frontend/src/features/{{feature}}/` ·
-Пространство словаря: `{{ns}}`
+## Task and evidence
 
----
+| User and entry point | Primary action | Visible outcome and data change | Jury step |
+| --- | --- | --- | --- |
+| {{role, starting entity, previous screen}} | {{action}} | {{result the user can check}} | {{step in the [jury route](../../docs/for-jury.md)}} |
 
-## Какую задачу решает экран?
+## Information and layout
 
-| Что | Ответ |
-|---|---|
-| Пользователь | {{Роль и контекст: откуда пришёл, что уже знает}} |
-| Главное действие | {{Одно действие, ради которого экран существует}} |
-| Успех | {{Наблюдаемый результат: что изменилось на экране и в данных}} |
-| Шаг маршрута жюри | {{Номер шага в [маршруте](../../docs/for-jury.md) или «не входит»}} |
+Name what the user sees first, the evidence for the decision and the secondary metadata.
+Describe the signature data component when the relationship between values matters.
 
-## Какие у экрана состояния?
+| Viewport | Composition and interactions |
+| --- | --- |
+| Small phone, 360 × 640 | {{first viewport, primary touch target, treatment of long labels}} |
+| Typical phone, portrait and landscape | {{navigation, panel order, overflow actions, state retained on rotation}} |
+| Tablet, 768 and 1024 | {{which panels can coexist and where selection remains visible}} |
+| Desktop, 1440 and 1920 | {{list, details, filters and how additional width serves the task}} |
 
-| Состояние | Когда | Что видно | Ключи текстов |
-|---|---|---|---|
-| Загрузка | Первый запрос, данных нет | Скелет той же раскладки, через 200 мс | — |
-| Пусто | {{Условие}} | `EmptyState`: иконка 48 px, что сделать дальше, кнопка | `{{ns}}:empty.title`, `{{ns}}:empty.action` |
-| Ошибка | Запрос упал | `ErrorState` с текстом по коду ошибки и «Повторить» | `errors:api.<code>`, `common:retry` |
-| Данные | {{Условие}} | {{Основная раскладка ниже}} | — |
-| Устаревшие данные | Идёт повторный запрос | Приглушение `stale`, данные остаются | — |
-| {{Частичное / нет прав / только чтение}} | {{Условие}} | {{Что видно}} | `{{ns}}:{{key}}` |
+| Desktop operation | Phone control and destination | Back, dismissal or retry outcome |
+| --- | --- | --- |
+| {{action or shortcut}} | {{reachable tap alternative}} | {{retained selection, scroll or draft}} |
 
-## Что пользователь видит первым?
+Record device scope when a surface is commissioned for desktop only. For a form or overlay,
+describe focus order, how the main action remains reachable with the keyboard open, and
+which behavior requires a physical device.
 
-1. {{Первичное: то, ради чего экран открыт, — самое крупное и контрастное}}.
-2. {{Вторичное: контекст для решения}}.
-3. {{Третичное: метаданные, история, ссылки}}.
+## Data, actions and states
 
-{{Сигнатурный компонент данных, если он есть: что он показывает вместо абзаца текста.}}
+| Data or action | Source and refresh trigger | User feedback | Recovery and retained input |
+| --- | --- | --- | --- |
+| {{field or action}} | `{{METHOD /api/path}}`, {{trigger}} | {{visible result}} | {{error code, retry outcome}} |
 
-## Как разложены панели?
+| State | Trigger | What appears | Copy key |
+| --- | --- | --- | --- |
+| Loading | First request | Skeleton matching the layout after the loading delay | {{key if announced}} |
+| Empty | {{condition}} | Empty state and available action | `{{ns}}:empty.title` |
+| Failure | Request fails | Localized explanation and retry | `errors:api.<code>`, `common:action.retry` |
+| Ready | {{condition}} | {{main content}} | {{key}} |
+| Refreshing | Existing data is fetched again | Existing content stays visible | {{key if announced}} |
+| {{Partial, read only or permission denied}} | {{condition}} | {{available action}} | `{{ns}}:{{key}}` |
 
-| Ширина | Раскладка |
-|---|---|
-| 375 | {{Одна колонка: порядок блоков, что уходит в нижний лист или вкладку}} |
-| 768 | {{…}} |
-| 1024 | {{…}} |
-| 1440 | {{Панели на всю ширину: список слева, деталь справа, фильтры сверху}} |
-| 1920 | {{Что получает лишняя ширина}} |
+## Text and motion
 
-## Откуда данные?
+Source strings from `shared/i18n/locales/{ru,en}/{{ns}}.json`.
 
-| Данные | Запрос | Когда обновляются |
-|---|---|---|
-| {{Что показывается}} | `{{METHOD /api/path}}` | {{При входе, после мутации X, по фокусу}} |
+| Key | RU | EN |
+| --- | --- | --- |
+| `{{ns}}:title` | {{localized title}} | {{localized title}} |
 
-## Какие действия доступны?
+| Trigger and commit | Surface and start → end | Timing and total | Interruption and accessibility | Evidence |
+| --- | --- | --- | --- | --- |
+| {{action, direction, instant of state change}} | {{property, origin, start and end}} | {{entry/exit tokens, resolved ms, delay, overlap, easing}} | {{repeat, focus, reduced motion, keyboard, fallback}} | {{catalog action and browser check}} |
 
-| Действие | Где | Результат | Ошибка | Клавиши |
-|---|---|---|---|---|
-| {{Действие}} | {{Элемент}} | {{Что меняется на экране}} | {{Код ошибки и что видно}} | {{Сочетание или «—»}} |
+## Verification
 
-## Какие тексты на экране?
-
-Все строки — только из `shared/i18n/locales/{ru,en}/{{ns}}.json`.
-
-| Ключ | RU | EN |
-|---|---|---|
-| `{{ns}}:title` | {{Заголовок}} | {{Title}} |
-| `{{ns}}:{{key}}` | {{Текст}} | {{Text}} |
-
-## Что движется?
-
-| Элемент | Событие | Токен | При reduced motion |
-|---|---|---|---|
-| {{Панель, строка, диалог}} | {{Появление, удаление, смена}} | `--motion-{{name}}` | {{Короткое затухание или без сдвига}} |
-
-{{Значения, которые меняются каждый тик, не анимируются. Анимация говорит о событии, а не украшает.}}
-
-## Как экран проверяется?
-
-- e2e: `frontend/e2e/{{screen}}.spec.ts` — {{сценарий}}, с axe.
-- Скриншоты: `npm run shots` — ширины 375–1920, обе темы, оба языка, состояния загрузки, пусто и ошибка.
-- Порядок фокуса: {{перечень}}. Иконки-кнопки с `aria-label` и подсказкой.
-
----
-
-<sub>[Рабочие материалы](../README.md) · [README проекта](../../README.md)</sub>
+- Browser journey in `frontend/e2e/{{screen}}.spec.ts` with the seed, success assertion,
+  failed transition and recovery. Record engine, device profile, theme and locale.
+- Link screenshots of the same state before and after the fix and the accessibility findings.
+- Record checks performed on hardware separately. Link the internal audit and list any gaps.

@@ -2,8 +2,8 @@
 
 - Upstream: https://github.com/ooiyeefei/ccc, path `skills/pitch-craft`
 - License: MIT, see [LICENSE](LICENSE) (kept unchanged)
-- Upstream commit date: 2026-07-20
-- Vendored: 2026-10-10
+- Last upstream change: `10a4b7a` (2026-10-14), checked 2026-11-26.
+- The author [retired the pitch suite on 2026-11-12](https://github.com/ooiyeefei/ccc/commit/1f9801a). This template maintains the final revision for the defense workflow.
 
 ## Local edits
 
@@ -15,3 +15,4 @@
 6. `references/timing.md`: the pacing-check formula no longer cites sidecar `t_video` deltas, and re-sync step 1 was rewritten. It now takes beat timestamps from the final rendered video (hyperframes composition timeline or scrubbing the MP4), never from planned holds. The `t_wall`, `t_proof` and `timestamps_suspect` sidecar fields were removed.
 7. `references/storytelling.md`, `references/human-voice.md`: real people, team and product names in examples were replaced with `{{Speaker}}`, `{{Speaker2}}`, `{{TEAM}}` and `{{PRODUCT}}`.
 8. `SKILL.md`: the video script and its "Screen" blocks belong to the `video-script` skill; `pitch-video` only records and renders.
+9. The final upstream revision adds spoken bridges, pronunciation checks and closing guidance. Recording, mixing and caption synchronization use the project's `pitch-video` workflow.

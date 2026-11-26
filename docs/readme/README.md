@@ -1,21 +1,19 @@
-# Картинки README
+# README graphics
 
-Баннер, кнопки, бейджи фактов, стека и разделов, знак в подвале README. Каждая картинка — в двух
-вариантах, `*.light.png` и `*.dark.png`, README выбирает вариант по теме GitHub через `<picture>`.
+The banner, buttons, badges and footer mark have `*.light.png` and `*.dark.png` variants. The
+README selects a file using GitHub's color scheme through a `<picture>` element. The browser
+renders [the artwork](../../presentation/readme/assets.html) with the product's tokens, fonts
+and symbol.
 
-Картинки не рисуются руками: их рендерит браузер из [`presentation/readme/assets.html`](../../presentation/readme/assets.html)
-на токенах, шрифтах и знаке продукта, поэтому README выглядит так же, как интерфейс и презентация.
+| Change | Source |
+| --- | --- |
+| Button and badge text, links and accents | `presentation/readme/readme.json` |
+| Banner promise | `presentation/readme/assets.html` |
+| Color, type and radius | Frontend tokens; run `npm run tokens:export -- --fonts` in `frontend/` |
+| Mark | `docs/brand/symbol.svg` or `brand-mark` in `presentation/src/shell.html`; the brochure shares these sources |
 
-| Что поменять | Где |
-|---|---|
-| Кнопки и бейджи: тексты, ссылки, акцент | `presentation/readme/readme.json` |
-| Обещание на баннере | `presentation/readme/assets.html` |
-| Цвета, шрифты, скругления | токены фронтенда, затем `cd frontend && npm run tokens:export` |
-| Знак | шаблон `brand-mark` в `presentation/src/shell.html` |
+Run `npm run readme` in `presentation/`. It renders the images at 2×, updates README button and
+badge rows and image dimensions, and applies product colors to Mermaid diagrams in the README and
+docs. Check badge numbers against the README results and [evidence](../evidence.md).
 
-Пересборка: `cd presentation && npm run readme`. Команда заново снимает все картинки в 2x, пересобирает
-ряды кнопок и бейджей в README, проставляет размеры картинок и красит mermaid-диаграммы README и
-документации цветами продукта. Числа в бейджах совпадают с разделом «Результаты» README и с
-[доказательствами](../evidence.md).
-
-<sub>[Оглавление документации](../README.md) · [README проекта](../../README.md)</sub>
+[Documentation index](../README.md) · [Project README](../../README.md)

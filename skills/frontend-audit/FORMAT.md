@@ -1,7 +1,7 @@
 # Audit file format
 
-Copy into `work/audits/frontend-<n>.md` and fill every section. Write it in the language of the
-repo docs; this file only fixes the structure.
+Copy into `work/audits/frontend-<n>.md` and write the engineering report in English. Preserve
+exact user-facing labels and source quotes when they are needed to reproduce a finding.
 
 ```markdown
 # Frontend audit <n>: <audits covered>

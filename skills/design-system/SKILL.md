@@ -228,15 +228,19 @@ font-family: 'Space Grotesk';
 
 ### Reference Implementation
 
-Working example with all features:
+To generate the standalone vendor demo from the repository root:
+
+```sh
+python skills/design-system/scripts/generate-slide.py --demo --output work/design/slide-preview.html
 ```
-assets/designs/slides/claudekit-pitch-251223.html
-```
+
+This helper expects the vendor token stylesheet at `assets/design-tokens.css`. Use the
+project's [presentation workflow](../presentation/SKILL.md) for the jury deck.
 
 ### Command
 
 ```bash
-/slides:create "10-slide investor pitch for ClaudeKit Marketing"
+python skills/design-system/scripts/generate-slide.py --json path/to/slides.json --output work/design/deck.html
 ```
 
 ## Best Practices

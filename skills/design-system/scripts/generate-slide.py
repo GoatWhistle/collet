@@ -8,9 +8,11 @@ NO hardcoded colors, fonts, or spacing allowed
 
 import argparse
 import json
+import os.path
 from html import escape
 from pathlib import Path
 from datetime import datetime
+from urllib.parse import quote
 
 
 def _e(value, default=''):
@@ -634,7 +636,7 @@ SLIDE_GENERATORS = {
 }
 
 
-def generate_deck(slides_data, title="Pitch Deck"):
+def generate_deck(slides_data, title="Pitch Deck", output_dir=OUTPUT_DIR):
     """Generate complete deck from slide data list"""
     slides_html = ""
     for slide in slides_data:
@@ -645,8 +647,10 @@ def generate_deck(slides_data, title="Pitch Deck"):
         else:
             print(f"Warning: Unknown slide type '{slide_type}'")
 
-    # Calculate relative path to tokens CSS
-    tokens_rel_path = "../../../assets/design-tokens.css"
+    try:
+        tokens_rel_path = quote(Path(os.path.relpath(TOKENS_CSS, output_dir)).as_posix())
+    except ValueError:
+        tokens_rel_path = TOKENS_CSS.as_uri()
 
     return SLIDE_TEMPLATE.format(
         title=escape(str(title)),
@@ -744,26 +748,26 @@ def main():
             }
         ]
 
-        html = generate_deck(demo_slides, "ClaudeKit Marketing - Pitch Deck")
-
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        output_path = OUTPUT_DIR / f"demo-pitch-{datetime.now().strftime('%y%m%d')}.html"
-        output_path.write_text(html, encoding='utf-8')
-        print(f"Demo deck generated: {output_path}")
+        slides = demo_slides
+        title = "ClaudeKit Marketing - Pitch Deck"
+        filename = f"demo-pitch-{datetime.now().strftime('%y%m%d')}.html"
 
     elif args.json:
-        with open(args.json, 'r') as f:
+        with open(args.json, 'r', encoding='utf-8') as f:
             data = json.load(f)
 
-        html = generate_deck(data.get('slides', []), data.get('title', 'Presentation'))
-
-        output_path = Path(args.output) if args.output else OUTPUT_DIR / f"deck-{datetime.now().strftime('%y%m%d-%H%M')}.html"
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(html, encoding='utf-8')
-        print(f"Deck generated: {output_path}")
-
+        slides = data.get('slides', [])
+        title = data.get('title', 'Presentation')
+        filename = f"deck-{datetime.now().strftime('%y%m%d-%H%M')}.html"
     else:
         parser.print_help()
+        return
+
+    output_path = Path(args.output) if args.output else OUTPUT_DIR / filename
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    html = generate_deck(slides, title, output_path.parent)
+    output_path.write_text(html, encoding='utf-8')
+    print(f"Deck generated: {output_path}")
 
 
 if __name__ == "__main__":

@@ -1,16 +1,15 @@
-# Скриншоты
+# Product screenshots
 
-Скриншоты для README проекта и документации. Каждый снят с реального прогона на демо-данных, а не
-собран в редакторе.
+Capture README and documentation images from a running product with demo data.
 
-| Правило | Почему |
-|---|---|
-| Окно одной ширины, {{1440}} px, масштаб 2× | Все скриншоты в одном масштабе, текст читается на ретине |
-| Имя по содержанию: `hero.png`, `step-3-decision.png` | Файл находится по ссылке из текста без просмотра |
-| PNG; больше 1 МБ — сжать без потери читаемости | Репозиторий и страница README открываются быстро |
-| Под каждым — подпись `<sub>` о прогоне: какие данные, что видно | Подпись доказывает, что это настоящий результат |
-| Без персональных данных и ключей | Скриншоты публикуются вместе с репозиторием |
+| Convention | Purpose |
+| --- | --- |
+| Consistent window width (typically 1440 CSS px), 2× scale | Keeps type and spacing comparable |
+| Content-based names such as `hero.png` or `step-3-decision.png` | Makes an image identifiable from a reference |
+| PNG, compress images above 1 MB while preserving legibility | Keeps the repository and README quick to load |
+| A `<sub>` caption naming the data and visible outcome | Explains what the run demonstrates |
+| Synthetic or cleared data | Screenshots ship with the public repository |
 
-Скриншоты матрицы экранов (`npm run shots`) сюда не кладутся: они служат проверке, а не показу.
+Keep internal viewport matrices and Playwright traces with the engineering audit.
 
-<sub>[Оглавление документации](../README.md) · [README проекта](../../README.md)</sub>
+[Documentation index](../README.md) · [Project README](../../README.md)

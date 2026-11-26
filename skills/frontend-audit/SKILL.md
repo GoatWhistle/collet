@@ -27,7 +27,8 @@ What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit fil
    routes; a narrower scope is written in the report header.
    Done when: routes, states and audits are listed in a new `work/audits/frontend-<n>.md`.
 
-2. **Baseline.** Run `npm run verify` and `npm run e2e` (axe with `wcag22aa`) and record the result
+2. **Baseline.** Run `npm run verify:full` (including the [browser journeys](../frontend-e2e/SKILL.md)
+   and axe with `wcag22aa`) and record the result
    lines. Take the "before" matrix:
    `npm run shots -- --routes root,<route> --states live,loading,error --out ../work/audits/frontend-<n>/before`.
    Routes are written without the leading slash (`root` is `/`), so Git Bash does not rewrite them.

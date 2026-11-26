@@ -2,8 +2,7 @@
 
 - Upstream: https://github.com/sammcj/agentic-coding, path `Skills/storytelling-with-data`
 - License: Apache-2.0, see [LICENSE](LICENSE) (kept unchanged)
-- Upstream commit date: 2026-07-04
-- Vendored: 2026-10-10
+- Last upstream skill change: `7fd4400`. Source tree checked at `a6e5d33` on 2026-11-26.
 
 ## Local edits
 

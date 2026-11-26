@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design System Catalog"
+  short_description: "Build a working catalog around the jury scenario"
+  default_prompt: "Use $design-system-catalog to build and review an interactive specimen of our product."

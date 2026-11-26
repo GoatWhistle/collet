@@ -5,7 +5,9 @@ description: "Use when choosing or exporting a product logo and brand kit, with 
 
 A mark is judged at 16px in a browser tab and at 3 metres on a projector. Design for those two first; everything else follows.
 
-Prerequisite: a chosen name and tagline (`naming`, see `work/naming.md`). The default path uses hand-written SVG. Optional vendor workflows `logo-design` and `design` require explicit user invocation; they are not prerequisites.
+Reuse the supplied name and master mark. Use `naming` when the product needs a name, and the
+variants gallery when the team needs a mark. The default path uses hand-written SVG. Optional
+vendor workflows `logo-design` and `design` require explicit user invocation.
 
 ## 1. Variants gallery
 
@@ -24,7 +26,10 @@ Done: the user has picked one variant by number.
 
 ## 2. Export the kit
 
-Record the choice and rationale in `work/brand/brand.md`, then produce:
+Record the choice and rationale in `work/brand/brand.md`. During a design-system proposal keep
+candidate files under `work/brand/` and show them in the catalog. For an approved brand export,
+produce the following assets. Use [design-system-apply](../design-system-apply/SKILL.md) to
+carry them through the surfaces included in the user's approval.
 
 - `docs/brand/wordmark-light.svg`, `docs/brand/wordmark-dark.svg`, `docs/brand/symbol.svg` — optimized, `viewBox` set, no embedded raster, text converted to paths;
 - the symbol paths split into `mark-base` and `mark-accent` parts, the same split as the deck's `brand-mark` template;
@@ -33,7 +38,8 @@ Record the choice and rationale in `work/brand/brand.md`, then produce:
 ## 3. Colour and voice
 
 - Colours, type and shape come from the style the user picked (skill `refero-style`); the mark uses that palette. Without a picked style: one accent colour that carries meaning, neutrals tinted towards it, danger and success colours only for their meaning. Check 4.5:1 contrast for text in both themes.
-- Values go only into `frontend/src/shared/styles/tokens/palette.css` and the semantic layer; then `npm run tokens:export` so the deck matches.
+- Review candidate values in the catalog. For approved product colors, update
+  `frontend/src/shared/styles/tokens/palette.css` and the semantic layer, then export the tokens.
 - Voice: three adjectives the product is, three it never is, and two example sentences in each language. Write them into `frontend/PRODUCT.md` (Brand Personality, Anti-references) and colour/type roles into `frontend/DESIGN.md`.
 
 Done: the mark is visible in the app header, tab, README header and deck cover; all three read as one product.

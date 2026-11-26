@@ -1,89 +1,73 @@
-# Запуск и проверки
+# Running and testing the project
 
-Сейчас Compose запускает фронтенд и бэкенд. У бэкенда один метод — `GET /api/v1/health`; сценарии,
-база данных и миграции будут добавлены при реализации проекта.
+The starter has a frontend and a FastAPI backend. Its implemented endpoint is
+`GET /api/v1/health`. Add domain scenarios, seed data and migrations as the project grows.
 
-**Читайте, если** вы запускаете шаблон · **Связано:** [архитектура](architecture.md) · [зависимости](dependencies.md)
+## Start the stand
 
-## Как запустить через Docker?
+From the root, with Docker and Compose v2:
 
-Нужны Docker и Compose v2. Из корня репозитория:
-
-```bash
+```sh
 cp .env.example .env
 docker buildx bake
 docker compose up
 ```
 
-Интерфейс: http://localhost:8080, API: http://localhost:8000, Swagger: http://localhost:8000/docs.
-Образы собирает только `docker-bake.hcl`; Compose берёт готовые образы
-`<COMPOSE_PROJECT_NAME>-backend:<TAG>` и `<COMPOSE_PROJECT_NAME>-frontend:<TAG>` и не скачивает их
-из реестра. Без сборки `docker compose up` остановится с ошибкой об отсутствующем образе.
-Переменные контейнеров приходят из `.env` через `env_file`; без `.env` действуют значения по
-умолчанию. Первичная сборка требует сети для загрузки зависимостей и образов.
+Open the [frontend](http://localhost:8080) or the [API documentation](http://localhost:8000/docs).
+Bake builds the images; Compose uses local images named
+`<COMPOSE_PROJECT_NAME>-{backend,frontend}:<TAG>`. Initial dependency installation and image
+builds require network access. Services read runtime variables from `.env` when present.
 
-Образ бэкенда по умолчанию собирается без SDK Claude и Codex. Чтобы включить `LANGUAGE_MODEL`,
-соберите образ с флагом `LLM`:
+The default backend runs with local deterministic decisions. To include the optional language
+model SDKs, use `LLM=true docker buildx bake` in a POSIX shell before starting Compose.
+Bake reads `LLM`, `TAG`, `SITE_URL` and `COMPOSE_PROJECT_NAME` from the shell environment.
 
-```bash
-LLM=true docker buildx bake
-docker compose up
-```
+## Develop locally
 
-Переменные сборки (`LLM`, `TAG`, `SITE_URL`, `COMPOSE_PROJECT_NAME`) bake берёт из окружения, а не
-из `.env`.
+Use Node.js 22.18+ and npm. In `frontend/` run `npm ci` and `npm run dev`. Vite prints the URL.
+For the backend install [uv](https://docs.astral.sh/uv/). In `backend/` run:
 
-## Как разрабатывать без Docker?
-
-Нужны Node.js 22.18+ или поддерживаемая более новая версия и npm.
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Адрес покажет Vite при запуске. Бэкенд без Docker, из корня:
-
-```bash
-cd backend
-uv sync                      # группы dev и llm; без SDK LLM: uv sync --no-group llm
+```sh
+uv sync
 uv run uvicorn app.main:create_app --factory --reload
 ```
 
-## Какие переменные читает бэкенд?
+To omit the optional SDKs, pass `--no-group llm` to both uv commands.
 
-Все необязательны: без них работает офлайн-реализация.
+## Verify the frontend
 
-| Переменная | По умолчанию | Что задаёт |
-|---|---|---|
-| `DECISION_MODEL` | `lexical` | `lexical` — офлайн-замена; `system_one` — HTTP-модель по контракту `/v1/systemone` |
-| `DECISION_MODEL_URL` | `https://api.typesafe.ai` | Адрес модели для `system_one`, например локальный `laya-serve` |
-| `DECISION_MODEL_API_KEY` | пусто | Ключ для `system_one`; без него заголовок `Authorization` не отправляется |
-| `DECISION_MODEL_TIMEOUT_S` | `10` | Таймаут запроса к модели, секунды |
-| `LANGUAGE_MODEL` | `none` | `none`, `claude` или `codex` |
-| `BACKEND_PORT` | `8000` | Порт бэкенда на хосте в Compose |
-| `LLM` | `false` | Сборка: `true` ставит в образ SDK Claude и Codex |
-| `TAG` | `latest` | Тег образов Compose и bake |
+From `frontend/`:
 
-Неизвестное значение останавливает запуск с ошибкой, где названа переменная и допустимые значения.
-
-## Как проверить фронтенд и презентацию?
-
-Из корня, каждую команду отдельно:
-
-```bash
-(cd frontend && npm run verify)
-(cd presentation && npm ci && npm run build)
+```sh
+npm ci
+npx playwright install chromium webkit
+npm run verify:full
 ```
 
-## Как проверить бэкенд?
+The full run checks project rules, types, lint, unit tests and the production build, then runs
+Playwright against Vite (port 15179) and the actual FastAPI service (port 8179). Playwright
+starts and stops both. Local backend startup uses uv with the locked runtime dependencies in an
+isolated environment, the lexical provider and no language model.
 
-Нужен [uv](https://docs.astral.sh/uv/). Из корня:
+| Command or setting | When to use it |
+| --- | --- |
+| `npm run verify` | Rules, typecheck, lint, unit tests and build during development |
+| `npm run e2e` | Browser journeys and axe checks on desktop Chromium, Android Chromium and iOS WebKit profiles |
+| `npm run e2e -- --project=ios` | Iterate on one browser profile; the other projects are `android` and `chromium` |
+| `E2E_BASE_URL` | Target an existing test stand, for example `http://localhost:8080`; the runner leaves its servers running |
+| `API_URL` | Point the local Vite proxy at an existing backend, starting only the frontend |
+| `npx playwright show-report` | Open the HTML report with phone captures, failure screenshots and traces |
 
-```bash
-cd backend
-uv sync
+The starter exercises 404 recovery, persisted language and theme, a failed request followed by
+retry against the real API, reflow and touch activation. Add the project's seeded jury scenario
+as soon as the domain endpoint exists. Record physical-device evidence separately for system
+keyboards, cameras and gestures when the product uses them.
+
+## Backend and presentation checks
+
+In `backend/` run:
+
+```sh
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy .
@@ -91,25 +75,29 @@ uv run pytest tests/unit
 uv run pytest tests/integration
 ```
 
-`tests/unit` работает без базы и сети; `tests/integration` требует локальную инфраструктуру
-(PostgreSQL, запущенный стенд). `uv run pytest` запускает обе группы. Число процессов pytest-xdist
-зависит от размера набора: маленький идёт в один процесс.
+Unit tests work without storage or network calls. Integration tests use the local infrastructure
+their scenarios require. `uv run pytest` runs both groups. Adapter unit tests substitute the SDK
+call. A live provider check requires credentials, incurs provider cost and runs on explicit request.
 
-Тесты адаптера Claude подменяют вызов SDK и не ходят в сеть. Реальный вызов требует
-`ANTHROPIC_API_KEY` или вход в Claude Code и расходует оплату.
+In `presentation/` run `npm ci`, `npm run build` and `npm run speech:check`.
 
-## Что делать, если не запускается?
+## Configuration and troubleshooting
 
-| Симптом | Что проверить |
-|---|---|
-| Порт 8080 занят | Задайте свободный `FRONTEND_PORT` в `.env` |
-| Порт 8000 занят | Задайте свободный `BACKEND_PORT` в `.env` |
-| Ошибка состояния API | `docker compose ps backend` и `docker compose logs backend`; затем `API_UPSTREAM` |
-| `ConfigError` при старте бэкенда | Значение переменной из сообщения; допустимые перечислены там же |
-| `LANGUAGE_MODEL=claude needs package` | Образ собран без SDK: пересоберите с `LLM=true` |
-| `No such image` при `docker compose up` | Образы не собраны: `docker buildx bake` с теми же `COMPOSE_PROJECT_NAME` и `TAG` |
-| Зависимости не скачиваются | Доступ к реестрам npm и Docker во время сборки |
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `DECISION_MODEL` | `lexical` | Local implementation or `system_one` for the HTTP decision model |
+| `DECISION_MODEL_URL` | `https://api.typesafe.ai` | Base URL for the System One `/v1/systemone` contract |
+| `DECISION_MODEL_API_KEY` | empty | Optional authorization for the decision model |
+| `DECISION_MODEL_TIMEOUT_S` | `10` | Model request timeout in seconds |
+| `LANGUAGE_MODEL` | `none` | Language provider identifier from [LanguageProvider](../backend/src/app/settings.py) |
+| `BACKEND_PORT`, `FRONTEND_PORT` | `8000`, `8080` | Compose host ports |
+| `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
 
----
+If a Compose port is occupied, set its host port in `.env`. If the API card reports an error,
+check `docker compose ps backend`, `docker compose logs backend` and `API_UPSTREAM`. Invalid
+provider settings name the variable and supported values at startup. For missing images, rerun
+Bake with the same project name and tag. For missing browser binaries, repeat the Playwright
+install command above. On a Linux runner use `npx playwright install --with-deps chromium webkit`
+if system browser libraries are missing.
 
-<sub>[Оглавление документации](README.md) · [README проекта](../README.md)</sub>
+[Documentation index](README.md) · [Project README](../README.md)

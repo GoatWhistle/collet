@@ -19,7 +19,7 @@ const withoutCode = (text) =>
 const slugify = (heading) =>
   heading
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]+>/g, "")
+    .replace(/(`+)(.*?)\1|<[^>]+>/g, (_, fence, literal) => (fence ? literal : ""))
     .replace(/[*~]/g, "")
     .trim()
     .toLowerCase()

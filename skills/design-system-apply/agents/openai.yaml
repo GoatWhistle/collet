@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply Design System"
+  short_description: "Apply an approved design across the product and jury materials"
+  default_prompt: "Use $design-system-apply to integrate the approved design into the product and its materials."

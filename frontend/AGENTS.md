@@ -3,12 +3,18 @@
 These rules override any skill's recommendations. If a skill says otherwise, this file wins.
 The repo-wide rules in the [root `AGENTS.md`](../AGENTS.md) apply here too.
 
-The visual system is set on day one from a style the user picks on <https://styles.refero.design/>
-(skill `refero-style`); the agent never picks a style itself. The result lives in `PRODUCT.md` and
-`DESIGN.md` next to this file and as values only in `src/shared/styles/tokens/`. Until then the tokens
-hold neutral placeholders; nothing below depends on them.
+At kickoff, use `product-design-system` to specify the visual system around the P0 task in
+`PRODUCT.md` and `DESIGN.md`. Start from the user's selected reference or inherited identity.
+Use `refero-style` when the user chooses a Refero style. Review candidate tokens, components
+and interactions through `design-system-catalog` under `work/design/`. After the user accepts
+the revision, `design-system-apply` updates `src/shared/styles/tokens/`, its consumers and the
+affected submission materials. Keep the accepted system available while reviewing revisions.
 
 ## Skills
+
+Follow [frontend-delivery](../skills/frontend-delivery/SKILL.md) for a product slice.
+Use [frontend-e2e](../skills/frontend-e2e/SKILL.md) to write the journey and recovery test as
+part of implementation. Run `npm run verify:full` before handing off the changed journey.
 
 The skills below live in the shared root [`skills/`](../skills/) directory. Both agents discover
 that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
@@ -17,9 +23,9 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
   Take structure and UX/a11y checks from `ui-ux-pro-max`, never its ready-made palettes, fonts or
   stack advice (it may suggest Tailwind or shadcn; section 2 wins). `frontend-design` sets the
   aesthetic bar for new surfaces.
-- `impeccable` runs its launcher `scripts/impeccable context` once per session (downloads its engine
-  on first run, needs network once). Its live detector hooks are machine-local: run
-  `/impeccable hooks on` once per machine.
+- `impeccable` runs its launcher `scripts/impeccable context` once per session and downloads
+  the pinned engine on first use. Check the current project's detector with
+  `/impeccable hooks status`. The project-level setup is described in its hooks reference.
 - Motion:
   - `animate` — builds a new animation, deciding in the right order: whether, purpose, tool,
     properties, curve, interruption, exit;
@@ -139,8 +145,9 @@ src/
 
 ## 5. Motion
 
-Everything is animated, including opening and closing of everything that pops up or expands. Every
-element type has a defined behaviour.
+Use [motion-spec](../skills/motion-spec/SKILL.md) at design review. Record each supported
+interaction's frames, durations, commit point, interruption and reduced-motion behavior in
+`DESIGN.md`. Apply the accepted revision through the owning component or provider.
 
 - Animate only `transform`, `opacity`, `clip-path` and `filter: blur` up to 2px. Forbidden: animating
   `width`/`height`, `transition: all`, `ease-in`, `scale(0)`. Enter starts from `scale(0.95)` with
@@ -157,7 +164,8 @@ element type has a defined behaviour.
   - other: `--stagger` 40ms, `--press-scale` 0.97, `--press-scale-surface` 0.99.
 - Hover works only inside `@media (hover: hover) and (pointer: fine)`. Focus is not animated; one
   shared `:focus-visible` for everything. Keyboard-initiated actions are not animated.
-- Pagination, scroll-to-element, cached data and colour changes are not animated.
+- Pagination, scroll-to-element and cached data update immediately. Palette changes apply
+  immediately by default. A product can use a theme transition specified in its accepted design.
 - Frequency decides: values that change every tick are not animated (`tabular-nums`); only rare events
   get expressive motion.
 - FLIP is interruptible: a new move starts from the visible position.
@@ -289,10 +297,12 @@ The bar: a product you could put next to Linear, Stripe and Raycast.
 2. **Build.** `impeccable` new work from the spec, only from `shared/ui`.
 3. **Motion.** `find-animation-opportunities` on the screen, `animate` for each chosen spot, then
    `review-animations`. **Edges:** `break-ui` with worst-case data.
-4. **Live check** on seeded demo data from the running backend: `npm run shots` captures the matrix — widths 375, 768, 1024, 1440, 1920
-   × light and dark × ru and en × loading, error, empty. Look at the shots with your own eyes: tests do
+4. **Live check** on seeded demo data from the running backend: `npm run shots` captures widths
+   375, 768, 1024, 1440 and 1920 in both themes and locales. Pass `--states live,loading,error`
+   after `--` for the simulated states. For an empty result, visit a real empty seed or filter.
+   Look at the shots with your own eyes: tests do
    not see the screen. Phones are checked in device emulation, not a narrow window:
-   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route>` must print
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"` must print
    `no blocking findings`; a desktop screen brought to phones later goes through `mobile-adapt`.
 5. **Critique.** `impeccable critique`; every P0 and P1 is fixed before the next screen. Then
    `impeccable audit`.

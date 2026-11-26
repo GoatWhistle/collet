@@ -5,6 +5,17 @@ Everything for the defense lives here: the deck engine (`src/`, `tools/`), the w
 the shared root [`skills/`](../skills/) directory, discovered by both agents through their root
 skill symlinks. Repo-wide rules in [../AGENTS.md](../AGENTS.md) apply too.
 
+Printed jury handouts live in `brochure/`, with copy in `src/locales/ru/brochure.json`.
+Use `brochure` and the matching `brochure-gatefold`, `brochure-zfold` or `brochure-bifold` skill.
+The three formats share content, physical geometry, product tokens and print output. Keep the
+viewer simple: format, unfold/fold, turn, flat sides and print; advanced production
+settings belong in export commands. The user's explicit scope for this tool is desktop, Russian
+and light only; do not add phone adaptation, language switching or a dark theme. Instructions
+and command details: [brochure docs](../docs/brochure.md).
+The canvas fills the remaining window height. Do not restore descriptions, gesture hints, draft
+notices, print-help blocks or a paper selector. Paper dimensions sit in a canvas corner; paper
+selection belongs in configuration or export commands.
+
 Language: everything an agent reads (this file, skills, the working files' headings and instructions)
 is English. Everything the audience sees or hears (slide text, `notes.js`, spoken lines, on-screen
 labels) is in the defense language from `../brief/PLATFORM.md`, Russian by default. Code follows
@@ -215,6 +226,12 @@ Run in `presentation/`:
 | --- | --- |
 | `npm install --silent` | Installs `qrcode` and `playwright-core` |
 | `npm run dev` | Serves `src/` on `http://localhost:4173`, reloads on change, shows build errors |
+| `npm run brochure` | Builds the standalone offline viewer at `dist/brochure/index.html` |
+| `npm run brochure:dev` | Serves the brochure on `http://localhost:4174`; reload after source changes |
+| `npm run brochure:pdf -- --fold gate --paper A4` | Exports two imposed sheet sides at physical size; `--all`, `--profile press`, `--proof` are optional |
+| `npm run brochure:check` | Tests geometry, release checks, printed layouts, PDF sizes, desktop controls and offline assets |
+| `npm run brochure:sync` | Exports frontend tokens and local fonts, then rebuilds and verifies the three folds |
+| `npm run brochure:final` | Exports the configured brochure with strict content and link checks |
 | `npm run build` | Checks and writes `dist/deck.html`, prints the speech status |
 | `npm run build:final` | Same plus strict checks and a fully written, synced speech; must pass before the defense |
 | `npm run readme` | Renders the README banner, buttons and badges from `readme/assets.html` and `readme/readme.json` into `docs/readme/` in light and dark, rebuilds the README rows, colors mermaid blocks with product tokens |

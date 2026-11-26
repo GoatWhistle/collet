@@ -27,7 +27,7 @@ Read `references/timing.md` and compute a word ceiling per segment (words = seco
 
 ### 3. Draft with the craft rules
 
-Read `references/storytelling.md` and apply it: **hook before names**, **analogy per abstraction**, **a throughline that bookends and is re-emphasised where earned** (paraphrased, not repeated verbatim), plain words, numbers that land twice. Recorded voiceover and live speech are different registers - never reuse one as the other (see the register section in storytelling.md).
+Read `references/storytelling.md` and apply it: **hook before names**, **analogy per abstraction**, **a throughline that bookends and is re-emphasised where earned** (paraphrased, not repeated verbatim), plain words, numbers that land twice, **a transition line wherever the beats change person, case or topic without saying so** and nowhere else, and a close that ends on the ask or the name. Recorded voiceover and live speech are different registers - never reuse one as the other (see the register section in storytelling.md).
 
 ### 4. Timing check
 
@@ -60,6 +60,13 @@ An analyst opens a queue of twelve hundred alerts. The rule engine closes
 eleven hundred sixty-five under policy, each with a sealed reason.
 ```
 
+A transition rides over an approved transition card, with music ducked under its speech. Its window must hold the measured line plus a breath; it changes the final timeline. Mark it as such:
+
+```
+3. 0:43 -> 0:48  [CARD_REVIEW]  (transition, over the card)
+Our application now waits for the branch manager.
+```
+
 Live (slide-anchored, with stage cues):
 
 ```
@@ -70,6 +77,10 @@ Most demos ask you to just believe them. We'd rather show you.
 ```
 
 The demo-break marker always states what the video covers, so a numbering jump never reads as a gap.
+
+## From words to a voice
+
+Rehearse live speech aloud against the clock. For recorded narration, use the voice-over and captions from [video-script](../video-script/SKILL.md) and follow [pitch-video](../pitch-video/SKILL.md) for recording and mixing. Test names and acronyms in one segment, keep pronunciation edits in the voice input, and listen back against the approved words. If a replacement line changes the cut, measure the new timestamps and resync the captions.
 
 ## Re-syncing an existing script
 

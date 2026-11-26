@@ -12,6 +12,7 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, call the Skill tool with "code-review" to review the work.
+Review the implementation against the spec, inspect the diff for regressions and run the area's
+verification command from `AGENTS.md`. Report the evidence for each acceptance criterion.
 
 Commit your work to the current branch.

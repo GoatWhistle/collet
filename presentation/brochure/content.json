@@ -1,0 +1,18 @@
+{
+  "draft": true,
+  "defaultFold": "gate",
+  "defaultPaper": "A4",
+  "gateInsetMm": 0,
+  "productName": null,
+  "teamName": "GOATWHISTLE",
+  "links": {
+    "solution": null,
+    "code": null,
+    "team": "https://goatwhistle.ru"
+  },
+  "assets": {
+    "productMark": null,
+    "teamMark": "../docs/brand/goatwhistle-original.jpg",
+    "productImage": null
+  }
+}

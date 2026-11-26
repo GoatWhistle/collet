@@ -12,10 +12,16 @@ language. The phone answer for each element comes from
 known defects from [PITFALLS.md](PITFALLS.md). The audit script is
 [`phone-audit.mjs`](phone-audit.mjs).
 
+When changing the audit tool itself, run `node --test skills/mobile-adapt/phone-audit.test.mjs`
+from the repository root. The regression exercises a healthy page, overflow, a locked viewport,
+a missing route and an unknown device.
+
 ## Steps
 
 1. **Baseline.** Start the app and run, from `frontend/`:
-   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route>[,<route>] --out ../work/audits/phone-before`.
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1" --out ../work/audits/phone-before`.
+   Use `--base` for another stand and a meaningful ready selector for the route. Check the HTTP
+   status, requested device width and actual layout width recorded for each capture.
    It emulates phones (360×640, 390×844, 430×932, landscape) with touch and no hover, saves
    screenshots and `report.json`, and lists horizontal overflow, targets under 24/44px, text under
    12px, inputs under 16px, `:hover` rules outside `(hover: hover)` and `100vh` rules.
@@ -42,7 +48,8 @@ known defects from [PITFALLS.md](PITFALLS.md). The audit script is
 6. **Pitfalls pass.** Walk every entry of [PITFALLS.md](PITFALLS.md) against the screen.
    Done when: each entry is checked as clear or fixed.
 
-7. **Verify.** Re-run the audit into `phone-after`, look at before/after pairs, run the project
-   checks (`npm run verify` or the repo's typecheck, lint and targeted tests).
+7. **Verify.** Add a [frontend-e2e](../frontend-e2e/SKILL.md) regression for the behavior that
+   broke. Exercise the critical tap in both phone engines. Re-run the same audit into
+   `phone-after`, inspect the pairs and run `npm run verify:full` in the template frontend.
    Done when: the audit prints `no blocking findings`, the checks pass, and the report states what
    was verified in emulation and what still needs a real device.

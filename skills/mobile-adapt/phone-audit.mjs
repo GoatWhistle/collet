@@ -14,7 +14,6 @@ const TARGET_MIN = 24
 const TARGET_COMFORT = 44
 const TEXT_MIN = 12
 const INPUT_MIN = 16
-const SETTLE_MS = 600
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`)
@@ -51,8 +50,7 @@ async function launch(chromium) {
   process.exit(2)
 }
 
-function inspect({ targetMin, targetComfort, textMin, inputMin }) {
-  const width = window.innerWidth
+function inspect({ targetMin, targetComfort, textMin, inputMin, width }) {
   const visible = (element) => {
     const rect = element.getBoundingClientRect()
     const style = getComputedStyle(element)
@@ -72,6 +70,7 @@ function inspect({ targetMin, targetComfort, textMin, inputMin }) {
     .slice(0, 12)
     .map((element) => `${label(element)} right=${Math.round(element.getBoundingClientRect().right)}`)
   const interactive = [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=menuitem], [role=tab], [tabindex]:not([tabindex='-1'])")]
+    .map((element) => visible(element) ? element : element.labels?.[0] ?? element)
     .filter(visible)
     .filter((element) => !element.closest("p, li > p"))
   const targets = interactive
@@ -119,7 +118,7 @@ function inspect({ targetMin, targetComfort, textMin, inputMin }) {
     })
   return {
     scrollWidth: document.documentElement.scrollWidth,
-    width,
+    layoutWidth: window.innerWidth,
     overflow,
     tinyTargets: tinyTargets.map(size),
     smallTargets: smallTargets.map(size),
@@ -136,9 +135,15 @@ function inspect({ targetMin, targetComfort, textMin, inputMin }) {
 async function main() {
   const base = option("base", "http://127.0.0.1:5173").replace(/\/$/, "")
   const routes = list("routes", "root").map((route) => (route === "root" ? "/" : `/${route.replace(/^\/+/, "")}`))
-  const devices = list("devices", "small,phone,large,landscape").filter((name) => name in DEVICES)
+  const devices = list("devices", "small,phone,large,landscape")
+  if (!routes.length || !devices.length) throw new Error("Specify at least one route and device")
+  for (const name of devices) {
+    if (!Object.hasOwn(DEVICES, name)) throw new Error(`Unknown device "${name}". Choose: ${Object.keys(DEVICES).join(", ")}`)
+  }
   const out = resolve(option("out", "phone-audit"))
   const scale = Number(option("scale", "2"))
+  if (!Number.isFinite(scale) || scale <= 0) throw new Error("Scale must be a positive number")
+  const ready = option("ready", null)
   mkdirSync(out, { recursive: true })
   const { chromium } = loadPlaywright()
   const browser = await launch(chromium)
@@ -150,14 +155,27 @@ async function main() {
       const page = await context.newPage()
       const pageErrors = []
       page.on("pageerror", (error) => pageErrors.push(error.message.slice(0, 160)))
-      await page.goto(`${base}${route}`, { waitUntil: "networkidle" }).catch((error) => pageErrors.push(String(error).slice(0, 160)))
-      await page.waitForTimeout(SETTLE_MS)
+      let status = null
+      try {
+        const response = await page.goto(`${base}${route}`, { waitUntil: "load", timeout: 30_000 })
+        status = response?.status() ?? null
+        if (!response?.ok()) pageErrors.push(`Navigation returned ${status ?? "no response"}`)
+        if (ready) await page.locator(ready).first().waitFor({ state: "visible", timeout: 10_000 })
+        await page.evaluate(() => document.fonts.ready)
+      } catch (error) {
+        pageErrors.push(error.message.slice(0, 240))
+      }
       const slug = `${route.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "root"}-${device}`
-      await page.screenshot({ path: join(out, `${slug}.png`) })
-      const result = await page.evaluate(inspect, { targetMin: TARGET_MIN, targetComfort: TARGET_COMFORT, textMin: TEXT_MIN, inputMin: INPUT_MIN })
-      const failed = result.scrollWidth > result.width || result.tinyTargets.length > 0 || result.inputZoom.length > 0 || pageErrors.length > 0 || !result.viewport
+      await page.screenshot({ path: join(out, `${slug}.png`), animations: "disabled" })
+      const width = DEVICES[device].width
+      const result = await page.evaluate(inspect, { targetMin: TARGET_MIN, targetComfort: TARGET_COMFORT, textMin: TEXT_MIN, inputMin: INPUT_MIN, width })
+      const viewport = result.viewport ?? ""
+      const zoomLimit = viewport.match(/maximum-scale\s*=\s*([\d.]+)/i)
+      if (!/width\s*=\s*device-width/i.test(viewport)) pageErrors.push("Viewport must use device-width")
+      if (/user-scalable\s*=\s*(no|0)/i.test(viewport) || (zoomLimit && Number(zoomLimit[1]) < 2)) pageErrors.push("Viewport prevents 200% zoom")
+      const failed = result.scrollWidth > width + 1 || result.tinyTargets.length > 0 || result.inputZoom.length > 0 || pageErrors.length > 0
       if (failed) errors += 1
-      report.push({ route, device, ...DEVICES[device], failed, pageErrors, ...result })
+      report.push({ route, device, ...DEVICES[device], status, failed, pageErrors, ...result })
       await context.close()
     }
   }
@@ -166,7 +184,7 @@ async function main() {
   for (const entry of report) {
     console.log(`\n${entry.failed ? "FAIL" : "ok  "} ${entry.route} ${entry.device} ${entry.width}x${entry.height}`)
     if (!entry.viewport) console.log("  no <meta name=viewport>")
-    if (entry.scrollWidth > entry.width) console.log(`  horizontal scroll: page is ${entry.scrollWidth}px wide\n    ${entry.overflow.join("\n    ")}`)
+    if (entry.scrollWidth > entry.width + 1) console.log(`  horizontal scroll: page is ${entry.scrollWidth}px wide\n    ${entry.overflow.join("\n    ")}`)
     for (const [key, title] of [["pageErrors", "page errors"], ["tinyTargets", `targets under ${TARGET_MIN}px`], ["inputZoom", `inputs under ${INPUT_MIN}px (iOS zooms on focus)`], ["smallTargets", `targets under ${TARGET_COMFORT}px`], ["tinyText", `text under ${TEXT_MIN}px`], ["vhRules", "100vh rules (use dvh)"]]) {
       if (entry[key].length) console.log(`  ${title}:\n    ${entry[key].join("\n    ")}`)
     }

@@ -13,8 +13,12 @@
    become instructions for a new hackathon.
 3. Use the skills required by the task, from canonical `skills/<name>/`. Load supporting references
    only when their branch applies. Skill recommendations yield to project rules and user instructions.
-4. For a new hackathon or a changed organizer brief, use `hack-kickoff`. Template maintenance and
-   ordinary edits can proceed with the available information while missing facts are recorded.
+4. For a new hackathon or a changed organizer brief, use `hack-kickoff`. With the P0 route defined,
+   follow `product-design-system` and `design-system-catalog` for the specification and live review.
+   Use `design-system-apply` when the user accepts the revision, within the approved scope.
+   Use `frontend-delivery` for each product journey, including implementation, phone support,
+   browser tests and the evidence consumed by the jury materials.
+   Template maintenance and ordinary edits can proceed while missing facts are recorded.
 
 ## Sources of truth
 
@@ -85,8 +89,11 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
   Exceptions: shebangs and required suppression directives with a reason.
 - Imports go at the top; dynamic imports are for lazy routes. Split files above 250 lines by
   responsibility. Use named modules rather than utils/helpers/common/misc dumping grounds.
-- Agent instructions are English; product docs and slides use the jury's language. UI: RU and EN,
-  RU by default. Product prose uses `humanizer` before release. Keep formatting edits separate.
+- Write first-party skills, agent instructions, engineering runbooks, screen specifications,
+  test names and internal audit reports in English. Preserve organizer originals and direct user
+  quotes in their original language. The user and event determine the language of the UI,
+  product README, jury documents, slides and handouts. The starter UI supports RU and EN, with
+  RU as fallback. Use `humanizer` for public product prose.
 
 ## Skills and setup
 
@@ -111,7 +118,8 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
   commits to subjects only, fixes attribution and tags, removes internal paths and verifies blobs.
 - `bash .claude/scripts/scrub-history.sh [source [output]]` uses the same engine to create a cleaned
   bare copy; source history stays unchanged. Review the copy before manually publishing it.
-- Frontend verification: `cd frontend && npm run verify`. Deck: `cd presentation && npm run build`
+- Frontend verification: `cd frontend && npm run verify:full` runs checks, build and desktop
+  and phone browser journeys. Use `npm run verify` for quick iterations. Deck: `cd presentation && npm run build`
   and `npm run speech:check`. Backend: `cd backend && uv run ruff check . && uv run mypy . &&
   uv run pytest tests/unit`, plus `uv run pytest tests/integration` for storage or stand changes.
   The pre-commit hook runs backend unit tests when `backend/` is staged.

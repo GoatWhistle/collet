@@ -10,7 +10,7 @@ Combining semantic `<form>` markup, `<input autocomplete="one-time-code" inputmo
 
 ## Security considerations
 
-SMS OTP verifies possession of a phone number and provides convenient step-up verification, but SMS transport and phone numbers can be subject to SIM swapping, number recycling, and interception. Always pair client-side autofill and the WebOTP API with the origin-bound `@domain #code` SMS format so the browser and OS verify that the target domain matches before suggesting or delivering the code. For primary phishing-resistant authentication, prefer passkeys over SMS-based codes (the upstream `passkeys` guide is not in the local `guides/` folder).
+SMS OTP verifies possession of a phone number and provides convenient step-up verification, but SMS transport and phone numbers can be subject to SIM swapping, number recycling, and interception. Always pair client-side autofill and the WebOTP API with the origin-bound `@domain #code` SMS format so the browser and OS verify that the target domain matches before suggesting or delivering the code. For primary phishing-resistant authentication, prefer passkeys over SMS-based codes (see [`passkeys`](../security/passkeys.md)).
 
 ## Semantic form markup
 
@@ -180,7 +180,7 @@ Inside the `<iframe>` document served by `https://bank.example`, run the same `<
 ### WebOTP API fallback
 
 Browser support for WebOTP: Limited availability.
-Supported by: Chrome 93 (Aug 2021), Edge 93 (Sep 2021), and Safari 27.
+Supported by: Chrome 93 (Aug 2021), Edge 93 (Sep 2021), and Safari 27 (Sep 2026).
 Unsupported in: Firefox.
 
 If your target browsers do not support the WebOTP API (`OTPCredential`), do not load a third-party JavaScript polyfill, as reading incoming SMS messages requires operating-system-level integration. Instead, rely on the three-tier progressive enhancement built into the `<input>` markup:

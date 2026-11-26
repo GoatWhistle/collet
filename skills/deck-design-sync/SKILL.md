@@ -43,3 +43,8 @@ invents its own style and never edits tokens by hand.
 Done when: `tokens.css` is fresh from the current frontend, the fonts and the mark are the
 product's, the literal check is empty, and the side-by-side comparison shows no visible difference
 in type, shape, color or icons.
+
+When the product also has jury handouts, follow [brochure](../brochure/SKILL.md) and run
+`npm run brochure:sync` from `presentation/` after the shared identity changes. Compare the
+resolved symbol, type and accent with the deck and README; the handout stays light and keeps
+its millimetre panel, fold and QR geometry.

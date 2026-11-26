@@ -36,8 +36,11 @@ References, read when the step names them:
    Done when: opening and closing each overlay on a phone shows motion both ways, and reduced motion
    keeps the state change visible.
 
-4. **Check.** From `frontend/`, with the app running:
-   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --out ../work/audits/phone`.
+4. **Check.** Write the touch journey with [frontend-e2e](../frontend-e2e/SKILL.md). Assert the
+   primary action is reachable at the smallest supported width, then rotate mid-task and verify
+   the same selection, input and result. Use an actual touch activation in each orientation.
+   From `frontend/`, with the app running:
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1" --out ../work/audits/phone`.
    Look at every screenshot; walk [PITFALLS.md](../mobile-adapt/PITFALLS.md) for the screen.
    Gestures (swipe, long press, drag) are confirmed on a real phone or named as untested.
    Done when: the audit prints `no blocking findings`, small-target and tiny-text warnings are fixed

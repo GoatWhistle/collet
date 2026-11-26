@@ -12,6 +12,8 @@ below describe their purpose; every group is discoverable from the repository ro
 product paths in frontend skills use `frontend/` as cwd; presentation skills use `presentation/`
 as cwd unless a step names another directory. References to files outside a skill use paths
 from the repository root; supporting links within a skill are relative to its canonical directory.
+In vendor examples, substitute the canonical skill directory for `${CLAUDE_SKILL_DIR}` when
+the host does not supply that variable. Keep the working directory indicated by the workflow.
 
 "Manual" uses `disable-model-invocation: true` for Claude and
 `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. Invoke explicitly with
@@ -26,7 +28,10 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 | `hack-kickoff` | auto | first hours: `brief/` and `context/`, criteria, thesis, P0, timeline | own |
 | `compact-context` | auto | keep `context/` under its budget: promote entries to their home, delete what is done | own |
 | `naming` | auto | product name, tagline, name origin | own |
-| `refero-style` | auto | the user picks a style on styles.refero.design; pull tokens, type, components, DESIGN.md, study the source site, map onto product tokens | own |
+| `product-design-system` | auto | derive the visual direction and frontend/DESIGN.md from the P0 task, existing brand and supported states | own |
+| `design-system-catalog` | auto | build a browsable specimen and connected prototype, check it in a browser and share the revision for review | own |
+| `design-system-apply` | auto | integrate an accepted revision into product tokens, components, motion, identity, README and jury materials | own |
+| `refero-style` | auto | extract the user's chosen Refero reference and map it into a design-system proposal | own |
 | `asset-sources` | auto | icons, flags from flag-icons, company logos from theSVG; no glyph icons, em dashes or dot separators | own |
 | `brand-identity` | auto | logo gallery, mark export, colour and voice | own |
 | `site-identity` | auto | favicons for every device and theme, PWA icons and manifest, RU and EN social cards, `Page | Product` tab titles, `npm run brand:assets` | own |
@@ -69,10 +74,13 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 | `impeccable` | auto | design, critique, audit, polish, harden, clarify, onboard | pbakaus |
 | `ui-ux-pro-max` | auto | UX rules, a11y checks, searchable design data | ui-ux-pro-max |
 | `frontend-design` | auto | aesthetic direction for new surfaces | Anthropic |
+| `frontend-delivery` | auto | connect the screen spec, real API, phone interaction, audit and downstream jury materials | own |
+| `frontend-e2e` | auto | write and run desktop, Android and iOS browser journeys with recovery, traces and phone evidence | own |
 | `frontend-audit` | auto | the five audits before polish | own |
 | `mobile-first` | auto | phone layout first: desktop-to-phone pattern map, platform rules, phone motion | own |
 | `mobile-adapt` | auto | bring a desktop screen to phones: inventory, parity, pitfalls, `phone-audit.mjs` | own |
 | `animate` | auto | build a new animation step by step | emilkowalski |
+| `motion-spec` | auto | specify, preview and verify the timelines for pages, themes, languages and product interactions | own |
 | `emil-design-eng` | auto | polish and motion philosophy | emilkowalski |
 | `review-animations` | manual | strict motion review against `STANDARDS.md` | emilkowalski |
 | `improve-animations` | auto | motion audit and plans | emilkowalski |
@@ -85,6 +93,10 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 
 | Skill | Mode | Use for | Origin |
 | --- | --- | --- | --- |
+| `brochure` | auto | jury handouts: format selection, shared content, product tokens, preview and print | own |
+| `brochure-gatefold` | auto | quarter/half/quarter reveal, technical and business doors, team back | own |
+| `brochure-zfold` | auto | equal thirds, six faces, concertina reading order and fold checks | own |
+| `brochure-bifold` | auto | half-fold cover, shared inside spread and team back | own |
 | `presentation` | auto | any deck or speech request: structure, text, vibe or edit; deck and speech in sync | own |
 | `pitch-deck` | auto | deck from criteria and evidence, slide cards, variants | own |
 | `speaker-script` | auto | 6-minute `SPEECH.md` per slide, timing, handoffs, `speech:check`/`speech:sync` | own |
@@ -108,7 +120,8 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 `.claude/settings.json` enables `hyperframes` (video and motion compositions), `context7` (current
 library docs) and `superdesign` (design canvas). The plugin versions of `impeccable`, `ui-ux-pro-max`
 and `frontend-design` are disabled at project level because the vendored copies above replace them.
-`impeccable`'s live detector hooks are machine-local: `/impeccable hooks on` once per machine.
+`/impeccable hooks status` reports detector wiring for the current project.
+See [hook setup](impeccable/reference/hooks.md) for per-project settings.
 
 ## Precedence
 
@@ -117,18 +130,27 @@ A personal skill in `~/.claude/skills/` with the same name overrides the project
 
 ## Origins and updates
 
-| Source | Licence | Version used | Local edits |
-| --- | --- | --- | --- |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `49dd158` (2026-10-09) | `triage`: mandatory AI disclaimer removed. `resolving-merge-conflicts` dropped (removed upstream). `/setup-matt-pocock-skills` is replaced by the tracker section of `AGENTS.md` and `.claude/tracker.md`; their `GLOSSARY.md` is `docs/glossary.md`. |
-| [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT | `e8a175d` (2026-10-02) | none; `LICENSE` copied into each folder |
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | 4.5.2, `d631a88` (2026-10-08) | plugin build of the skill (portable paths) |
-| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | `50d8a7d` (2026-10-09) | `${CLAUDE_PLUGIN_ROOT}` paths → `${CLAUDE_SKILL_DIR}`; `ui-styling` dropped (prescribes Tailwind and shadcn); `design-system`, `design`, `brand`, `slides` kept together at root because they reference each other |
-| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` | Apache-2.0 | `b8e53f1` (2026-10-09) | none |
-| Third-party picks (`pitch-craft`, `storytelling-with-data`, `modern-web-guidance`, `humanizer`, `logo-design`, `fixing-motion-performance`) | see each folder | see `VENDORED.md` in each folder | see `VENDORED.md` |
-| own skills | — | — | — |
+Checked against the upstream default branches on 2026-11-26. The catalog includes 41 team
+workflows and 38 vendored skills. Each revision below identifies the files reviewed, including
+when newer repository commits left the installed skill untouched. Team skills are maintained
+on the template branch. Both agents use the invocation mode in the catalog above.
 
-To update a vendored skill: clone the upstream into a temp folder, diff against the local folder,
-re-apply the local edits listed above, update this table, run `bash .claude/scripts/sync-agents.sh`.
-Keep only shared invocation policy in `agents/openai.yaml`; mirror the manual flag in SKILL.md.
-Avoid extra UI metadata and duplicated instructions. The `grill-me` wrapper was removed; use `grilling`
-for an interview or explicit `grill-with-docs` for the document-producing variant.
+| Source | Reviewed revision | Template adaptation |
+| --- | --- | --- |
+| [Matt Pocock skills](https://github.com/mattpocock/skills/tree/6f7f7831a625f040a8e06a0e7954826b87ce775a) | `6f7f783` · [MIT notice](licenses/mattpocock-MIT.txt) | 17 skills. Tracker setup lives in `.claude/tracker.md`, vocabulary in `docs/glossary.md` and session handoff in `context/SESSION.md`. The review step uses the area's checks. The interview entry is `grilling`. |
+| [Emil Kowalski skills](https://github.com/emilkowalski/skills/tree/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c) | `64eb3de` · MIT | Seven skills. Shared controls come from the frontend and group entrances use the product's motion specification. |
+| [Impeccable](https://github.com/pbakaus/impeccable/tree/2fc5e1459efbbf06d92c7306517c286bf12490cf/plugin/skills/impeccable) | skill 4.11.1 · `2fc5e14` · Apache-2.0 | Portable plugin build with its engine checksum manifest, matching notices and local discovery description. |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/b73ee96f8d4ff7bbc279c52dadcd907ffe23629c/.claude/skills) | `b73ee96` · MIT | Six installed skills. Commands resolve from the skill's directory. Generated design tokens and HTML previews feed the project's design review. |
+| [Anthropic frontend design](https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/plugins/frontend-design/skills/frontend-design) | `0fbfda5` · Apache-2.0 | Upstream skill files last changed at `44490cc`. Project discovery description retained. |
+| [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance/tree/2b4aa13a72dd47cd135b06ce5abfccd92e19b24f/skills/modern-web-guidance) | v1.0.2 · `2b4aa13` · Apache-2.0 | [Offline guide corpus and local links](modern-web-guidance/VENDORED.md). |
+| [Humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072) | 4.0.0 plus subsequent edits · `a32f244` · MIT | [Russian typography and editorial rules](humanizer/VENDORED.md). |
+| [Pitch Craft](https://github.com/ooiyeefei/ccc/tree/10a4b7a96f6881949413714701178618fc4ecc45/skills/pitch-craft) | last change before retirement · `10a4b7a` · MIT | [Locally maintained narration workflow](pitch-craft/VENDORED.md). |
+| [Storytelling with Data](https://github.com/sammcj/agentic-coding/tree/a6e5d333d2e127c9b65e3fb1386ea3d1b9d9d53b/Skills/storytelling-with-data) | `a6e5d33` · Apache-2.0 | [HTML deck and chart token integration](storytelling-with-data/VENDORED.md). |
+| [Logo Design](https://github.com/rampstackco/claude-skills/tree/9d281db6e7a5c4a0084ba89c91633a07f5f7e42b/skills/logo-design) | `9d281db` · MIT | [Depth reference for brand-identity](logo-design/VENDORED.md). |
+| [Fixing Motion Performance](https://github.com/ibelick/ui-skills/tree/1a2f2bf91b18365abc102b67400f48ab1046b449/skills/fixing-motion-performance) | `1a2f2bf` · MIT | [Scope and provenance](fixing-motion-performance/VENDORED.md). |
+
+For a refresh, compare each installed skill's subtree between the recorded revision and the
+new upstream revision, including scripts, data, licenses and notices. Merge upstream changes
+with the working copy. Check resource links, local command paths and the Claude/Codex invocation
+settings. Run the changed tools on a temporary output directory and record the revision and
+any retired source here. Use `bash .claude/scripts/sync-agents.sh` to reconcile the aliases.

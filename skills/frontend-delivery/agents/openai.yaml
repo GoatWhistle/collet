@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Delivery"
+  short_description: "Deliver a frontend scenario from brief through browser evidence"
+  default_prompt: "Use $frontend-delivery to implement and verify the product journey across its supported devices."

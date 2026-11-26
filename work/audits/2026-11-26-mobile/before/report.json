@@ -1,0 +1,98 @@
+[
+  {
+    "route": "/",
+    "device": "small",
+    "width": 360,
+    "height": 640,
+    "status": 200,
+    "failed": false,
+    "pageErrors": [],
+    "scrollWidth": 360,
+    "layoutWidth": 360,
+    "overflow": [],
+    "tinyTargets": [],
+    "smallTargets": [
+      "button._button_xbcyb_1._controlText_eodw9_6 \"Check again\" 117x36"
+    ],
+    "tinyText": [],
+    "inputZoom": [],
+    "hoverUngated": [],
+    "hoverUngatedCount": 0,
+    "vhRules": [],
+    "viewport": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    "fixed": [
+      "a._skip_z1mdd_7._controlText_eodw9_6 \"Skip to content\" fixed top=-52 bottom=648"
+    ]
+  },
+  {
+    "route": "/",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "status": 200,
+    "failed": false,
+    "pageErrors": [],
+    "scrollWidth": 390,
+    "layoutWidth": 390,
+    "overflow": [],
+    "tinyTargets": [],
+    "smallTargets": [
+      "button._button_xbcyb_1._controlText_eodw9_6 \"Check again\" 117x36"
+    ],
+    "tinyText": [],
+    "inputZoom": [],
+    "hoverUngated": [],
+    "hoverUngatedCount": 0,
+    "vhRules": [],
+    "viewport": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    "fixed": [
+      "a._skip_z1mdd_7._controlText_eodw9_6 \"Skip to content\" fixed top=-52 bottom=852"
+    ]
+  },
+  {
+    "route": "/missing-page",
+    "device": "small",
+    "width": 360,
+    "height": 640,
+    "status": 200,
+    "failed": false,
+    "pageErrors": [],
+    "scrollWidth": 360,
+    "layoutWidth": 360,
+    "overflow": [],
+    "tinyTargets": [],
+    "smallTargets": [],
+    "tinyText": [],
+    "inputZoom": [],
+    "hoverUngated": [],
+    "hoverUngatedCount": 0,
+    "vhRules": [],
+    "viewport": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    "fixed": [
+      "a._skip_z1mdd_7._controlText_eodw9_6 \"Skip to content\" fixed top=-52 bottom=648"
+    ]
+  },
+  {
+    "route": "/missing-page",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "status": 200,
+    "failed": false,
+    "pageErrors": [],
+    "scrollWidth": 390,
+    "layoutWidth": 390,
+    "overflow": [],
+    "tinyTargets": [],
+    "smallTargets": [],
+    "tinyText": [],
+    "inputZoom": [],
+    "hoverUngated": [],
+    "hoverUngatedCount": 0,
+    "vhRules": [],
+    "viewport": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    "fixed": [
+      "a._skip_z1mdd_7._controlText_eodw9_6 \"Skip to content\" fixed top=-52 bottom=852"
+    ]
+  }
+]

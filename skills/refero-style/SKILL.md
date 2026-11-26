@@ -13,7 +13,9 @@ never starts from a style it likes. Hard rules in `frontend/AGENTS.md` still app
 
 ## 1. Ask the user to pick
 
-Send one message:
+Use the style URL from the conversation when available. If the team supplied its own identity,
+continue [product-design-system](../product-design-system/SKILL.md) with that source. If the
+user wants Refero and a style is still undecided, send one message:
 
 - the link <https://styles.refero.design/> and how to browse: Trending, Popular, Newest tabs, mood
   tags (for example "Swiss grid editorial", "Zero border radius"), search;
@@ -22,7 +24,8 @@ Send one message:
 - the request: send the link of the chosen style page, and say whether a light or dark first screen
   is wanted.
 
-Then stop and wait. Done when the user has sent a `styles.refero.design/style/<uuid>` link.
+Start extraction when the user supplies a style URL. Screen inventory and P0 state design
+can proceed while the user chooses.
 
 ## 2. Pull the style
 
@@ -52,24 +55,24 @@ desktop 1440 and mobile 375, light and dark if it has both. Note how the tokens 
 hierarchy, density, how buttons, cards, tables and empty states look, how motion feels. Save 4–6
 screenshots to `work/design/source/` and three observations per screenshot in `style.md`.
 
-## 4. Map onto the product
+## 4. Map onto the proposal
 
 1. **Conflicts first.** List every point where the style contradicts `frontend/AGENTS.md` (gradients,
    glyph prefixes like ▲ or ✓, narrow centered column, glass, motion beyond our tokens, UI kits) and
    ask the user in one message which way each goes. Our accessibility rules (contrast 4.5:1, 44 px
    targets, focus) are never traded away.
-2. **Colors.** Style neutrals and accents into `src/shared/styles/tokens/palette.css`; the semantic
-   layer (`--surface-*`, `--text-*`, `--action-*`, `--border-*`, `--status-*`) for both themes. A
+2. **Colors.** Map neutrals and accents to the existing palette names in the review stylesheet
+   under `work/design/` and the semantic layer (`--surface-*`, `--text-*`, `--action-*`,
+   `--border-*`, `--status-*`) for both themes. A
    style with only one theme gets the second derived from its own neutrals, checked for contrast.
 3. **Type.** The style families as local fonts (`@fontsource-variable/*` when available, otherwise
    files in `public/fonts` with their licence). A font that is not open or not obtainable gets the
    style's own fallback, said to the user.
-4. **Space, shape, depth.** Spacing scale, radii and elevation tokens from the style; motion tokens
-   stay ours.
-5. **Words.** `frontend/DESIGN.md`: color roles, type, shape, layout, components, Do and Don't from the
-   style adapted to the product. `frontend/PRODUCT.md`: Brand Personality and Anti-references.
-6. **Propagate.** `cd frontend && npm run tokens:export -- --fonts`, `npm run verify`,
-   `npm run shots`; `cd presentation && npm run build && npm run readme`.
+4. **Space, shape, depth and motion.** Map spacing, radii and elevation onto the product's
+   components. Demonstrate meaningful transitions using the project's motion primitives.
+5. **Document and preview.** Follow [product-design-system](../product-design-system/SKILL.md)
+   for the candidate document and [design-system-catalog](../design-system-catalog/SKILL.md)
+   to put the direction on the real task. Record adaptations and unresolved choices.
 
-Done when the frontend checks pass in both themes, the shots look like the source site's language
-applied to our product, and the deck and README render in the new style.
+When the user has accepted this revision for the product, hand its mappings to
+[design-system-apply](../design-system-apply/SKILL.md) for integration and downstream checks.

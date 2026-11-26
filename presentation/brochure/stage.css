@@ -1,0 +1,96 @@
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  perspective: var(--brochure-perspective);
+  touch-action: none;
+  margin: 0 var(--space-16);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-lg);
+  user-select: none;
+}
+.stage[data-view="threeD"] {
+  cursor: grab;
+}
+.stage[data-view="threeD"]:active {
+  cursor: grabbing;
+}
+.world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  transform-style: preserve-3d;
+}
+.book {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: translateX(var(--sheet-offset, 0mm));
+}
+.leaf {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--leaf-depth, 0mm)) rotateY(var(--fold-angle));
+  transition: transform var(--brochure-motion);
+}
+.stage.is-dragging .world {
+  will-change: transform;
+}
+.stage.keyboard .leaf {
+  transition: none;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: var(--surface-raised);
+  box-shadow: var(--brochure-leaf-shadow);
+}
+.face.front {
+  transform: translateZ(var(--brochure-face-gap));
+}
+.face.back {
+  transform: rotateY(180deg) translateZ(var(--brochure-face-gap));
+}
+.flat-holder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  box-shadow: var(--brochure-paper-shadow);
+}
+.flat-sheet {
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  position: relative;
+  background: var(--surface-raised);
+}
+.flat-panel {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.fold-guide {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: var(--brochure-rule) dashed var(--action-primary);
+  pointer-events: none;
+  z-index: 3;
+}
+.safe-guide {
+  position: absolute;
+  inset: var(--brochure-safe);
+  border: var(--brochure-rule) dashed var(--text-muted);
+  pointer-events: none;
+  z-index: 3;
+}
+.stage:not(.with-guides) .fold-guide,
+.stage:not(.with-guides) .safe-guide {
+  display: none;
+}

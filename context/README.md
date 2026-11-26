@@ -9,7 +9,9 @@ P0 scenario: {{user action and observable result}}
 
 | Topic | Status | Current fact | Evidence |
 |---|---|---|---|
-| {{topic}} | {{approved / implemented / verified}} | {{current fact}} | {{path or command, date}} |
+| Jury brochures | Implemented and browser-verified | Gate, equal-third Z and half; desktop/Russian/light only; physical proof pending | [Docs](../docs/brochure.md), [audit](../work/audits/2026-11-26-brochure.md), 2026-11-26 |
+| Design workflow | Implemented | Kickoff specifies the product system and opens a live catalog for review. User approval identifies the revision and consumers to update. | [Kickoff](../skills/hack-kickoff/SKILL.md), [integration](../skills/design-system-apply/SKILL.md), 2026-11-26 |
+| Frontend delivery | Verified on the starter | Desktop Chromium, touch Android and iOS WebKit profiles exercise real API recovery; phone layout audit covers both routes. | [Browser workflow](../skills/frontend-e2e/SKILL.md), [audit](../work/audits/2026-11-26-mobile/README.md), 2026-11-26 |
 
 ## Pointers
 
