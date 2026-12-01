@@ -2,6 +2,10 @@ import assert from "node:assert/strict"
 
 export const fakeMedia = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
 
+export function withoutSpeechService(context) {
+  return context.route("**/api/v1/speech", (route) => route.fulfill({ json: { available: false, languages: [], voices: [] } }))
+}
+
 function fakeRecognition() {
   class FakeRecognition {
     start() {
@@ -90,6 +94,7 @@ export async function inspectVoice(page, { expect, at, scan }) {
 
 export async function inspectVoiceEdges(browser, options, { expect, at }) {
   const context = await browser.newContext(options)
+  await withoutSpeechService(context)
   await context.addInitScript(fakeRecognition)
   const page = await context.newPage()
   const errors = []
@@ -132,6 +137,7 @@ export async function inspectVoiceEdges(browser, options, { expect, at }) {
   assert.deepEqual(errors, [])
   await context.close()
   const timed = await browser.newContext(options)
+  await withoutSpeechService(timed)
   const clocked = await timed.newPage()
   await clocked.clock.install()
   await clocked.goto(at("/?start=new&speech=sample#page"))

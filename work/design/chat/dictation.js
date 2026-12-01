@@ -1,4 +1,5 @@
 import { VoiceError } from "./voice.js";
+import { speechService, transcribe } from "./voice-service.js";
 
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const requested = new URL(location.href).searchParams.get("speech");
@@ -13,7 +14,34 @@ const recognitionErrors = {
   network: "unavailable"
 };
 
-export const dictationSource = requested === "sample" ? "sample" : Recognition ? "browser" : null;
+let source = null;
+
+export async function resolveDictation() {
+  if (requested === "sample") return (source = "sample");
+  const service = await speechService();
+  source = service.available && service.languages.includes("ru") ? "server" : Recognition && requested !== "server" ? "browser" : null;
+  return source;
+}
+
+export const dictationSource = () => source;
+
+function serverDictation() {
+  let cancelled = false;
+  return {
+    async finish(capture) {
+      const clip = capture.clip();
+      if (!clip) throw new VoiceError("silence");
+      const result = await transcribe(clip, "ru");
+      if (cancelled) throw new VoiceError("cancelled");
+      if (result.problem) throw new VoiceError(result.problem);
+      if (!result.text) throw new VoiceError("silence");
+      return result.text;
+    },
+    cancel() {
+      cancelled = true;
+    }
+  };
+}
 
 const together = (first, second) => [first.trim(), second.trim()].filter(Boolean).join(" ");
 
@@ -107,5 +135,6 @@ function browserDictation({ onInterim, onError }) {
 }
 
 export function createDictation(handlers) {
-  return dictationSource === "sample" ? sampleDictation() : browserDictation(handlers);
+  if (source === "server") return serverDictation();
+  return source === "sample" ? sampleDictation() : browserDictation(handlers);
 }

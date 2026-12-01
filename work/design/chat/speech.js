@@ -1,10 +1,19 @@
 import { spoken } from "./measurements.js";
+import { speechService, synthesize } from "./voice-service.js";
+import { encodeWav, wavRate } from "./wav.js";
 
 const engine = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
 const language = "ru";
 const longest = 160;
 
-export const speechSupported = Boolean(engine);
+export const speechSupported = Boolean(engine) || typeof Audio === "function";
+
+const speaker = typeof Audio === "function" ? new Audio() : null;
+let serverVoice = false;
+let silence = null;
+speechService().then(service => {
+  serverVoice = service.voices.includes(language);
+});
 
 let voices = engine?.getVoices() ?? [];
 let active = null;
@@ -66,7 +75,8 @@ function follow(session, node) {
 function settle(session, failure) {
   if (active !== session) return;
   active = null;
-  engine.cancel();
+  engine?.cancel();
+  session.halt?.();
   session.reading?.removeAttribute("data-reading");
   session.release();
   session.onEnd(failure);
@@ -86,23 +96,77 @@ export function isSpeaking(owner) {
 }
 
 export function unlockSpeech() {
-  if (!engine || active) return;
+  if (active) return;
+  if (serverVoice && speaker?.paused) {
+    silence ??= URL.createObjectURL(encodeWav(new Float32Array(Math.round(0.1 * wavRate))));
+    speaker.src = silence;
+    speaker.play().then(() => speaker.pause(), () => {});
+  }
+  if (!engine) return;
   const silent = new SpeechSynthesisUtterance(" ");
   silent.volume = 0;
   engine.speak(silent);
 }
 
+function reading(session, node) {
+  if (active !== session) return;
+  session.reading?.removeAttribute("data-reading");
+  session.reading = node;
+  node.setAttribute("data-reading", "");
+  follow(session, node);
+}
+
+function serverSpeak(session, queue) {
+  const controller = new AbortController();
+  let url = null;
+  const release = () => {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  };
+  session.halt = () => {
+    controller.abort();
+    speaker.pause();
+    release();
+  };
+  const load = index => {
+    if (!queue[index]) return null;
+    const pending = synthesize(queue[index].text, language, controller.signal);
+    pending.catch(() => {});
+    return pending;
+  };
+  const play = async (index, pending) => {
+    const blob = await pending;
+    if (active !== session) return;
+    const next = load(index + 1);
+    release();
+    url = URL.createObjectURL(blob);
+    speaker.src = url;
+    const ended = new Promise((resolve, reject) => {
+      speaker.onended = resolve;
+      speaker.onerror = reject;
+    });
+    reading(session, queue[index].node);
+    await speaker.play();
+    await ended;
+    if (active !== session) return;
+    if (next) await play(index + 1, next);
+    else settle(session, null);
+  };
+  play(0, load(0)).catch(() => settle(session, "failed"));
+}
+
 export function speak(owner, bubble, onEnd) {
   stopSpeech();
   const units = spokenUnits(bubble);
-  const problem = !engine || !units.length ? "unavailable" : !pickVoice() && voices.length ? "novoice" : null;
+  const server = serverVoice && speaker;
+  const problem = !units.length || (!server && !engine) ? "unavailable" : !server && !pickVoice() && voices.length ? "novoice" : null;
   if (problem) {
     announce("refused", { failure: problem });
     return problem;
   }
   const voice = pickVoice();
   beforeSpeaking();
-  engine.cancel();
+  engine?.cancel();
   const scroller = bubble.closest(".scroll");
   const session = { owner, onEnd, reading: null, utterances: [], scroller, scrolled: false, release: () => {} };
   const interact = () => {
@@ -115,17 +179,15 @@ export function speak(owner, bubble, onEnd) {
   active = session;
   announce("start");
   const queue = units.flatMap(unit => pieces(unit.text).map(text => ({ node: unit.node, text })));
+  if (server) {
+    serverSpeak(session, queue);
+    return null;
+  }
   queue.forEach((part, index) => {
     const utterance = new SpeechSynthesisUtterance(part.text);
     utterance.lang = voice?.lang ?? "ru-RU";
     if (voice) utterance.voice = voice;
-    utterance.onstart = () => {
-      if (active !== session) return;
-      session.reading?.removeAttribute("data-reading");
-      session.reading = part.node;
-      part.node.setAttribute("data-reading", "");
-      follow(session, part.node);
-    };
+    utterance.onstart = () => reading(session, part.node);
     utterance.onerror = event => settle(session, event.error === "interrupted" || event.error === "canceled" ? null : "failed");
     if (index === queue.length - 1) utterance.onend = () => settle(session, null);
     session.utterances.push(utterance);

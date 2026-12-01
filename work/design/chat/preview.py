@@ -1,10 +1,13 @@
 import argparse
 import json
+import os
 import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
+
+from speech_proxy import MAX_AUDIO_BYTES, SpeechProxy
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -84,9 +87,40 @@ class DesignSystem:
 
 
 class Preview(SimpleHTTPRequestHandler):
-    def __init__(self, *args, system: DesignSystem, **kwargs) -> None:
+    def __init__(self, *args, system: DesignSystem, speech: SpeechProxy, **kwargs) -> None:
         self.system = system
+        self.speech = speech
         super().__init__(*args, **kwargs)
+
+    def reply(self, status: int, body: bytes | dict[str, object], kind: str = "application/json") -> None:
+        data = json.dumps(body, ensure_ascii=False).encode() if isinstance(body, dict) else body
+        self.send_response(status)
+        self.send_header("Content-Type", kind if isinstance(body, bytes) else "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self) -> None:
+        url = urlsplit(self.path)
+        size = int(self.headers.get("Content-Length") or 0)
+        if size > MAX_AUDIO_BYTES:
+            self.reply(413, {"code": "audio_too_large", "message": "Body is too large"})
+            return
+        body = self.rfile.read(size)
+        if url.path == "/api/v1/speech/transcriptions":
+            language = parse_qs(url.query).get("language", ["ru"])[0]
+            self.reply(*self.speech.transcribe(body, language))
+        elif url.path == "/api/v1/speech/synthesis":
+            try:
+                request = json.loads(body)
+                text, language = str(request["text"]), str(request["language"])
+            except (ValueError, KeyError, TypeError):
+                self.reply(422, {"code": "invalid_speech_text", "message": "Expected text and language"})
+                return
+            status, answer = self.speech.synthesize(text, language)
+            self.reply(status, answer, "audio/wav")
+        else:
+            self.send_error(404)
 
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
@@ -105,6 +139,9 @@ class Preview(SimpleHTTPRequestHandler):
         return None
 
     def respond(self, head: bool) -> None:
+        if urlsplit(self.path).path == "/api/v1/speech" and not head:
+            self.reply(200, self.speech.status())
+            return
         made = self.generated()
         if made:
             body, kind = made
@@ -138,11 +175,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Serve the chat preview with a project's design system.")
     parser.add_argument("--port", type=int, default=4186)
     parser.add_argument("--frontend", type=Path, default=REPO / "frontend", help="frontend directory whose tokens, fonts and mark to use")
+    parser.add_argument("--speech-url", default=os.environ.get("SPEECH_URL", "http://127.0.0.1:8003/v1"), help="speech service base URL; an empty value disables server voice")
     arguments = parser.parse_args()
     system = DesignSystem(arguments.frontend)
     print(f"Chat preview on http://127.0.0.1:{arguments.port}/ with tokens from {system.tokens}", flush=True)
     print(f"Tokens: {', '.join(system.token_files)}. Fonts: {', '.join(system.fonts) or 'none installed'}.", flush=True)
     missing = system.missing_tokens()
     print(f"Missing tokens: {', '.join(missing)}." if missing else "Missing tokens: none.", flush=True)
-    handler = partial(Preview, directory=str(HERE), system=system)
+    speech = SpeechProxy(arguments.speech_url or None)
+    state = speech.status()
+    print(f"Speech: {arguments.speech_url or 'off'}, recognition {'ready' if state['available'] else 'unavailable'}, voices {', '.join(state['voices']) or 'none'}.", flush=True)
+    handler = partial(Preview, directory=str(HERE), system=system, speech=speech)
     ThreadingHTTPServer(("127.0.0.1", arguments.port), handler).serve_forever()

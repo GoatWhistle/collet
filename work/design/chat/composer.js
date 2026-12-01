@@ -1,12 +1,12 @@
 import { announce, byId, icon } from "./dom.js";
-import { createDictation, dictationSource } from "./dictation.js";
+import { createDictation, resolveDictation } from "./dictation.js";
 import { appear } from "./motion.js";
 import { microphoneSupported, openMicrophone, VoiceError } from "./voice.js";
 import { createWave } from "./wave.js";
-import { stopSpeech } from "./speech.js";
+import { stopSpeech, unlockSpeech } from "./speech.js";
 
 const limitSeconds = 60;
-const placeholders = { idle: "Напишите сообщение", listening: "Говорите, текст появится здесь" };
+const placeholders = { idle: "Напишите сообщение", listening: "Говорите, после паузы вопрос отправится" };
 const labels = { starting: "Включаю микрофон", transcribing: "Распознаю речь" };
 const problems = {
   denied: "Нет доступа к микрофону. Разрешите его в настройках сайта.",
@@ -113,13 +113,14 @@ async function startVoice() {
   if (session || form.dataset.voice !== "idle") return;
   hideProblem();
   stopSpeech();
+  unlockSpeech();
   const ticket = ++attempt;
   const base = draft.value;
   voiceState("starting");
   done.focus({ preventScroll: true });
   let capture;
   try {
-    capture = await openMicrophone(() => interrupt("lost"));
+    capture = await openMicrophone(() => interrupt("lost"), { onSilence: () => finishVoice("silence") });
   } catch (caught) {
     if (ticket !== attempt) return;
     voiceState("idle");
@@ -149,7 +150,7 @@ async function startVoice() {
   announce("Идёт запись");
 }
 
-async function finishVoice() {
+async function finishVoice(end = "manual") {
   const current = session;
   if (!current || form.dataset.voice !== "listening") return;
   voiceState("transcribing");
@@ -164,6 +165,7 @@ async function finishVoice() {
     handlers.input(draft.value);
     draft.focus({ preventScroll: true });
     draft.setSelectionRange(draft.value.length, draft.value.length);
+    if (end === "silence") return submit();
     announce("Текст добавлен в сообщение");
   } catch (caught) {
     if (session !== current) return;
@@ -198,7 +200,10 @@ function submit() {
 
 export function bindComposer(callbacks) {
   handlers = callbacks;
-  byId("voice").hidden = !microphoneSupported || !dictationSource;
+  byId("voice").hidden = true;
+  resolveDictation().then(source => {
+    byId("voice").hidden = !microphoneSupported || !source;
+  });
   document.addEventListener("visibilitychange", () => document.hidden && cancelVoice());
   window.addEventListener("pagehide", () => cancelVoice());
   const byKeyboard = action => event => {
@@ -210,7 +215,7 @@ export function bindComposer(callbacks) {
     announce("Запись отменена");
   };
   byId("voice").onclick = byKeyboard(startVoice);
-  done.onclick = byKeyboard(finishVoice);
+  done.onclick = byKeyboard(() => finishVoice());
   byId("voice-cancel").onclick = byKeyboard(abandon);
   form.onsubmit = event => {
     event.preventDefault();

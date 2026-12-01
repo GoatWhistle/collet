@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
-import { fakeMedia, inspectVoice, inspectVoiceEdges } from "./voice-cases.mjs"
+import { fakeMedia, inspectVoice, inspectVoiceEdges, withoutSpeechService } from "./voice-cases.mjs"
+import { inspectServerVoice } from "./server-cases.mjs"
 import { inspectCitationOnPhone, inspectReplies, inspectSpeech, inspectStoredState } from "./reply-cases.mjs"
 
 const require = createRequire(new URL("../../frontend/package.json", import.meta.url))
@@ -133,6 +134,7 @@ async function runProfile(name, engine, options, launch = {}) {
   const browser = await engine.launch(launch)
   try {
     const context = await browser.newContext(options)
+    await withoutSpeechService(context)
     const page = await context.newPage()
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
@@ -154,8 +156,9 @@ async function runProfile(name, engine, options, launch = {}) {
     else await inspectCitationOnPhone(page, { expect, at })
     if (!touch) await inspectStoredState(browser, options, { expect, at })
     if (voice && !touch) await inspectSpeech(browser, options, { expect, at })
+    if (voice && !touch) await inspectServerVoice(browser, options, { expect, at })
     assert.deepEqual(errors, [])
-    console.log(`${name}: design system, placements, rich replies, drafts, retry${voice ? ", voice" : ""}${touch ? ", citations" : ", sources, copy, stored state, speech"} passed`)
+    console.log(`${name}: design system, placements, rich replies, drafts, retry${voice ? ", voice" : ""}${touch ? ", citations" : ", sources, copy, stored state, speech, server voice"} passed`)
   } finally {
     await browser.close()
   }

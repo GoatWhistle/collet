@@ -44,9 +44,11 @@ node ../skills/chat-review/check-preview.mjs [port]
 Each profile prints the case groups it passed. Desktop Chromium runs all of them: the theme
 toggle, copy, axe in every state, and the voice edges from `voice-cases.mjs` (a recognizer that
 ends itself, cancel before the microphone opens, a thread switch, a lost microphone and the
-one-minute limit) and `reply-cases.mjs` (citations, the source highlight, conversation copy, playback and automatic reading after a voice question). Emulated Android skips the toggle, copy, axe and edges; emulated iOS WebKit
+one-minute limit), `server-cases.mjs` (server recognition and voice on stubbed routes) and `reply-cases.mjs` (citations, the source highlight, conversation copy, playback and automatic reading after a voice question). Emulated Android skips the toggle, copy, axe and edges; emulated iOS WebKit
 runs with reduced motion and without voice, and on Linux needs
 `sudo npx playwright install-deps webkit`.
+With the speech service up, `node ../skills/chat-review/live-voice.mjs [port]` runs the same loop
+on the real GigaAM and Piper engines and prints what was recognized and how much audio played.
 The check asserts the template's fixtures and Russian strings, so a hack that replaces them
 updates the expectations in the same change. Network behavior belongs to the product's own
 Playwright spec.

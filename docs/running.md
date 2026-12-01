@@ -22,6 +22,32 @@ The default backend runs with local deterministic decisions. To include the opti
 model SDKs, use `LLM=true docker buildx bake` in a POSIX shell before starting Compose.
 Bake reads `LLM`, `TAG`, `SITE_URL` and `COMPOSE_PROJECT_NAME` from the shell environment.
 
+## Speech service
+
+`speech/` recognizes dictated Russian, Uzbek, Kazakh and Kyrgyz with GigaAM and reads answers
+aloud with Piper voices. It is the service behind voice input and spoken replies in the chat.
+It sits in its own Compose profile because its image is large and the first start downloads
+the models into the `speech-models` volume:
+
+```sh
+docker buildx bake speech
+docker compose --profile speech up -d speech
+```
+
+It listens on `127.0.0.1:8003`. `GET /health` answers `ready` once both models are loaded.
+`POST /v1/audio/transcriptions` takes a mono 16 kHz WAV with `model` and `language` fields,
+`GET /v1/audio/voices` lists voices and `POST /v1/audio/speech` returns WAV for `{"input",
+"language"}`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `SPEECH_MODEL` | `multilingual_v2_rnnt` | GigaAM model; a request naming another model is rejected |
+| `SPEECH_VOICES` | `ru=ru_RU-denis-medium,kk=kk_KZ-issai-high,en=en_US-ljspeech-medium` | Piper voice per language |
+| `SPEECH_PORT` | `8003` | Host port |
+
+The chat preview proxies it as the product backend would:
+`python3 work/design/chat/preview.py --speech-url http://127.0.0.1:8003/v1`.
+
 ## Develop locally
 
 Use Node.js 22.18+ and npm. In `frontend/` run `npm ci` and `npm run dev`. Vite prints the URL.

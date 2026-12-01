@@ -8,16 +8,19 @@ description: "Use when a chat speaks or listens: dictation into the composer, mi
 Voice input here means dictation: the user speaks, the words land in the draft, and the user
 sends them. Voice output reads a reply aloud. Start from the composer [chat-design](../chat-design/SKILL.md) specified and the
 transport the backend offers. The [reference preview](../../work/design/chat/README.md#voice-input)
-implements every state below with the shared tokens. Gleam's vehicle workspace is the product
-precedent: server transcription, automatic stop after silence.
+implements every state below with the shared tokens and runs on the template's speech service
+(`speech/`: GigaAM recognition, Piper voices; [running](../../docs/running.md#speech-service)).
+Start it with `docker compose --profile speech up -d speech`. Gleam's vehicle workspace is the
+product precedent: server transcription, a send after three seconds of silence, and the answer
+read aloud by the server voice.
 
 ## Decide the contract first
 
 | Decision | Default | Change it when |
 | --- | --- | --- |
-| Where the words go | Into the draft, joined to existing text, for review before sending | The brief is hands-free: send on silence and say so in the composer. |
+| Where the words go | A pause sends the recognized question and its answer is read aloud; the finish control puts the words into the draft instead | Precise wording matters more than speed (forms, codes): never send on silence. Say which applies in the prompt shown while listening. |
 | Who recognizes speech | The product backend: record mono audio, post it, receive text | A throwaway prototype may use the browser Web Speech API, which relies on a network service and is missing in Firefox. |
-| When recording stops | The finish control or a 60 s limit; Escape and the trash control cancel | Gloved or in-vehicle use: also stop after a few seconds of silence (Gleam: 3 s), with a visible cue. |
+| When recording stops | Three seconds after the last voiced frame, the finish control or a 60 s limit; Escape and the trash control cancel | Noisy rooms: raise the voice-activity margin before lengthening the pause. |
 | What a failure means | The take is dropped and the previous draft returns | Never: typed text survives every voice error. |
 
 Record the contract in the screen spec and `frontend/DESIGN.md`. Show the microphone only when
@@ -42,8 +45,9 @@ the send tools, so the bottom edge and the draft stay where the user left them.
 - **Transcribing.** Release the microphone at once: stop every track and close the audio
   context. Dim the waveform, keep cancel available, and give the finish control the standard
   delayed spinner with `aria-busy`.
-- **Back to idle.** Insert the text, announce it in a polite live region, and return focus to
-  the field with the caret at the end. Cancel restores the draft and focuses the microphone.
+- **Back to idle.** After a pause, send the recognized question as the user's message. After
+  the finish control, insert the text, announce it in a polite live region, and return focus
+  to the field with the caret at the end. Cancel restores the draft and focuses the microphone.
   Escape cancels wherever focus is. Switching threads, closing the pane, opening a source and
   hiding the tab also cancel. A recording started or cancelled from the keyboard swaps the
   strip without motion.
@@ -120,7 +124,12 @@ to `launchOptions.args` of the `chromium` and `android` projects in `playwright.
 silence, replace `getUserMedia` with a stream from
 `AudioContext.createMediaStreamDestination()`; for denial, reject with a `NotAllowedError`
 `DOMException`. WebKit has no fake capture device: cover its voice states with these stubs or
-record the gap. Route the transcription request to return text, a 5xx and a slow response.
+record the gap. Route the transcription request to return text, a 5xx and a slow response;
+[server-cases.mjs](../chat-review/server-cases.mjs) feeds a tone burst through `getUserMedia`
+to reach the silence stop offline. For the real engines, synthesize a question with the
+voice, pad it with silence and pass it as `--use-file-for-fake-audio-capture`;
+[live-voice.mjs](../chat-review/live-voice.mjs) does this against the running speech service
+and asserts recognition, the automatic send and playback to the end.
 For playback, replace `speechSynthesis` and `SpeechSynthesisUtterance` in an init script with a
 queue that fires `onstart` and `onend` on a timer, as `fakeSpeech` in
 [reply-cases.mjs](../chat-review/reply-cases.mjs) does, and assert the spoken texts, the

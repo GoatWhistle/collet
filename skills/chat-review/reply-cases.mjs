@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { withoutSpeechService } from "./voice-cases.mjs"
 
 export function fakeSpeech() {
   window.__spoken = []
@@ -93,6 +94,7 @@ export async function inspectCitationOnPhone(page, { expect, at }) {
 
 export async function inspectStoredState(browser, options, { expect, at }) {
   const context = await browser.newContext(options)
+  await withoutSpeechService(context)
   await context.addInitScript(() => {
     if (sessionStorage.getItem("seeded")) return
     sessionStorage.setItem("seeded", "1")
@@ -119,6 +121,7 @@ export async function inspectStoredState(browser, options, { expect, at }) {
 
 export async function inspectSpeech(browser, options, { expect, at }) {
   const context = await browser.newContext(options)
+  await withoutSpeechService(context)
   await context.addInitScript(fakeSpeech)
   const page = await context.newPage()
   const errors = []

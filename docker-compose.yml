@@ -20,6 +20,26 @@ services:
       retries: 5
     restart: unless-stopped
 
+  speech:
+    image: ${COMPOSE_PROJECT_NAME:-app}-speech:${TAG:-latest}
+    pull_policy: never
+    profiles: [speech]
+    environment:
+      SPEECH_MODEL: ${SPEECH_MODEL:-multilingual_v2_rnnt}
+      SPEECH_VOICES: ${SPEECH_VOICES:-}
+    volumes:
+      - speech-models:/models
+    ports:
+      - "127.0.0.1:${SPEECH_PORT:-8003}:8003"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30m
+      start_interval: 5s
+    restart: unless-stopped
+
   frontend:
     image: ${COMPOSE_PROJECT_NAME:-app}-frontend:${TAG:-latest}
     pull_policy: never
@@ -34,3 +54,6 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+
+volumes:
+  speech-models:

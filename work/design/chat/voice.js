@@ -1,9 +1,24 @@
-const floorDb = -58;
-const ceilingDb = -16;
-const voicedLevel = 0.3;
-const Context = window.AudioContext ?? window.webkitAudioContext;
+import { createActivity, createResampler, encodeWav, levelDb, wavRate } from "./wav.js";
 
-export const microphoneSupported = Boolean(navigator.mediaDevices?.getUserMedia && Context);
+const quietDb = -60;
+const loudDb = -18;
+const tailSeconds = 0.6;
+const Context = window.AudioContext ?? window.webkitAudioContext;
+const worklet = `
+class CaptureProcessor extends AudioWorkletProcessor {
+  constructor() { super(); this.buffer = new Float32Array(1024); this.size = 0 }
+  process(inputs) {
+    const channel = inputs[0] && inputs[0][0]
+    if (!channel) return true
+    if (this.size + channel.length > this.buffer.length) { this.port.postMessage(this.buffer.slice(0, this.size)); this.size = 0 }
+    this.buffer.set(channel, this.size)
+    this.size += channel.length
+    return true
+  }
+}
+registerProcessor("capture-processor", CaptureProcessor)`;
+
+export const microphoneSupported = Boolean(window.isSecureContext && navigator.mediaDevices?.getUserMedia && Context);
 
 export class VoiceError extends Error {
   constructor(code) {
@@ -19,59 +34,90 @@ function captureError(error) {
   return "failed";
 }
 
-function meter(stream) {
-  const context = new Context();
+async function connect(context, source, accept) {
   try {
-    const source = context.createMediaStreamSource(stream);
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 1024;
-    source.connect(analyser);
-    return { context, source, analyser };
-  } catch (error) {
-    context.close().catch(() => {});
-    throw error;
+    const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }));
+    await context.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
+    const node = new AudioWorkletNode(context, "capture-processor", { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: "explicit" });
+    node.port.onmessage = event => accept(event.data);
+    source.connect(node);
+    return node;
+  } catch {
+    const processor = context.createScriptProcessor(4096, 1, 1);
+    processor.onaudioprocess = event => accept(event.inputBuffer.getChannelData(0).slice());
+    const mute = context.createGain();
+    mute.gain.value = 0;
+    source.connect(processor);
+    processor.connect(mute);
+    mute.connect(context.destination);
+    return processor;
   }
 }
 
-export async function openMicrophone(onLost) {
+export async function openMicrophone(onLost, { silenceSeconds = 3, onSilence = () => {} } = {}) {
+  const context = new Context();
+  context.resume().catch(() => {});
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch (error) {
+    context.close().catch(() => {});
     throw new VoiceError(captureError(error));
   }
-  let graph;
+  const resample = createResampler(context.sampleRate);
+  const activity = createActivity();
+  const chunks = [];
+  let length = 0;
+  let loudness = 0;
+  let closed = false;
+  let silenced = false;
+  const accept = raw => {
+    if (closed) return;
+    loudness = Math.min(1, Math.max(0, (levelDb(raw) - quietDb) / (loudDb - quietDb)));
+    const samples = resample(raw);
+    chunks.push(samples);
+    length += samples.length;
+    activity.push(samples);
+    if (!silenced && activity.heard && activity.quietSeconds >= silenceSeconds) {
+      silenced = true;
+      onSilence();
+    }
+  };
+  let source;
+  let node;
   try {
-    graph = meter(stream);
+    source = context.createMediaStreamSource(stream);
+    node = await connect(context, source, accept);
   } catch {
     for (const track of stream.getTracks()) track.stop();
+    context.close().catch(() => {});
     throw new VoiceError("failed");
   }
-  const { context, source, analyser } = graph;
-  const samples = new Float32Array(analyser.fftSize);
-  let heard = false;
-  let closed = false;
   for (const track of stream.getAudioTracks()) track.addEventListener("ended", () => closed || onLost());
   return {
     get heard() {
-      return heard;
+      return activity.heard;
     },
-    level() {
-      if (closed) return 0;
-      analyser.getFloatTimeDomainData(samples);
-      let sum = 0;
-      for (const value of samples) sum += value * value;
-      const rms = Math.sqrt(sum / samples.length);
-      const db = rms > 0 ? 20 * Math.log10(rms) : -100;
-      const level = Math.min(1, Math.max(0, (db - floorDb) / (ceilingDb - floorDb)));
-      if (level >= voicedLevel) heard = true;
-      return level;
+    level: () => (closed ? 0 : loudness),
+    clip() {
+      if (!activity.heard) return null;
+      const end = Math.min(length, activity.voicedUntil + Math.round(tailSeconds * wavRate));
+      const samples = new Float32Array(end);
+      let offset = 0;
+      for (const chunk of chunks) {
+        if (offset >= end) break;
+        const part = chunk.subarray(0, end - offset);
+        samples.set(part, offset);
+        offset += part.length;
+      }
+      return encodeWav(samples);
     },
     close() {
       if (closed) return;
       closed = true;
       for (const track of stream.getTracks()) track.stop();
       source.disconnect();
+      node.disconnect();
       context.close().catch(() => {});
     }
   };
