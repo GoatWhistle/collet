@@ -2,7 +2,7 @@ import { createActivity, createResampler, encodeWav, levelDb, wavRate } from "./
 
 const quietDb = -60;
 const loudDb = -18;
-const tailSeconds = 0.6;
+const tailSeconds = 1.5;
 const Context = window.AudioContext ?? window.webkitAudioContext;
 const worklet = `
 class CaptureProcessor extends AudioWorkletProcessor {
@@ -104,9 +104,9 @@ export async function openMicrophone(onLost, { silenceSeconds = 3, onSilence = (
       return activity.heard;
     },
     level: () => (closed ? 0 : loudness),
-    clip() {
+    clip({ whole = false } = {}) {
       if (!activity.heard) return null;
-      const end = Math.min(length, activity.voicedUntil + Math.round(tailSeconds * wavRate));
+      const end = whole ? length : Math.min(length, activity.voicedUntil + Math.round(tailSeconds * wavRate));
       const samples = new Float32Array(end);
       let offset = 0;
       for (const chunk of chunks) {

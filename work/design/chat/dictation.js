@@ -29,8 +29,8 @@ function serverDictation() {
   let cancelled = false;
   const controller = new AbortController();
   return {
-    async finish(capture) {
-      const clip = capture.clip();
+    async finish(capture, end) {
+      const clip = capture.clip({ whole: end !== "silence" });
       if (!clip) throw new VoiceError("silence");
       const result = await transcribe(clip, "ru", controller.signal);
       if (cancelled) throw new VoiceError("cancelled");

@@ -158,7 +158,7 @@ export async function inspectSpeech(browser, options, { expect, at }) {
   await page.keyboard.press("Escape")
   await expect(means.locator(".speak")).toHaveAttribute("aria-pressed", "false")
   const read = (await page.evaluate(() => window.__spoken)).join(" ")
-  for (const part of ["12 секунд у А и 9 секунд у Б", "Среднее у А 12 секунд"]) assert.ok(read.includes(part), `Speech lacks "${part}"`)
+  for (const part of ["12 секунд у а и 9 секунд у бэ", "Среднее у а 12 секунд"]) assert.ok(read.includes(part), `Speech lacks "${part}"`)
   await page.goto(at("/?thread=review&step=50#page"))
   const short = page.locator("#messages .entry.assistant").first()
   await short.hover()

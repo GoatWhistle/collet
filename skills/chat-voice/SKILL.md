@@ -78,7 +78,7 @@ The same skill covers voice output: the user hears a reply instead of reading it
   follows it until the user scrolls.
 - Speak what copy writes, shaped for the ear: prose sentences, list items, the doubts with
   their confidence, and one summary sentence per chart, table, scale or statistics block.
-  Say units and letters as words (`Intl` long units, «А», «Б»), drop citation markers without
+  Say units, single letters and ordinals as words (`Intl` long units, «а», «бэ», «первый»; Piper reads a bare «Б» as «п»), drop citation markers without
   leaving a space before punctuation, and skip code. Split at clauses and then words under
   ~160 characters; Chrome's network voices stop after about 15 s of one utterance.
 - One reply plays at a time. Sending, stopping, switching threads, closing the pane, starting

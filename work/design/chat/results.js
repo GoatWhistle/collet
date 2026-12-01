@@ -121,7 +121,7 @@ export function bars() {
 export function spokenResult(type) {
   if (type === "bars") return "Среднее у A " + seconds(averages[0]) + ", у B " + seconds(averages[1]) + ". Запуски A шли от " + seconds(spread(0).low) + " до " + seconds(spread(0).high) + ", запуски B от " + seconds(spread(1).low) + " до " + seconds(spread(1).high) + ".";
   if (type === "chart") return "На графике три пары запусков. В каждой паре B быстрее A на " + seconds(averages[0] - averages[1]) + ".";
-  if (type === "table") return "В таблице три запуска: " + runs.map(([a, b], index) => (index + 1) + "-й, A " + seconds(a) + ", B " + seconds(b)).join("; ") + ".";
+  if (type === "table") return "В таблице три запуска. " + runs.map(([a, b], index) => ["Первый", "Второй", "Третий"][index] + ": A " + seconds(a) + ", B " + seconds(b) + ".").join(" ");
   return "";
 }
 

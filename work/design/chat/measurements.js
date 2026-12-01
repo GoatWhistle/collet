@@ -14,8 +14,8 @@ export function spoken(text) {
   return text
     .replace(/(\d+(?:,\d+)?)[\s ]?с(?![\p{L}])/gu, (_, value) => spokenUnit.format(number(value)))
     .replace(/(\d+(?:,\d+)?)[\s ]?%/gu, (_, value) => spokenPercent.format(number(value)))
-    .replace(/(?<![\p{L}])A(?![\p{L}])/gu, "А")
-    .replace(/(?<![\p{L}])B(?![\p{L}])/gu, "Б")
+    .replace(/(?<![\p{L}])[AА](?![\p{L}])/gu, "а")
+    .replace(/(?<![\p{L}])[BБ](?![\p{L}])/gu, "бэ")
     .replace(/[–]/g, " до ")
     .replace(/\s+([,.;:!?»])/g, "$1")
     .replace(/\s+/g, " ")

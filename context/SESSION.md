@@ -95,10 +95,13 @@ Updated: 2026-12-02, Europe/Moscow.
 - 2026-12-02: «смотри добавь еще чтобы чат отвечал ссылками на источники какими то графиками статистикой шкалами чтобы была часть сомнений агента выделенная . часть озвучки ответа голосом как в глиме вот также реализуй . кнопка копирование сообщений из чата .»
 - 2026-12-02: «и реализуй план .как в глиме это не прайм как релазиуешь прогони ревьюеров чтоыб они улучшили еще как то»
 - 2026-12-02: «ты можешь когда все сделается слить в мейн все и запушить ветку эту удалить после щавершения работы»
+- 2026-12-02: «- Живые голоса и настоящий микрофон: в тестах они заменены заглушками. так проверь сделай голос как в глиме и запуш в мейн такой же темкой»
+- 2026-12-02: «как все доделаешь пуш комит»
 
 ## Current state
 
 - Chat template, branch `feat/chat-template` (local, not pushed). The preview reads any hack's tokens, fonts and mark (`preview.py --frontend`, `Missing tokens` line), follows light and dark, and adds voice dictation. Copy was cleaned of repeats. [Preview guide](../work/design/chat/README.md), [audit](../work/audits/2026-12-02-chat.md).
+  Voice runs on the template's `speech/` service (copied from Gleam: GigaAM, Piper) through the preview's proxy; a pause sends the question and the answer is read by Piper. `live-voice.mjs` passed on the real engines.
   Replies carry numbered citations that open the cited place, means and comparison charts, statistics, a banded scale and a doubts note; replies can be read aloud with a stop strip; the header copies the conversation.
   Skills: chat-design, chat-delivery and chat-review revised; new chat-voice. `check-preview.mjs` with `voice-cases.mjs` passed in desktop Chromium and Android emulation against template, Gleam and Innoglobal tokens. WebKit needs `sudo npx playwright install-deps webkit` on this machine.
 

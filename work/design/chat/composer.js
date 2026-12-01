@@ -157,7 +157,7 @@ async function finishVoice(end = "manual") {
   voiceState("transcribing");
   release(current);
   try {
-    const heard = await current.dictation.finish(current.capture);
+    const heard = await current.dictation.finish(current.capture, end);
     if (session !== current) return;
     session = null;
     voiceState("idle");
