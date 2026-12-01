@@ -1,7 +1,8 @@
-import { resultsTable } from "./results.js";
+import { renderSource } from "./sources.js";
 import { appear } from "./motion.js";
-import { bindMessageDetails, renderEntry } from "./entries.js";
-import { announce, button, byId, element } from "./dom.js";
+import { bindMessageDetails, entryText, renderEntry, speakEntry } from "./entries.js";
+import { announce, button, byId, element, icon } from "./dom.js";
+import { stopSpeech } from "./speech.js";
 import { loadJournal, now, reply, saveJournal } from "./journal.js";
 import { reviewId } from "./review-thread.js";
 import { bindSurface, dismissHistory, openSource } from "./surface.js";
@@ -58,9 +59,26 @@ function retry(index) {
   announce("Ответ получен");
 }
 
+async function copyThread() {
+  const active = thread();
+  const turns = active.entries.map(entry => (entry.role === "user" ? "Вопрос: " : "Ответ: ") + (entry.role === "error" ? "не получен" : entryText(entry)));
+  const control = byId("copy-thread");
+  try {
+    await navigator.clipboard.writeText([active.title, ...turns].join("\n\n"));
+    control.replaceChildren(icon("check"));
+    appear(control.firstChild, "scale(.9)", "--dur-fast");
+    announce("Диалог скопирован");
+    setTimeout(() => control.replaceChildren(icon("copyAll")), 1600);
+  } catch {
+    announce("Браузер запретил копирование. Можно выделить текст сообщений.");
+  }
+}
+
 function render() {
   cancelVoice();
+  stopSpeech();
   const active = thread();
+  byId("copy-thread").hidden = !active.entries.length;
   byId("title").textContent = active.entries.length ? active.title : "Новый диалог";
   byId("title").title = byId("title").textContent;
   showThreads();
@@ -72,7 +90,7 @@ function render() {
   scroll.scrollTop = active.id === reviewId || active.entries.length <= 2 ? 0 : scroll.scrollHeight;
 }
 
-function send(raw) {
+function send(raw, { voice = false } = {}) {
   const text = raw.trim();
   if (!text) return;
   const active = thread();
@@ -87,6 +105,7 @@ function send(raw) {
     messages.replaceChildren();
     byId("title").textContent = active.title;
     byId("title").title = active.title;
+    byId("copy-thread").hidden = false;
     showThreads();
   }
   for (const entry of active.entries.slice(-2)) messages.append(renderEntry(entry, openSource, () => retry(active.entries.indexOf(entry))));
@@ -96,6 +115,7 @@ function send(raw) {
   else appear(messages.lastElementChild, "translateY(4px)", "--dur-fast");
   draft.focus({ preventScroll: true });
   announce("Ответ: " + active.entries.at(-1).text);
+  if (voice) speakEntry(messages.lastElementChild);
 }
 
 function newThread(focus = true) {
@@ -113,6 +133,7 @@ function newThread(focus = true) {
 }
 
 byId("new").onclick = () => newThread();
+byId("copy-thread").onclick = copyThread;
 bindComposer({
   input(value) {
     thread().draft = value;
@@ -122,9 +143,14 @@ bindComposer({
   submit: send
 });
 byId("title").tabIndex = -1;
-byId("source-table").append(resultsTable());
+renderSource();
 bindTheme();
-bindSurface({ onLeave: () => cancelVoice() });
+bindSurface({
+  onLeave() {
+    cancelVoice();
+    stopSpeech();
+  }
+});
 bindMessageDetails();
 const initial = new URL(location.href);
 if (initial.searchParams.get("start") === "new") {

@@ -69,7 +69,56 @@ export function chart() {
   return figure;
 }
 
+export function bars() {
+  const figure = document.createElement("figure");
+  figure.className = "chart bars";
+  const caption = document.createElement("figcaption");
+  caption.append("Среднее и разброс");
+  const detail = document.createElement("span");
+  detail.textContent = "секунды";
+  caption.append(detail);
+  figure.append(caption);
+  const limit = Math.ceil(Math.max(...runs.flat()) / 5) * 5;
+  const share = value => value / limit * 100 + "%";
+  [0, 1].forEach(column => {
+    const values = runs.map(row => row[column]);
+    const row = document.createElement("div");
+    row.className = "plot-row series-" + "AB"[column];
+    const label = document.createElement("span");
+    label.textContent = labels[column + 1];
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    track.setAttribute("role", "img");
+    track.setAttribute("aria-label", labels[column + 1] + ": среднее " + seconds(averages[column]) + ", от " + seconds(Math.min(...values)) + " до " + seconds(Math.max(...values)));
+    const bar = document.createElement("span");
+    bar.className = "bar-fill";
+    bar.style.width = share(averages[column]);
+    const spread = document.createElement("span");
+    spread.className = "spread";
+    spread.style.left = share(Math.min(...values));
+    spread.style.width = (Math.max(...values) - Math.min(...values)) / limit * 100 + "%";
+    const value = document.createElement("b");
+    value.textContent = String(averages[column]);
+    value.style.left = share(Math.max(...values));
+    track.append(bar, spread, value);
+    row.append(label, track);
+    figure.append(row);
+  });
+  const axis = document.createElement("div");
+  axis.className = "axis";
+  axis.setAttribute("aria-hidden", "true");
+  for (let tick = 0; tick <= limit; tick += 5) {
+    const mark = document.createElement("span");
+    mark.textContent = String(tick);
+    mark.style.left = share(tick);
+    axis.append(mark);
+  }
+  figure.append(axis);
+  return figure;
+}
+
 export function copyResult(type) {
+  if (type === "bars") return [0, 1].map(column => labels[column + 1] + ": среднее " + seconds(averages[column]) + ", от " + seconds(Math.min(...runs.map(row => row[column]))) + " до " + seconds(Math.max(...runs.map(row => row[column])))).join("\n");
   if (type === "chart") return [copyResult("table"), "Среднее: A " + seconds(averages[0]) + ", B " + seconds(averages[1]) + ".", "Источник: " + fileName].join("\n");
   if (type === "table") return [labels, ...runs.map((values, index) => [index + 1, ...values.map(seconds)])].map(row => row.join("\t")).join("\n");
   return "";

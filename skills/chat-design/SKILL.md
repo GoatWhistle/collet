@@ -58,10 +58,18 @@ as `--chat-outgoing-text` on `--chat-outgoing`.
   a tap reveals and dismisses them with room for the finger, keeping line breaks and reading
   position.
 - Rehearse one long exchange. Use a sentence for a verdict, a table for exact values, a chart
-  for a relationship, a list for choices, steps for a procedure, code for something runnable and
-  a quotation for reusable wording. Include units, a source and a recoverable failure where the
-  scenario has them. Attachments and streaming get their own behavior when the product supports
-  them; spoken input follows [chat-voice](../chat-voice/SKILL.md).
+  for a relationship, bars with spread for averages, a statistics list for numbers the reader
+  compares, a banded scale for where a value falls between agreed thresholds, a list for
+  choices, steps for a procedure, code for something runnable and a quotation for reusable
+  wording. Include units and a recoverable failure where the scenario has them.
+- Back each claim with a numbered citation that opens the cited place, and list the sources
+  under the reply. The [answer anatomy](../../work/design/chat/README.md#answer-anatomy) shows
+  each block.
+- When the evidence leaves the answer open, add one doubts note: a confidence level and the
+  specific gaps, each a fact the reader could check. Doubts that apply to every answer belong
+  in the product's help, not in replies.
+- Attachments and streaming get their own behavior when the product supports them. Spoken
+  input and replies read aloud follow [chat-voice](../chat-voice/SKILL.md).
 - Specify the transitions in scope with [motion-spec](../motion-spec/SKILL.md), starting from
   the preview's motion table. Panes open and close from their anchored edge, the first
   transcript animates once, later only the inserted or retried answer moves, and the divider

@@ -25,6 +25,11 @@
   --chat-field-focus: var(--text-secondary);
   --chat-code: var(--surface-sunken);
   --chat-rule: color-mix(in oklab, currentColor 14%, transparent);
+  --chat-highlight: color-mix(in oklab, var(--action-primary) 18%, transparent);
+  --chat-doubt: color-mix(in oklab, var(--status-warning) 12%, transparent);
+  --chat-doubt-ink: var(--text-warning);
+  --chat-zone: color-mix(in oklab, currentColor 8%, transparent);
+  --chat-zone-strong: color-mix(in oklab, currentColor 16%, transparent);
   --chat-live: var(--status-danger);
   --chat-wave: var(--text-secondary);
   --chat-mark-front: var(--action-primary);

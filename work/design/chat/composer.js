@@ -3,6 +3,7 @@ import { createDictation, dictationSource } from "./dictation.js";
 import { appear } from "./motion.js";
 import { microphoneSupported, openMicrophone, VoiceError } from "./voice.js";
 import { createWave } from "./wave.js";
+import { stopSpeech } from "./speech.js";
 
 const limitSeconds = 60;
 const placeholders = { idle: "Напишите сообщение", listening: "Говорите, текст появится здесь" };
@@ -29,6 +30,7 @@ let session = null;
 let attempt = 0;
 let ticker = 0;
 let quiet = false;
+let spoken = false;
 
 function sizeDraft() {
   draft.style.height = "auto";
@@ -37,6 +39,7 @@ function sizeDraft() {
 }
 
 export function setDraft(text) {
+  spoken = false;
   draft.value = text;
   sizeDraft();
 }
@@ -105,6 +108,7 @@ function interrupt(code) {
 async function startVoice() {
   if (session || form.dataset.voice !== "idle") return;
   hideProblem();
+  stopSpeech();
   const ticket = ++attempt;
   const base = draft.value;
   voiceState("starting");
@@ -152,6 +156,7 @@ async function finishVoice() {
     session = null;
     voiceState("idle");
     setDraft(joined(current.base, heard));
+    spoken = true;
     handlers.input(draft.value);
     draft.focus({ preventScroll: true });
     draft.setSelectionRange(draft.value.length, draft.value.length);
@@ -184,7 +189,7 @@ export function cancelVoice(restoreFocus = false) {
 
 function submit() {
   if (form.dataset.voice !== "idle") return;
-  handlers.submit(draft.value);
+  handlers.submit(draft.value, { voice: spoken });
 }
 
 export function bindComposer(callbacks) {
@@ -220,6 +225,7 @@ export function bindComposer(callbacks) {
     }
   };
   draft.oninput = () => {
+    spoken = false;
     hideProblem();
     sizeDraft();
     handlers.input(draft.value);

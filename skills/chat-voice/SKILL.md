@@ -1,12 +1,12 @@
 ---
 name: chat-voice
-description: "Use when a chat takes voice input: dictation into the composer, microphone and recording states, the speech-to-text transport or its tests."
+description: "Use when a chat speaks or listens: dictation into the composer, microphone and recording states, speech-to-text transport, reading replies aloud, or their tests."
 ---
 
-# Add voice input to a conversation
+# Add voice to a conversation
 
 Voice input here means dictation: the user speaks, the words land in the draft, and the user
-sends them. Start from the composer [chat-design](../chat-design/SKILL.md) specified and the
+sends them. Voice output reads a reply aloud. Start from the composer [chat-design](../chat-design/SKILL.md) specified and the
 transport the backend offers. The [reference preview](../../work/design/chat/README.md#voice-input)
 implements every state below with the shared tokens. Gleam's vehicle workspace is the product
 precedent: server transcription, automatic stop after silence.
@@ -64,6 +64,23 @@ from an earlier attempt are dropped. The transcript and other controls stay stil
 recording. Specify the strip's entrance with [motion-spec](../motion-spec/SKILL.md); reduced
 motion stops the pulse and keeps the level bars.
 
+## Read answers aloud
+
+The same skill covers voice output: the user hears a reply instead of reading it.
+
+- Put a speak toggle beside copy in the reply's actions. While playing, it shows stop with
+  `aria-pressed="true"`, the actions stay visible and the sentence being read is highlighted.
+- Speak the reply's prose sentences, list items and doubts in order. Skip citation markers,
+  code, tables and figure values. Split long sentences at clause boundaries; very long browser
+  utterances stall.
+- One reply plays at a time. Starting another, stopping, switching threads, closing the pane,
+  starting a recording and leaving the page all end playback.
+- When the question was dictated and sent unchanged, read the answer automatically. Typing
+  into the draft turns that off.
+- Choose the voice by the reply's language, preferring a local one. With no matching voice,
+  say so in the actions row. With a server voice (Gleam's `ServerVoiceContext`), fetch audio
+  per sentence and prefetch the next; fall back to the browser engine per language.
+
 ## Wire it in the React starter
 
 Follow Gleam's split at
@@ -96,6 +113,10 @@ silence, replace `getUserMedia` with a stream from
 `AudioContext.createMediaStreamDestination()`; for denial, reject with a `NotAllowedError`
 `DOMException`. WebKit has no fake capture device: cover its voice states with these stubs or
 record the gap. Route the transcription request to return text, a 5xx and a slow response.
+For playback, replace `speechSynthesis` and `SpeechSynthesisUtterance` in an init script with a
+queue that fires `onstart` and `onend` on a timer, as `fakeSpeech` in
+[reply-cases.mjs](../chat-review/reply-cases.mjs) does, and assert the spoken texts, the
+highlighted unit and the stop paths.
 
 The voice work is done when finish, Escape, closing mid-recording, silence, denial, the limit,
 two quick starts and each transport outcome pass in the product spec. The preview check in

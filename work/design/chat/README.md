@@ -19,8 +19,23 @@ The navigation links open a [dedicated chat](http://127.0.0.1:4186/#page), a [ri
 - Open **runs.csv** below a reply. On desktop, read the source alongside the same conversation. Drag the divider or focus it and use the arrow keys.
 - Write a draft, close the chat and use the launcher. The draft and thread survive the round trip. Each conversation owns its draft. Browser storage keeps them on reload. A conversation with an unsent draft is marked in history.
 - Open **Условия сравнения** in history and retry the failed reply. **Исходные измерения** answers with a table. Copying either attachment includes its values as text.
-- Open **Разбор измерений** to read 18 exchanges about the same measurements: a verdict, a chart, a source table, a list, steps, code and a quotation. Retry the final question to get the handoff summary.
+- Open **Разбор измерений** to read 18 exchanges about the same measurements. They cover a verdict with citations, a comparison chart, mean bars with spread, a source table, a scale, statistics, highlighted doubts, a list, steps, code and a quotation. Retry the final question to get the handoff summary.
+- The copy button in the header copies the whole conversation as plain text, with citations and block values.
 - On a phone, history, the conversation and the source take turns occupying the viewport. Enter sends, Shift+Enter inserts a newline and an IME composition keeps ownership of Enter.
+
+## Answer anatomy
+
+Each reply opens with its answer in one sentence and adds at most the blocks its question needs.
+
+| Block | When a reply uses it | Behaviour |
+| --- | --- | --- |
+| Citations and sources | A claim rests on a document | Numbered markers in the text and a numbered list under it. Each opens the document in the source pane with the cited rows or paragraph highlighted. An optional quote shows the exact words. |
+| Chart, mean bars, table | Relationship, spread or exact values | Values are written on the marks. Every figure has a text equivalent for screen readers and copy. |
+| Statistics | Several numbers the reader will compare | A definition list with labels above values. No tiles, borders or decoration. |
+| Scale | Where one value falls between agreed thresholds | Equal bands with their ranges, a marker inside the current band and `role="meter"` with a text value. |
+| Doubts | The agent is unsure what the evidence supports | A tinted note with a confidence level and the concrete gaps. It names what is unknown, not generic caveats. |
+
+Every assistant reply can be read aloud. The speaker sits next to copy in the revealed actions. Speech reads sentences, list items and doubts, skipping citation markers, code and tables. The sentence being read is highlighted. One reply plays at a time. Stopping, switching threads, closing the chat or starting a recording ends playback. A question sent right after dictation gets its answer read automatically. Without a Russian voice in the system the actions row says so. The preview uses the browser's speech synthesis; a product can route the same units to a server voice.
 
 ## Voice input
 

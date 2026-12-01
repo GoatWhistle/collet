@@ -79,7 +79,7 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 | [`chat-design`](chat-design/SKILL.md) | auto | choose a chat placement and review its empty state, composer, identity, bubbles, rich replies and chat tokens | own |
 | [`chat-delivery`](chat-delivery/SKILL.md) | auto | connect a conversation to product data, preserving message identity, drafts and recovery across surfaces | own |
 | [`chat-review`](chat-review/SKILL.md) | auto | exercise chat in the browser, including touch actions, narrow panes, long threads, retry, voice and token fit | own |
-| [`chat-voice`](chat-voice/SKILL.md) | auto | dictation into the chat composer: permission, recording, waveform, transcription and failure states | own |
+| [`chat-voice`](chat-voice/SKILL.md) | auto | dictation into the composer and replies read aloud: permission, recording, transcription, playback and failure states | own |
 | `frontend-audit` | auto | the five audits before polish | own |
 | `mobile-first` | auto | phone layout first: desktop-to-phone pattern map, platform rules, phone motion | own |
 | `mobile-adapt` | auto | bring a desktop screen to phones: inventory, parity, pitfalls, `phone-audit.mjs` | own |

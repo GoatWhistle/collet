@@ -55,9 +55,13 @@ supported placement reuses the same transcript and composer.
    on its original message. Guard repeated activation according to the API's delivery contract.
 2. Render each content block the server supports with a semantic component. An overflowing code
    block scrolls from the keyboard. Charts expose readable values and tables carry headers and
-   units. Text renders as React text nodes. Sources resolve through stable object IDs. Copy
-   serializes the complete reply, including code, list order and chart or table values, and
-   announces success or failure.
+   units. Text renders as React text nodes. Citations are structured: the reply carries
+   numbered references with a stable document ID, a location (rows, paragraph, page) and an
+   optional quote, and the text marks them by number. Opening one shows the document scrolled
+   to the highlighted location. Doubts arrive as their own field (confidence plus gaps), never
+   parsed out of prose. Copy serializes the complete reply, including citations, code, list
+   order and every block's values, and announces success or failure. A header action copies
+   the whole conversation the same way.
 3. A failed turn stays in place with a retry control and the original question. Use the API's
    deduplication or reconciliation semantics when delivery is uncertain. A successful retry
    replaces the failed reply once.

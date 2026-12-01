@@ -21,8 +21,8 @@
 .entry:last-child .metadata { width: fit-content; }
 .user:last-child .metadata { margin-left: auto; }
 .entry[data-details] .metadata, .entry:has(:focus-visible) .metadata { opacity: 1; pointer-events: auto; }
-.copy { display: inline-grid; place-items: center; width: var(--space-24); height: var(--space-24); border-radius: var(--radius-sm); color: var(--text-muted); }
-.copy svg.ico { width: var(--space-12); height: var(--space-12); }
+.meta-action { display: inline-grid; place-items: center; width: var(--space-24); height: var(--space-24); border-radius: var(--radius-sm); color: var(--text-muted); }
+.meta-action svg.ico { width: var(--space-12); height: var(--space-12); }
 
 .reply-list, .reply-quote, .reply-code { margin: var(--space-8) 0 0; }
 .reply-list { padding-inline-start: var(--space-20); }
@@ -78,11 +78,11 @@ tr:last-child td { border-bottom: 0; }
 
 @media (hover: hover) and (pointer: fine) {
   .entry:hover .metadata { opacity: 1; pointer-events: auto; }
-  .copy:hover { background: var(--action-ghost-hover); color: var(--text-primary); }
+  .meta-action:hover { background: var(--action-ghost-hover); color: var(--text-primary); }
   .source-link:hover { color: var(--text-primary); }
   .source-link:hover span { text-decoration-color: currentColor; }
   .retry:hover { background: var(--action-ghost-hover); }
 }
 @media (pointer: coarse) {
-  .copy { width: var(--target-min); height: var(--target-min); margin-block: calc((var(--chat-meta-height) - var(--target-min)) / 2); }
+  .meta-action { width: var(--target-min); height: var(--target-min); margin-block: calc((var(--chat-meta-height) - var(--target-min)) / 2); }
 }

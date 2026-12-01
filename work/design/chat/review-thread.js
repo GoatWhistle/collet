@@ -6,11 +6,20 @@ const gap = a - b;
 const percent = new Intl.NumberFormat("ru", { style: "percent" }).format(gap / a);
 const slowest = runs.at(-1);
 const firstTwo = column => seconds((runs[0][column] + runs[1][column]) / 2);
+const runsRef = (where, rows) => ({ doc: "runs", where, rows });
+const conditionsRef = (where, paragraph, quote) => ({ doc: "conditions", where, paragraph, quote });
+export const averageStats = { kind: "stats", items: [
+  { label: "Среднее A", value: seconds(a) },
+  { label: "Среднее B", value: seconds(b) },
+  { label: "Разница", value: seconds(gap) },
+  { label: "Выигрыш", value: percent }
+] };
 const conclusion = `В трёх парных запусках вариант B работал в среднем ${seconds(b)} против ${seconds(a)} у A, то есть на ${percent} быстрее.`;
 
 const turns = [
   ["Какой вариант взять для следующего прогона?", {
-    text: "Вариант B: он закончил раньше в каждом из трёх запусков."
+    text: "Вариант B: он закончил раньше в каждом из трёх запусков [1].",
+    blocks: [{ kind: "sources", items: [runsRef("строки 1–3", [1, 2, 3])] }]
   }],
   ["Насколько раньше?", {
     text: "Запуски становились длиннее, а разрыв внутри пары не менялся.", attachment: "chart"
@@ -19,20 +28,31 @@ const turns = [
     text: `Три строки из ${fileName}, по одной паре в строке.`, attachment: "table"
   }],
   ["А в среднем?", {
-    text: `${seconds(a)} у A и ${seconds(b)} у B.`
+    text: `${seconds(a)} у A и ${seconds(b)} у B. Разброс внутри каждого варианта меньше разницы между ними.`, attachment: "bars"
   }],
   ["Сколько это в процентах от A?", {
-    text: `${percent}. Разницу ${seconds(gap)} делим на исходные ${seconds(a)}.`
+    text: `${percent}: разницу ${seconds(gap)} делим на исходные ${seconds(a)}.`,
+    blocks: [{ kind: "scale", label: "Выигрыш B относительно A", value: Math.round(gap / a * 100), max: 50, zones: [
+      { until: 5, label: "незаметно" }, { until: 20, label: "заметно" }, { until: 50, label: "сильно" }
+    ] }]
   }],
   ["Можно написать «вдвое быстрее»?", {
     text: `Нет. Для этого B должен был уложиться в ${seconds(a / 2)}.`
   }],
   ["Какой запуск самый медленный?", {
-    text: `Третий: ${seconds(slowest[0])} у A и ${seconds(slowest[1])} у B.`
+    text: `Третий: ${seconds(slowest[0])} у A и ${seconds(slowest[1])} у B [1].`,
+    blocks: [{ kind: "sources", items: [runsRef("строка 3", [3])] }]
   }],
   ["Почему оба замедлились?", {
-    text: "В таблице только длительность, причину по ней не установить. Перед повтором стоит проверить:",
-    blocks: [{ kind: "list", items: ["менялся ли объём входных данных;", "в каком порядке запускали A и B;", "что ещё работало на машине."] }]
+    text: "По этим данным причину не установить: в таблице только длительность [1], а условия описаны без подробностей [2].",
+    blocks: [
+      { kind: "doubts", confidence: "low", items: [
+        "Неизвестно, менялся ли объём входных данных от пары к паре.",
+        "A всегда шёл первым, поэтому B мог выигрывать на прогретом кэше.",
+        "Фоновая нагрузка на машину не записана."
+      ] },
+      { kind: "sources", items: [runsRef("строки 1–3", [1, 2, 3]), conditionsRef("абзац 2", 1, "В каждой паре первым шёл A, вторым B.")] }
+    ]
   }],
   ["А без последнего запуска?", {
     text: `${firstTwo(0)} у A и ${firstTwo(1)} у B. Вывод тот же.`
@@ -45,7 +65,8 @@ const turns = [
     text: `[${runs.map(([left, right]) => left - right).join(", ")}], в том же порядке, что в файле.`
   }],
   ["А по памяти B тоже лучше?", {
-    text: "Неизвестно: память в этой серии не замеряли."
+    text: "Неизвестно: память в этой серии не измеряли [1].",
+    blocks: [{ kind: "sources", items: [conditionsRef("абзац 3", 2)] }]
   }],
   ["Как спланировать повтор?", {
     text: "Сохранить пары и чередовать порядок внутри них.",
@@ -62,11 +83,19 @@ const turns = [
     text: `«Вариант B быстрее A на ${seconds(gap)} в каждом запуске».`
   }],
   ["Можно брать B для любых данных?", {
-    text: "Пока только для следующего теста. Для общего вывода нужны входные файлы разного размера."
+    text: "Пока только для следующего теста.",
+    blocks: [{ kind: "doubts", confidence: "medium", items: [
+      "Проверен один входной файл, на других размерах картина может отличаться.",
+      "Три пары не дают оценить разброс."
+    ] }]
   }],
   ["Собери итог для коллеги, который пропустил обсуждение.", {
-    text: conclusion,
-    blocks: [{ kind: "list", items: [`Источник: ${fileName}.`, "Память и нагрузку машины не измеряли.", "Дальше: повторить пары на входах разного размера."] }]
+    text: conclusion + " [1]",
+    blocks: [
+      averageStats,
+      { kind: "list", items: ["Память и нагрузку машины не измеряли.", "Дальше: повторить пары с чередованием порядка на входах разного размера."] },
+      { kind: "sources", items: [runsRef("строки 1–3", [1, 2, 3])] }
+    ]
   }]
 ];
 

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="chat.tokens.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="transcript.css">
+  <link rel="stylesheet" href="blocks.css">
   <link rel="stylesheet" href="composer.css">
   <link rel="stylesheet" href="placements.css">
   <script type="module" src="workspace.js"></script>
@@ -29,8 +30,8 @@
   <section id="source" aria-labelledby="source-title">
     <header class="source-bar"><div class="wordmark"><img class="product-mark" src="assets/mark.svg" alt="">{{PRODUCT}}</div></header>
     <button class="launcher" id="launcher" type="button"><svg class="chat-mark" aria-hidden="true"><use href="#chat-mark"/></svg>Открыть чат</button>
-    <div class="source-body"><h1 id="source-title">runs.csv</h1>
-      <p>Время каждого запуска в секундах.</p><div id="source-table"></div>
+    <div class="source-body"><h1 id="source-title"></h1>
+      <p id="source-summary"></p><div id="source-content"></div>
     </div>
   </section>
   <section class="journal" id="journal" aria-label="Чат">
@@ -45,7 +46,7 @@
     <button id="scrim" type="button" tabindex="-1" aria-label="Закрыть историю"></button>
     <section class="conversation" aria-labelledby="title">
       <header class="bar"><div class="crumb"><button class="icon compact-only" id="show-history" type="button" data-icon="panelLeft" aria-label="История диалогов"></button><svg class="chat-mark" aria-hidden="true"><use href="#chat-mark"/></svg><h1 id="title"></h1></div>
-        <div class="actions"><button id="toggle-mode" class="icon" type="button" aria-label="Открыть сбоку"></button><button class="icon" data-icon="x" id="close" type="button" aria-label="Закрыть чат"></button></div>
+        <div class="actions"><button class="icon" data-icon="copyAll" id="copy-thread" type="button" aria-label="Скопировать диалог"></button><button id="toggle-mode" class="icon" type="button" aria-label="Открыть сбоку"></button><button class="icon" data-icon="x" id="close" type="button" aria-label="Закрыть чат"></button></div>
       </header>
       <div class="scroll" id="scroll"><div class="column"><div id="messages"></div></div></div>
       <div class="composer-wrap">

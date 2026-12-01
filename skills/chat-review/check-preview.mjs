@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 import { fakeMedia, inspectVoice, inspectVoiceEdges } from "./voice-cases.mjs"
+import { inspectReplies, inspectSpeech } from "./reply-cases.mjs"
 
 const require = createRequire(new URL("../../frontend/package.json", import.meta.url))
 const { chromium, webkit, devices, expect } = require("@playwright/test")
@@ -149,8 +150,10 @@ async function runProfile(name, engine, options, launch = {}) {
     const voice = launch.args?.includes(fakeMedia[1])
     if (voice) await inspectVoice(page, { expect, at, scan: touch ? null : scan })
     if (voice && !touch) await inspectVoiceEdges(browser, options, { expect, at })
+    if (!touch) await inspectReplies(page, { expect, at })
+    if (voice && !touch) await inspectSpeech(browser, options, { expect, at })
     assert.deepEqual(errors, [])
-    console.log(`${name}: design system, placements, rich replies, drafts, retry${voice ? ", voice" : ""} passed`)
+    console.log(`${name}: design system, placements, rich replies, drafts, retry${voice ? ", voice" : ""}${touch ? "" : ", sources, copy, speech"} passed`)
   } finally {
     await browser.close()
   }

@@ -1,6 +1,7 @@
 import { byId, icon } from "./dom.js";
 import { appear, motion, stopMotion } from "./motion.js";
 import { bindDivider } from "./divider.js";
+import { renderSource } from "./sources.js";
 
 const workspace = byId("workspace");
 const journal = byId("journal");
@@ -69,11 +70,13 @@ function selectCase() {
   } else setMode(mode);
 }
 
-export function openSource() {
-  if (phone.matches || workspace.dataset.mode === "widget") return closePanel();
-  setMode("dock");
-  byId("source-title").focus();
-  appear(byId("source-table"));
+export async function openSource(ref) {
+  const cited = renderSource(ref);
+  if (phone.matches || workspace.dataset.mode === "widget") await closePanel();
+  else setMode("dock");
+  byId("source-title").focus({ preventScroll: true });
+  cited?.scrollIntoView({ block: "center" });
+  appear(byId("source-content"), "none", "--dur-fast");
 }
 
 export function dismissHistory() {

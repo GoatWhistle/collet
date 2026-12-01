@@ -18,6 +18,8 @@ interrupts a request inside the test; retry then reaches the real backend.
 | Drag a desktop divider, then use its keyboard controls | The visible handle takes the drag and both limits hold. Switching placement keeps the conversation, and each pane keeps its own width. |
 | Write different drafts in two threads, close and reopen, then reload | Each draft returns to its own thread under the product's persistence policy, and data saved by the previous release still loads. Dismissing history restores focus. A new conversation starts empty. |
 | Fail a turn, retry it and send a follow-up | Exactly one outgoing message and one eventual reply per turn. The failed item is replaced in place. An answer arriving after thread navigation stays in its originating thread. |
+| Open each citation, then copy one reply and the whole conversation | The source opens at the cited rows or paragraph, highlighted and in view. Both copies keep citations, statistics, doubts and values in plain text. |
+| Play a reply aloud, stop it, then ask by voice | The sentence being read is highlighted and markers are skipped. One reply plays at a time. A voice question gets its answer read automatically. A missing voice is reported in the actions row. |
 | Dictate, finish, cancel with Escape, close the pane while recording, deny the microphone, record silence | The states and failure lines from [chat-voice](../chat-voice/SKILL.md): the draft survives every failure, the microphone is released, focus lands on the field or the microphone. |
 | Switch theme with the hack's tokens | Every surface, bubble, mark and focus ring follows the tokens in both themes, axe reports no contrast violation, and the preview prints `Missing tokens: none.` ([chat-design](../chat-design/SKILL.md#fit-the-hacks-design-system)). |
 | Interrupt a transition, then repeat with reduced motion | The last user action wins. Focus lands on a visible control and earlier messages stay still. |
@@ -42,7 +44,7 @@ node ../skills/chat-review/check-preview.mjs [port]
 Each profile prints the case groups it passed. Desktop Chromium runs all of them: the theme
 toggle, copy, axe in every state, and the voice edges from `voice-cases.mjs` (a recognizer that
 ends itself, cancel before the microphone opens, a thread switch, a lost microphone and the
-one-minute limit). Emulated Android skips the toggle, copy, axe and edges; emulated iOS WebKit
+one-minute limit) and `reply-cases.mjs` (citations, the source highlight, conversation copy, playback and automatic reading after a voice question). Emulated Android skips the toggle, copy, axe and edges; emulated iOS WebKit
 runs with reduced motion and without voice, and on Linux needs
 `sudo npx playwright install-deps webkit`.
 The check asserts the template's fixtures and Russian strings, so a hack that replaces them

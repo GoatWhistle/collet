@@ -1,5 +1,6 @@
 import { comparison } from "./measurements.js";
-import { reviewId, reviewReply, reviewThread } from "./review-thread.js";
+import { averageStats, reviewReply, reviewThread } from "./review-thread.js";
+import { blockKinds } from "./blocks.js";
 
 const key = "template.chat.v2";
 const legacyKeys = ["template.chat.comparison.v1"];
@@ -10,8 +11,17 @@ const runsQuestion = "Покажи результаты каждого запу�
 export function reply(question) {
   const review = reviewReply(question);
   if (review) return { role: "assistant", ...review };
+  if (/уверен|точно|надёжн|надежн|почему/i.test(question)) {
+    return { role: "assistant", text: "Вывод держится на трёх парах с одним входным файлом [1].", blocks: [
+      { kind: "doubts", confidence: "medium", items: ["Порядок запуска в парах не чередовали.", "Других входных файлов не было."] },
+      { kind: "sources", items: [{ doc: "conditions", where: "абзацы 1–2", paragraph: 1 }] }
+    ] };
+  }
   if (/средн|услови|метод|счита|замер/i.test(question)) {
-    return { role: "assistant", text: "Время трёх запусков каждого варианта сложено и поделено на три.", attachment: "table" };
+    return { role: "assistant", text: "Время трёх запусков каждого варианта сложено и поделено на три [1]. Условия у всех запусков одинаковые [2].", blocks: [
+      { ...averageStats, items: averageStats.items.slice(0, 2) },
+      { kind: "sources", items: [{ doc: "runs", where: "строки 1–3", rows: [1, 2, 3] }, { doc: "conditions", where: "абзац 1", paragraph: 0 }] }
+    ] };
   }
   if (/сравн|быстр|вариант|врем|разниц/i.test(question)) {
     return { role: "assistant", text: comparison, attachment: "chart" };
@@ -39,7 +49,11 @@ function seed() {
 
 const roles = new Set(["user", "assistant", "error"]);
 const isText = value => typeof value === "string";
-const validBlock = block => block && (Array.isArray(block.items) ? block.items.every(isText) : isText(block.text));
+const validBlock = block => block && blockKinds.has(block.kind)
+  && (["list", "steps", "doubts"].includes(block.kind) ? Array.isArray(block.items) && block.items.every(isText) : true)
+  && (["sources", "stats"].includes(block.kind) ? Array.isArray(block.items) && block.items.every(item => item && typeof item === "object") : true)
+  && (["quote", "code"].includes(block.kind) ? isText(block.text) : true)
+  && (block.kind === "scale" ? Number.isFinite(block.value) && Array.isArray(block.zones) && block.zones.length > 0 : true);
 const validEntry = entry => entry && roles.has(entry.role) && isText(entry.text) && (entry.blocks ?? []).every?.(validBlock);
 const validThread = thread => thread && [thread.id, thread.title, thread.group].every(isText)
   && Array.isArray(thread.entries) && thread.entries.every(validEntry);
@@ -56,7 +70,7 @@ function read(name) {
   }
 }
 
-function migrate(saved) {
+function refreshed(saved) {
   const fresh = seed();
   const seeded = new Set(fresh.threads.map(thread => thread.id));
   const own = saved.threads.filter(thread => !seeded.has(thread.id));
@@ -72,14 +86,11 @@ function migrate(saved) {
 
 export function loadJournal() {
   const saved = read(key);
-  if (saved) {
-    if (!saved.threads.some(thread => thread.id === reviewId)) saved.threads.push(reviewThread());
-    return saved;
-  }
+  if (saved) return refreshed(saved);
   for (const legacy of legacyKeys) {
     const old = read(legacy);
     if (!old) continue;
-    const state = migrate(old);
+    const state = refreshed(old);
     saveJournal(state);
     return state;
   }
