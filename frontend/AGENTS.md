@@ -311,6 +311,10 @@ The bar: a product you could put next to Linear, Stripe and Raycast.
 
 ### A screen is not done if
 
+Apply the [team's visual anti-patterns](PRODUCT.md#anti-references) to the running screen,
+including prototypes in `work/design/`. Fix applicable matches before handing it off.
+The starter icon package and type tokens are implementation resources, not a visual direction.
+
 - there is a narrow centred column with empty margins;
 - identical cards in a grid "icon, title, text";
 - all-caps labels above every section, numbering 01, 02, 03 without a real sequence;

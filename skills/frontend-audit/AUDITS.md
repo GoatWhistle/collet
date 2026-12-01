@@ -68,7 +68,8 @@ CLS above 0.1 on any route or state is a P1; above 0.25 is a P0.
 ## 5. Anti-AI-slop and polish
 
 - Walk the "screen is not ready if" list in `frontend/AGENTS.md`, section 10, and the
-  anti-references in `PRODUCT.md`, one line at a time.
+  [numbered anti-references](../../frontend/PRODUCT.md#anti-references), one line at a time.
+  For each visible match record its reference number, the affected surface and the verified change.
 - Look for: gradients for decoration, glass, glows, identical icon cards, KPI tiles without a
   conclusion, centred hero blocks inside the app, caps-lock eyebrows, fake numbering, separators
   made of dashes or dots, emoji, marketing phrases, paragraphs where a data component would do.
