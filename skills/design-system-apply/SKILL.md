@@ -44,6 +44,7 @@ revision has already been approved for integration, proceed without a second con
 | Presentation | Export tokens and local fonts with `npm run tokens:export -- --fonts` in `frontend/` before rendering presentation or README assets. Follow `deck-design-sync` to align the deck mark, type, data visual and components. Run `npm run build` in `presentation/` and inspect representative slides at projector scale. |
 | README | Use `readme` to update the document's product-facing content and image references where affected. Render diagrams and graphics with `npm run readme` in `presentation/`, then inspect `npm run readme:preview`. Refresh the hero from the actual running product. Keep measured claims tied to evidence. |
 | Handouts, when used | Follow `brochure` and the chosen fold. After the shared export run `npm run brochure:check` in `presentation/` (or `npm run brochure:sync` for export plus checks). Inspect both sides, QR quiet zones and print dimensions. Keep the brochure light, Russian and desktop-previewed. |
+| Chat, when present | Map the revision onto the `--chat-*` roles recorded in `DESIGN.md`. Inspect the chat preview, which reads `frontend/` tokens by default, or the product route through [chat-review](../chat-review/SKILL.md) in both themes. |
 | Other commissioned materials | Apply the same masters to existing thumbnails, video or social images using their own skills when those deliverables are in scope. Keep output local unless the user requests publication. |
 
 ## Confirm adoption

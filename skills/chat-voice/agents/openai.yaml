@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chat Voice"
+  short_description: "Add dictation, recording states and speech transport to a chat"
+  default_prompt: "Use $chat-voice to add voice input to our chat composer and verify its permission, recording and failure states."

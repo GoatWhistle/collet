@@ -1,57 +1,76 @@
 ---
 name: chat-delivery
-description: "Use when implementing or repairing a product chat with conversation history, drafts, a composer, message rendering or delivery and retry behavior."
+description: "Use when building or fixing a product chat in the app: its token layer, thread and draft state, message rendering, delivery and retry."
 ---
 
 # Deliver the chat journey
 
-Start with the chosen placement, the screen spec, the project's shared controls and its API
-contract. Follow [frontend-delivery](../frontend-delivery/SKILL.md) for the surrounding
-journey. If a visual decision is open, take just that decision through
-[chat-design](../chat-design/SKILL.md). The [reference preview](../../work/design/chat/README.md)
-runs on local fixtures. Product history, replies and sources go through the product API.
-In the React starter, keep server-backed thread queries with the owning entity, compose and
-retry in the chat feature, and source navigation in the page that owns the referenced object.
-All supported placements can use the same transcript and composer.
+Start from the placement and `DESIGN.md` rows that [chat-design](../chat-design/SKILL.md)
+recorded, the screen spec, the project's shared controls and its API contract. Follow
+[frontend-delivery](../frontend-delivery/SKILL.md) for the surrounding journey and take an open
+visual decision back to chat-design. The [reference preview](../../work/design/chat/README.md)
+runs on local fixtures; in the product, history, replies and sources come from the API. In the
+React starter, server-backed thread queries live with the owning entity, compose and retry in
+the chat feature, and source navigation in the page that owns the referenced object. Every
+supported placement reuses the same transcript and composer.
+
+## Port the styling
+
+1. Copy [chat.tokens.css](../../work/design/chat/chat.tokens.css) to
+   `frontend/src/shared/styles/tokens/chat.css` with the overrides `DESIGN.md` records, keeping
+   the `:where(:root)` selector so product token files win, and `@import` it from `global.css`.
+   Move `--chat-wave-step` into `tokens/motion.css` as `--delay-wave-step`, a name `motionMs`
+   accepts (Gleam uses the same).
+2. Chat CSS modules read `--chat-*` roles and shared tokens only, so the next token revision
+   restyles the chat without edits. Lift the preview's `color-mix()` hover and scrim values into
+   `chat.css` roles, and cap bubble widths with `--prose-measure`: `css-literals` and
+   `page-width` reject both forms inside modules.
+3. Build bubbles, composer, metadata and failure from `shared/ui` (`Button` with `pending`,
+   `Icon`, `ErrorState`, `Spinner`), adding any missing primitive there. Render the two-tone
+   chat mark as a shared component. The preview's inline icons and `{{PRODUCT}}` name are
+   placeholders for the product icon set and brand.
+4. `npm run rules` passes with the chat in place.
 
 ## Keep conversation state independent of its pane
 
 - Distinguish thread identity, message identity, the draft and the current surface. A resize,
-  expand, close or source visit changes the surface. It must preserve the selected thread,
-  draft and messages. Give each thread its own draft. Use the project's storage policy for
-  reloads and scope persistence to its workspace and user.
-- Anchor the composer outside the scrolling transcript. Grow multiline input to a bounded
-  height. Give the field group one visible focus indicator, disable empty sends, and keep
-  focus after sending. Enter submits, Shift+Enter inserts a line and IME confirmation
-  completes composition. On phones, account for the visible keyboard and safe area.
-- A source action opens the actual referenced object. Preserve the thread and reading
-  position for the return. Closing a pane returns focus to its opener. Dismissing phone
-  history returns focus to the control or the newly selected conversation.
+  expand, close or source visit changes only the surface; the selected thread, draft and
+  messages survive it. Each thread owns its draft. Persist across reloads by the project's
+  storage policy, scoped to workspace and user. A storage format change migrates the previous
+  key or drops it deliberately.
+- Anchor the composer outside the scrolling transcript. Multiline input grows to a bounded
+  height. The field group has one visible focus indicator, empty sends are disabled, and focus
+  stays after sending. Enter submits, Shift+Enter inserts a line and IME confirmation completes
+  composition. On phones, set `enterkeyhint="send"` on the field, add
+  `interactive-widget=resizes-content` to the viewport meta in `frontend/index.html` (or track
+  the visual viewport), and respect the safe area.
+- A source action opens the actual referenced object and the return restores thread and
+  reading position. Closing a pane returns focus to its opener. Dismissing phone history returns
+  focus to its control or to the newly selected conversation.
 
 ## Deliver one logical turn
 
-1. On submit, capture the thread and a stable request identity. Record the outgoing text
-   once. Keep a pending state attached to that turn. While it is pending, switching threads
-   must leave the result bound to its original message. Guard repeated activation according to
-   the API's delivery contract.
-2. Render the server's supported content blocks with semantic components. Keep a code block
-   keyboard-scrollable when it overflows. Give charts readable values and tables proper
-   headers and units. Render text through the normal escaped text path. Resolve sources
-   through their stable object IDs. Serialize the complete reply for copy, including code,
-   list order and chart or table values. Announce clipboard success or failure.
-3. Keep a failed turn in place with a retry control and the original question. Use the API's
-   deduplication or reconciliation semantics if delivery is uncertain. A successful retry
-   replaces the failed reply once. Show the missing-service state when a chat endpoint has
-   yet to be implemented.
-4. Append or replace only the affected turn. Keep earlier messages mounted when possible.
-   Follow a user's send to the newest reply. While they read earlier messages, preserve
-   their position as updates arrive. For a streaming endpoint, reconcile partial content
-   by message ID and announce completion without reading out every token.
+1. On submit, capture the thread and a stable request identity and record the outgoing text
+   once. The pending state belongs to that turn: after a thread switch, the result still lands
+   on its original message. Guard repeated activation according to the API's delivery contract.
+2. Render each content block the server supports with a semantic component. An overflowing code
+   block scrolls from the keyboard. Charts expose readable values and tables carry headers and
+   units. Text renders as React text nodes. Sources resolve through stable object IDs. Copy
+   serializes the complete reply, including code, list order and chart or table values, and
+   announces success or failure.
+3. A failed turn stays in place with a retry control and the original question. Use the API's
+   deduplication or reconciliation semantics when delivery is uncertain. A successful retry
+   replaces the failed reply once.
+4. Append or replace only the affected turn and keep earlier messages mounted. A user's send
+   scrolls to the newest reply; while they read earlier messages, their position holds as
+   updates arrive. A streaming endpoint reconciles partial content by message ID and announces
+   completion once.
 
-Use project dictionaries for interface copy, localized units and accessible names. Keep
-speaker identity and timestamps in the message model. Where the brief requires uploads,
-voice or background delivery, model the actual permissions and failure paths of that
-transport. The visible controls should correspond to implemented actions.
+The message model carries speaker identity and timestamps. Spoken input follows
+[chat-voice](../chat-voice/SKILL.md). Uploads or background delivery, when the brief requires
+them, model that transport's real permissions and failure paths. Each visible control maps to
+an implemented action.
 
-Verify the real success, failure and return path through [chat-review](../chat-review/SKILL.md).
-Report the tested route, seed or object ID, and which behaviors still depend on the stand.
+The journey is done when the success, failure and return path of each placement in scope pass
+the matching [chat-review](../chat-review/SKILL.md) rows against the real API. Report the tested
+route, seed or object ID, and the behaviors that still depend on the stand.

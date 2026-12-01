@@ -76,9 +76,10 @@ the project workflows (`brand-identity`, `presentation`, `site-identity`) remain
 | `frontend-design` | auto | aesthetic direction for new surfaces | Anthropic |
 | `frontend-delivery` | auto | connect the screen spec, real API, phone interaction, audit and downstream jury materials | own |
 | `frontend-e2e` | auto | write and run desktop, Android and iOS browser journeys with recovery, traces and phone evidence | own |
-| [`chat-design`](chat-design/SKILL.md) | auto | choose a chat placement and review its empty state, composer, identity, bubbles and rich replies | own |
+| [`chat-design`](chat-design/SKILL.md) | auto | choose a chat placement and review its empty state, composer, identity, bubbles, rich replies and chat tokens | own |
 | [`chat-delivery`](chat-delivery/SKILL.md) | auto | connect a conversation to product data, preserving message identity, drafts and recovery across surfaces | own |
-| [`chat-review`](chat-review/SKILL.md) | auto | exercise chat in the browser, including touch actions, narrow panes, long threads and retry | own |
+| [`chat-review`](chat-review/SKILL.md) | auto | exercise chat in the browser, including touch actions, narrow panes, long threads, retry, voice and token fit | own |
+| [`chat-voice`](chat-voice/SKILL.md) | auto | dictation into the chat composer: permission, recording, waveform, transcription and failure states | own |
 | `frontend-audit` | auto | the five audits before polish | own |
 | `mobile-first` | auto | phone layout first: desktop-to-phone pattern map, platform rules, phone motion | own |
 | `mobile-adapt` | auto | bring a desktop screen to phones: inventory, parity, pitfalls, `phone-audit.mjs` | own |
@@ -133,7 +134,7 @@ A personal skill in `~/.claude/skills/` with the same name overrides the project
 
 ## Origins and updates
 
-Checked against the upstream default branches on 2026-11-26. The catalog includes 44 team
+Checked against the upstream default branches on 2026-11-26. The catalog includes 45 team
 workflows and 38 vendored skills. Each revision below identifies the files reviewed, including
 when newer repository commits left the installed skill untouched. Team skills are maintained
 on the template branch. Both agents use the invocation mode in the catalog above.
