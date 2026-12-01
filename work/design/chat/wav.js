@@ -27,7 +27,13 @@ export function createResampler(inputRate) {
     data.set(carry);
     data.set(input, carry.length);
     const output = [];
-    while (position + ratio <= data.length) {
+    while (ratio < 1 && position + 1 < data.length) {
+      const index = Math.floor(position);
+      const weight = position - index;
+      output.push((data[index] ?? 0) * (1 - weight) + (data[index + 1] ?? 0) * weight);
+      position += ratio;
+    }
+    while (ratio >= 1 && position + ratio <= data.length) {
       const from = position;
       const to = from + ratio;
       let sum = 0;

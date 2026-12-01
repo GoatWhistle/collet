@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -22,7 +22,8 @@ const data = Buffer.concat([pad(0.8), voice.subarray(44), pad(5)])
 const header = Buffer.from(voice.subarray(0, 44))
 header.writeUInt32LE(36 + data.length, 4)
 header.writeUInt32LE(data.length, 40)
-const file = join(mkdtempSync(join(tmpdir(), "chat-voice-")), "question.wav")
+const folder = mkdtempSync(join(tmpdir(), "chat-voice-"))
+const file = join(folder, "question.wav")
 writeFileSync(file, Buffer.concat([header, data]))
 
 function watchPlayback() {
@@ -72,4 +73,5 @@ try {
   console.log("Live voice: recognition, automatic send, server voice and highlighting passed")
 } finally {
   await browser.close()
+  rmSync(folder, { recursive: true, force: true })
 }

@@ -41,7 +41,7 @@ It listens on `127.0.0.1:8003`. `GET /health` answers `ready` once both models a
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `SPEECH_MODEL` | `multilingual_v2_rnnt` | GigaAM model; a request naming another model is rejected |
+| `SPEECH_MODEL` | `multilingual_v2_rnnt` | GigaAM model; a request naming another model is rejected, so callers such as the chat preview need the same value in their environment |
 | `SPEECH_VOICES` | `ru=ru_RU-denis-medium,kk=kk_KZ-issai-high,en=en_US-ljspeech-medium` | Piper voice per language |
 | `SPEECH_PORT` | `8003` | Host port |
 

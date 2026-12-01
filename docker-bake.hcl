@@ -27,10 +27,6 @@ target "backend" {
   output = ["type=docker"]
 }
 
-group "speech" {
-  targets = ["speech"]
-}
-
 target "speech" {
   context = "speech"
   tags = ["${COMPOSE_PROJECT_NAME}-speech:${TAG}"]

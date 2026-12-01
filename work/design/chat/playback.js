@@ -3,7 +3,12 @@ import { appear } from "./motion.js";
 import { showNotice } from "./composer.js";
 import { stopSpeech } from "./speech.js";
 
-const problems = { novoice: "В системе нет русского голоса. Ответ можно прочитать или скопировать.", unavailable: "В этом ответе нечего озвучить.", failed: "Озвучка прервалась. Попробуйте ещё раз." };
+const problems = {
+  novoice: "В системе нет русского голоса. Ответ можно прочитать или скопировать.",
+  unavailable: "Озвучка сейчас недоступна. Ответ можно прочитать или скопировать.",
+  empty: "В этом ответе нечего озвучить.",
+  failed: "Озвучка прервалась. Попробуйте ещё раз."
+};
 
 export function bindPlayback() {
   const strip = byId("playback");

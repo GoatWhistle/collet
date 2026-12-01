@@ -114,6 +114,7 @@ async function startVoice() {
   hideProblem();
   stopSpeech();
   unlockSpeech();
+  resolveDictation();
   const ticket = ++attempt;
   const base = draft.value;
   voiceState("starting");

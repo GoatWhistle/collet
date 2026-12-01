@@ -56,7 +56,7 @@
 |---|---|---|---|
 | GigaAM | коммит `e9bbf2e` репозитория salute-developers/GigaAM | MIT | Распознавание продиктованного вопроса |
 | piper-tts | 1.8.0 | GPL-3.0-or-later | Синтез речи голосами Piper |
-| PyTorch, torchaudio | 2.15.0+cpu, 2.11.1+cpu | BSD-3-Clause; BSD | Запуск GigaAM на CPU |
+| PyTorch, torchaudio | 2.15.0+cpu, 2.11.1+cpu | BSD-3-Clause; BSD-2-Clause | Запуск GigaAM на CPU |
 | onnxruntime | 1.23.2 | MIT | Запуск голосов Piper |
 
 piper-tts стоит только в образе сервиса речи и не линкуется с бэкендом или фронтендом.

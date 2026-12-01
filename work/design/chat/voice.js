@@ -37,7 +37,11 @@ function captureError(error) {
 async function connect(context, source, accept) {
   try {
     const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }));
-    await context.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
+    try {
+      await context.audioWorklet.addModule(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
     const node = new AudioWorkletNode(context, "capture-processor", { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: "explicit" });
     node.port.onmessage = event => accept(event.data);
     source.connect(node);
@@ -78,7 +82,7 @@ export async function openMicrophone(onLost, { silenceSeconds = 3, onSilence = (
     chunks.push(samples);
     length += samples.length;
     activity.push(samples);
-    if (!silenced && activity.heard && activity.quietSeconds >= silenceSeconds) {
+    if (!silenced && activity.quietSeconds >= silenceSeconds) {
       silenced = true;
       onSilence();
     }
@@ -88,6 +92,7 @@ export async function openMicrophone(onLost, { silenceSeconds = 3, onSilence = (
   try {
     source = context.createMediaStreamSource(stream);
     node = await connect(context, source, accept);
+    if (context.state === "suspended") await context.resume().catch(() => {});
   } catch {
     for (const track of stream.getTracks()) track.stop();
     context.close().catch(() => {});

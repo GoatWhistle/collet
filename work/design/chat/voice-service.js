@@ -1,10 +1,17 @@
 const empty = { available: false, languages: [], voices: [] };
+const retryMs = 15000;
 let status = null;
+let checked = 0;
 
 export function speechService() {
+  if (status && checked && Date.now() - checked > retryMs) status = null;
   status ??= fetch("api/v1/speech")
     .then(response => (response.ok ? response.json() : empty))
-    .catch(() => empty);
+    .catch(() => empty)
+    .then(result => {
+      checked = result.available && result.voices.length ? 0 : Date.now();
+      return result;
+    });
   return status;
 }
 
@@ -16,12 +23,12 @@ async function failure(response) {
   }
 }
 
-export async function transcribe(clip, language) {
+export async function transcribe(clip, language, signal) {
   let response;
   try {
-    response = await fetch("api/v1/speech/transcriptions?language=" + encodeURIComponent(language), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: clip });
+    response = await fetch("api/v1/speech/transcriptions?language=" + encodeURIComponent(language), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: clip, signal });
   } catch {
-    return { problem: "unavailable" };
+    return { problem: signal?.aborted ? "cancelled" : "unavailable" };
   }
   if (response.ok) return { text: ((await response.json()).text ?? "").trim() };
   const code = await failure(response);

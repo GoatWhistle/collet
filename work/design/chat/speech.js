@@ -11,9 +11,13 @@ export const speechSupported = Boolean(engine) || typeof Audio === "function";
 const speaker = typeof Audio === "function" ? new Audio() : null;
 let serverVoice = false;
 let silence = null;
-speechService().then(service => {
-  serverVoice = service.voices.includes(language);
-});
+export function refreshVoice() {
+  return speechService().then(service => {
+    serverVoice = service.voices.includes(language);
+  });
+}
+
+refreshVoice();
 
 let voices = engine?.getVoices() ?? [];
 let active = null;
@@ -95,13 +99,16 @@ export function isSpeaking(owner) {
   return active?.owner === owner;
 }
 
+function prime() {
+  if (!speaker?.paused) return;
+  silence ??= URL.createObjectURL(encodeWav(new Float32Array(Math.round(0.1 * wavRate))));
+  speaker.src = silence;
+  speaker.play().then(() => speaker.pause(), () => {});
+}
+
 export function unlockSpeech() {
   if (active) return;
-  if (serverVoice && speaker?.paused) {
-    silence ??= URL.createObjectURL(encodeWav(new Float32Array(Math.round(0.1 * wavRate))));
-    speaker.src = silence;
-    speaker.play().then(() => speaker.pause(), () => {});
-  }
+  if (serverVoice) prime();
   if (!engine) return;
   const silent = new SpeechSynthesisUtterance(" ");
   silent.volume = 0;
@@ -157,9 +164,10 @@ function serverSpeak(session, queue) {
 
 export function speak(owner, bubble, onEnd) {
   stopSpeech();
+  refreshVoice();
   const units = spokenUnits(bubble);
   const server = serverVoice && speaker;
-  const problem = !units.length || (!server && !engine) ? "unavailable" : !server && !pickVoice() && voices.length ? "novoice" : null;
+  const problem = !units.length ? "empty" : !server && !engine ? "unavailable" : !server && !pickVoice() && voices.length ? "novoice" : null;
   if (problem) {
     announce("refused", { failure: problem });
     return problem;
@@ -180,6 +188,7 @@ export function speak(owner, bubble, onEnd) {
   announce("start");
   const queue = units.flatMap(unit => pieces(unit.text).map(text => ({ node: unit.node, text })));
   if (server) {
+    prime();
     serverSpeak(session, queue);
     return null;
   }

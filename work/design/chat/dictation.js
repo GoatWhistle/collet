@@ -27,11 +27,12 @@ export const dictationSource = () => source;
 
 function serverDictation() {
   let cancelled = false;
+  const controller = new AbortController();
   return {
     async finish(capture) {
       const clip = capture.clip();
       if (!clip) throw new VoiceError("silence");
-      const result = await transcribe(clip, "ru");
+      const result = await transcribe(clip, "ru", controller.signal);
       if (cancelled) throw new VoiceError("cancelled");
       if (result.problem) throw new VoiceError(result.problem);
       if (!result.text) throw new VoiceError("silence");
@@ -39,6 +40,7 @@ function serverDictation() {
     },
     cancel() {
       cancelled = true;
+      controller.abort();
     }
   };
 }

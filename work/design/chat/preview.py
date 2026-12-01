@@ -92,35 +92,45 @@ class Preview(SimpleHTTPRequestHandler):
         self.speech = speech
         super().__init__(*args, **kwargs)
 
-    def reply(self, status: int, body: bytes | dict[str, object], kind: str = "application/json") -> None:
+    def reply(self, status: int, body: bytes | dict[str, object], kind: str = "application/json", head: bool = False) -> None:
         data = json.dumps(body, ensure_ascii=False).encode() if isinstance(body, dict) else body
         self.send_response(status)
         self.send_header("Content-Type", kind if isinstance(body, bytes) else "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if not head:
+            self.wfile.write(data)
 
     def do_POST(self) -> None:
         url = urlsplit(self.path)
-        size = int(self.headers.get("Content-Length") or 0)
+        if url.path not in ("/api/v1/speech/transcriptions", "/api/v1/speech/synthesis"):
+            self.send_error(404)
+            return
+        try:
+            size = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            size = -1
+        if size < 0:
+            self.reply(400, {"code": "bad_request", "message": "Content-Length must be a non-negative integer"})
+            return
         if size > MAX_AUDIO_BYTES:
-            self.reply(413, {"code": "audio_too_large", "message": "Body is too large"})
+            self.reply(413, {"code": "audio_too_large", "message": "Audio is longer than 65 s"})
             return
         body = self.rfile.read(size)
+        kind = (self.headers.get("Content-Type") or "").split(";")[0].strip()
         if url.path == "/api/v1/speech/transcriptions":
-            language = parse_qs(url.query).get("language", ["ru"])[0]
-            self.reply(*self.speech.transcribe(body, language))
-        elif url.path == "/api/v1/speech/synthesis":
-            try:
-                request = json.loads(body)
-                text, language = str(request["text"]), str(request["language"])
-            except (ValueError, KeyError, TypeError):
-                self.reply(422, {"code": "invalid_speech_text", "message": "Expected text and language"})
+            if kind != "audio/wav":
+                self.reply(422, {"code": "invalid_audio", "message": "Expected Content-Type audio/wav"})
                 return
-            status, answer = self.speech.synthesize(text, language)
-            self.reply(status, answer, "audio/wav")
-        else:
-            self.send_error(404)
+            self.reply(*self.speech.transcribe(body, parse_qs(url.query).get("language", [None])[0]))
+            return
+        try:
+            request = json.loads(body) if kind == "application/json" else {}
+        except ValueError:
+            request = {}
+        request = request if isinstance(request, dict) else {}
+        status, answer = self.speech.synthesize(request.get("text"), request.get("language"))
+        self.reply(status, answer, "audio/wav")
 
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
@@ -139,8 +149,8 @@ class Preview(SimpleHTTPRequestHandler):
         return None
 
     def respond(self, head: bool) -> None:
-        if urlsplit(self.path).path == "/api/v1/speech" and not head:
-            self.reply(200, self.speech.status())
+        if urlsplit(self.path).path == "/api/v1/speech":
+            self.reply(200, self.speech.status(), head=head)
             return
         made = self.generated()
         if made:
