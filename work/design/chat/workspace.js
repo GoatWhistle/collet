@@ -4,41 +4,30 @@ import { announce, bindMessageDetails, button, byId, element, renderEntry } from
 import { loadJournal, now, reply, saveJournal } from "./journal.js";
 import { reviewId } from "./review-thread.js";
 import { bindSurface, dismissHistory, openSource } from "./surface.js";
+import { bindComposer, cancelVoice, setDraft } from "./composer.js";
+import { bindTheme } from "./theme.js";
+import { placeProductMark } from "./brand.js";
 
 const state = loadJournal();
 const thread = () => state.threads.find(item => item.id === state.active);
 const draft = byId("draft");
 const scroll = byId("scroll");
 const conversation = document.querySelector(".conversation");
-const phone = matchMedia("(max-width: 720px)");
+const phone = matchMedia("(max-width: 47.99rem)");
 
 function persist() {
-  if (!saveJournal(state)) announce("Доступ к хранилищу закрыт. Диалог сохранится до обновления страницы.");
+  if (!saveJournal(state)) announce("Браузер не даёт сохранить диалог. Он останется до перезагрузки страницы.");
 }
-
-function sizeDraft() {
-  draft.style.height = "auto";
-  draft.style.height = Math.min(draft.scrollHeight, 124) + "px";
-  byId("send").disabled = !draft.value.trim();
-}
-
-let composerWidth = 0;
-new ResizeObserver(([entry]) => {
-  const width = entry.contentRect.width;
-  if (width > 0 && width !== composerWidth) {
-    composerWidth = width;
-    sizeDraft();
-  }
-}).observe(byId("composer"));
 
 function showThreads() {
   const list = byId("threads");
   list.replaceChildren();
-  const visible = state.threads.filter(item => item.entries.length || item.draft.trim());
+  const visible = state.threads.filter(item => item.entries.length || item.draft.trim() || item.id === state.active);
   for (const group of new Set(visible.map(item => item.group))) {
     list.append(element("h2", "", group));
     for (const item of visible.filter(candidate => candidate.group === group)) {
       const select = button("", "thread", () => {
+        if (item.id === state.active) return dismissHistory();
         state.active = item.id;
         dismissHistory();
         persist();
@@ -46,7 +35,9 @@ function showThreads() {
         appear(byId("messages"), "none", "--dur-fast");
         byId("title").focus();
       });
-      select.append(element("span", "", item.entries.length ? item.title : item.draft.trim()));
+      const label = item.entries.length ? item.title : item.draft.trim() || "Новый диалог";
+      select.append(element("span", "", label));
+      if (item.entries.length && item.draft.trim() && item.id !== state.active) select.append(element("span", "draft-note", "черновик"));
       select.setAttribute("aria-current", String(item.id === state.active));
       list.append(select);
     }
@@ -63,22 +54,21 @@ function retry(index) {
   previous.replaceWith(replacement);
   replacement.tabIndex = -1;
   replacement.focus({ preventScroll: true });
-  appear(replacement);
-  announce("Получен ответ");
+  appear(replacement, "translateY(6px)", "--dur-base");
+  announce("Ответ получен");
 }
 
 function render() {
+  cancelVoice();
   const active = thread();
   byId("title").textContent = active.entries.length ? active.title : "Новый диалог";
+  byId("title").title = byId("title").textContent;
   showThreads();
   const content = byId("messages");
   conversation.classList.toggle("is-empty", active.entries.length === 0);
   content.replaceChildren(...active.entries.map((entry, index) => renderEntry(entry, openSource, () => retry(index))));
-  if (!active.entries.length) {
-    content.append(byId("conversation-start").content.cloneNode(true));
-  }
-  draft.value = active.draft;
-  sizeDraft();
+  if (!active.entries.length) content.append(byId("conversation-start").content.cloneNode(true));
+  setDraft(active.draft);
   scroll.scrollTop = active.id === reviewId || active.entries.length <= 2 ? 0 : scroll.scrollHeight;
 }
 
@@ -87,7 +77,7 @@ function send(raw) {
   if (!text) return;
   const active = thread();
   const first = active.entries.length === 0;
-  if (first) active.title = text.slice(0, 65);
+  if (first) active.title = text.length > 60 ? text.slice(0, 60).trimEnd() + "…" : text;
   active.entries.push({ role: "user", text, time: now() }, { ...reply(text), time: now() });
   active.draft = "";
   persist();
@@ -96,11 +86,11 @@ function send(raw) {
     conversation.classList.remove("is-empty");
     messages.replaceChildren();
     byId("title").textContent = active.title;
+    byId("title").title = active.title;
     showThreads();
   }
-  for (const entry of active.entries.slice(-2)) messages.append(renderEntry(entry, openSource));
-  draft.value = "";
-  sizeDraft();
+  for (const entry of active.entries.slice(-2)) messages.append(renderEntry(entry, openSource, () => retry(active.entries.indexOf(entry))));
+  setDraft("");
   scroll.scrollTop = scroll.scrollHeight;
   if (first) appear(messages, "none", "--dur-base");
   else appear(messages.lastElementChild, "translateY(4px)", "--dur-fast");
@@ -121,23 +111,21 @@ function newThread(focus = true) {
   appear(byId("messages"), "none", "--dur-fast");
   if (focus) (phone.matches ? byId("title") : draft).focus({ preventScroll: true });
 }
+
 byId("new").onclick = () => newThread();
-draft.oninput = () => {
-  thread().draft = draft.value;
-  if (!thread().entries.length) showThreads();
-  sizeDraft();
-  persist();
-};
-byId("composer").onsubmit = event => { event.preventDefault(); send(draft.value); };
-draft.onkeydown = event => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
-    event.preventDefault();
-    send(draft.value);
-  }
-};
+bindComposer({
+  input(value) {
+    thread().draft = value;
+    if (!thread().entries.length) showThreads();
+    persist();
+  },
+  submit: send
+});
 byId("title").tabIndex = -1;
 byId("source-table").append(resultsTable());
-bindSurface();
+bindTheme();
+placeProductMark();
+bindSurface({ onLeave: () => cancelVoice() });
 bindMessageDetails();
 const initial = new URL(location.href);
 if (initial.searchParams.get("start") === "new") {

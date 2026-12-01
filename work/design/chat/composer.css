@@ -1,0 +1,43 @@
+.composer-wrap { flex: none; padding-block: var(--space-8) max(var(--space-20), env(safe-area-inset-bottom)); }
+#composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "field tools"; align-items: end; column-gap: var(--space-8); padding: var(--space-4) var(--space-4) var(--space-4) var(--chat-pad-inline); border: var(--hairline) solid var(--chat-field-edge); border-radius: var(--chat-field-radius); background: var(--chat-field); transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+#composer:has(#draft:focus) { border-color: var(--chat-field-focus); background: var(--chat-canvas); }
+#draft { grid-area: field; display: block; width: 100%; min-width: 0; max-height: calc(var(--chat-text) * var(--chat-leading) * 6 + var(--space-16)); padding: var(--space-8) 0; border: 0; background: transparent; line-height: var(--chat-leading); resize: none; outline: none; }
+#draft::placeholder { color: var(--text-muted); opacity: 1; }
+#draft[readonly] { color: var(--text-secondary); }
+.tools { grid-area: tools; display: flex; align-items: center; gap: var(--space-4); }
+.send { position: relative; display: inline-grid; flex: none; place-items: center; width: var(--chat-control); height: var(--chat-control); border-radius: var(--radius-pill); background: var(--action-primary); color: var(--action-primary-text); }
+.send svg.ico { width: var(--icon-sm); height: var(--icon-sm); }
+.send:disabled { background: var(--action-disabled); color: var(--text-disabled); }
+.send[aria-busy="true"] { cursor: progress; }
+.send[aria-busy="true"]:active { scale: 1; }
+.send[aria-busy="true"] svg { opacity: 0; }
+.send[aria-busy="true"]::after { content: ""; position: absolute; width: var(--icon-sm); height: var(--icon-sm); border: var(--focus-ring-width) solid currentColor; border-right-color: transparent; border-radius: 50%; animation: var(--motion-spin), kf-fade-in var(--dur-fast) var(--ease-out) var(--delay-spinner) both; }
+
+#composer:not([data-voice="idle"]) { grid-template-areas: "field field" "voice voice"; border-color: var(--chat-live); background: var(--chat-field); }
+#composer:not([data-voice="idle"]) .tools { display: none; }
+.voice { grid-area: voice; display: flex; align-items: center; gap: var(--space-8); min-width: 0; margin-left: calc(var(--space-12) * -1); }
+.voice-state { display: inline-flex; flex: none; align-items: center; gap: var(--space-8); color: var(--text-danger); font-size: var(--chat-label); font-weight: var(--chat-medium); font-variant-numeric: var(--font-numeric); white-space: nowrap; }
+.live-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--chat-live); animation: var(--chat-live-motion); }
+[data-voice="starting"] .voice-state, [data-voice="transcribing"] .voice-state { color: var(--text-secondary); }
+[data-voice="starting"] .live-dot, [data-voice="transcribing"] .live-dot { display: none; }
+[data-voice="transcribing"] .voice-state { animation: var(--motion-shimmer); }
+.wave { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: calc(var(--space-2) + var(--hairline)); min-width: 0; height: var(--space-24); overflow: hidden; color: var(--chat-wave); transition: opacity var(--dur-base) var(--ease-out); }
+.wave i { flex: none; width: calc(var(--space-2) + var(--hairline)); height: 100%; border-radius: var(--radius-pill); background: currentColor; transform: scaleY(0.12); }
+[data-voice="starting"] .wave, [data-voice="transcribing"] .wave { opacity: 0.4; }
+#voice-done { background: var(--chat-live); color: var(--action-primary-text); }
+[data-voice="transcribing"] #voice-done { background: var(--action-disabled); color: var(--text-secondary); }
+
+.voice-error { display: flex; align-items: flex-start; gap: var(--space-8); margin: var(--space-8) 0 0; padding-inline: var(--chat-pad-inline); color: var(--text-secondary); font-size: var(--chat-small); line-height: var(--chat-small-leading); }
+.voice-error svg.ico { margin-block: calc((var(--chat-small) * var(--chat-small-leading) - var(--icon-sm)) / 2); color: var(--text-danger); }
+
+@media (hover: hover) and (pointer: fine) {
+  .send:not(:disabled):not([aria-busy="true"]):hover { background: var(--action-primary-hover); }
+  #voice-done:not([aria-busy="true"]):hover { background: color-mix(in oklab, var(--chat-live), var(--text-primary) 16%); }
+}
+@media (forced-colors: active) {
+  #composer:has(#draft:focus) { outline: var(--focus-ring-width) solid Highlight; }
+}
+@media (pointer: coarse) {
+  .send { width: var(--target-min); height: var(--target-min); }
+  #draft { font-size: max(var(--chat-text), 16px); }
+}

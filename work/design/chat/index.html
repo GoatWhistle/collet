@@ -6,51 +6,80 @@
   <meta name="theme-color" content="#f6f6f7">
   <title>Чат | {{PRODUCT}}</title>
   <link rel="icon" href="chat-mark.svg">
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/design-system.css">
+  <link rel="stylesheet" href="chat.tokens.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transcript.css">
+  <link rel="stylesheet" href="composer.css">
+  <link rel="stylesheet" href="placements.css">
   <script type="module" src="workspace.js"></script>
 </head>
 <body>
-<nav class="scenarios" aria-label="Варианты размещения чата">
-  <a href="#page">Отдельный чат</a>
-  <a href="#side">Панель справа</a>
-  <a href="#widget">Виджет</a>
-</nav>
+<header class="scenarios">
+  <nav aria-label="Варианты размещения чата">
+    <a href="#page">Отдельный чат</a>
+    <a href="#side">Панель справа</a>
+    <a href="#widget">Виджет</a>
+  </nav>
+  <button class="icon" id="theme" type="button"></button>
+</header>
 <main id="workspace" data-mode="full">
   <section id="source" aria-labelledby="source-title">
-    <header class="source-bar"><div class="wordmark"><img src="assets/mark.png" alt="">{{PRODUCT}}</div></header>
-    <button class="launcher" id="launcher"><img src="chat-mark.svg" alt="">Открыть чат</button>
+    <header class="source-bar"><div class="wordmark"><span class="product-mark"></span>{{PRODUCT}}</div></header>
+    <button class="launcher" id="launcher" type="button"><svg class="chat-mark" aria-hidden="true"><use href="#chat-mark"/></svg>Открыть чат</button>
     <div class="source-body"><h1 id="source-title">runs.csv</h1>
-      <p>Исходные измерения времени по запускам, в секундах.</p><div id="source-table"></div>
+      <p>Время каждого запуска в секундах.</p><div id="source-table"></div>
     </div>
   </section>
   <section class="journal" id="journal" aria-label="Чат">
     <div id="splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина чата" aria-controls="journal" aria-orientation="vertical"></div>
     <div id="widget-splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина виджета" aria-controls="journal" aria-orientation="vertical"></div>
     <aside id="history" aria-label="История диалогов">
-      <header class="brand"><div class="wordmark"><img src="assets/mark.png" alt="">{{PRODUCT}}</div><button data-icon="x" class="icon compact-only" id="dismiss-history" aria-label="Закрыть историю"></button></header>
-      <button class="new" id="new"><span data-icon="plus"></span>Новый диалог</button>
+      <header class="brand"><div class="wordmark"><span class="product-mark"></span>{{PRODUCT}}</div><button data-icon="x" class="icon compact-only" id="dismiss-history" type="button" aria-label="Закрыть историю"></button></header>
+      <button class="new" id="new" type="button"><span data-icon="plus"></span>Новый диалог</button>
       <nav id="threads" aria-label="Диалоги"></nav>
       <div id="history-splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина истории" aria-controls="history" aria-orientation="vertical"></div>
     </aside>
-    <button id="scrim" tabindex="-1" aria-label="Закрыть историю"></button>
+    <button id="scrim" type="button" tabindex="-1" aria-label="Закрыть историю"></button>
     <section class="conversation" aria-labelledby="title">
-      <header class="bar"><div class="crumb"><button class="icon compact-only" id="show-history" data-icon="panelLeft" aria-label="История диалогов"></button><img src="chat-mark.svg" alt=""><h1 id="title"></h1></div>
-        <div class="actions"><button id="toggle-mode" class="icon" aria-label="Открыть сбоку"></button><button class="icon" data-icon="x" id="close" aria-label="Закрыть чат"></button></div>
+      <header class="bar"><div class="crumb"><button class="icon compact-only" id="show-history" type="button" data-icon="panelLeft" aria-label="История диалогов"></button><svg class="chat-mark" aria-hidden="true"><use href="#chat-mark"/></svg><h1 id="title"></h1></div>
+        <div class="actions"><button id="toggle-mode" class="icon" type="button" aria-label="Открыть сбоку"></button><button class="icon" data-icon="x" id="close" type="button" aria-label="Закрыть чат"></button></div>
       </header>
       <div class="scroll" id="scroll"><div class="column"><div id="messages"></div></div></div>
-      <div class="composer-wrap"><form id="composer">
-        <textarea id="draft" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Напишите сообщение"></textarea>
-        <button class="send" id="send" aria-label="Отправить сообщение" data-icon="arrowUp"></button>
-      </form></div>
+      <div class="composer-wrap">
+        <form id="composer" data-voice="idle">
+          <textarea id="draft" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Напишите сообщение"></textarea>
+          <div class="tools">
+            <button class="icon" id="voice" type="button" data-icon="mic" aria-label="Надиктовать сообщение" hidden></button>
+            <button class="send" id="send" type="submit" data-icon="arrowUp" aria-label="Отправить сообщение"></button>
+          </div>
+          <div class="voice" id="voice-strip" hidden>
+            <button class="icon" id="voice-cancel" type="button" data-icon="trash" aria-label="Отменить запись"></button>
+            <span class="voice-state" id="voice-state"><span class="live-dot" aria-hidden="true"></span><span id="voice-clock" role="timer" aria-label="Длительность записи">0:00</span><span id="voice-label"></span></span>
+            <span class="wave" id="voice-wave" aria-hidden="true"></span>
+            <button class="send" id="voice-done" type="button" data-icon="check" aria-label="Закончить запись"></button>
+          </div>
+        </form>
+        <p class="voice-error" id="voice-error" role="alert" hidden></p>
+      </div>
     </section>
   </section>
 </main>
 <div class="sr" id="notice" aria-live="polite"></div>
 <template id="conversation-start">
   <section class="start">
-    <img class="start-mark" src="chat-mark.svg" width="80" height="64" alt="">
+    <svg class="start-mark" aria-hidden="true" viewBox="0 0 80 64"><use href="#chat-mark"/></svg>
     <h2>Начните разговор</h2>
   </section>
 </template>
+<svg class="sr" aria-hidden="true">
+  <symbol id="chat-mark" viewBox="0 0 80 64">
+    <path style="fill:var(--chat-mark-back)" d="M50.4 19.4c15.9 0 25.6 8.2 25.6 20.1 0 5.1-2.1 9.4-6.3 12.9.7 3.3 2.6 6.7 5.7 9.6-7.5-.1-13.6-2.4-18.3-6.2-2 .4-4.4.6-7 .6-15.2 0-25.2-7.5-25.2-18.7 0-10.7 10-18.3 25.5-18.3Z"/>
+    <path style="fill:none;stroke:var(--mark-gap,var(--chat-canvas));stroke-width:6;stroke-linejoin:round" d="M31.5 5C15 5 4 13.4 4 26.6c0 5.2 2.1 9.5 6.2 13C10 43.4 7.9 47.5 5 51c8.2-.4 14.6-3.2 19.2-7.1 2.4.5 5 .7 7.6.7 16.3 0 27.3-8.1 27.3-20.2C59.1 12.6 48.2 5 31.5 5Z"/>
+    <path style="fill:var(--chat-mark-front)" d="M31.5 5C15 5 4 13.4 4 26.6c0 5.2 2.1 9.5 6.2 13C10 43.4 7.9 47.5 5 51c8.2-.4 14.6-3.2 19.2-7.1 2.4.5 5 .7 7.6.7 16.3 0 27.3-8.1 27.3-20.2C59.1 12.6 48.2 5 31.5 5Z"/>
+  </symbol>
+</svg>
 </body>
 </html>

@@ -65,7 +65,7 @@ function metadata(entry) {
 }
 
 function blockText(block) {
-  if (block.items) return block.items.map((item, index) => (block.kind === "steps" ? (index + 1) + ". " : "• ") + item).join("\n");
+  if (block.items) return block.items.map((item, index) => (block.kind === "steps" ? (index + 1) + ". " : "- ") + item).join("\n");
   return block.text;
 }
 
@@ -88,23 +88,25 @@ export function renderEntry(entry, openSource, retry) {
   const node = element("article", "entry " + entry.role);
   if (entry.role === "error") {
     const failure = element("div", "bubble failure");
-    failure.append(element("strong", "", "Не удалось получить ответ"), element("p", "", "Ваше сообщение сохранено."), button("Повторить запрос", "", retry));
+    const title = element("strong", "", "Не удалось получить ответ");
+    title.prepend(icon("alert"));
+    const again = button("Повторить", "retry", retry);
+    again.prepend(icon("retry"));
+    failure.append(title, again);
+    node.setAttribute("aria-label", "Ответ не получен");
     node.append(failure);
     return node;
   }
   node.setAttribute("aria-label", entry.role === "assistant" ? "Ответ ассистента" : "Ваше сообщение");
   const bubble = element("div", entry.attachment ? "bubble rich" : "bubble");
-  const shortQuestion = entry.role === "user" && entry.text.length <= 100 && !entry.text.includes("\n");
-  const text = element("p", shortQuestion ? "short-question" : "", entry.text);
-  bubble.append(text);
+  bubble.append(element("p", "", entry.text));
   for (const block of entry.blocks ?? []) bubble.append(renderBlock(block));
   if (entry.attachment) {
     const attachment = element("div", "attachment");
     attachment.append(entry.attachment === "chart" ? chart() : resultsTable());
-    const source = button(fileName, "source-link", openSource);
-    source.prepend(icon("file"));
-    source.title = "Открыть исходные измерения";
-    source.append(icon("out"));
+    const source = button("", "source-link", openSource);
+    source.append(icon("file"), element("span", "", fileName), icon("out"));
+    source.setAttribute("aria-label", "Открыть " + fileName);
     attachment.append(source);
     bubble.append(attachment);
   }

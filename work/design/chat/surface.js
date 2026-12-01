@@ -5,7 +5,8 @@ import { bindDivider } from "./divider.js";
 const workspace = byId("workspace");
 const journal = byId("journal");
 const splitter = byId("splitter");
-const phone = matchMedia("(max-width:720px)");
+const phone = matchMedia("(max-width: 47.99rem)");
+let leave = () => {};
 let previous = "full";
 const cases = new Map([["#page", "full"], ["#side", "dock"], ["#widget", "widget"]]);
 let compact = "dock";
@@ -36,10 +37,12 @@ function setMode(mode) {
   toggle.setAttribute("aria-label", toggle.title);
   toggle.replaceChildren(icon(mode === "full" ? "panelRight" : "expand"));
   if (mode !== "closed") previous = mode;
+  else leave();
   if (old !== mode && mode !== "closed") appear(journal, old === "dock" ? "translateX(8px)" : "translateX(18px)", "--dur-panel");
 }
 
 async function closePanel() {
+  leave();
   const finished = await motion(journal, [{ opacity: 1 }, { opacity: 0, transform: "translateX(12px)" }], "--dur-fast-exit");
   if (!finished) return;
   setMode("closed");
@@ -77,7 +80,8 @@ export function dismissHistory() {
   history(false, false);
 }
 
-export function bindSurface() {
+export function bindSurface({ onLeave } = {}) {
+  if (onLeave) leave = onLeave;
   for (const node of document.querySelectorAll("[data-icon]")) node.append(icon(node.dataset.icon));
   for (const node of document.querySelectorAll("button[aria-label]")) node.title = node.getAttribute("aria-label");
   byId("source-title").tabIndex = -1;
@@ -91,7 +95,7 @@ export function bindSurface() {
   });
   const resizePanel = bindDivider(splitter, { property: "--panel", initial: 480, min: 350, maximum: w => Math.min(840, w - 280), direction: -1 });
   const resizeWidget = bindDivider(byId("widget-splitter"), { property: "--widget", initial: 408, min: 350, maximum: w => Math.min(600, w - 120), direction: -1 });
-  const resizeHistory = bindDivider(byId("history-splitter"), { property: "--rail", initial: 260, min: 200, maximum: w => Math.min(480, w - 440), direction: 1 });
+  const resizeHistory = bindDivider(byId("history-splitter"), { property: "--rail", initial: 264, min: 200, maximum: w => Math.min(480, w - 440), direction: 1 });
   window.addEventListener("hashchange", selectCase);
   for (const link of document.querySelectorAll(".scenarios a")) {
     link.onclick = event => {
