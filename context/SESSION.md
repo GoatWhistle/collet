@@ -1,6 +1,6 @@
 # Session state
 
-Updated: 2026-12-01, Europe/Moscow.
+Updated: 2026-12-02, Europe/Moscow.
 
 ## Explicit user instructions
 
@@ -91,22 +91,12 @@ Updated: 2026-12-01, Europe/Moscow.
 - «плохо что иконка тут и как то на текст влияет, пусть лучше будет чуть выше соо или ваще тут не надо. хз»
 - «сделай скиллы под это все»
 - «коммит и пуш в мейн»
+- 2026-12-01: «я короче в темплейте делал шаблон для чата но кодекс меня уже час бесит нахуй, я запушу что есть прошу тебя залезть туда клодом и сделать красиво, самому поглядеть и править вот детали именно запушил туда бы еще фронт для голосового ввода а когда закончишь улучшения попроси исправить скиллы для чата которые сделаны и при необходимости новые сделать . вот вобщем ты понял можешь пока не пушить ничего и в отдельной ветке начать работу эту юзай скиллы ревьюеров и прочее чтобы в чате не было повторений насратого текста перегруза и прочего чтобы чат был подстраиваемый под файлы дизайн систем которые мы в хаках юзаем составь план и выполняй без моих каких то команд особых»
 
 ## Current state
 
-- Chat release for `main`: visual review criteria landed in `cb2b457` on top of `74926ef`. The chat preview and reusable workflows follow in the same release. [Preview and references](../work/design/chat/README.md).
-  The neutral specimen uses the README mark, shared tokens, a separate chat icon and interruptible motion.
-  Chromium desktop, WebKit phone emulation, reduced motion and four accessibility scans passed.
-  The placement review now has hash links to page, dock and widget, each with an independent desktop divider.
-  Pointer and keyboard resizing, direct navigation, drafts and the single composer focus indicator were exercised in browser checks.
-  First-party chat workflows now cover design, product integration and browser review in both agents. The design-system and frontend skills route chat tasks to them. Use the product's own API when implementing its React journey.
-  Frontend anti-references in PRODUCT.md now carry items 1–26 and 29–30 from the user's visual reference.
-  The empty chat centers its own two-balloon mark and one line of text. The composer stays at the bottom before and after sending in every placement.
-  Review the [new conversation](http://127.0.0.1:4186/?start=new#page).
-  The source link underlines its filename on hover and keeps the whole row actionable. Hover and keyboard activation passed in all three desktop placements.
-  The launcher, favicon and header share the conversation mark. Bubbles use continuous corners and share a text and attachment inset. Timestamp and copy appear on hover, keyboard focus or touch.
-  [Long conversation](http://127.0.0.1:4186/?thread=review#page) has 18 exchanges. Checked page, dock and widget in Chromium at 1440 px and WebKit at 375 px, plus clipboard and keyboard access to code in the 350 px dock. Retry, follow-up, existing drafts and reload passed.
-  The three chat skills passed validation. Both discovery trees resolve all 82 canonical skills. The [repeatable preview check](../skills/chat-review/check-preview.mjs) passed in desktop Chromium, emulated Android and emulated iOS.
+- Chat template, branch `feat/chat-template` (local, not pushed). The preview reads any hack's tokens, fonts and mark (`preview.py --frontend`, `Missing tokens` line), follows light and dark, and adds voice dictation. Copy was cleaned of repeats. [Preview guide](../work/design/chat/README.md), [audit](../work/audits/2026-12-02-chat.md).
+  Skills: chat-design, chat-delivery and chat-review revised; new chat-voice. `check-preview.mjs` with `voice-cases.mjs` passed in desktop Chromium and Android emulation against template, Gleam and Innoglobal tokens. WebKit needs `sudo npx playwright install-deps webkit` on this machine.
 
 - Vendor refresh: all 79 canonical skills and both agents' aliases checked. Pins and source
   status are in [the catalog](../skills/README.md#origins-and-updates). The upstream pitch
