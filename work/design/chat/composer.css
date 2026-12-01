@@ -31,12 +31,17 @@
 [data-voice="starting"] #voice-done { cursor: default; }
 [data-voice="starting"] #voice-done:active { scale: 1; }
 
+.playback { display: flex; align-items: center; gap: var(--space-8); margin-bottom: var(--space-8); padding: var(--space-4) var(--space-4) var(--space-4) var(--chat-pad-inline); border-radius: var(--chat-field-radius); background: var(--chat-code); font-size: var(--chat-small); }
+.playback > span:first-child svg.ico { color: var(--text-secondary); }
+.playback-label { flex: 1; min-width: 0; }
+.stop-playback { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--chat-control); padding-inline: var(--space-12); border-radius: var(--radius-pill); background: var(--chat-field); box-shadow: inset 0 0 0 var(--hairline) var(--border-strong); font-weight: var(--chat-medium); }
 .voice-error { display: flex; align-items: flex-start; gap: var(--space-8); margin: var(--space-8) 0 0; padding-inline: var(--chat-pad-inline); color: var(--text-secondary); font-size: var(--chat-small); line-height: var(--chat-small-leading); }
 .voice-error svg.ico { margin-block: calc((var(--chat-small) * var(--chat-small-leading) - var(--icon-sm)) / 2); color: var(--text-danger); }
 
 @media (hover: hover) and (pointer: fine) {
   .send:not(:disabled):not([aria-busy="true"]):hover { background: var(--action-primary-hover); }
   #voice-done:not([aria-busy="true"]):hover { background: color-mix(in oklab, var(--chat-live), var(--text-primary) 16%); }
+  .stop-playback:hover { background: var(--surface-raised-hover); }
 }
 @media (forced-colors: active) {
   #composer:has(#draft:focus) { outline: var(--focus-ring-width) solid Highlight; }

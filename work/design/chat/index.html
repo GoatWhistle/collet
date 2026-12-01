@@ -28,7 +28,7 @@
 </header>
 <main id="workspace" data-mode="full">
   <section id="source" aria-labelledby="source-title">
-    <header class="source-bar"><div class="wordmark"><img class="product-mark" src="assets/mark.svg" alt="">{{PRODUCT}}</div></header>
+    <header class="source-bar"><button class="back" id="source-back" type="button" hidden><span data-icon="back"></span>Назад к ответу</button><div class="wordmark"><img class="product-mark" src="assets/mark.svg" alt="">{{PRODUCT}}</div></header>
     <button class="launcher" id="launcher" type="button"><svg class="chat-mark" aria-hidden="true"><use href="#chat-mark"/></svg>Открыть чат</button>
     <div class="source-body"><h1 id="source-title"></h1>
       <p id="source-summary"></p><div id="source-content"></div>
@@ -50,6 +50,7 @@
       </header>
       <div class="scroll" id="scroll"><div class="column"><div id="messages"></div></div></div>
       <div class="composer-wrap">
+        <div class="playback" id="playback" role="status" hidden><span data-icon="speaker"></span><span class="playback-label">Озвучиваю ответ</span><button class="stop-playback" id="stop-playback" type="button"><span data-icon="stop"></span>Остановить</button></div>
         <form id="composer" data-voice="idle">
           <textarea id="draft" rows="1" maxlength="4000" enterkeyhint="send" aria-label="Сообщение" placeholder="Напишите сообщение"></textarea>
           <div class="tools">

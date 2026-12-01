@@ -56,7 +56,7 @@ supported placement reuses the same transcript and composer.
 2. Render each content block the server supports with a semantic component. An overflowing code
    block scrolls from the keyboard. Charts expose readable values and tables carry headers and
    units. Text renders as React text nodes. Citations are structured: the reply carries
-   numbered references with a stable document ID, a location (rows, paragraph, page) and an
+   numbered references with a stable document ID, a location (rows, paragraphs, page) and an
    optional quote, and the text marks them by number. Opening one shows the document scrolled
    to the highlighted location. Doubts arrive as their own field (confidence plus gaps), never
    parsed out of prose. Copy serializes the complete reply, including citations, code, list

@@ -1,6 +1,6 @@
 import { comparison } from "./measurements.js";
 import { averageStats, reviewReply, reviewThread } from "./review-thread.js";
-import { blockKinds } from "./blocks.js";
+import { validBlock } from "./blocks.js";
 
 const key = "template.chat.v2";
 const legacyKeys = ["template.chat.comparison.v1"];
@@ -14,13 +14,13 @@ export function reply(question) {
   if (/уверен|точно|надёжн|надежн|почему/i.test(question)) {
     return { role: "assistant", text: "Вывод держится на трёх парах с одним входным файлом [1].", blocks: [
       { kind: "doubts", confidence: "medium", items: ["Порядок запуска в парах не чередовали.", "Других входных файлов не было."] },
-      { kind: "sources", items: [{ doc: "conditions", where: "абзацы 1–2", paragraph: 1 }] }
+      { kind: "sources", items: [{ doc: "conditions", where: "абзацы 1–2", paragraphs: [0, 1] }] }
     ] };
   }
   if (/средн|услови|метод|счита|замер/i.test(question)) {
-    return { role: "assistant", text: "Время трёх запусков каждого варианта сложено и поделено на три [1]. Условия у всех запусков одинаковые [2].", blocks: [
+    return { role: "assistant", text: "Время трёх запусков каждого варианта сложено и поделено на три [1]. Машина и входной файл у всех запусков одни и те же [2].", blocks: [
       { ...averageStats, items: averageStats.items.slice(0, 2) },
-      { kind: "sources", items: [{ doc: "runs", where: "строки 1–3", rows: [1, 2, 3] }, { doc: "conditions", where: "абзац 1", paragraph: 0 }] }
+      { kind: "sources", items: [{ doc: "runs", where: "строки 1–3", rows: [1, 2, 3] }, { doc: "conditions", where: "абзац 1", paragraphs: [0] }] }
     ] };
   }
   if (/сравн|быстр|вариант|врем|разниц/i.test(question)) {
@@ -48,24 +48,38 @@ function seed() {
 }
 
 const roles = new Set(["user", "assistant", "error"]);
+const attachments = new Set(["chart", "bars", "table"]);
 const isText = value => typeof value === "string";
-const validBlock = block => block && blockKinds.has(block.kind)
-  && (["list", "steps", "doubts"].includes(block.kind) ? Array.isArray(block.items) && block.items.every(isText) : true)
-  && (["sources", "stats"].includes(block.kind) ? Array.isArray(block.items) && block.items.every(item => item && typeof item === "object") : true)
-  && (["quote", "code"].includes(block.kind) ? isText(block.text) : true)
-  && (block.kind === "scale" ? Number.isFinite(block.value) && Array.isArray(block.zones) && block.zones.length > 0 : true);
-const validEntry = entry => entry && roles.has(entry.role) && isText(entry.text) && (entry.blocks ?? []).every?.(validBlock);
-const validThread = thread => thread && [thread.id, thread.title, thread.group].every(isText)
-  && Array.isArray(thread.entries) && thread.entries.every(validEntry);
+
+function cleanEntry(entry) {
+  if (!entry || !roles.has(entry.role) || !isText(entry.text)) return null;
+  const clean = { role: entry.role, text: entry.text, time: isText(entry.time) ? entry.time : "" };
+  const blocks = Array.isArray(entry.blocks) ? entry.blocks.filter(validBlock) : [];
+  if (blocks.length) clean.blocks = blocks;
+  if (attachments.has(entry.attachment)) clean.attachment = entry.attachment;
+  return clean;
+}
+
+function cleanThread(thread) {
+  if (!thread || ![thread.id, thread.title, thread.group].every(isText) || !Array.isArray(thread.entries)) return null;
+  const entries = thread.entries.map(cleanEntry).filter(Boolean);
+  return { id: thread.id, title: thread.title, group: thread.group, draft: isText(thread.draft) ? thread.draft : "", entries };
+}
 
 function read(name) {
+  let raw = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(name));
-    if (!Array.isArray(saved?.threads) || !saved.threads.length || !saved.threads.every(validThread)) return null;
-    for (const thread of saved.threads) thread.draft = isText(thread.draft) ? thread.draft : "";
-    if (!saved.threads.some(thread => thread.id === saved.active)) saved.active = saved.threads[0].id;
-    return saved;
+    raw = localStorage.getItem(name);
+    const saved = JSON.parse(raw);
+    const threads = (saved?.threads ?? []).map(cleanThread).filter(Boolean);
+    if (!threads.length) throw new Error("empty");
+    return { active: threads.some(thread => thread.id === saved.active) ? saved.active : threads[0].id, threads };
   } catch {
+    if (raw) {
+      try {
+        localStorage.setItem(name + ".unreadable", raw);
+      } catch {}
+    }
     return null;
   }
 }

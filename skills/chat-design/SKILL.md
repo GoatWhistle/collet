@@ -62,9 +62,11 @@ as `--chat-outgoing-text` on `--chat-outgoing`.
   compares, a banded scale for where a value falls between agreed thresholds, a list for
   choices, steps for a procedure, code for something runnable and a quotation for reusable
   wording. Include units and a recoverable failure where the scenario has them.
-- Back each claim with a numbered citation that opens the cited place, and list the sources
-  under the reply. The [answer anatomy](../../work/design/chat/README.md#answer-anatomy) shows
-  each block.
+- Back each claim with a numbered citation attached to its word and before the period, and
+  list the sources under the reply. A citation opens the exact rows or quoted words, tagged
+  with its number. Separate blocks by space; the sources or attachment link is the one footer
+  with a rule above it. The [answer anatomy](../../work/design/chat/README.md#answer-anatomy)
+  shows each block.
 - When the evidence leaves the answer open, add one doubts note: a confidence level and the
   specific gaps, each a fact the reader could check. Doubts that apply to every answer belong
   in the product's help, not in replies.

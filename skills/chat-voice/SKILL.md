@@ -68,18 +68,26 @@ motion stops the pulse and keeps the level bars.
 
 The same skill covers voice output: the user hears a reply instead of reading it.
 
-- Put a speak toggle beside copy in the reply's actions. While playing, it shows stop with
-  `aria-pressed="true"`, the actions stay visible and the sentence being read is highlighted.
-- Speak the reply's prose sentences, list items and doubts in order. Skip citation markers,
-  code, tables and figure values. Split long sentences at clause boundaries; very long browser
-  utterances stall.
-- One reply plays at a time. Starting another, stopping, switching threads, closing the pane,
-  starting a recording and leaving the page all end playback.
+- Put a speak toggle with a fixed name beside copy in the reply's actions; `aria-pressed`
+  carries the state. While a reply plays, a strip above the composer says so and offers a
+  44 px stop, Escape stops it, the sentence being read is highlighted, and the transcript
+  follows it until the user scrolls.
+- Speak what copy writes, shaped for the ear: prose sentences, list items, the doubts with
+  their confidence, and one summary sentence per chart, table, scale or statistics block.
+  Say units and letters as words (`Intl` long units, «А», «Б»), drop citation markers without
+  leaving a space before punctuation, and skip code. Split at clauses and then words under
+  ~160 characters; Chrome's network voices stop after about 15 s of one utterance.
+- One reply plays at a time. Sending, stopping, switching threads, closing the pane, starting
+  a recording and leaving the page end playback; playback cancels a recording.
+- Any utterance error ends the session, including `interrupted` from the system. Keep the
+  utterances referenced until they finish, and cache voices on `voiceschanged`.
 - When the question was dictated and sent unchanged, read the answer automatically. Typing
-  into the draft turns that off.
-- Choose the voice by the reply's language, preferring a local one. With no matching voice,
-  say so in the actions row. With a server voice (Gleam's `ServerVoiceContext`), fetch audio
-  per sentence and prefetch the next; fall back to the browser engine per language.
+  into the draft turns that off. Keep the flag on the pending turn and unlock speech with a
+  silent utterance in the send gesture, so an answer that arrives later can still play on iOS.
+- Choose the voice by the reply's language, preferring a local one. Report a missing voice or
+  a failed playback in the composer's problem line, where it is visible. With a server voice
+  (Gleam's `ServerVoiceContext`), fetch audio per sentence and prefetch the next; fall back to
+  the browser engine per language.
 
 ## Wire it in the React starter
 

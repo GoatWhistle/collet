@@ -66,12 +66,16 @@ function voiceState(state) {
   if (previous !== "idle" && !active) appear(form.querySelector(".tools"), "none", "--dur-fast");
 }
 
-function showProblem(code) {
-  error.replaceChildren(icon("alert"), document.createTextNode(problems[code] ?? problems.failed));
+export function showNotice(text) {
+  error.replaceChildren(icon("alert"), document.createTextNode(text));
   if (error.hidden) {
     error.hidden = false;
     appear(error, "translateY(-4px)", "--dur-fast");
   }
+}
+
+function showProblem(code) {
+  showNotice(problems[code] ?? problems.failed);
 }
 
 function hideProblem() {

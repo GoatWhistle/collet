@@ -2,12 +2,13 @@ import { renderSource } from "./sources.js";
 import { appear } from "./motion.js";
 import { bindMessageDetails, entryText, renderEntry, speakEntry } from "./entries.js";
 import { announce, button, byId, element, icon } from "./dom.js";
-import { stopSpeech } from "./speech.js";
+import { onSpeechStart, stopSpeech, unlockSpeech } from "./speech.js";
 import { loadJournal, now, reply, saveJournal } from "./journal.js";
 import { reviewId } from "./review-thread.js";
 import { bindSurface, dismissHistory, openSource } from "./surface.js";
 import { bindComposer, cancelVoice, setDraft } from "./composer.js";
 import { bindTheme } from "./theme.js";
+import { bindPlayback } from "./playback.js";
 
 const state = loadJournal();
 const thread = () => state.threads.find(item => item.id === state.active);
@@ -93,6 +94,8 @@ function render() {
 function send(raw, { voice = false } = {}) {
   const text = raw.trim();
   if (!text) return;
+  stopSpeech();
+  if (voice) unlockSpeech();
   const active = thread();
   const first = active.entries.length === 0;
   if (first) active.title = text.length > 60 ? text.slice(0, 60).trimEnd() + "…" : text;
@@ -114,7 +117,7 @@ function send(raw, { voice = false } = {}) {
   if (first) appear(messages, "none", "--dur-base");
   else appear(messages.lastElementChild, "translateY(4px)", "--dur-fast");
   draft.focus({ preventScroll: true });
-  announce("Ответ: " + active.entries.at(-1).text);
+  announce("Ответ: " + active.entries.at(-1).text.replace(/\s?\[\d+\]/g, ""));
   if (voice) speakEntry(messages.lastElementChild);
 }
 
@@ -134,6 +137,7 @@ function newThread(focus = true) {
 
 byId("new").onclick = () => newThread();
 byId("copy-thread").onclick = copyThread;
+onSpeechStart(() => cancelVoice());
 bindComposer({
   input(value) {
     thread().draft = value;
@@ -145,6 +149,7 @@ bindComposer({
 byId("title").tabIndex = -1;
 renderSource();
 bindTheme();
+bindPlayback();
 bindSurface({
   onLeave() {
     cancelVoice();

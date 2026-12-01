@@ -11,6 +11,8 @@ let leave = () => {};
 let previous = "full";
 const cases = new Map([["#page", "full"], ["#side", "dock"], ["#widget", "widget"]]);
 let compact = "dock";
+let opener = null;
+let away = false;
 
 function history(open, restore = true) {
   stopMotion(byId("history"));
@@ -70,10 +72,34 @@ function selectCase() {
   } else setMode(mode);
 }
 
-export async function openSource(ref) {
-  const cited = renderSource(ref);
-  if (phone.matches || workspace.dataset.mode === "widget") await closePanel();
-  else setMode("dock");
+function mark(control) {
+  opener?.removeAttribute("aria-current");
+  opener = control ?? null;
+  opener?.setAttribute("aria-current", "true");
+}
+
+function backToAnswer() {
+  if (!away) return;
+  away = false;
+  byId("source-back").hidden = true;
+  byId("launcher").hidden = false;
+  setMode(previous);
+  if (opener?.isConnected) {
+    opener.scrollIntoView({ block: "center" });
+    opener.focus({ preventScroll: true });
+  } else byId("close").focus();
+}
+
+export async function openSource(ref, control) {
+  mark(control);
+  const cited = renderSource(ref, control?.dataset.number ?? "");
+  if (phone.matches || workspace.dataset.mode === "widget") {
+    await closePanel();
+    if (!away) window.history.pushState({ source: true }, "");
+    away = true;
+    byId("source-back").hidden = false;
+    byId("launcher").hidden = true;
+  } else setMode("dock");
   byId("source-title").focus({ preventScroll: true });
   cited?.scrollIntoView({ block: "center" });
   appear(byId("source-content"), "none", "--dur-fast");
@@ -89,7 +115,13 @@ export function bindSurface({ onLeave } = {}) {
   for (const node of document.querySelectorAll("button[aria-label]")) node.title = node.getAttribute("aria-label");
   byId("source-title").tabIndex = -1;
   byId("close").onclick = closePanel;
-  byId("launcher").onclick = () => { setMode(previous); byId("close").focus(); };
+  byId("launcher").onclick = () => {
+    if (away) return window.history.back();
+    setMode(previous);
+    byId("close").focus();
+  };
+  byId("source-back").onclick = () => window.history.back();
+  window.addEventListener("popstate", backToAnswer);
   byId("toggle-mode").onclick = () => setMode(workspace.dataset.mode === "full" ? compact : "full");
   byId("show-history").onclick = () => history(true);
   byId("dismiss-history").onclick = byId("scrim").onclick = closeHistory;

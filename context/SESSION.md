@@ -92,10 +92,14 @@ Updated: 2026-12-02, Europe/Moscow.
 - «сделай скиллы под это все»
 - «коммит и пуш в мейн»
 - 2026-12-01: «я короче в темплейте делал шаблон для чата но кодекс меня уже час бесит нахуй, я запушу что есть прошу тебя залезть туда клодом и сделать красиво, самому поглядеть и править вот детали именно запушил туда бы еще фронт для голосового ввода а когда закончишь улучшения попроси исправить скиллы для чата которые сделаны и при необходимости новые сделать . вот вобщем ты понял можешь пока не пушить ничего и в отдельной ветке начать работу эту юзай скиллы ревьюеров и прочее чтобы в чате не было повторений насратого текста перегруза и прочего чтобы чат был подстраиваемый под файлы дизайн систем которые мы в хаках юзаем составь план и выполняй без моих каких то команд особых»
+- 2026-12-02: «смотри добавь еще чтобы чат отвечал ссылками на источники какими то графиками статистикой шкалами чтобы была часть сомнений агента выделенная . часть озвучки ответа голосом как в глиме вот также реализуй . кнопка копирование сообщений из чата .»
+- 2026-12-02: «и реализуй план .как в глиме это не прайм как релазиуешь прогони ревьюеров чтоыб они улучшили еще как то»
+- 2026-12-02: «ты можешь когда все сделается слить в мейн все и запушить ветку эту удалить после щавершения работы»
 
 ## Current state
 
 - Chat template, branch `feat/chat-template` (local, not pushed). The preview reads any hack's tokens, fonts and mark (`preview.py --frontend`, `Missing tokens` line), follows light and dark, and adds voice dictation. Copy was cleaned of repeats. [Preview guide](../work/design/chat/README.md), [audit](../work/audits/2026-12-02-chat.md).
+  Replies carry numbered citations that open the cited place, means and comparison charts, statistics, a banded scale and a doubts note; replies can be read aloud with a stop strip; the header copies the conversation.
   Skills: chat-design, chat-delivery and chat-review revised; new chat-voice. `check-preview.mjs` with `voice-cases.mjs` passed in desktop Chromium and Android emulation against template, Gleam and Innoglobal tokens. WebKit needs `sudo npx playwright install-deps webkit` on this machine.
 
 - Vendor refresh: all 79 canonical skills and both agents' aliases checked. Pins and source

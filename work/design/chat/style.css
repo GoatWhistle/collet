@@ -58,6 +58,7 @@ svg.ico { display: block; flex: none; width: var(--icon-sm); height: var(--icon-
 .icon svg.ico { width: var(--icon-md); height: var(--icon-md); }
 
 #source { position: relative; flex: 1; overflow: auto; background: var(--chat-canvas); }
+.back { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--chat-control); padding-inline: var(--space-8) var(--space-12); border-radius: var(--chat-control-radius); font-size: var(--chat-small); font-weight: var(--chat-medium); }
 .source-bar { gap: var(--space-12); padding-inline: var(--space-page); border-bottom: var(--hairline) solid var(--border-subtle); }
 .source-body { padding: var(--space-48) var(--space-page) var(--space-64); }
 .source-body h1 { margin: 0 0 var(--space-8); font-size: var(--chat-heading); font-weight: var(--chat-strong); line-height: var(--line-height-heading); letter-spacing: var(--tracking-tight); }
@@ -68,5 +69,6 @@ svg.ico { display: block; flex: none; width: var(--icon-sm); height: var(--icon-
   .icon:hover, .thread:hover { background: var(--action-ghost-hover); color: var(--text-primary); }
   .thread[aria-current="true"]:hover { background: var(--chat-rail-selected); }
   .new:hover { background: var(--surface-raised-hover); }
+  .back:hover { background: var(--action-ghost-hover); }
   .scenarios a:hover { color: var(--text-primary); }
 }

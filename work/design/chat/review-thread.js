@@ -7,14 +7,22 @@ const percent = new Intl.NumberFormat("ru", { style: "percent" }).format(gap / a
 const slowest = runs.at(-1);
 const firstTwo = column => seconds((runs[0][column] + runs[1][column]) / 2);
 const runsRef = (where, rows) => ({ doc: "runs", where, rows });
-const conditionsRef = (where, paragraph, quote) => ({ doc: "conditions", where, paragraph, quote });
+const conditionsRef = (where, paragraphs, quote) => ({ doc: "conditions", where, paragraphs, ...(quote ? { quote } : {}) });
 export const averageStats = { kind: "stats", items: [
   { label: "Среднее A", value: seconds(a) },
   { label: "Среднее B", value: seconds(b) },
   { label: "Разница", value: seconds(gap) },
   { label: "Выигрыш", value: percent }
 ] };
-const conclusion = `В трёх парных запусках вариант B работал в среднем ${seconds(b)} против ${seconds(a)} у A, то есть на ${percent} быстрее.`;
+const verdict = cite => `В трёх парных запусках вариант B работал в среднем ${seconds(b)} против ${seconds(a)} у A, то есть на ${percent} быстрее${cite}.`;
+const conclusion = verdict("");
+const span = column => runs.map(row => row[column]);
+const handoffStats = { kind: "stats", items: [
+  { label: "Пар запусков", value: String(runs.length) },
+  { label: "Разрыв в паре", value: seconds(gap) },
+  { label: "Запуски A", value: Math.min(...span(0)) + "–" + seconds(Math.max(...span(0))) },
+  { label: "Запуски B", value: Math.min(...span(1)) + "–" + seconds(Math.max(...span(1))) }
+] };
 
 const turns = [
   ["Какой вариант взять для следующего прогона?", {
@@ -28,11 +36,11 @@ const turns = [
     text: `Три строки из ${fileName}, по одной паре в строке.`, attachment: "table"
   }],
   ["А в среднем?", {
-    text: `${seconds(a)} у A и ${seconds(b)} у B. Разброс внутри каждого варианта меньше разницы между ними.`, attachment: "bars"
+    text: `${seconds(a)} у A и ${seconds(b)} у B. Самый медленный запуск B быстрее самого быстрого запуска A.`, attachment: "bars"
   }],
   ["Сколько это в процентах от A?", {
     text: `${percent}: разницу ${seconds(gap)} делим на исходные ${seconds(a)}.`,
-    blocks: [{ kind: "scale", label: "Выигрыш B относительно A", value: Math.round(gap / a * 100), max: 50, zones: [
+    blocks: [{ kind: "scale", label: "Выигрыш B относительно A", value: Math.round(gap / a * 100), zones: [
       { until: 5, label: "незаметно" }, { until: 20, label: "заметно" }, { until: 50, label: "сильно" }
     ] }]
   }],
@@ -51,7 +59,7 @@ const turns = [
         "A всегда шёл первым, поэтому B мог выигрывать на прогретом кэше.",
         "Фоновая нагрузка на машину не записана."
       ] },
-      { kind: "sources", items: [runsRef("строки 1–3", [1, 2, 3]), conditionsRef("абзац 2", 1, "В каждой паре первым шёл A, вторым B.")] }
+      { kind: "sources", items: [runsRef("строки 1–3", [1, 2, 3]), conditionsRef("абзац 2", [1], "В каждой паре первым шёл A, вторым B.")] }
     ]
   }],
   ["А без последнего запуска?", {
@@ -66,7 +74,7 @@ const turns = [
   }],
   ["А по памяти B тоже лучше?", {
     text: "Неизвестно: память в этой серии не измеряли [1].",
-    blocks: [{ kind: "sources", items: [conditionsRef("абзац 3", 2)] }]
+    blocks: [{ kind: "sources", items: [conditionsRef("абзац 3", [2])] }]
   }],
   ["Как спланировать повтор?", {
     text: "Сохранить пары и чередовать порядок внутри них.",
@@ -90,10 +98,10 @@ const turns = [
     ] }]
   }],
   ["Собери итог для коллеги, который пропустил обсуждение.", {
-    text: conclusion + " [1]",
+    text: verdict(" [1]") + " Дальше стоит повторить пары с чередованием порядка на входах разного размера.",
     blocks: [
-      averageStats,
-      { kind: "list", items: ["Память и нагрузку машины не измеряли.", "Дальше: повторить пары с чередованием порядка на входах разного размера."] },
+      handoffStats,
+      { kind: "doubts", confidence: "medium", items: ["Память и нагрузку машины не измеряли.", "Порядок внутри пар не чередовали."] },
       { kind: "sources", items: [runsRef("строки 1–3", [1, 2, 3])] }
     ]
   }]

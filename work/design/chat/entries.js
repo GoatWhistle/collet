@@ -1,11 +1,10 @@
-import { bars, chart, copyResult, resultsTable } from "./results.js";
+import { bars, chart, copyResult, resultsTable, spokenResult } from "./results.js";
 import { fileName } from "./measurements.js";
 import { appear } from "./motion.js";
 import { announce, button, element, icon } from "./dom.js";
-import { blockText, prose, renderBlock } from "./blocks.js";
+import { blockText, prose, renderBlock, richKinds } from "./blocks.js";
 import { isSpeaking, speak, speechSupported, stopSpeech } from "./speech.js";
 
-const speechProblems = { novoice: "В системе нет русского голоса", unavailable: "Нечего озвучить", failed: "Не удалось озвучить ответ" };
 const attachments = { chart, bars, table: resultsTable };
 
 export function bindMessageDetails() {
@@ -42,25 +41,18 @@ function copyControl(entry) {
   return copy;
 }
 
-function speakControl(node, bubble, note) {
+function speakControl(node, bubble) {
   const control = button("", "meta-action speak", () => {
-    note.textContent = "";
     if (isSpeaking(control)) return stopSpeech();
-    const problem = speak(control, bubble, failure => {
-      show(false);
-      if (failure) note.textContent = speechProblems[failure];
-    });
-    if (problem) note.textContent = speechProblems[problem];
-    else show(true);
+    if (!speak(control, bubble, () => show(false))) show(true);
   });
   function show(speaking) {
     control.replaceChildren(icon(speaking ? "stop" : "speaker"));
-    control.title = speaking ? "Остановить озвучку" : "Озвучить ответ";
-    control.setAttribute("aria-label", control.title);
     control.setAttribute("aria-pressed", String(speaking));
     node.toggleAttribute("data-speaking", speaking);
-    if (speaking) announce("Озвучиваю ответ");
   }
+  control.title = "Озвучить ответ";
+  control.setAttribute("aria-label", control.title);
   show(false);
   return control;
 }
@@ -68,11 +60,7 @@ function speakControl(node, bubble, note) {
 function metadata(entry, node, bubble) {
   const row = element("div", "metadata");
   row.append(element("time", "", entry.time), copyControl(entry));
-  if (entry.role === "assistant" && speechSupported) {
-    const note = element("span", "speech-note");
-    note.setAttribute("role", "status");
-    row.append(speakControl(node, bubble, note), note);
-  }
+  if (entry.role === "assistant" && speechSupported) row.append(speakControl(node, bubble));
   return row;
 }
 
@@ -92,16 +80,17 @@ export function renderEntry(entry, openSource, retry) {
   const node = element("article", "entry " + entry.role);
   if (entry.role === "error") return failure(node, retry);
   node.setAttribute("aria-label", entry.role === "assistant" ? "Ответ ассистента" : "Ваше сообщение");
-  const rich = entry.attachment || entry.blocks?.some(block => ["stats", "scale", "doubts", "sources"].includes(block.kind));
+  const rich = entry.attachment || entry.blocks?.some(block => richKinds.has(block.kind));
   const bubble = element("div", rich ? "bubble rich" : "bubble");
   const sources = entry.blocks?.find(block => block.kind === "sources")?.items;
   bubble.append(entry.role === "assistant" ? prose(entry.text, sources, openSource) : element("p", "", entry.text));
   for (const block of entry.blocks ?? []) bubble.append(renderBlock(block, openSource));
-  const attach = attachments[entry.attachment];
+  const attach = Object.hasOwn(attachments, entry.attachment) ? attachments[entry.attachment] : null;
   if (attach) {
-    const attachment = element("div", "attachment");
-    const source = button("", "source-link", () => openSource({ doc: "runs" }));
-    source.append(icon("file"), element("span", "", fileName), icon("out"));
+    const attachment = element("div", "attachment say");
+    attachment.dataset.say = spokenResult(entry.attachment);
+    const source = button("", "source-ref", () => openSource({ doc: "runs", where: "" }, source));
+    source.append(icon("file"), element("span", "", fileName));
     source.setAttribute("aria-label", "Открыть " + fileName);
     attachment.append(attach(), source);
     bubble.append(attachment);

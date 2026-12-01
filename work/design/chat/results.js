@@ -69,56 +69,64 @@ export function chart() {
   return figure;
 }
 
+function spread(column) {
+  const values = runs.map(row => row[column]);
+  return { low: Math.min(...values), high: Math.max(...values), mean: averages[column] };
+}
+
+function meanSummary(column) {
+  const { low, high, mean } = spread(column);
+  return labels[column + 1] + ": среднее " + seconds(mean) + ", запуски от " + seconds(low) + " до " + seconds(high);
+}
+
 export function bars() {
   const figure = document.createElement("figure");
-  figure.className = "chart bars";
+  figure.className = "chart means";
   const caption = document.createElement("figcaption");
   caption.append("Среднее и разброс");
   const detail = document.createElement("span");
-  detail.textContent = "секунды";
+  detail.textContent = "черта: от минимума до максимума";
   caption.append(detail);
   figure.append(caption);
-  const limit = Math.ceil(Math.max(...runs.flat()) / 5) * 5;
-  const share = value => value / limit * 100 + "%";
+  const low = Math.min(...runs.flat()) - 1;
+  const high = Math.max(...runs.flat()) + 1;
+  const position = value => (value - low) / (high - low) * 100 + "%";
   [0, 1].forEach(column => {
-    const values = runs.map(row => row[column]);
+    const range = spread(column);
     const row = document.createElement("div");
-    row.className = "plot-row series-" + "AB"[column];
+    row.className = "plot-row";
     const label = document.createElement("span");
     label.textContent = labels[column + 1];
     const track = document.createElement("div");
-    track.className = "bar-track";
+    track.className = "track";
     track.setAttribute("role", "img");
-    track.setAttribute("aria-label", labels[column + 1] + ": среднее " + seconds(averages[column]) + ", от " + seconds(Math.min(...values)) + " до " + seconds(Math.max(...values)));
-    const bar = document.createElement("span");
-    bar.className = "bar-fill";
-    bar.style.width = share(averages[column]);
-    const spread = document.createElement("span");
-    spread.className = "spread";
-    spread.style.left = share(Math.min(...values));
-    spread.style.width = (Math.max(...values) - Math.min(...values)) / limit * 100 + "%";
+    track.setAttribute("aria-label", meanSummary(column));
+    const line = document.createElement("span");
+    line.className = "whisker";
+    line.style.left = position(range.low);
+    line.style.width = (range.high - range.low) / (high - low) * 100 + "%";
+    const point = document.createElement("span");
+    point.className = "point series-" + "AB"[column];
+    point.style.left = position(range.mean);
     const value = document.createElement("b");
-    value.textContent = String(averages[column]);
-    value.style.left = share(Math.max(...values));
-    track.append(bar, spread, value);
+    value.textContent = seconds(range.mean);
+    point.append(value);
+    track.append(line, point);
     row.append(label, track);
     figure.append(row);
   });
-  const axis = document.createElement("div");
-  axis.className = "axis";
-  axis.setAttribute("aria-hidden", "true");
-  for (let tick = 0; tick <= limit; tick += 5) {
-    const mark = document.createElement("span");
-    mark.textContent = String(tick);
-    mark.style.left = share(tick);
-    axis.append(mark);
-  }
-  figure.append(axis);
   return figure;
 }
 
+export function spokenResult(type) {
+  if (type === "bars") return "Среднее у A " + seconds(averages[0]) + ", у B " + seconds(averages[1]) + ". Запуски A шли от " + seconds(spread(0).low) + " до " + seconds(spread(0).high) + ", запуски B от " + seconds(spread(1).low) + " до " + seconds(spread(1).high) + ".";
+  if (type === "chart") return "На графике три пары запусков. В каждой паре B быстрее A на " + seconds(averages[0] - averages[1]) + ".";
+  if (type === "table") return "В таблице три запуска: " + runs.map(([a, b], index) => (index + 1) + "-й, A " + seconds(a) + ", B " + seconds(b)).join("; ") + ".";
+  return "";
+}
+
 export function copyResult(type) {
-  if (type === "bars") return [0, 1].map(column => labels[column + 1] + ": среднее " + seconds(averages[column]) + ", от " + seconds(Math.min(...runs.map(row => row[column]))) + " до " + seconds(Math.max(...runs.map(row => row[column])))).join("\n");
+  if (type === "bars") return ["Среднее и разброс", meanSummary(0), meanSummary(1), "Источник: " + fileName].join("\n");
   if (type === "chart") return [copyResult("table"), "Среднее: A " + seconds(averages[0]) + ", B " + seconds(averages[1]) + ".", "Источник: " + fileName].join("\n");
   if (type === "table") return [labels, ...runs.map((values, index) => [index + 1, ...values.map(seconds)])].map(row => row.join("\t")).join("\n");
   return "";

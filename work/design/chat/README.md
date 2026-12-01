@@ -29,13 +29,13 @@ Each reply opens with its answer in one sentence and adds at most the blocks its
 
 | Block | When a reply uses it | Behaviour |
 | --- | --- | --- |
-| Citations and sources | A claim rests on a document | Numbered markers in the text and a numbered list under it. Each opens the document in the source pane with the cited rows or paragraph highlighted. An optional quote shows the exact words. |
-| Chart, mean bars, table | Relationship, spread or exact values | Values are written on the marks. Every figure has a text equivalent for screen readers and copy. |
+| Citations and sources | A claim rests on a document | Numbered markers attached to the word they support and a numbered list under the reply, the only block with a rule above it. Each opens the document with the cited rows or the quoted words highlighted and tagged with the same number; the open citation is filled in the chat. On a phone, Back or «Назад к ответу» returns to the citation. |
+| Chart, means, table | Relationship, spread or exact values | Values are written on the marks; the means chart draws each mean as the series mark on a minimum-to-maximum line. Every figure has a text equivalent for screen readers, copy and speech. |
 | Statistics | Several numbers the reader will compare | A definition list with labels above values. No tiles, borders or decoration. |
-| Scale | Where one value falls between agreed thresholds | Equal bands with their ranges, a marker inside the current band and `role="meter"` with a text value. |
-| Doubts | The agent is unsure what the evidence supports | A tinted note with a confidence level and the concrete gaps. It names what is unknown, not generic caveats. |
+| Scale | Where one value falls between agreed thresholds | The header states the band, the value sits on the marker, equal bands show their ranges, and `role="meter"` carries the text value. |
+| Doubts | The agent is unsure what the evidence supports | A tinted note with the confidence in the conclusion and the concrete gaps. It names what is unknown, not generic caveats. |
 
-Every assistant reply can be read aloud. The speaker sits next to copy in the revealed actions. Speech reads sentences, list items and doubts, skipping citation markers, code and tables. The sentence being read is highlighted. One reply plays at a time. Stopping, switching threads, closing the chat or starting a recording ends playback. A question sent right after dictation gets its answer read automatically. Without a Russian voice in the system the actions row says so. The preview uses the browser's speech synthesis; a product can route the same units to a server voice.
+Every assistant reply can be read aloud from the speaker next to copy. While it plays, a strip above the composer says so and offers «Остановить»; Escape stops it too. The sentence being read is highlighted, and the transcript follows it until the user scrolls. Speech reads sentences, list items and the doubts with their confidence, says units and letters as words ("12 секунд у А"), and gives one summary sentence for each chart, table, scale and statistics block. Citation markers and code are skipped. One reply plays at a time. Sending a message, stopping, switching threads, closing the chat or starting a recording ends playback, and playback cancels a recording. A question sent right after dictation gets its answer read automatically; the send unlocks speech for browsers that require a gesture. A missing Russian voice or a failed playback is reported in the line under the composer. The preview uses the browser's speech synthesis; a product can route the same units to a server voice.
 
 ## Voice input
 
