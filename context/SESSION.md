@@ -1,6 +1,6 @@
 # Session state
 
-Updated: 2026-11-26, Europe/Moscow.
+Updated: 2026-12-01, Europe/Moscow.
 
 ## Explicit user instructions
 
@@ -61,7 +61,52 @@ Updated: 2026-11-26, Europe/Moscow.
 
 - «какой нахуй мр, сливай как есть я разрешаю»
 
+- 2026-12-01: «смотри, мы во многих проектах делаем чат, и есь практики которые мы повторяем каждый раз, из раза в раз делая один и тот же чат, надо сделать шаблон фронта чата и будем делать скиллы и прочее. вот наши проекты где типа есть чатики, там свое лого, приятный визуал, виды оформлений сообщзений, все продумать надо. там кнопки копирования соо, вид ошибок, история и прочее. тоесть надо взять практики и улучшать мы с тобой сегодня будем делать идеальный чат среди всех хаков и добавим туда разной вариативности и приколов. важно чтобы можно было закрывать, раскрывать, растягивать и прочее. [https://github.com/GoatWhistle/rwb](https://github.com/GoatWhistle/rwb) и локальные morrow/ interrao/ или инттераохак ну короче кто самый актуальный, там надо пул сделать. также все чаты должны адаптироваться под телефон и все такое. короче это надо тебе глянуть рвб склонь на папку выше где все хаки типа и продолжим понимаешь да, все проверим, все посмотрим и будем делать правила и принципы потом и формировать в скиллы, главное мне будешь показывать в браузере крч как выглядит наша заготовка и все такое»
+- «ну нет, делаем с абстрактными названиями и абстрактными лого и цветами как у нас в ридми типа и как везде...»
+- «также используй фронтенд скиллы для этого шаблона щас все криво. все иишно и все плохо»
+- «также проанимировано все быть должно. и у чата своя иконка и все грамотно короче говоря»
+
+- «за эту полоску я должен уметь дергать и двигать, также так как это шаблон иногда чат может быть типа просто справа как в рвб или условно мороу. надо чтобы сверху была навигация по разным случаям. в разных кейсах по разному используется это»
+- «Ответы на данных примера убрать»
+- «там короче много ИИ слоп говна, используй фронтенд скиллы просто все что можешь делай красиво»
+- «ну вот это пиздец тоже» (composer focus screenshot)
+- «корочре работай. можешь агентов запускать и прочее. надо делать красиво и круто. щас как то прям пиздец слабо»
+- «также есть правило чтобы не было разделений через точку в названиях вкладок и это в целом антипаттерн»
+
+- «окей. лучше. еще короче вот в ии паттерны у нас в темплейте вот это все напиши кроме 27 и 28 пунктов, и надо это соблюдать. а тут у нас пиздец прям ии слоп»
+- «плохо выглядит страница когда нет сообщения в чат, надо глянуть как нормально в реализованных проектах и сделать пиздато. туда еще один лого въебать какие то короче сделать грамотно. также перепродумать анимации и прочее понимаешь. надо сделать грамотно и отлично все просто все надо сделать ебануто и»
+
+- «это выглядит плохо. текстовое поле снизу. речь шла не про эти промты а про красивое какое то лого другое и там текст под ним и сделать грамотно. не торопись, ебашь. работай нормально используй фронтенд скиллы и делай красиво и ебануто в один стиль вот с буклетами типа под их дизайн короче ебашь бро просто делай»
+
+- «можешь юзать агентов под что то, короче делать красиво и круто можешь пожалуйса»
+
+- «да можешь вернуть округления слишком напугали тебя правила, тут типа надо делать как облачка, ну как сделано условно в морроу. думай нормально. долго. делай кучи ревью. ты использовал визуал иконок как в буклете нахуя. надо свои делать . там типаони согнутые потому что буклет сюда то нахуй это вынес»
+
+- «чтобы тут тоже было типа облачко будто чат понимаешь, также время и копирование только при наведении типа надо чтобы появлялось. также не надо каждый раз писать типа название продукта, там пусть будет просто лого именнно в соо и выглядело как чат корчое круто»
+
+- «выделение ебаное» (source-link hover screenshot)
+
+- «также надо сделать корчое грамотно чтобы был чат где много много много разных ответов чата и там короче надо продумать все»
+- «да ну что это за говно тут и у чата. надо сделать адекватно нахуй как было грамотно и круто сделай сука нормально»
+- «плохо что иконка тут и как то на текст влияет, пусть лучше будет чуть выше соо или ваще тут не надо. хз»
+- «сделай скиллы под это все»
+- «коммит и пуш в мейн»
+
 ## Current state
+
+- Chat release for `main`: visual review criteria landed in `cb2b457` on top of `74926ef`. The chat preview and reusable workflows follow in the same release. [Preview and references](../work/design/chat/README.md).
+  The neutral specimen uses the README mark, shared tokens, a separate chat icon and interruptible motion.
+  Chromium desktop, WebKit phone emulation, reduced motion and four accessibility scans passed.
+  The placement review now has hash links to page, dock and widget, each with an independent desktop divider.
+  Pointer and keyboard resizing, direct navigation, drafts and the single composer focus indicator were exercised in browser checks.
+  First-party chat workflows now cover design, product integration and browser review in both agents. The design-system and frontend skills route chat tasks to them. Use the product's own API when implementing its React journey.
+  Frontend anti-references in PRODUCT.md now carry items 1–26 and 29–30 from the user's visual reference.
+  The empty chat centers its own two-balloon mark and one line of text. The composer stays at the bottom before and after sending in every placement.
+  Review the [new conversation](http://127.0.0.1:4186/?start=new#page).
+  The source link underlines its filename on hover and keeps the whole row actionable. Hover and keyboard activation passed in all three desktop placements.
+  The launcher, favicon and header share the conversation mark. Bubbles use continuous corners and share a text and attachment inset. Timestamp and copy appear on hover, keyboard focus or touch.
+  [Long conversation](http://127.0.0.1:4186/?thread=review#page) has 18 exchanges. Checked page, dock and widget in Chromium at 1440 px and WebKit at 375 px, plus clipboard and keyboard access to code in the 350 px dock. Retry, follow-up, existing drafts and reload passed.
+  The three chat skills passed validation. Both discovery trees resolve all 82 canonical skills. The [repeatable preview check](../skills/chat-review/check-preview.mjs) passed in desktop Chromium, emulated Android and emulated iOS.
 
 - Vendor refresh: all 79 canonical skills and both agents' aliases checked. Pins and source
   status are in [the catalog](../skills/README.md#origins-and-updates). The upstream pitch

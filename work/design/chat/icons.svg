@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+  <symbol id="panelLeft" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M9 5v14"/></symbol>
+  <symbol id="panelRight" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M15 5v14"/></symbol>
+  <symbol id="arrowUp" viewBox="0 0 24 24"><path stroke-width="2.5" d="M12 20V4.5M5.5 11 12 4.5l6.5 6.5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3.5 9V6A2.5 2.5 0 0 1 6 3.5h3m6 0h3A2.5 2.5 0 0 1 20.5 6v3m0 6v3a2.5 2.5 0 0 1-2.5 2.5h-3m-6 0H6A2.5 2.5 0 0 1 3.5 18v-3"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2.5"/><path d="M5 16H4.5A1.5 1.5 0 0 1 3 14.5v-10A2 2 0 0 1 5 2.5h8A2 2 0 0 1 15 4"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3.5 9.5h17M10 10v9.5M10.5 14.5h10"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11"/></symbol>
+</svg>

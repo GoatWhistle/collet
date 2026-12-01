@@ -35,6 +35,8 @@ are working examples. At kickoff, add the real domain journey as soon as its fir
   Record emulation and physical-device runs separately. If the scenario depends on the OS
   keyboard, camera, microphone or system gestures, identify the exact physical check still due.
 
+For a conversation journey, select the applicable cases from [chat-review](../chat-review/SKILL.md).
+
 Keep the desktop and phone journey in one spec when the outcome is shared. Use separate cases
 for different interaction paths. Expand the axe route set when adding a screen and cover its
 opened or failed states where the accessibility tree changes. Replay the specific regression,

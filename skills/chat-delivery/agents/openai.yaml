@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chat Delivery"
+  short_description: "Implement chat state, rich messages and retry behavior"
+  default_prompt: "Use $chat-delivery to implement the selected chat placement with product data and verify its conversation lifecycle."

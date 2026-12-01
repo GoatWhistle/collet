@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f6f7">
+  <title>Чат | {{PRODUCT}}</title>
+  <link rel="icon" href="chat-mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="workspace.js"></script>
+</head>
+<body>
+<nav class="scenarios" aria-label="Варианты размещения чата">
+  <a href="#page">Отдельный чат</a>
+  <a href="#side">Панель справа</a>
+  <a href="#widget">Виджет</a>
+</nav>
+<main id="workspace" data-mode="full">
+  <section id="source" aria-labelledby="source-title">
+    <header class="source-bar"><div class="wordmark"><img src="assets/mark.png" alt="">{{PRODUCT}}</div></header>
+    <button class="launcher" id="launcher"><img src="chat-mark.svg" alt="">Открыть чат</button>
+    <div class="source-body"><h1 id="source-title">runs.csv</h1>
+      <p>Исходные измерения времени по запускам, в секундах.</p><div id="source-table"></div>
+    </div>
+  </section>
+  <section class="journal" id="journal" aria-label="Чат">
+    <div id="splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина чата" aria-controls="journal" aria-orientation="vertical"></div>
+    <div id="widget-splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина виджета" aria-controls="journal" aria-orientation="vertical"></div>
+    <aside id="history" aria-label="История диалогов">
+      <header class="brand"><div class="wordmark"><img src="assets/mark.png" alt="">{{PRODUCT}}</div><button data-icon="x" class="icon compact-only" id="dismiss-history" aria-label="Закрыть историю"></button></header>
+      <button class="new" id="new"><span data-icon="plus"></span>Новый диалог</button>
+      <nav id="threads" aria-label="Диалоги"></nav>
+      <div id="history-splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина истории" aria-controls="history" aria-orientation="vertical"></div>
+    </aside>
+    <button id="scrim" tabindex="-1" aria-label="Закрыть историю"></button>
+    <section class="conversation" aria-labelledby="title">
+      <header class="bar"><div class="crumb"><button class="icon compact-only" id="show-history" data-icon="panelLeft" aria-label="История диалогов"></button><img src="chat-mark.svg" alt=""><h1 id="title"></h1></div>
+        <div class="actions"><button id="toggle-mode" class="icon" aria-label="Открыть сбоку"></button><button class="icon" data-icon="x" id="close" aria-label="Закрыть чат"></button></div>
+      </header>
+      <div class="scroll" id="scroll"><div class="column"><div id="messages"></div></div></div>
+      <div class="composer-wrap"><form id="composer">
+        <textarea id="draft" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Напишите сообщение"></textarea>
+        <button class="send" id="send" aria-label="Отправить сообщение" data-icon="arrowUp"></button>
+      </form></div>
+    </section>
+  </section>
+</main>
+<div class="sr" id="notice" aria-live="polite"></div>
+<template id="conversation-start">
+  <section class="start">
+    <img class="start-mark" src="chat-mark.svg" width="80" height="64" alt="">
+    <h2>Начните разговор</h2>
+  </section>
+</template>
+</body>
+</html>

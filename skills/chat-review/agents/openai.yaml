@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chat Review"
+  short_description: "Exercise conversation behavior on desktop and phones"
+  default_prompt: "Use $chat-review to test the running conversation across its placements and report the verified interactions."

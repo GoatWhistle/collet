@@ -9,6 +9,8 @@ Take the jury's P0 scenario from [hack-kickoff](../hack-kickoff/SKILL.md), the v
 `docs/glossary.md`, the actual product surfaces and the user's visual references. Open
 `frontend/AGENTS.md`, `frontend/PRODUCT.md`, `frontend/DESIGN.md` and the current token and UI sources.
 Establish what already has user approval, including a supplied mark or an inherited system.
+Apply the [team's visual anti-patterns](../../frontend/PRODUCT.md#anti-references) to the
+proposal and its rendered P0 screen. Keep the numbered reference when filling in the product brief.
 An incomplete brief can support a provisional foundation. Mark assumptions that would change the P0
 screen and revisit those decisions when the brief arrives.
 
@@ -32,6 +34,8 @@ screen and revisit those decisions when the brief arrives.
 4. Apply the local frontend workflows: `impeccable` for composition and critique,
    `ui-ux-pro-max` for interaction and accessibility, `animate` for transitions that convey state.
    Reuse the existing brand kit or use the gallery stage of `brand-identity` for a new mark.
+   When the product includes a conversation, use [chat-design](../chat-design/SKILL.md)
+   to choose its placement and put a representative exchange in the working catalog.
    A source choice or a favourite logo settles that choice only.
 5. Use [motion-spec](../motion-spec/SKILL.md) to fill the interaction timelines in the design
    document. Specify the actual page, theme, locale and domain transitions that the reviewer
