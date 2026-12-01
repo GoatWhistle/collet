@@ -12,8 +12,9 @@
 :is([data-mode="dock"], [data-mode="widget"]) .journal { width: var(--panel); border-left: var(--hairline) solid var(--border-subtle); }
 :is([data-mode="dock"], [data-mode="widget"]) .compact-only { display: inline-grid; }
 :is([data-mode="dock"], [data-mode="widget"]) #history, .history-open #history-splitter { display: none; }
-:is([data-mode="dock"], [data-mode="widget"]) .bar { height: var(--chat-header-compact); padding-inline: var(--space-8); }
-:is([data-mode="dock"], [data-mode="widget"]) { --chat-gutter: var(--space-16); }
+:is([data-mode="dock"], [data-mode="widget"]) .bar { padding-inline: var(--space-8); }
+[data-mode="widget"] .bar { height: var(--chat-header-compact); }
+:is([data-mode="dock"], [data-mode="widget"]) { --gutter: var(--chat-gutter-compact); }
 :is([data-mode="dock"], [data-mode="widget"]) .column { padding-top: var(--space-24); }
 [data-mode="widget"] .journal { position: absolute; right: var(--space-16); bottom: var(--space-16); z-index: var(--layer-popover); width: var(--widget); height: min(42rem, calc(100% - var(--space-32))); border: var(--hairline) solid var(--border-strong); border-radius: var(--chat-widget-radius); box-shadow: var(--shadow-float); }
 [data-mode="widget"] .conversation { overflow: hidden; border-radius: inherit; }
@@ -33,7 +34,7 @@
 }
 
 @media (max-width: 47.99rem) {
-  :root { --chat-gutter: var(--space-16); }
+  :root { --gutter: var(--chat-gutter-compact); }
   .scenarios { padding-inline: var(--space-16) var(--space-4); }
   .scenarios nav { gap: var(--space-16); }
   #history, #history-splitter, :is([data-mode="dock"], [data-mode="widget"]) #source, [data-mode="dock"] #splitter, [data-mode="widget"] #widget-splitter, #toggle-mode { display: none; }

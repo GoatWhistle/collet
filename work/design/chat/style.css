@@ -22,7 +22,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: var(--visib
 svg.ico { display: block; flex: none; width: var(--icon-sm); height: var(--icon-sm); }
 .chat-mark { display: block; flex: none; width: var(--icon-lg); height: calc(var(--icon-lg) * 0.8); }
 
-.scenarios { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-16); padding-inline: var(--chat-gutter) var(--space-12); border-bottom: var(--hairline) solid var(--border-subtle); background: var(--chat-canvas); }
+.scenarios { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-16); padding-inline: var(--gutter, var(--chat-gutter)) var(--space-12); border-bottom: var(--hairline) solid var(--border-subtle); background: var(--chat-canvas); }
 .scenarios nav { display: flex; align-self: stretch; gap: var(--space-24); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .scenarios a { position: relative; display: grid; align-items: center; flex: none; min-height: var(--target-min); font-size: var(--chat-label); font-weight: var(--chat-medium); color: var(--text-secondary); text-decoration: none; }
 .scenarios a[aria-current] { color: var(--text-primary); }
@@ -38,7 +38,6 @@ svg.ico { display: block; flex: none; width: var(--icon-sm); height: var(--icon-
 .brand { justify-content: space-between; gap: var(--space-8); padding-inline: var(--space-8) 0; }
 .wordmark { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; font-size: var(--chat-title); font-weight: var(--chat-strong); letter-spacing: var(--tracking-tight); white-space: nowrap; }
 .product-mark { display: block; flex: none; width: var(--icon-lg); height: var(--icon-lg); }
-.product-mark svg { display: block; width: 100%; height: 100%; }
 .new { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-height: var(--chat-control); margin-block: var(--space-4) var(--space-20); padding: var(--space-8) var(--space-12); border-radius: var(--chat-control-radius); background: var(--chat-incoming); box-shadow: inset 0 0 0 var(--hairline) var(--border-subtle); font-size: var(--chat-small); font-weight: var(--chat-medium); }
 .new svg { color: var(--text-secondary); }
 #threads { flex: 1; min-height: 0; margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); overflow: auto; }
@@ -50,7 +49,7 @@ svg.ico { display: block; flex: none; width: var(--icon-sm); height: var(--icon-
 .thread .draft-note { flex: none; margin-left: auto; color: var(--text-muted); font-size: var(--chat-caption); font-weight: var(--weight-regular); }
 
 .conversation { display: flex; flex: 1; flex-direction: column; }
-.bar { justify-content: space-between; gap: var(--space-12); padding-inline: var(--chat-gutter) var(--space-16); border-bottom: var(--hairline) solid var(--border-subtle); }
+.bar { justify-content: space-between; gap: var(--space-12); padding-inline: var(--gutter, var(--chat-gutter)) var(--space-16); border-bottom: var(--hairline) solid var(--border-subtle); }
 .crumb { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .bar #title { min-width: 0; margin: 0; overflow: hidden; font-size: var(--chat-title); font-weight: var(--chat-strong); line-height: var(--line-height-subheading); letter-spacing: var(--tracking-tight); white-space: nowrap; text-overflow: ellipsis; }
 #title:focus { outline: none; }
@@ -70,7 +69,4 @@ svg.ico { display: block; flex: none; width: var(--icon-sm); height: var(--icon-
   .thread[aria-current="true"]:hover { background: var(--chat-rail-selected); }
   .new:hover { background: var(--surface-raised-hover); }
   .scenarios a:hover { color: var(--text-primary); }
-}
-@media (pointer: coarse) {
-  .icon { width: var(--target-min); height: var(--target-min); }
 }

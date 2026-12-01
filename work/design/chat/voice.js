@@ -19,6 +19,20 @@ function captureError(error) {
   return "failed";
 }
 
+function meter(stream) {
+  const context = new Context();
+  try {
+    const source = context.createMediaStreamSource(stream);
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+    return { context, source, analyser };
+  } catch (error) {
+    context.close().catch(() => {});
+    throw error;
+  }
+}
+
 export async function openMicrophone(onLost) {
   let stream;
   try {
@@ -26,11 +40,14 @@ export async function openMicrophone(onLost) {
   } catch (error) {
     throw new VoiceError(captureError(error));
   }
-  const context = new Context();
-  const source = context.createMediaStreamSource(stream);
-  const analyser = context.createAnalyser();
-  analyser.fftSize = 1024;
-  source.connect(analyser);
+  let graph;
+  try {
+    graph = meter(stream);
+  } catch {
+    for (const track of stream.getTracks()) track.stop();
+    throw new VoiceError("failed");
+  }
+  const { context, source, analyser } = graph;
   const samples = new Float32Array(analyser.fftSize);
   let heard = false;
   let closed = false;

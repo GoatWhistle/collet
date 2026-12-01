@@ -10,14 +10,14 @@ const runsQuestion = "Покажи результаты каждого запу�
 export function reply(question) {
   const review = reviewReply(question);
   if (review) return { role: "assistant", ...review };
-  if (/таблиц|кажд|исходн|строк|запуск/i.test(question)) {
-    return { role: "assistant", text: "В каждом запуске B закончил раньше A.", attachment: "table" };
-  }
   if (/средн|услови|метод|счита|замер/i.test(question)) {
     return { role: "assistant", text: "Время трёх запусков каждого варианта сложено и поделено на три.", attachment: "table" };
   }
   if (/сравн|быстр|вариант|врем|разниц/i.test(question)) {
     return { role: "assistant", text: comparison, attachment: "chart" };
+  }
+  if (/таблиц|кажд|исходн|строк|запуск/i.test(question)) {
+    return { role: "assistant", text: "В каждом запуске вариант B закончил раньше A.", attachment: "table" };
   }
   return { role: "assistant", text: "Здесь есть только время трёх запусков. Могу сравнить варианты, показать таблицу или объяснить расчёт среднего." };
 }
@@ -37,10 +37,20 @@ function seed() {
   ] };
 }
 
+const roles = new Set(["user", "assistant", "error"]);
+const isText = value => typeof value === "string";
+const validBlock = block => block && (Array.isArray(block.items) ? block.items.every(isText) : isText(block.text));
+const validEntry = entry => entry && roles.has(entry.role) && isText(entry.text) && (entry.blocks ?? []).every?.(validBlock);
+const validThread = thread => thread && [thread.id, thread.title, thread.group].every(isText)
+  && Array.isArray(thread.entries) && thread.entries.every(validEntry);
+
 function read(name) {
   try {
     const saved = JSON.parse(localStorage.getItem(name));
-    return Array.isArray(saved?.threads) && saved.threads.every(thread => Array.isArray(thread?.entries)) ? saved : null;
+    if (!Array.isArray(saved?.threads) || !saved.threads.length || !saved.threads.every(validThread)) return null;
+    for (const thread of saved.threads) thread.draft = isText(thread.draft) ? thread.draft : "";
+    if (!saved.threads.some(thread => thread.id === saved.active)) saved.active = saved.threads[0].id;
+    return saved;
   } catch {
     return null;
   }
@@ -50,22 +60,28 @@ function migrate(saved) {
   const fresh = seed();
   const seeded = new Set(fresh.threads.map(thread => thread.id));
   const own = saved.threads.filter(thread => !seeded.has(thread.id));
-  for (const thread of fresh.threads) {
-    thread.draft = saved.threads.find(old => old.id === thread.id)?.draft ?? "";
-  }
-  const threads = [...own, ...fresh.threads];
+  const kept = fresh.threads.map(thread => {
+    const old = saved.threads.find(candidate => candidate.id === thread.id);
+    if (!old) return thread;
+    const touched = old.entries.length !== thread.entries.length || old.entries.some((entry, index) => entry.role !== thread.entries[index].role);
+    return touched ? old : { ...thread, draft: old.draft };
+  });
+  const threads = [...own, ...kept];
   return { active: threads.some(thread => thread.id === saved.active) ? saved.active : fresh.active, threads };
 }
 
 export function loadJournal() {
   const saved = read(key);
-  if (saved?.threads.some(thread => thread.id === saved.active)) {
+  if (saved) {
     if (!saved.threads.some(thread => thread.id === reviewId)) saved.threads.push(reviewThread());
     return saved;
   }
   for (const legacy of legacyKeys) {
     const old = read(legacy);
-    if (old) return migrate(old);
+    if (!old) continue;
+    const state = migrate(old);
+    saveJournal(state);
+    return state;
   }
   return seed();
 }

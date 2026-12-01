@@ -1,12 +1,12 @@
 import { resultsTable } from "./results.js";
 import { appear } from "./motion.js";
-import { announce, bindMessageDetails, button, byId, element, renderEntry } from "./entries.js";
+import { bindMessageDetails, renderEntry } from "./entries.js";
+import { announce, button, byId, element } from "./dom.js";
 import { loadJournal, now, reply, saveJournal } from "./journal.js";
 import { reviewId } from "./review-thread.js";
 import { bindSurface, dismissHistory, openSource } from "./surface.js";
 import { bindComposer, cancelVoice, setDraft } from "./composer.js";
 import { bindTheme } from "./theme.js";
-import { placeProductMark } from "./brand.js";
 
 const state = loadJournal();
 const thread = () => state.threads.find(item => item.id === state.active);
@@ -22,7 +22,7 @@ function persist() {
 function showThreads() {
   const list = byId("threads");
   list.replaceChildren();
-  const visible = state.threads.filter(item => item.entries.length || item.draft.trim() || item.id === state.active);
+  const visible = state.threads.filter(item => item.entries.length || item.draft.trim());
   for (const group of new Set(visible.map(item => item.group))) {
     list.append(element("h2", "", group));
     for (const item of visible.filter(candidate => candidate.group === group)) {
@@ -35,7 +35,7 @@ function showThreads() {
         appear(byId("messages"), "none", "--dur-fast");
         byId("title").focus();
       });
-      const label = item.entries.length ? item.title : item.draft.trim() || "Новый диалог";
+      const label = item.entries.length ? item.title : item.draft.trim();
       select.append(element("span", "", label));
       if (item.entries.length && item.draft.trim() && item.id !== state.active) select.append(element("span", "draft-note", "черновик"));
       select.setAttribute("aria-current", String(item.id === state.active));
@@ -124,7 +124,6 @@ bindComposer({
 byId("title").tabIndex = -1;
 byId("source-table").append(resultsTable());
 bindTheme();
-placeProductMark();
 bindSurface({ onLeave: () => cancelVoice() });
 bindMessageDetails();
 const initial = new URL(location.href);

@@ -1,42 +1,55 @@
 ---
 name: chat-review
-description: "Use when browser-testing a chat on desktop and phones, investigating broken message layout, or checking drafts, resizing, copy, scroll and retry."
+description: "Use when testing a chat in the browser on desktop and phones, or chasing a reported chat defect in layout, drafts, retry, voice or token fit."
 ---
 
 # Review the conversation in a browser
 
-Pick the reported defect or the supported product journey. Use its real entry point,
-including the object that opened a dock or widget. Run the relevant rows against the
-implementation. For API-backed products use [frontend-e2e](../frontend-e2e/SKILL.md) to
-arrange records, interrupt a request in the test, then let retry reach the backend.
+Pick the reported defect or the supported product journey and enter through its real entry
+point, including the object that opened a dock or widget. Run every row the product supports.
+For API-backed products, [frontend-e2e](../frontend-e2e/SKILL.md) arranges records and
+interrupts a request inside the test; retry then reaches the real backend.
 
 | Exercise | What to observe |
 | --- | --- |
-| Open an empty thread, type two lines and send | One focus indicator. The composer stays at the bottom before and after the first answer. Enter, Shift+Enter and composition input have distinct effects. |
-| Read a long thread, from a short reply through its widest content | Text, graph and table share the content inset. Code can scroll horizontally with the keyboard. The page itself fits the viewport. Time and copy can be reached by hover, keyboard and touch without moving the reply. |
-| Copy a rich response and open its source | Paste into plain text and compare values, units, list order or code. Return from the referenced object to the same thread, draft and reading position. |
-| Drag a desktop divider, then use its keyboard controls | The visible handle takes the drag. Both limits work. Switching placement retains the same conversation and each pane keeps its own width. |
-| Write different drafts in two threads, close and reopen, then reload | Each draft returns to its own thread according to the product's persistence policy. History dismissal restores focus. New conversation starts empty. |
-| Fail a turn, retry it and send a follow-up | Exactly one outgoing message and one eventual reply per turn. The failed item is replaced in place. An answer arriving after thread navigation still belongs to its originating thread. |
-| Interrupt a transition and repeat with reduced motion | The last user action wins. Focus lands on a visible control and earlier messages stay still. |
+| Open an empty thread, type two lines and send | One focus indicator. The composer keeps its bottom edge before and after the first answer. Enter, Shift+Enter and composition input have distinct effects. |
+| Read a long thread, from a short reply through its widest content | Text, chart and table share the content inset. Code scrolls horizontally from the keyboard. The page fits the viewport. Time and copy are reachable by hover, keyboard and touch without moving the reply. Headers stay on one line. |
+| Copy a rich response and open its source | Pasted plain text keeps values, units, list order and code. Returning from the referenced object restores the thread, draft and reading position. |
+| Drag a desktop divider, then use its keyboard controls | The visible handle takes the drag and both limits hold. Switching placement keeps the conversation, and each pane keeps its own width. |
+| Write different drafts in two threads, close and reopen, then reload | Each draft returns to its own thread under the product's persistence policy, and data saved by the previous release still loads. Dismissing history restores focus. A new conversation starts empty. |
+| Fail a turn, retry it and send a follow-up | Exactly one outgoing message and one eventual reply per turn. The failed item is replaced in place. An answer arriving after thread navigation stays in its originating thread. |
+| Dictate, finish, cancel with Escape, close the pane while recording, deny the microphone, record silence | The states and failure lines from [chat-voice](../chat-voice/SKILL.md): the draft survives every failure, the microphone is released, focus lands on the field or the microphone. |
+| Switch theme with the hack's tokens | Every surface, bubble, mark and focus ring follows the tokens in both themes, axe reports no contrast violation, and the preview prints `Missing tokens: none.` ([chat-design](../chat-design/SKILL.md#fit-the-hacks-design-system)). |
+| Interrupt a transition, then repeat with reduced motion | The last user action wins. Focus lands on a visible control and earlier messages stay still. |
 
-Inspect the empty, populated and failed views at desktop width, at the narrowest supported
-pane width, and on touch Android and iOS profiles. For product changes include the supported
-locales and themes. Open the phone keyboard for the composer and inspect the bottom inset.
-Record device emulation and physical keyboard evidence separately.
+Inspect the empty, populated, failed and recording views at desktop width, at the narrowest
+supported pane width, and on touch Android and iOS profiles; for product changes, in each
+supported locale and theme. Open the phone keyboard over the composer and inspect the bottom
+inset. Then read the rendered thread against
+[Keep it quiet](../chat-design/SKILL.md#keep-it-quiet): each repeated identity, label or fact
+and each control away from its task is a defect.
 
-## Exercise the template reference
+## Run the preview check
 
-From the repository root, start `python work/design/chat/preview.py`. With the frontend
-Playwright dependencies and its Chromium and WebKit browsers installed, run the following
-from `frontend/`.
+Start `python3 work/design/chat/preview.py` from the repository root (add
+`--port 4187 --frontend <path>` for another token set). After `npm ci` and
+`npx playwright install chromium webkit` in `frontend/`, run from there:
 
 ```sh
-node ../skills/chat-review/check-preview.mjs
+node ../skills/chat-review/check-preview.mjs [port]
 ```
 
-The check uses isolated browser contexts and exercises the [reference preview](../../work/design/chat/README.md)
-on loopback. It covers the three placements, an empty and a long thread, draft recovery and
-retry. Use the product's own Playwright spec for network behavior. Inspect the running
-surface and give the user a link to the relevant thread and placement. When reporting a
-defect, capture the input, viewport and failing interaction, then repeat it after the fix.
+Each profile prints the case groups it passed. Desktop Chromium runs all of them: the theme
+toggle, copy, axe in every state, and the voice edges from `voice-cases.mjs` (a recognizer that
+ends itself, cancel before the microphone opens, a thread switch, a lost microphone and the
+one-minute limit). Emulated Android skips the toggle, copy, axe and edges; emulated iOS WebKit
+runs with reduced motion and without voice, and on Linux needs
+`sudo npx playwright install-deps webkit`.
+The check asserts the template's fixtures and Russian strings, so a hack that replaces them
+updates the expectations in the same change. Network behavior belongs to the product's own
+Playwright spec.
+
+The review is done when every row in scope has passed on each profile, the quiet read finds
+zero defects, and you have inspected the running surface yourself. Report a link to the thread
+and placement, emulation and physical-device evidence separately, and for each defect the
+input, viewport and failing interaction, repeated after the fix.

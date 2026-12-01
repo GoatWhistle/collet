@@ -13,7 +13,9 @@
 .send[aria-busy="true"] svg { opacity: 0; }
 .send[aria-busy="true"]::after { content: ""; position: absolute; width: var(--icon-sm); height: var(--icon-sm); border: var(--focus-ring-width) solid currentColor; border-right-color: transparent; border-radius: 50%; animation: var(--motion-spin), kf-fade-in var(--dur-fast) var(--ease-out) var(--delay-spinner) both; }
 
-#composer:not([data-voice="idle"]) { grid-template-areas: "field field" "voice voice"; border-color: var(--chat-live); background: var(--chat-field); }
+#composer:not([data-voice="idle"]) { grid-template-areas: "field field" "voice voice"; }
+#composer:not([data-voice="idle"]), #composer:not([data-voice="idle"]):has(#draft:focus) { border-color: var(--chat-field-edge); background: var(--chat-field); }
+#composer[data-voice="listening"], #composer[data-voice="listening"]:has(#draft:focus) { border-color: var(--chat-live); }
 #composer:not([data-voice="idle"]) .tools { display: none; }
 .voice { grid-area: voice; display: flex; align-items: center; gap: var(--space-8); min-width: 0; margin-left: calc(var(--space-12) * -1); }
 .voice-state { display: inline-flex; flex: none; align-items: center; gap: var(--space-8); color: var(--text-danger); font-size: var(--chat-label); font-weight: var(--chat-medium); font-variant-numeric: var(--font-numeric); white-space: nowrap; }
@@ -25,7 +27,9 @@
 .wave i { flex: none; width: calc(var(--space-2) + var(--hairline)); height: 100%; border-radius: var(--radius-pill); background: currentColor; transform: scaleY(0.12); }
 [data-voice="starting"] .wave, [data-voice="transcribing"] .wave { opacity: 0.4; }
 #voice-done { background: var(--chat-live); color: var(--action-primary-text); }
-[data-voice="transcribing"] #voice-done { background: var(--action-disabled); color: var(--text-secondary); }
+:is([data-voice="starting"], [data-voice="transcribing"]) #voice-done { background: var(--action-disabled); color: var(--text-secondary); }
+[data-voice="starting"] #voice-done { cursor: default; }
+[data-voice="starting"] #voice-done:active { scale: 1; }
 
 .voice-error { display: flex; align-items: flex-start; gap: var(--space-8); margin: var(--space-8) 0 0; padding-inline: var(--chat-pad-inline); color: var(--text-secondary); font-size: var(--chat-small); line-height: var(--chat-small-leading); }
 .voice-error svg.ico { margin-block: calc((var(--chat-small) * var(--chat-small-leading) - var(--icon-sm)) / 2); color: var(--text-danger); }
@@ -38,6 +42,5 @@
   #composer:has(#draft:focus) { outline: var(--focus-ring-width) solid Highlight; }
 }
 @media (pointer: coarse) {
-  .send { width: var(--target-min); height: var(--target-min); }
   #draft { font-size: max(var(--chat-text), 16px); }
 }

@@ -1,16 +1,16 @@
 # Chat interaction preview
 
-Run `python work/design/chat/preview.py` from the repo root. Open [the long conversation](http://127.0.0.1:4186/?thread=review#page), [a new chat](http://127.0.0.1:4186/?start=new#page) or [your last conversation](http://127.0.0.1:4186/). The server listens on loopback.
+Run `python3 work/design/chat/preview.py` from the repo root. Open [the long conversation](http://127.0.0.1:4186/?thread=review#page), [a new chat](http://127.0.0.1:4186/?start=new#page) or [your last conversation](http://127.0.0.1:4186/). The server listens on loopback.
 
 ## Render it in a hack's design system
 
-The chat reads only the shared token vocabulary: `--surface-*`, `--text-*`, `--action-*`, `--border-*`, `--space-*`, `--radius-*`, `--font-*`, `--dur-*` and `--ease-*`. [chat.tokens.css](chat.tokens.css) maps them to chat roles at zero specificity, so a product overrides any `--chat-*` role from its own token files without touching the chat. For example, `--chat-incoming` sets the incoming bubble surface. Gleam already defines it.
+The chat reads only the shared token vocabulary of the starter: semantic colours, space, radius, type, layers, elevation and motion. [chat.tokens.css](chat.tokens.css) maps them to chat roles at zero specificity, so a product overrides any `--chat-*` role from its own token files without touching the chat. For example, `--chat-incoming` sets the incoming bubble surface. Gleam already defines it.
 
 ```sh
-python work/design/chat/preview.py --port 4187 --frontend ../gleam/frontend
+python3 work/design/chat/preview.py --port 4187 --frontend ../gleam/frontend
 ```
 
-`--frontend` points at any frontend with `src/shared/styles/tokens/`. The server imports every token file there, the `@fontsource*` fonts listed in its `package.json` and installed in its `node_modules`, and its `public/favicon.svg` as the product mark. Its startup line lists what it found. Light and dark follow the system until the toggle in the top bar is used. The choice is kept in browser storage. The template, Gleam and Innoglobal token sets were reviewed this way.
+`--frontend` points at any frontend with `src/shared/styles/tokens/`. The server imports every token file there, the `@fontsource*` fonts listed in its `package.json` and installed in its `node_modules`, and its `public/favicon.svg` as the product mark. Its startup lines list what it found and every token the chat reads that the frontend lacks, ending with `Missing tokens: none.` when the set is complete. Light and dark follow the system until the toggle in the top bar is used. The choice is kept in browser storage. The template, Gleam and Innoglobal token sets were reviewed this way.
 
 ## Try the surfaces
 
@@ -28,18 +28,18 @@ The microphone button sits next to send whenever the browser exposes `getUserMed
 
 | State | What the composer shows |
 | --- | --- |
-| Starting | The field turns read-only and the strip says it is waiting for the microphone. Focus moves to the finish button. |
-| Listening | A red outline, a live dot, the elapsed time and a waveform driven by the microphone level. Browsers with the Web Speech API write interim words into the field. Recording stops itself after a minute. |
+| Starting | The field turns read-only and the strip says it is waiting for the microphone. Focus moves to the finish button, which stays inactive until recording begins. |
+| Listening | A red outline, the prompt to speak in the field, a live dot, the elapsed time and a waveform driven by the microphone level. Browsers with the Web Speech API write interim words into the field and restart recognition when the service ends a session early. Recording stops itself after a minute. |
 | Transcribing | The waveform dims, the label changes and the finish button shows a spinner after the standard delay. |
-| Done | Text joins the existing draft, lowercased after an unfinished sentence. Focus returns to the field with the caret at the end. |
-| Cancelled | The trash button or Escape restores the draft and returns focus to the microphone. Switching threads or closing the chat also cancels. |
-| Failed | One line under the composer names the cause and the next step: denied permission, missing or busy microphone, silence or unavailable recognition. Typing dismisses it. |
+| Done | Text joins the existing draft after a space. Focus returns to the field with the caret at the end. |
+| Cancelled | The trash button or Escape, wherever focus is, restores the draft and returns focus to the microphone. Switching threads, closing the chat or hiding the tab also cancels. |
+| Failed | One line under the composer names the cause and the next step: denied permission, a missing, busy or disconnected microphone, silence or unavailable recognition. Typing dismisses it. |
 
-The preview recognizes speech with the browser's Web Speech API where available. Add `speech=sample` to the URL, or use a browser without the API, to get a fixed local phrase after any audible recording. A product sends the recorded audio to its own speech endpoint instead. [chat-voice](../../../skills/chat-voice/SKILL.md) covers that contract.
+The preview recognizes speech with the browser's Web Speech API and hides the microphone where the API is missing. Add `speech=sample` to the URL to get a fixed local phrase after any audible recording in any browser. A product sends the recorded audio to its own speech endpoint instead. [chat-voice](../../../skills/chat-voice/SKILL.md) covers that contract.
 
 ## Reference decisions to review
 
-The empty state pairs the conversation mark with a single line of text. A short conversation sits right above the composer. The outgoing bubble sits on the right, with the action colour and a tighter bottom-right corner. The incoming bubble sits on the left, with a tighter top-left corner. Text, chart captions and source links start at the same inset. Hovering over a message or moving keyboard focus to its actions reveals the time and copy button. On touch, tap a bubble to reveal them and tap again or outside to dismiss. See [Morrow's outgoing message](https://github.com/GoatWhistle/morrow/blob/492178f/frontend/src/shared/styles/compose.module.css) and [incoming message bubble](https://github.com/GoatWhistle/morrow/blob/492178f/frontend/src/shared/ui/data-display/message-bubble/message-bubble.module.css).
+The empty state pairs the conversation mark with a single line of text, and the header stays untitled until the first message. A short conversation sits right above the composer. Docked beside a source, the chat header lines up with the source header. The outgoing bubble sits on the right, with the action colour and a tighter bottom-right corner. The incoming bubble sits on the left, with a tighter top-left corner. Text, chart captions and source links start at the same inset. Hovering over a message or moving keyboard focus to its actions reveals the time and copy button. On touch, tap a bubble to reveal them and tap again or outside to dismiss. See [Morrow's outgoing message](https://github.com/GoatWhistle/morrow/blob/492178f/frontend/src/shared/styles/compose.module.css) and [incoming message bubble](https://github.com/GoatWhistle/morrow/blob/492178f/frontend/src/shared/ui/data-display/message-bubble/message-bubble.module.css).
 
 | Implementation inspected | What this preview tests |
 | --- | --- |
@@ -57,10 +57,10 @@ The empty state pairs the conversation mark with a single line of text. A short 
 | Change threads or copy | Content or the confirmation glyph fades in with the fast token (160 ms). |
 | First submission | The transcript fades in over 200 ms. The composer keeps its position and input focus in all three placements. |
 | Follow-up or retry | The answer rises 4 px over 160 ms for a follow-up, 6 px over 200 ms for a retry. Earlier messages stay still. |
-| Start or end a recording | The voice strip rises 4 px over 160 ms. The tools fade back in at the end. The live dot uses the system shimmer. |
+| Start or end a recording | The voice strip rises 4 px over 160 ms. The tools fade back in at the end. Keyboard-started or cancelled recordings switch without motion. The live dot uses the system shimmer. |
 | Drag the divider | Width follows the pointer directly. Reduced motion skips entrances, exits and the live dot pulse. The waveform keeps reporting the level. |
 
-[check-preview.mjs](../../../skills/chat-review/check-preview.mjs) exercises the design-system wiring, both themes, three placements, copy, drafts, retry and voice. That covers recording, finishing, Escape, closing mid-recording, silence and denied permission. It also runs axe in every desktop state. It passed in desktop Chromium and emulated Android against the template, Gleam and Innoglobal tokens. The iOS WebKit profile needs the WebKit system libraries (`npx playwright install-deps webkit`). Physical microphones and mobile keyboards still need a device run.
+[check-preview.mjs](../../../skills/chat-review/check-preview.mjs) exercises the design-system wiring, both themes, three placements, copy, drafts, retry and voice. The voice cases cover recording, finishing, Escape, closing mid-recording, silence, denied permission, a recognizer that ends itself, cancel before the microphone opens, a thread switch, a lost microphone and the one-minute limit. It also runs axe in every desktop state. It passed in desktop Chromium and emulated Android against the template, Gleam and Innoglobal tokens. The iOS WebKit profile needs the WebKit system libraries (`npx playwright install-deps webkit`). Physical microphones and mobile keyboards still need a device run.
 
 For a new hack, choose the placement and identity with [chat-design](../../../skills/chat-design/SKILL.md).
 Use [chat-delivery](../../../skills/chat-delivery/SKILL.md) to wire the selected interactions to the product and [chat-voice](../../../skills/chat-voice/SKILL.md) when it takes spoken input.

@@ -1,19 +1,20 @@
-import { announce, byId, icon } from "./entries.js";
-import { createDictation } from "./dictation.js";
+import { announce, byId, icon } from "./dom.js";
+import { createDictation, dictationSource } from "./dictation.js";
 import { appear } from "./motion.js";
 import { microphoneSupported, openMicrophone, VoiceError } from "./voice.js";
 import { createWave } from "./wave.js";
 
 const limitSeconds = 60;
-const placeholder = { idle: "Напишите сообщение", voice: "Говорите, текст появится здесь" };
+const placeholders = { idle: "Напишите сообщение", listening: "Говорите, текст появится здесь" };
 const labels = { starting: "Включаю микрофон", transcribing: "Распознаю речь" };
 const problems = {
   denied: "Нет доступа к микрофону. Разрешите его в настройках сайта.",
   microphone: "Микрофон не найден. Подключите его и попробуйте снова.",
+  lost: "Микрофон отключился. Подключите его и попробуйте снова.",
   busy: "Микрофон занят другим приложением. Закройте его и попробуйте снова.",
   silence: "Речь не распознана. Попробуйте ещё раз ближе к микрофону.",
   unavailable: "Распознавание речи недоступно. Напишите вопрос текстом.",
-  failed: "Запись прервалась. Попробуйте ещё раз."
+  failed: "Не удалось записать голос. Попробуйте ещё раз."
 };
 
 const form = byId("composer");
@@ -27,8 +28,9 @@ let handlers = { input() {}, submit() {} };
 let session = null;
 let attempt = 0;
 let ticker = 0;
+let quiet = false;
 
-export function sizeDraft() {
+function sizeDraft() {
   draft.style.height = "auto";
   draft.style.height = Math.min(draft.scrollHeight, parseFloat(getComputedStyle(draft).maxHeight) || Infinity) + "px";
   byId("send").disabled = !draft.value.trim();
@@ -40,10 +42,8 @@ export function setDraft(text) {
 }
 
 function joined(base, heard) {
-  const head = base.trimEnd();
-  if (!head || !heard) return (head + heard).slice(0, draft.maxLength);
-  const tail = /[.!?…]$/.test(head) ? heard : heard.charAt(0).toLocaleLowerCase("ru") + heard.slice(1);
-  return (head + " " + tail).slice(0, draft.maxLength);
+  const gap = !base || !heard || /\s$/.test(base) ? "" : " ";
+  return (base + gap + heard).slice(0, draft.maxLength);
 }
 
 function voiceState(state) {
@@ -52,12 +52,13 @@ function voiceState(state) {
   const active = state !== "idle";
   strip.hidden = !active;
   draft.readOnly = active;
-  draft.placeholder = active ? placeholder.voice : placeholder.idle;
+  draft.placeholder = placeholders[state] ?? "";
   clock.hidden = state !== "listening";
   byId("voice-label").hidden = state === "listening";
   byId("voice-label").textContent = labels[state] ?? "";
   done.setAttribute("aria-busy", String(state === "transcribing"));
   done.setAttribute("aria-disabled", String(state !== "listening"));
+  if (quiet) return;
   if (previous === "idle" && active) appear(strip, "translateY(4px)", "--dur-fast");
   if (previous !== "idle" && !active) appear(form.querySelector(".tools"), "none", "--dur-fast");
 }
@@ -78,7 +79,7 @@ function tick() {
   const seconds = Math.floor((performance.now() - session.startedAt) / 1000);
   clock.textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   if (seconds >= limitSeconds) {
-    announce("Запись остановлена через минуту");
+    announce("Запись остановлена: прошла минута");
     finishVoice();
   }
 }
@@ -93,7 +94,7 @@ function interrupt(code) {
   const current = session;
   if (!current) return;
   session = null;
-  current.dictation.cancel();
+  current.dictation?.cancel();
   release(current);
   setDraft(current.base);
   voiceState("idle");
@@ -104,29 +105,35 @@ function interrupt(code) {
 async function startVoice() {
   if (session || form.dataset.voice !== "idle") return;
   hideProblem();
-  const current = ++attempt;
+  const ticket = ++attempt;
   const base = draft.value;
   voiceState("starting");
   done.focus({ preventScroll: true });
   let capture;
   try {
-    capture = await openMicrophone(() => interrupt("microphone"));
+    capture = await openMicrophone(() => interrupt("lost"));
   } catch (caught) {
-    if (current !== attempt) return;
+    if (ticket !== attempt) return;
     voiceState("idle");
     showProblem(caught instanceof VoiceError ? caught.code : "failed");
     byId("voice").focus({ preventScroll: true });
     return;
   }
-  if (current !== attempt) {
+  if (ticket !== attempt) {
     capture.close();
     return;
   }
-  const dictation = createDictation({
-    onInterim: heard => setDraft(joined(base, heard)),
-    onError: code => interrupt(code)
-  });
-  session = { capture, dictation, base, startedAt: performance.now() };
+  const current = { capture, dictation: null, base, startedAt: performance.now() };
+  session = current;
+  try {
+    current.dictation = createDictation({
+      onInterim: heard => session === current && setDraft(joined(base, heard)),
+      onError: code => session === current && interrupt(code)
+    });
+  } catch {
+    interrupt("unavailable");
+    return;
+  }
   clock.textContent = "0:00";
   voiceState("listening");
   wave.start(capture.level);
@@ -164,7 +171,7 @@ export function cancelVoice(restoreFocus = false) {
   const current = session;
   session = null;
   if (current) {
-    current.dictation.cancel();
+    current.dictation?.cancel();
     release(current);
     setDraft(current.base);
   }
@@ -182,24 +189,30 @@ function submit() {
 
 export function bindComposer(callbacks) {
   handlers = callbacks;
-  byId("voice").hidden = !microphoneSupported;
-  byId("voice").onclick = startVoice;
-  done.onclick = () => finishVoice();
-  byId("voice-cancel").onclick = () => {
+  byId("voice").hidden = !microphoneSupported || !dictationSource;
+  document.addEventListener("visibilitychange", () => document.hidden && cancelVoice());
+  window.addEventListener("pagehide", () => cancelVoice());
+  const byKeyboard = action => event => {
+    quiet = event.detail === 0;
+    action();
+  };
+  const abandon = () => {
     cancelVoice(true);
     announce("Запись отменена");
   };
+  byId("voice").onclick = byKeyboard(startVoice);
+  done.onclick = byKeyboard(finishVoice);
+  byId("voice-cancel").onclick = byKeyboard(abandon);
   form.onsubmit = event => {
     event.preventDefault();
     submit();
   };
-  form.addEventListener("keydown", event => {
-    if (event.key === "Escape" && form.dataset.voice !== "idle") {
-      event.stopPropagation();
-      cancelVoice(true);
-      announce("Запись отменена");
-    }
-  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || form.dataset.voice === "idle") return;
+    event.stopImmediatePropagation();
+    quiet = true;
+    abandon();
+  }, { capture: true });
   draft.onkeydown = event => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
       event.preventDefault();

@@ -1,4 +1,4 @@
-import { byId, icon } from "./entries.js";
+import { byId, icon } from "./dom.js";
 import { appear, motion, stopMotion } from "./motion.js";
 import { bindDivider } from "./divider.js";
 

@@ -1,4 +1,4 @@
-import { byId, icon } from "./entries.js";
+import { byId, icon } from "./dom.js";
 
 const key = "template.chat.theme";
 const system = matchMedia("(prefers-color-scheme: dark)");
@@ -20,6 +20,7 @@ function apply(theme) {
   toggle.replaceChildren(icon(theme === "dark" ? "sun" : "moon"));
   toggle.setAttribute("aria-label", labels[theme]);
   toggle.title = labels[theme];
+  for (const mark of document.querySelectorAll("img.product-mark")) mark.src = "assets/mark.svg?theme=" + theme;
   const ground = getComputedStyle(root).getPropertyValue("--surface-base").trim();
   document.querySelector('meta[name="theme-color"]').content = ground;
 }

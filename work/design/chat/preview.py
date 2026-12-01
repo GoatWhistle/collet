@@ -1,14 +1,28 @@
 import argparse
 import json
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 TOKEN_ORDER = ("palette", "color", "semantic")
 FONT_SCOPES = ("@fontsource/", "@fontsource-variable/")
+DARK_SCHEME = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{")
+
+
+def themed_mark(svg: str, theme: str) -> str:
+    match = DARK_SCHEME.search(svg)
+    if not match or theme not in ("light", "dark"):
+        return svg
+    depth, end = 1, match.end()
+    while depth and end < len(svg):
+        depth += {"{": 1, "}": -1}.get(svg[end], 0)
+        end += 1
+    inner = svg[match.end() : end - 1] if theme == "dark" else ""
+    return svg[: match.start()] + inner + svg[end:]
 
 
 def inside(root: Path, relative: str) -> Path | None:
@@ -29,22 +43,36 @@ class DesignSystem:
         mark = self.frontend / "public/favicon.svg"
         self.mark = mark if mark.is_file() else REPO / "frontend/public/favicon.svg"
 
+    def missing_tokens(self) -> list[str]:
+        chat = "".join(path.read_text(encoding="utf-8") for path in [*HERE.glob("*.css"), HERE / "index.html"])
+        tokens = "".join((self.tokens / name).read_text(encoding="utf-8") for name in self.token_files)
+        used = set(re.findall(r"var\((--[\w-]+)\)", chat))
+        defined = set(re.findall(r"(--[\w-]+)\s*:", chat + tokens))
+        return sorted(used - defined)
+
     def dependencies(self) -> list[str]:
         manifest = self.frontend / "package.json"
         if not manifest.is_file():
             return []
-        names = json.loads(manifest.read_text(encoding="utf-8")).get("dependencies", {})
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise SystemExit(f"Cannot read {manifest}: {error}") from error
+        names = {**data.get("dependencies", {}), **data.get("devDependencies", {})}
         return sorted(name for name in names if name.startswith(FONT_SCOPES))
 
     def stylesheet(self) -> str:
         return "".join(f'@import url("tokens/{name}");\n' for name in self.token_files)
 
+    def font_files(self, name: str) -> list[str]:
+        package = self.frontend / "node_modules" / name
+        weights = sorted(path.name for path in package.glob("*.css") if re.fullmatch(r"[1-9]00(-italic)?", path.stem))
+        return weights if name.startswith("@fontsource/") and weights else ["index.css"]
+
     def font_sheet(self) -> str:
-        return "".join(f'@import url("fontsource/{name}/index.css");\n' for name in self.fonts)
+        return "".join(f'@import url("fontsource/{name}/{file}");\n' for name in self.fonts for file in self.font_files(name))
 
     def resolve(self, path: str) -> Path | None:
-        if path == "/assets/mark.svg":
-            return self.mark
         if path.startswith("/assets/tokens/"):
             name = path.removeprefix("/assets/tokens/")
             return self.tokens / name if name in self.token_files else None
@@ -64,21 +92,42 @@ class Preview(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def do_GET(self) -> None:
-        path = unquote(urlsplit(self.path).path)
-        generated = {"/assets/design-system.css": self.system.stylesheet, "/assets/fonts.css": self.system.font_sheet}
-        if path in generated:
-            body = generated[path]().encode()
+    def generated(self) -> tuple[bytes, str] | None:
+        url = urlsplit(self.path)
+        path = unquote(url.path)
+        if path == "/assets/design-system.css":
+            return self.system.stylesheet().encode(), "text/css; charset=utf-8"
+        if path == "/assets/fonts.css":
+            return self.system.font_sheet().encode(), "text/css; charset=utf-8"
+        if path == "/assets/mark.svg":
+            theme = parse_qs(url.query).get("theme", [""])[0]
+            return themed_mark(self.system.mark.read_text(encoding="utf-8"), theme).encode(), "image/svg+xml"
+        return None
+
+    def respond(self, head: bool) -> None:
+        made = self.generated()
+        if made:
+            body, kind = made
             self.send_response(200)
-            self.send_header("Content-Type", "text/css; charset=utf-8")
+            self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            if not head:
+                self.wfile.write(body)
             return
+        path = unquote(urlsplit(self.path).path)
         if path.startswith("/assets/") and self.system.resolve(path) is None:
             self.send_error(404)
-            return
-        super().do_GET()
+        elif head:
+            super().do_HEAD()
+        else:
+            super().do_GET()
+
+    def do_GET(self) -> None:
+        self.respond(head=False)
+
+    def do_HEAD(self) -> None:
+        self.respond(head=True)
 
     def translate_path(self, path: str) -> str:
         asset = self.system.resolve(unquote(urlsplit(path).path))
@@ -93,5 +142,7 @@ if __name__ == "__main__":
     system = DesignSystem(arguments.frontend)
     print(f"Chat preview on http://127.0.0.1:{arguments.port}/ with tokens from {system.tokens}", flush=True)
     print(f"Tokens: {', '.join(system.token_files)}. Fonts: {', '.join(system.fonts) or 'none installed'}.", flush=True)
+    missing = system.missing_tokens()
+    print(f"Missing tokens: {', '.join(missing)}." if missing else "Missing tokens: none.", flush=True)
     handler = partial(Preview, directory=str(HERE), system=system)
     ThreadingHTTPServer(("127.0.0.1", arguments.port), handler).serve_forever()

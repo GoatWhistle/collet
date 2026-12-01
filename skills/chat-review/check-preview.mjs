@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
+import { fakeMedia, inspectVoice, inspectVoiceEdges } from "./voice-cases.mjs"
 
 const require = createRequire(new URL("../../frontend/package.json", import.meta.url))
 const { chromium, webkit, devices, expect } = require("@playwright/test")
@@ -11,7 +12,6 @@ if (process.argv[2]) {
   base.port = String(port)
 }
 const at = (path) => new URL(path, base).href
-const fakeMedia = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
 
 async function scan(page, label) {
   await page.waitForTimeout(400)
@@ -21,19 +21,27 @@ async function scan(page, label) {
 }
 
 async function inspectDesignSystem(page) {
-  const applied = await page.evaluate(() => {
-    const root = getComputedStyle(document.documentElement)
+  await expect.poll(() => page.evaluate(() =>
+    [...document.querySelectorAll("img.product-mark")].filter((mark) => mark.complete && mark.naturalWidth > 0).length
+  ), { message: "Product mark did not load from the frontend favicon" }).toBe(2)
+  const applied = await page.evaluate(async () => {
+    await document.fonts.ready
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").split(",")[0].trim().replace(/["']/g, "")
+    const probe = document.body.appendChild(document.createElement("i"))
+    probe.style.backgroundColor = "var(--chat-incoming)"
+    const incoming = getComputedStyle(probe).backgroundColor
+    probe.remove()
     return {
-      font: getComputedStyle(document.body).fontFamily,
-      tokenFont: root.getPropertyValue("--font-sans").trim(),
-      incoming: root.getPropertyValue("--chat-incoming").trim(),
-      bubble: getComputedStyle(document.querySelector(".assistant .bubble")).backgroundColor,
-      mark: document.querySelectorAll(".product-mark svg").length
+      family,
+      body: getComputedStyle(document.body).fontFamily,
+      loaded: [...document.fonts].some((face) => face.family.replace(/["']/g, "") === family && face.status === "loaded"),
+      incoming,
+      bubble: getComputedStyle(document.querySelector(".assistant .bubble")).backgroundColor
     }
   })
-  assert.ok(applied.tokenFont && applied.font.includes(applied.tokenFont.split(",")[0].trim()), "Body ignores --font-sans")
-  assert.ok(applied.incoming && applied.bubble !== "rgba(0, 0, 0, 0)", "Incoming bubble ignores --chat-incoming")
-  assert.ok(applied.mark >= 2, "Product mark was not inlined from the frontend favicon")
+  assert.ok(applied.body.includes(applied.family), `Body font ignores --font-sans (${applied.family})`)
+  assert.ok(applied.loaded, `${applied.family} did not load; install the frontend's dependencies`)
+  assert.equal(applied.bubble, applied.incoming, "Incoming bubble ignores --chat-incoming")
 }
 
 async function inspectTheme(page) {
@@ -120,59 +128,6 @@ async function inspectThread(page) {
   await expect(failure).toHaveCount(0)
 }
 
-async function record(page) {
-  await page.locator("#voice").click()
-  await expect(page.locator("#composer")).toHaveAttribute("data-voice", "listening")
-  await expect(page.locator("#voice-done")).toBeFocused()
-}
-
-async function inspectVoice(page, axe) {
-  const composer = page.locator("#composer")
-  const draft = page.locator("#draft")
-  await page.goto(at("/?start=new&speech=sample#page"))
-  const bottom = (await composer.boundingBox()).y + (await composer.boundingBox()).height
-  await draft.fill("Сравни")
-  await record(page)
-  await expect(page.locator("#voice-wave i").first()).toBeVisible()
-  const listening = await composer.boundingBox()
-  assert.ok(Math.abs(listening.y + listening.height - bottom) <= 1, "Recording moved the composer's bottom edge")
-  if (axe) await scan(page, "voice recording")
-  await page.waitForTimeout(1200)
-  await expect(page.locator("#voice-clock")).toHaveText(/^0:0[1-9]$/)
-  await page.locator("#voice-done").click()
-  await expect(composer).toHaveAttribute("data-voice", "idle")
-  await expect(draft).toHaveValue("Сравни покажи результаты каждого запуска")
-  await expect(draft).toBeFocused()
-  await expect(page.locator("#send")).toBeEnabled()
-  await record(page)
-  await page.keyboard.press("Escape")
-  await expect(composer).toHaveAttribute("data-voice", "idle")
-  await expect(draft).toHaveValue("Сравни покажи результаты каждого запуска")
-  await expect(page.locator("#voice")).toBeFocused()
-  await record(page)
-  await page.locator(`a[href="#widget"]`).click()
-  await expect(page.locator(`a[href="#widget"]`)).toHaveAttribute("aria-current", "page")
-  if (await page.locator("#close").isVisible()) await page.locator("#close").click()
-  await expect(composer).toHaveAttribute("data-voice", "idle")
-  await page.locator("#launcher").click()
-  await page.evaluate(() => {
-    navigator.mediaDevices.getUserMedia = () => Promise.resolve(new AudioContext().createMediaStreamDestination().stream)
-  })
-  await record(page)
-  await page.locator("#voice-done").click()
-  await expect(page.locator("#voice-error")).toContainText("Речь не распознана")
-  await page.evaluate(() => {
-    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("blocked", "NotAllowedError"))
-  })
-  await page.locator("#voice").click()
-  await expect(page.locator("#voice-error")).toContainText("Нет доступа к микрофону")
-  await expect(composer).toHaveAttribute("data-voice", "idle")
-  if (axe) await scan(page, "voice error")
-  await draft.press("End")
-  await draft.pressSequentially("!")
-  await expect(page.locator("#voice-error")).toBeHidden()
-}
-
 async function runProfile(name, engine, options, launch = {}) {
   const browser = await engine.launch(launch)
   try {
@@ -192,7 +147,8 @@ async function runProfile(name, engine, options, launch = {}) {
     await inspectPlacements(page, touch)
     await inspectThread(page)
     const voice = launch.args?.includes(fakeMedia[1])
-    if (voice) await inspectVoice(page, !touch)
+    if (voice) await inspectVoice(page, { expect, at, scan: touch ? null : scan })
+    if (voice && !touch) await inspectVoiceEdges(browser, options, { expect, at })
     assert.deepEqual(errors, [])
     console.log(`${name}: design system, placements, rich replies, drafts, retry${voice ? ", voice" : ""} passed`)
   } finally {

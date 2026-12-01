@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f6f6f7">
   <title>Чат | {{PRODUCT}}</title>
   <link rel="icon" href="chat-mark.svg">
@@ -27,7 +27,7 @@
 </header>
 <main id="workspace" data-mode="full">
   <section id="source" aria-labelledby="source-title">
-    <header class="source-bar"><div class="wordmark"><span class="product-mark"></span>{{PRODUCT}}</div></header>
+    <header class="source-bar"><div class="wordmark"><img class="product-mark" src="assets/mark.svg" alt="">{{PRODUCT}}</div></header>
     <button class="launcher" id="launcher" type="button"><svg class="chat-mark" aria-hidden="true"><use href="#chat-mark"/></svg>Открыть чат</button>
     <div class="source-body"><h1 id="source-title">runs.csv</h1>
       <p>Время каждого запуска в секундах.</p><div id="source-table"></div>
@@ -37,7 +37,7 @@
     <div id="splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина чата" aria-controls="journal" aria-orientation="vertical"></div>
     <div id="widget-splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина виджета" aria-controls="journal" aria-orientation="vertical"></div>
     <aside id="history" aria-label="История диалогов">
-      <header class="brand"><div class="wordmark"><span class="product-mark"></span>{{PRODUCT}}</div><button data-icon="x" class="icon compact-only" id="dismiss-history" type="button" aria-label="Закрыть историю"></button></header>
+      <header class="brand"><div class="wordmark"><img class="product-mark" src="assets/mark.svg" alt="">{{PRODUCT}}</div><button data-icon="x" class="icon compact-only" id="dismiss-history" type="button" aria-label="Закрыть историю"></button></header>
       <button class="new" id="new" type="button"><span data-icon="plus"></span>Новый диалог</button>
       <nav id="threads" aria-label="Диалоги"></nav>
       <div id="history-splitter" class="divider" role="separator" tabindex="0" aria-label="Ширина истории" aria-controls="history" aria-orientation="vertical"></div>
@@ -50,7 +50,7 @@
       <div class="scroll" id="scroll"><div class="column"><div id="messages"></div></div></div>
       <div class="composer-wrap">
         <form id="composer" data-voice="idle">
-          <textarea id="draft" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Напишите сообщение"></textarea>
+          <textarea id="draft" rows="1" maxlength="4000" enterkeyhint="send" aria-label="Сообщение" placeholder="Напишите сообщение"></textarea>
           <div class="tools">
             <button class="icon" id="voice" type="button" data-icon="mic" aria-label="Надиктовать сообщение" hidden></button>
             <button class="send" id="send" type="submit" data-icon="arrowUp" aria-label="Отправить сообщение"></button>
