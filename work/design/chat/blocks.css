@@ -1,13 +1,13 @@
 .prose { margin: 0; white-space: pre-wrap; }
 .say { border-radius: var(--radius-sm); transition: background-color var(--dur-fast) var(--ease-out); }
 .say[data-reading] { background: var(--chat-highlight); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.cite { position: relative; display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; margin-inline: 0.12em 0; padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--chat-zone-strong); color: var(--text-secondary); font: var(--chat-strong) var(--chat-caption) / 1 var(--chat-font); font-variant-numeric: var(--font-numeric); vertical-align: 0.15em; }
+.cite { position: relative; display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; margin-inline-start: var(--space-4); padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--chat-zone-strong); color: var(--text-secondary); font: var(--chat-strong) var(--chat-caption) / 1 var(--chat-font); font-variant-numeric: var(--font-numeric); vertical-align: 0.15em; }
 .cite::after { content: ""; position: absolute; inset: calc((var(--target-min) - 1.35em) / -2) -2px; }
 
 .sources { display: grid; gap: var(--space-4); margin: var(--space-12) 0 0; padding: var(--space-8) 0 0; border-top: var(--hairline) solid var(--chat-rule); list-style: none; counter-reset: source; }
 .sources li { display: grid; gap: var(--space-2); counter-increment: source; }
 .source-ref { display: flex; align-items: center; gap: var(--space-8); width: fit-content; max-width: 100%; min-height: var(--chat-control); color: var(--text-secondary); font-size: var(--chat-label); text-align: left; }
-.source-ref::before { content: counter(source); display: inline-grid; place-items: center; flex: none; min-width: 1.35em; height: 1.35em; border-radius: var(--radius-pill); background: var(--chat-zone-strong); font-size: var(--chat-caption); font-weight: var(--chat-strong); font-variant-numeric: var(--font-numeric); }
+.source-ref::before { content: counter(source); display: inline-grid; place-items: center; flex: none; min-width: 1.35em; height: 1.35em; border-radius: var(--radius-pill); background: var(--chat-zone-strong); font: var(--chat-strong) var(--chat-caption) / 1 var(--chat-font); font-variant-numeric: var(--font-numeric); }
 .source-ref svg.ico { color: var(--text-muted); }
 .source-ref span { text-decoration-line: underline; text-decoration-color: transparent; text-underline-offset: var(--space-4); transition: text-decoration-color var(--dur-fast) var(--ease-out); }
 .source-quote { margin: 0 0 var(--space-4) calc(1.35em + var(--space-8)); color: var(--text-secondary); font-size: var(--chat-label); line-height: var(--chat-small-leading); }
