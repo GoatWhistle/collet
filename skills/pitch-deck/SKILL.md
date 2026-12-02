@@ -55,7 +55,7 @@ rather than dropping below twelve:
 | 7 | `07-explain` | Why this result for the example: reasons, sources, what is unknown, where a human decides |
 | 8 | `08-measured` | Method in one line, baseline versus ours, the boundary where it fails |
 | 9 | `09-architecture` | Only what explains quality or constraints: offline, data stays, replaceable parts |
-| 10 | `10-impact` | Before and after for the user in one metric; who pays, if business is judged (skill `competitors`) |
+| 10 | `10-impact` | Before and after for the user in one metric; who pays, if business is judged |
 | 11 | `11-status` | Done, in progress, next: three columns, no percentages, statuses from `pitch-evidence.md` |
 | 12 | `12-final` | Logo and name visualization, «Готовы к вашим вопросам», animated QR to the solution and the code |
 | A1… | appendices | Details for questions: metric tables, data, limitations, extra screens |
@@ -93,6 +93,5 @@ every slide's final frame reads correctly with the sound off.
 
 ## 7. Hand-off
 
-The speech is written in the same pass, never later: skill `speaker-script`, then
-`npm run speech:sync` and `npm run speech:check` with 0 errors. Demo: `demo-runbook`. Questions: `jury-qa`. Before the first full
+Before the first full
 rehearsal and again before the defense: `deck-audit`, then `npm run build:final` and `npm run pdf`.

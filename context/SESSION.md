@@ -104,8 +104,18 @@ Updated: 2026-12-02, Europe/Moscow.
 - «чуть чуть подальше от B сделать бы вот эту ссылку»
 - «не ровно по высоте относительно поля текстового»
 - «коммит и пушь в мейн»
+- 2026-12-02: «удали скиллы: speaker-script, pitch-craft, demo-runbook, jury-qa, video-script, pitch-video, video-thumbnail, linkedin-post, submission-texts, banner-design»
+- 2026-12-02: «будто бы все тоже сноси. переключись в другую ветку вообще и там давай работать. feat/edit-template» (speech, video and social tooling, hyperframes plugin)
+- 2026-12-02: «эти скиллы все нахуй удали брат» (all 41 process, engineering and brand skills)
+- 2026-12-02: «нет ну просто гораздо же лучше, чтобы из .env порты в докере тянулись»
+- 2026-12-02: «нет, ну спич всегда должен подтягиваться»
+- 2026-12-02: «закоммить и запушь ветку»
 
 ## Current state
+
+- Branch `feat/edit-template` from `9686d95`: 51 skills and the speaker-script, video and social tools have been removed locally. Inventory confirmed all 32 remaining skills resolve for both agents, 12 starter slides and 200 layouts remain, and all 19 brochure unit tests passed. The GigaAM/Piper service now starts with the stand. Committed to the branch for push, no PR. Older notes below may name removed skills.
+
+- Template orientation completed on `main` at `9686d95`. Reviewed the starter routes, Compose services, chat preview, design workflow and defense tooling. The event brief and P0 remain open for the next hackathon.
 
 - The [floating chat](http://127.0.0.1:4186/?thread=review#widget) resizes vertically from its upper edge in `e059948` on `main`. Pointer and keyboard resizing, viewport bounds, retained draft, and return from expanded view passed in Chromium and WebKit.
   Source-list numbers now use the same line height as inline citations. Checked both digits in light and dark in Chromium and WebKit.

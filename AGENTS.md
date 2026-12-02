@@ -13,11 +13,10 @@
    become instructions for a new hackathon.
 3. Use the skills required by the task, from canonical `skills/<name>/`. Load supporting references
    only when their branch applies. Skill recommendations yield to project rules and user instructions.
-4. For a new hackathon or a changed organizer brief, use `hack-kickoff`. With the P0 route defined,
-   follow `product-design-system` and `design-system-catalog` for the specification and live review.
-   Use `design-system-apply` when the user accepts the revision, within the approved scope.
-   Use `frontend-delivery` for each product journey, including implementation, phone support,
-   browser tests and the evidence consumed by the jury materials.
+4. For a new hackathon or a changed organizer brief, record requirements and criteria in `brief/`
+   and agree the P0 route with the user. Specify the visual system in `frontend/DESIGN.md` and get
+   the user's approval before applying it. Use `frontend-delivery` for each product journey,
+   including implementation, phone support, browser tests and the evidence for jury materials.
    Template maintenance and ordinary edits can proceed while missing facts are recorded.
 
 ## Sources of truth
@@ -27,7 +26,7 @@
 | Original task, organizer answers, platform and event | `brief/README.md`, then the relevant source |
 | Criteria and weights | `brief/requirements.md`, for scope and priorities |
 | Current state, instructions, unresolved questions | The three `context/` files, at session start |
-| Domain vocabulary | `docs/glossary.md`; this is the `GLOSSARY.md` named by skills |
+| Domain vocabulary | `docs/glossary.md` |
 | Durable decisions and uncommented code explanations | `docs/adr/`, `docs/design-decisions.md` |
 | Product documentation and measured claims | `docs/README.md`, `docs/evidence.md` |
 | Internal working artifacts | `work/README.md`, by pointer |
@@ -69,8 +68,8 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - Before stopping, update `context/SESSION.md` with current task, branch/SHA from Git, next actions,
   unresolved pitfalls and failed checks. Keep full working detail in `work/`; durable facts in `docs/`.
 - `context/` has exactly three files, budgeted at 6000/6000/3000 characters. Run
-  `python3 .claude/scripts/context_budget.py`. On overflow use `compact-context`; active user
-  instructions are protected and may exceed the SESSION target with an explicit notice.
+  `python3 .claude/scripts/context_budget.py`. On overflow move durable entries to their home
+  and delete finished ones; active user instructions are protected and may exceed the SESSION target with an explicit notice.
 - Quick facts in `context/README.md` link to evidence and carry approved/implemented/verified status.
   Organizer answers go verbatim to `brief/QA.md`; unresolved assumptions stay in open questions.
 
@@ -94,7 +93,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
   test names and internal audit reports in English. Preserve organizer originals and direct user
   quotes in their original language. The user and event determine the language of the UI,
   product README, jury documents, slides and handouts. The starter UI supports RU and EN, with
-  RU as fallback. Use `humanizer` for public product prose.
+  RU as fallback.
 
 ## Skills and setup
 
@@ -111,7 +110,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 
 ## Submission and verification
 
-- Use `submission` when submitting. `brief/`, `context/`, `work/`, `skills/`, agent files and paths in
+- At submission, `brief/`, `context/`, `work/`, `skills/`, agent files and paths in
   `.claude/scrub-paths` are removed. Product docs, including `docs/design-decisions.md`, are preserved.
   Team-only prose uses `<!-- scrub:start -->` and `<!-- scrub:end -->` blocks.
 - `bash .claude/scripts/strip-ai.sh` previews cleanup on a temporary copy. `--apply` requires a
@@ -120,9 +119,8 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - `bash .claude/scripts/scrub-history.sh [source [output]]` uses the same engine to create a cleaned
   bare copy; source history stays unchanged. Review the copy before manually publishing it.
 - Frontend verification: `cd frontend && npm run verify:full` runs checks, build and desktop
-  and phone browser journeys. Use `npm run verify` for quick iterations. Deck: `cd presentation && npm run build`
-  and `npm run speech:check`. Backend: `cd backend && uv run ruff check . && uv run mypy . &&
-  uv run pytest tests/unit`, plus `uv run pytest tests/integration` for storage or stand changes.
+  and phone browser journeys. Use `npm run verify` for quick iterations. Deck: `cd presentation && npm run build`.
+  Backend: `cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit`, plus `uv run pytest tests/integration` for storage or stand changes.
   The pre-commit hook runs backend unit tests when `backend/` is staged.
 - Verify the changed scenario, update its docs and inspect visible changes at 375px/1440px, both
   themes and languages when requested. Report which checks actually ran and remaining limitations.

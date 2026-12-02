@@ -105,7 +105,7 @@ Unit tests work without storage or network calls. Integration tests use the loca
 their scenarios require. `uv run pytest` runs both groups. Adapter unit tests substitute the SDK
 call. A live provider check requires credentials, incurs provider cost and runs on explicit request.
 
-In `presentation/` run `npm ci`, `npm run build` and `npm run speech:check`.
+In `presentation/` run `npm ci` and `npm run build`.
 
 ## Configuration and troubleshooting
 

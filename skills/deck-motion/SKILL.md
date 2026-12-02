@@ -59,11 +59,3 @@ PDF page show the full content, and there are no console errors.
 
 The logo assembly on the cover, the final lockup with «Готовы к вашим вопросам» and the QR
 assembly have their own procedure: skill `deck-cover-final`. The rules above apply to them too.
-
-## When to render video instead
-
-Use the `hyperframes` plugin when the output is a file, not a live deck: the submission video,
-a teaser, a social clip, an animated title for video, anything synced to voice-over or music, or a
-continuous sequence longer than about 20 s. The deck stays in this engine because the speaker
-controls the pace and the deck runs offline from one file. Embedding a rendered clip into a slide
-is a last resort: it inflates `dist/deck.html` and cannot follow the speaker.

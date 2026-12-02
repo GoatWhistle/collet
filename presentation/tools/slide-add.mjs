@@ -44,4 +44,4 @@ for (const file of fs.readdirSync(path.join(LIBRARY, source))) {
   fs.writeFileSync(path.join(dest, file), rename(text))
 }
 console.log(`src/slides/${target} from library/${source}`)
-console.log("next: fill the placeholders, npm run speech:init, npm run build, npm run shots")
+console.log("next: fill the placeholders, npm run build, npm run shots")

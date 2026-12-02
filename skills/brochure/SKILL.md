@@ -93,8 +93,7 @@ optional (`content.accentCaption`). In the Z fold the worked example carries the
 technical face carries the source code. Gate doors share a single continuous cover illustration.
 
 Review actual-size typography, not only the scaled 3D view. Preserve the product's font roles,
-spacing, shapes and icons. Use the frontend design skills for changes to the viewer, and
-`humanizer` on finished handout copy.
+spacing, shapes and icons. Use the frontend design skills for changes to the viewer.
 
 The viewer and handout are Russian only, light only and desktop only, as explicitly requested.
 Keep the viewer focused on fold selection, 3D/inside/outside views, unfold/fold, turn,

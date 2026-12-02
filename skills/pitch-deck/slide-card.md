@@ -12,7 +12,7 @@ audit, so every field is either filled or marked.
 | Title | The thesis in at most 40 characters, one line, exact text in the defense language; `<em>` marks the words that make it true |
 | On-slide text | Exact text beyond the title, about 25 words at most; numbers as `numbers.json` keys |
 | Visual | The one living visualization: what is drawn, what moves, what the last step shows |
-| Speaker says | The spoken text, exact, in the defense language. Goes to `SPEECH.md` |
+| Speaker says | The spoken text, exact, in the defense language. Cue lines go to `notes.js` |
 | Key sentence | The one sentence the jury should repeat in deliberation |
 | What to prove | The evidence that must exist: `pitch-evidence.md` row, `numbers.json` key, screen or file |
 | TODO | Open work, each line starting with a marker |
@@ -22,10 +22,10 @@ audit, so every field is either filled or marked.
 | Marker | Meaning | Rule |
 | --- | --- | --- |
 | `[NEED SCREENSHOT]` | A real screen is missing | Name the screen, state and data |
-| `[NEED TO MEASURE]` | A number is not measured yet | Until measured, the phrase is cut from slide and speech |
+| `[NEED TO MEASURE]` | A number is not measured yet | Until measured, the phrase is cut from slide and notes |
 | `[NEED TO CHECK]` | A fact is not confirmed on the current version | Check on the stand, then record in `pitch-evidence.md` |
 | `[HONEST]` | A limitation the speaker says aloud | Goes to the slide or `notes.js` caveats |
-| `[DO NOT SHOW]` | True but misleading without context | Kept for Q&A with a prepared answer in `jury-qa.md` |
+| `[DO NOT SHOW]` | True but misleading without context | Kept for Q&A with a prepared answer |
 
 `npm run build:final` fails while any marker or `{{placeholder}}` remains on a slide or in notes.
 

@@ -5,7 +5,6 @@
   },
   "includeCoAuthoredBy": false,
   "enabledPlugins": {
-    "hyperframes@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
     "superdesign@superdesign": true,
     "impeccable@impeccable": false,

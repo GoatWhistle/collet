@@ -38,12 +38,12 @@ agents" in `AGENTS.md`). Issues are written in the docs language of the project.
 
 ## Triage labels
 
-Canonical skill roles 1:1: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+Roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
 `wontfix`; categories `bug` / `enhancement`. A triaged issue has exactly one state label and one
-category label. A spec (`to-spec`) also carries `spec`. **PRs are not a request surface**: the team is
+category label. A spec also carries `spec`. **PRs are not a request surface**: the team is
 internal, triage reads issues only.
 
-## When a skill says
+## Wording
 
 - **"publish to the issue tracker"** — `issue_write` `create`.
 - **"fetch the relevant ticket"** — `issue_read` `get` + `get_comments` by number.
@@ -74,16 +74,3 @@ session and branch.
 4. Merge through the PR; remove the worktree afterwards (`ExitWorktree`).
 
 Progress and decisions along the way go into issue comments, not the session chat.
-
-## Wayfinding operations
-
-For `/wayfinder`. **The map** is an issue labelled `wayfinder:map`, body — Notes / Decisions-so-far /
-Fog. Children are native sub-issues: `issue_write` `create` with `parent_issue_number: <map>`; order —
-`sub_issue_write` `reprioritize`. Child labels: `wayfinder:research` / `wayfinder:prototype` /
-`wayfinder:grilling` / `wayfinder:task`.
-
-- **Frontier**: `issue_read` `get_sub_issues` of the map → open, without open blockers and without an
-  assignee; the first one in order.
-- **Claim**: `issue_write` `update` `assignees: [<login from get_me>]`.
-- **Resolve**: a comment with the answer → close → append a pointer to Decisions-so-far of the map
-  (`issue_write` `update` body of the map).

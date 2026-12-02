@@ -15,8 +15,7 @@ specification, implementation, browser test and audit.
    where the data comes from and which screens or shared components already own the behavior.
    List supported devices, themes and locales for this surface. Check explicit device scope
    before mapping it. The desktop jury brochure viewer has its own print workflow.
-2. **Shape the interaction.** At kickoff, use [product-design-system](../product-design-system/SKILL.md)
-   and its live catalog. For an approved system, reuse its tokens and components. Apply
+2. **Shape the interaction.** At kickoff, specify the visual system in `frontend/DESIGN.md`. For an approved system, reuse its tokens and components. Apply
    [mobile-first](../mobile-first/SKILL.md) for new phone screens or
    [mobile-adapt](../mobile-adapt/SKILL.md) for existing desktop layouts. Give each operation
    a reachable touch control. Decide what stays visible, what scrolls, and what survives back
@@ -34,8 +33,8 @@ specification, implementation, browser test and audit.
    on the intended devices. Use [frontend-audit](../frontend-audit/SKILL.md) to inspect captures,
    fix defects at their source and record the retest. A missing endpoint or untested hardware
    capability remains an explicit gap in the report.
-5. **Update consumers.** When the change alters accepted design decisions, follow
-   [design-system-apply](../design-system-apply/SKILL.md) for token, mark and font propagation.
+5. **Update consumers.** When the change alters accepted design decisions, propagate
+   tokens, mark and fonts to their consumers.
    When it changes the jury scenario, update the affected README screenshot, demo instructions,
    deck or handout through that material's skill. Link the tested route and evidence in the
    handoff. Name which consumers were affected and which checks ran.

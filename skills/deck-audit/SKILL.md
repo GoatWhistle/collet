@@ -1,12 +1,12 @@
 ---
 name: deck-audit
-description: "Use before a rehearsal or defense to audit deck claims, criteria coverage, speech timing and visual consistency."
+description: "Use before a rehearsal or defense to audit deck claims, criteria coverage, timing and visual consistency."
 ---
 
 # Deck audit
 
 A read-only pass that ends in a verdict. It changes nothing except `plan.md` §8 Audit; fixes go
-back through `pitch-deck`, `speaker-script` or `jury-qa`. Run it before the first full rehearsal
+back through `pitch-deck` or `presentation`. Run it before the first full rehearsal
 and again on the day.
 
 ## 1. Build checks
@@ -46,12 +46,12 @@ is a finding.
 
 ## 4. Numbers
 
-For every `data-num` key and every number in `SPEECH.md` and `jury-qa.md`:
+For every `data-num` key and every number in `notes.js`:
 
 - Open the source and confirm the value as it is today, on the current version.
 - Population, sample size, unit and date are stated on the slide or in the source row.
 - A comparison names its baseline; a percentage names its denominator.
-- Rounding does not move the claim; the speech says the same number as the slide.
+- Rounding does not move the claim; `notes.js` says the same number as the slide.
 - Nothing measured in-distribution is presented as general.
 
 ## 5. Organizer memo coverage
@@ -63,16 +63,14 @@ Every mandatory item from `brief/PLATFORM.md` is covered or has an owner and a d
 
 ## 6. Timing
 
-- `npm run speech:check`: 0 errors, no unwritten section, no slide changed since the last sync.
-- `npm run words -- SPEECH.md 125` against the regulation.
-- Times in `notes.js`, `SPEECH.md` and `demo-runbook.md` agree.
-- The last rehearsal log entry is inside the reserve.
+- `time` values in `notes.js` add up within the regulation in `brief/PLATFORM.md`.
+- A rehearsal with the presenter timer ends inside the reserve.
 
 ## 7. Wording and visual
 
 - Every title is a thesis of at most 40 characters on one line; no topic labels. A key press always changes the slide.
-- No filler from the list in `presentation/AGENTS.md` at the repository root; search `src/slides`, `SPEECH.md`,
-  `jury-qa.md` with the Grep tool for
+- No filler from the list in `presentation/AGENTS.md` at the repository root; search `src/slides`
+  with the Grep tool for
   `уникальн|высок\w* точн|масштабир|мощн\w* платформ|инновацион|добро пожаловать|unique|high accuracy|scalab`.
 - No paragraph on a slide; limitations sit beside their claims.
 - `src/core/css/tokens.css` matches a fresh `npm run tokens:export`; no color literals in

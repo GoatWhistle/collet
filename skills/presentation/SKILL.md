@@ -1,24 +1,23 @@
 ---
 name: presentation
-description: "Use when creating or revising the defense deck and speech together, preserving their order and timing."
+description: "Use when creating or revising the defense deck, preserving slide order and timing."
 ---
 
 # Presentation
 
-The deck (`src/slides`) and the speech (`SPEECH.md`) are one artifact. Whatever the input, the
-output is both, in sync, in the deck language, at the regulation (6:00 by default). Rules for
-slides: `presentation/AGENTS.md`, relative to the repository root.
+The deck lives in `src/slides`. Whatever the input, the output is a deck in the deck language, at
+the regulation (6:00 by default). Rules for slides: `presentation/AGENTS.md`, relative to the
+repository root.
 
 ## 1. Read the input
 
 | The user gave | Treat it as |
 | --- | --- |
 | A structure: list of slides, theses or sections | The outline. Map each item onto the 12 template slots in `plan.md` §4; extra items become appendices or merge; missing slots are filled from `context/` and `docs/` |
-| A ready text: speech, article, notes | The speech. Split it into beats of 25–45 s; each beat becomes a slide with its thesis and visual; the user's wording stays in `SPEECH.md`, trimmed to the budget |
+| A ready text: speech, article, notes | Split it into beats of 25–45 s; each beat becomes a slide with its thesis and visual; cue lines go to `notes.js` |
 | A rough idea or "по вайбу" | A brief. Draft the thesis, the end-to-end example and a 12-slide outline from `brief/`, `context/`, `docs/` and the product; show the outline in one message, then build without waiting unless a fact is missing |
-| A change: edit, add, remove, reorder slides | An update. Change the slides, then the affected speech sections in the same turn (step 5) |
+| A change: edit, add, remove, reorder slides | An update. Change the slides and their `notes.js` in the same turn |
 | Nothing new, "проверь презу" | An audit: skill `deck-audit` |
-| A video instead of or next to the talk | Skill `video-script` for the script and voice-over, `video-thumbnail` for the thumbnail and title, then `pitch-video` |
 
 Missing facts (numbers, links, team name) become `[N]` markers or `{{placeholders}}`, listed at the
 end; never invented. The deck language is the one the user asks for; ask only if the request and
@@ -35,33 +34,15 @@ Build or change the slides (skill `pitch-deck` step 6): cover and final per `dec
 motion per `deck-motion`, the product's look per `deck-design-sync`, charts per
 `storytelling-with-data`. `npm run build` and `npm run shots`; look at the shots.
 
-## 4. Speech
+## 4. Final build
 
-Write or rewrite the sections (skill `speaker-script`, the words per `pitch-craft`): about 6
-minutes, the speaker never reads the slide, numbers as words, «Готовы к вашим вопросам» at the end.
-For a text input, keep the user's sentences where they fit the beat and the clock.
+Before the defense: `npm run final` writes the self-contained `deck.html` and `deck.pdf` to
+`dist/`.
 
-## 5. Sync
+## 5. Report
 
-```bash
-npm run speech:init
-npm run speech:check
-npm run speech:sync
-npm run speech:check
-```
-
-`init` adds sections for new slides, `check` names every stale or mismatched section, `sync`
-records the timings and slide fingerprints. A change to any slide is not done until `speech:check`
-shows 0 errors.
-
-Before the defense: `npm run final` writes the full set to `dist/`: the self-contained
-`deck.html`, `deck.pdf`, `speech.md` and `speech.pdf`.
-
-## 6. Report
-
-One short message: what was built or changed (slides by number), the speech total against the
+One short message: what was built or changed (slides by number), the planned time against the
 regulation, open markers with what is needed to close them, and the commands to view it
 (`npm run dev`, `npm run pdf`).
 
-Done when: `npm run build` passes, `speech:check` has 0 errors, the shots were looked at, and the
-open markers are listed.
+Done when: `npm run build` passes, the shots were looked at, and the open markers are listed.

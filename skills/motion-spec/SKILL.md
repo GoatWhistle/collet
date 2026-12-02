@@ -63,12 +63,11 @@ Open `http://127.0.0.1:4175/`. The build reads the frontend's current tokens. Pa
 `--css path/to/candidate.css` to append self-contained candidate token overrides, or
 `--out path/to/index.html` to choose the output. The displayed times follow the computed
 values and motion preference. For a new hack, demonstrate the same decisions on its own
-P0 screen in [design-system-catalog](../design-system-catalog/SKILL.md).
+P0 screen.
 
 Use the ordinary action at real speed, reverse it mid-flight, replay it from both inputs and
 inspect the reduced-motion result. Run `node --test skills/motion-spec/scripts/example.test.mjs`
-after changing the reference. On approval, pass the revision to
-[design-system-apply](../design-system-apply/SKILL.md) and put the corresponding regression
+after changing the reference. On approval, apply the revision to the product and put the corresponding regression
 on the actual product path with [frontend-e2e](../frontend-e2e/SKILL.md). Check the moving
 property and its duration **as well as** the final state; a screenshot at rest proves only
 the latter. Record the browser and whether a device was emulated.

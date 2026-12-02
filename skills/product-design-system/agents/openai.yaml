@@ -1,4 +1,0 @@
-interface:
-  display_name: "Product Design System"
-  short_description: "Specify a product design system at hackathon kickoff"
-  default_prompt: "Use $product-design-system to design the system for this hackathon and prepare it for review."

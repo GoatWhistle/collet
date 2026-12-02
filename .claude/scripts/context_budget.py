@@ -77,7 +77,7 @@ def instruction(found: list[str]) -> str:
     return (
         f"{FOLDER}/ needs repair:\n  "
         + "\n  ".join(found)
-        + "\nRun the compact-context skill now: move durable facts to their home, delete what is done,"
+        + "\nCompact it now: move durable facts to their home, delete what is done,"
         " restore missing required files, then rerun python3 .claude/scripts/context_budget.py."
     )
 

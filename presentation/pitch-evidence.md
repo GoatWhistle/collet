@@ -1,6 +1,6 @@
 # Defense evidence: {{PRODUCT}}
 
-Every claim on a slide, in the speech, in the video or in an answer has a row here. No row, no
+Every claim on a slide, in the talk or in an answer has a row here. No row, no
 claim. Product-level proofs (reports, test runs, measurements) live in `../docs/evidence.md`;
 link to them instead of copying.
 

@@ -7,7 +7,7 @@ description: "Use when designing or reviewing UI to consult domain patterns, acc
 
 Searchable local UI/UX guidance: 80 searchable styles (51 active), 194 product palettes and exact reasoning profiles, 74 font pairings, 141 UX guidelines, 105 curated icons, 17 GSAP presets, 25 chart types, and 23 technology stacks.
 
-In this template, use the generated preview and token export to inspect a candidate's structure and accessibility. Follow [product-design-system](../product-design-system/SKILL.md) for the product's own palette, type and spacing in `frontend/DESIGN.md`. Apply accepted choices with [design-system-apply](../design-system-apply/SKILL.md).
+In this template, use the generated preview and token export to inspect a candidate's structure and accessibility. Keep the product's own palette, type and spacing in `frontend/DESIGN.md`.
 
 ## When to Apply
 

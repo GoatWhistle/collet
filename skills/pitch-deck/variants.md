@@ -39,10 +39,10 @@ For an English-speaking jury, judging from a submitted PDF, or a deck that runs 
 - Sources are visible on the slide (`data-source`), with sample size in the caption.
 - Meaning never depends on motion: the PDF shows each slide in its final frame, so the final
   frame must be complete. Check `npm run pdf` page by page.
-- Demo and narration move to the video: script with `video-script`, recording with `pitch-video`. The deck links to it by QR.
+- Demo and narration move to a recorded video; the deck links to it by QR.
 
 ## 3-minute slot
 
 Keep: cover, solution pipeline, working product, the heaviest key mechanic, measured, final.
 Problem and architecture shrink to one sentence inside the solution slide; done/next becomes one
-line on the final slide. Time per slide is in `SPEECH.md` §3-minute version (skill `speaker-script`).
+line on the final slide. Set the time per slide in `notes.js`.
