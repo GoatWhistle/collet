@@ -59,6 +59,34 @@ async function inspectTheme(page) {
   await expect(root).toHaveAttribute("data-theme", before)
 }
 
+async function inspectWidgetHeight(page) {
+  const handle = page.getByRole("separator", { name: "Высота виджета" })
+  await handle.hover()
+  const grip = await handle.boundingBox()
+  const widget = page.locator("#journal")
+  const before = await widget.boundingBox()
+  const x = grip.x + grip.width / 2
+  const y = grip.y + grip.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 12, y + 80, { steps: 4 })
+  await page.mouse.up()
+  const after = await widget.boundingBox()
+  assert.equal(after.height, before.height - 80)
+  assert.equal(after.y + after.height, before.y + before.height)
+  assert.equal(after.width, before.width)
+  await handle.press("ArrowUp")
+  await expect(handle).toHaveAttribute("aria-valuenow", String(after.height + 20))
+  await handle.press("Home")
+  await expect(handle).toHaveAttribute("aria-valuenow", await handle.getAttribute("aria-valuemin"))
+  await handle.press("End")
+  await expect(handle).toHaveAttribute("aria-valuenow", await handle.getAttribute("aria-valuemax"))
+  const expanded = await widget.boundingBox()
+  const workspace = await page.locator("#workspace").boundingBox()
+  assert.ok(expanded.y > workspace.y)
+  assert.equal(expanded.y + expanded.height, before.y + before.height)
+}
+
 async function inspectPlacements(page, touch) {
   const scroll = page.locator("#scroll")
   const composer = page.locator("#composer")
@@ -73,6 +101,8 @@ async function inspectPlacements(page, touch) {
       const min = await splitter.getAttribute("aria-valuemin")
       await expect(splitter).toHaveAttribute("aria-valuenow", min)
     }
+    if (!touch && placement === "widget") await inspectWidgetHeight(page)
+    else await expect(page.locator("#widget-top")).toBeHidden()
     if (!touch) await scan(page, `${placement} placement`)
     const before = await composer.boundingBox()
     const code = page.locator("#messages pre")

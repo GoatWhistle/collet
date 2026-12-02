@@ -1,22 +1,33 @@
 export function bindDivider(handle, { property, initial, min, maximum, direction }) {
   const workspace = document.getElementById("workspace");
+  const verticalDrag = handle.getAttribute("aria-orientation") === "horizontal";
+  const coordinate = verticalDrag ? "clientY" : "clientX";
+  const decreaseKey = verticalDrag ? "ArrowUp" : "ArrowLeft";
+  const increaseKey = verticalDrag ? "ArrowDown" : "ArrowRight";
   let preferred = initial;
   let size = initial;
+  let max = initial;
+  let lower = min;
   let drag;
 
-  function refresh() {
-    const max = Math.max(min, maximum(workspace.clientWidth));
-    size = Math.round(Math.min(max, Math.max(min, preferred)));
+  function apply(value) {
+    size = Math.round(Math.min(max, Math.max(lower, value)));
     workspace.style.setProperty(property, size + "px");
-    handle.setAttribute("aria-valuemin", min);
-    handle.setAttribute("aria-valuemax", max);
     handle.setAttribute("aria-valuenow", size);
     handle.setAttribute("aria-valuetext", size + " px");
   }
 
+  function refresh() {
+    max = Math.max(0, Math.floor(maximum(verticalDrag ? workspace.clientHeight : workspace.clientWidth)));
+    lower = Math.min(min, max);
+    handle.setAttribute("aria-valuemin", lower);
+    handle.setAttribute("aria-valuemax", max);
+    apply(preferred);
+  }
+
   function move(value) {
-    preferred = Math.max(min, Math.min(maximum(workspace.clientWidth), value));
-    refresh();
+    apply(value);
+    preferred = size;
   }
 
   handle.onpointerdown = event => {
@@ -24,18 +35,20 @@ export function bindDivider(handle, { property, initial, min, maximum, direction
     event.preventDefault();
     handle.focus({ preventScroll: true });
     handle.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, size };
+    drag = { id: event.pointerId, start: event[coordinate], size };
     document.body.classList.add("resizing");
+    document.body.style.setProperty("--resize-cursor", verticalDrag ? "row-resize" : "col-resize");
   };
   handle.onpointermove = event => {
-    if (drag?.id === event.pointerId) move(drag.size + direction * (event.clientX - drag.x));
+    if (drag?.id === event.pointerId) move(drag.size + direction * (event[coordinate] - drag.start));
   };
   handle.onlostpointercapture = () => {
     drag = undefined;
     document.body.classList.remove("resizing");
+    document.body.style.removeProperty("--resize-cursor");
   };
   handle.onkeydown = event => {
-    const sizes = { Home: min, End: maximum(workspace.clientWidth), ArrowLeft: size - direction * 20, ArrowRight: size + direction * 20 };
+    const sizes = { Home: lower, End: max, [decreaseKey]: size - direction * 20, [increaseKey]: size + direction * 20 };
     if (!(event.key in sizes)) return;
     event.preventDefault();
     move(sizes[event.key]);

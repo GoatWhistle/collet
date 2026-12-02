@@ -17,6 +17,7 @@ python3 work/design/chat/preview.py --port 4187 --frontend ../gleam/frontend
 The navigation links open a [dedicated chat](http://127.0.0.1:4186/#page), a [right-hand panel](http://127.0.0.1:4186/#side) and a [floating widget](http://127.0.0.1:4186/#widget). They share a conversation and drafts. The sidebar, panel and widget have independent draggable edges on desktop. Each accepts arrow keys, Home and End. The widget starts with its launcher on phones.
 
 - Open **runs.csv** below a reply. On desktop, read the source alongside the same conversation. Drag the divider or focus it and use the arrow keys.
+- In the floating widget, drag the upper edge to change height and the left edge to change width. The lower-right corner stays anchored. Focus the upper handle and use Up, Down, Home or End to adjust height from the keyboard.
 - Write a draft, close the chat and use the launcher. The draft and thread survive the round trip. Each conversation owns its draft. Browser storage keeps them on reload. A conversation with an unsent draft is marked in history.
 - Open **Условия сравнения** in history and retry the failed reply. **Исходные измерения** answers with a table. Copying either attachment includes its values as text.
 - Open **Разбор измерений** to read 18 exchanges about the same measurements. They cover a verdict with citations, a comparison chart, mean bars with spread, a source table, a scale, statistics, highlighted doubts, a list, steps, code and a quotation. Retry the final question to get the handoff summary.

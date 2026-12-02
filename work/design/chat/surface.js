@@ -7,6 +7,13 @@ const workspace = byId("workspace");
 const journal = byId("journal");
 const splitter = byId("splitter");
 const phone = matchMedia("(max-width: 47.99rem)");
+const resizeWidgetHeight = bindDivider(byId("widget-top"), {
+  property: "--widget-height",
+  initial: 42 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+  min: 280,
+  maximum: height => height - 2 * (parseFloat(getComputedStyle(journal).bottom) || 0),
+  direction: -1
+});
 let leave = () => {};
 let previous = "full";
 const cases = new Map([["#page", "full"], ["#side", "dock"], ["#widget", "widget"]]);
@@ -22,6 +29,7 @@ function history(open, restore = true) {
   byId("source").inert = open;
   splitter.inert = open;
   byId("widget-splitter").inert = open;
+  byId("widget-top").inert = open;
   if (open) {
     appear(byId("history"), "translateX(-22px)", "--dur-panel");
     appear(byId("scrim"), "none", "--dur-fast");
@@ -35,6 +43,7 @@ function setMode(mode) {
   const old = workspace.dataset.mode;
   history(false, false);
   workspace.dataset.mode = mode;
+  if (mode === "widget") resizeWidgetHeight();
   const toggle = byId("toggle-mode");
   toggle.title = mode === "full" ? (compact === "widget" ? "Вернуть в виджет" : "Открыть чат сбоку") : "Развернуть чат";
   toggle.setAttribute("aria-label", toggle.title);
@@ -139,10 +148,11 @@ export function bindSurface({ onLeave } = {}) {
   }
   phone.addEventListener("change", () => history(false, false));
   const updateSize = () => {
+    document.body.style.setProperty("--visible-height", (window.visualViewport?.height ?? window.innerHeight) + "px");
     resizePanel();
     resizeWidget();
     resizeHistory();
-    document.body.style.setProperty("--visible-height", (window.visualViewport?.height ?? window.innerHeight) + "px");
+    if (workspace.dataset.mode === "widget") resizeWidgetHeight();
   };
   window.addEventListener("resize", updateSize);
   window.visualViewport?.addEventListener("resize", updateSize);
