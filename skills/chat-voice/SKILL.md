@@ -10,7 +10,7 @@ sends them. Voice output reads a reply aloud. Start from the composer [chat-desi
 transport the backend offers. The [reference preview](../../work/design/chat/README.md#voice-input)
 implements every state below with the shared tokens and runs on the template's speech service
 (`speech/`: GigaAM recognition, Piper voices; [running](../../docs/running.md#speech-service)).
-Start it with `docker compose --profile speech up -d speech`. Gleam's vehicle workspace is the
+Start it with `docker compose up -d speech`. Gleam's vehicle workspace is the
 product precedent: server transcription, a send after three seconds of silence, and the answer
 read aloud by the server voice.
 

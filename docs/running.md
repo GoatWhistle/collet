@@ -1,6 +1,6 @@
 # Running and testing the project
 
-The starter has a frontend and a FastAPI backend. Its implemented endpoint is
+The starter has a frontend, a FastAPI backend and a speech service. Its implemented endpoint is
 `GET /api/v1/health`. Add domain scenarios, seed data and migrations as the project grows.
 
 ## Start the stand
@@ -15,7 +15,7 @@ docker compose up
 
 Open the [frontend](http://localhost:8080) or the [API documentation](http://localhost:8000/docs).
 Bake builds the images; Compose uses local images named
-`<COMPOSE_PROJECT_NAME>-{backend,frontend}:<TAG>`. Initial dependency installation and image
+`<COMPOSE_PROJECT_NAME>-{backend,frontend,speech}:<TAG>`. Initial dependency installation and image
 builds require network access. Services read runtime variables from `.env` when present.
 
 The default backend runs with local deterministic decisions. To include the optional language
@@ -26,13 +26,8 @@ Bake reads `LLM`, `TAG`, `SITE_URL` and `COMPOSE_PROJECT_NAME` from the shell en
 
 `speech/` recognizes dictated Russian, Uzbek, Kazakh and Kyrgyz with GigaAM and reads answers
 aloud with Piper voices. It is the service behind voice input and spoken replies in the chat.
-It sits in its own Compose profile because its image is large and the first start downloads
-the models into the `speech-models` volume:
-
-```sh
-docker buildx bake speech
-docker compose --profile speech up -d speech
-```
+It is built and started with the rest of the stand. Its image is large, and the first start
+downloads the models into the `speech-models` volume, so allow time and network access for it.
 
 It listens on `127.0.0.1:8003`. `GET /health` answers `ready` once both models are loaded.
 `POST /v1/audio/transcriptions` takes a mono 16 kHz WAV with `model` and `language` fields,

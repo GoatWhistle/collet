@@ -15,7 +15,7 @@ variable "SITE_URL" {
 }
 
 group "default" {
-  targets = ["backend", "frontend"]
+  targets = ["backend", "frontend", "speech"]
 }
 
 target "backend" {

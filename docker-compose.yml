@@ -23,7 +23,6 @@ services:
   speech:
     image: ${COMPOSE_PROJECT_NAME:-app}-speech:${TAG:-latest}
     pull_policy: never
-    profiles: [speech]
     environment:
       SPEECH_MODEL: ${SPEECH_MODEL:-multilingual_v2_rnnt}
       SPEECH_VOICES: ${SPEECH_VOICES:-}

@@ -42,8 +42,8 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - Frontend: React, Vite and TypeScript. Backend: Clean Architecture under
   `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
   on domain/usecase interfaces. Read the backend topic documents before implementation.
-- The current template has frontend and backend Compose services, plus an optional `speech`
-  profile (GigaAM recognition, Piper voices) described in `docs/running.md`. The backend has
+- The current template has frontend, backend and `speech` Compose services (the last one: GigaAM
+  recognition, Piper voices) described in `docs/running.md`. The backend has
   LLM/embedding ports with Claude Agent SDK and Codex SDK adapters, a decision-model port with a
   System One HTTP adapter and a lexical fallback, and a FastAPI composition root in `main.py`
   serving only `GET /api/v1/health`; no use cases, database or migrations yet. Add them when
