@@ -11,9 +11,8 @@ system available while reviewing revisions.
 
 ## Skills
 
-Follow [frontend-delivery](../skills/frontend-delivery/SKILL.md) for a product slice, skipping
-its test steps: tests are forbidden (root `AGENTS.md`). Run `npm run verify` and check the journey
-in a live browser before handing it off.
+Follow [frontend-delivery](../skills/frontend-delivery/SKILL.md) for every screen and journey:
+it is the one delivery process, described in section 10.
 
 The skills below live in the shared root [`skills/`](../skills/) directory. Both agents discover
 that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
@@ -284,24 +283,9 @@ own version of what the first one already has.
 
 ## 10. The cycle for every screen
 
-The bar: a product you could put next to Linear, Stripe and Raycast.
-
-1. **Shape before code.** `impeccable shape <screen>`: task, states, hierarchy, panels;
-   `ui-ux-pro-max` checks against domain rules; `mobile-first` adds the phone map, where every
-   element has its phone pattern. Output: a screen spec in the reply or the PR.
-2. **Build.** `impeccable` new work from the spec, only from `shared/ui`.
-3. **Motion.** `find-animation-opportunities` on the screen, `animate` for each chosen spot, then
-   `review-animations`. **Edges:** `break-ui` with worst-case data.
-4. **Live check** on seeded demo data from the running backend: `npm run shots` captures widths
-   375, 768, 1024, 1440 and 1920 in both themes and locales. Pass `--states live,loading,error`
-   after `--` for the simulated states. For an empty result, visit a real empty seed or filter.
-   Look at the shots with your own eyes. Phones are checked in device emulation, not a narrow window:
-   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"` must print
-   `no blocking findings`; a desktop screen brought to phones later goes through `mobile-adapt`.
-5. **Critique.** `impeccable critique`; every P0 and P1 is fixed before the next screen. Then
-   `impeccable audit`.
-6. **Polish.** `impeccable polish`, texts via `clarify`, edges and errors via `harden`, empty states
-   via `onboard`.
+[frontend-delivery](../skills/frontend-delivery/SKILL.md) is the cycle: specify, build, motion,
+verify on the running stand, report. Critique, audit and polish start only after the P0 route
+works end to end.
 
 ### A screen is not done if
 

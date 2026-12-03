@@ -5,32 +5,39 @@ description: "Use when building or revising a product journey from screen specif
 
 # Deliver a working frontend journey
 
-Start from the requested behavior, the jury route and `frontend/AGENTS.md`. For a narrow change,
-resume at the affected step. Carry the same object, action and expected result through the screen
-specification, implementation, live browser check and audit.
+The one process for a screen or a journey. Start from the requested behavior, the jury route and
+`frontend/AGENTS.md`. For a narrow change, resume at the affected step. Finish the P0 route end to
+end before polishing any screen.
 
-1. **Specify the slice.** Answer [the screen specification](screen-spec.md)
-   in the reply or the PR description. Record entry route, persona, starting
-   data, user decision, observable outcome and recovery from a realistic failure. Identify
-   where the data comes from and which screens or shared components already own the behavior.
-   List supported devices, themes and locales for this surface. Check explicit device scope
-   before mapping it. The desktop jury brochure viewer has its own print workflow.
-2. **Shape the interaction.** At kickoff, specify the visual system in `frontend/DESIGN.md`. For an approved system, reuse its tokens and components. Apply
-   [mobile-first](../mobile-first/SKILL.md) for new phone screens or
-   [mobile-adapt](../mobile-adapt/SKILL.md) for existing desktop layouts. Give each operation
-   a reachable touch control. Decide what stays visible, what scrolls, and what survives back
-   navigation, rotation or a retry. Use `frontend-design` and `impeccable` on the actual task.
-3. **Implement the whole slice.** Wire the real API through the existing query and error
-   layers. Render loading, success and the relevant empty, stale or failed state. For a
-   mutation, define double-tap, cancellation and retry behavior with the backend owner. Start
-   from shared components. Use `animate` for meaningful transitions and `break-ui` for
-   long values, missing inputs and constrained viewports.
-4. **Walk the browser journey.** Do not write or run tests. Verify the user-visible result
-   and recovery by hand in a live browser on the intended devices. Use [frontend-audit](../frontend-audit/SKILL.md) to inspect captures,
-   fix defects at their source and record the retest. A missing endpoint or untested hardware
-   capability remains an explicit gap in the report.
-5. **Update consumers.** When the change alters accepted design decisions, propagate
-   tokens, mark and fonts to their consumers.
-   When it changes the jury scenario, update the affected README screenshot, demo instructions,
-   deck or handout through that material's skill. Link the tested route and evidence in the
-   handoff. Name which consumers were affected and which checks ran.
+1. **Specify before code.** Answer, in a few lines of the reply or the PR description:
+   - route, entry point and the user who opens it;
+   - the decision they make and the visible outcome they can check;
+   - endpoints the screen reads and writes, and who already owns that data or component;
+   - states: loading, empty, failure with recovery, ready;
+   - the phone layout: [mobile-first](../mobile-first/SKILL.md) for a new screen,
+     [mobile-adapt](../mobile-adapt/SKILL.md) for an existing desktop one;
+   - devices, themes and locales in scope.
+
+   Ask the user only for a decision the brief does not settle. For parallel workers, the same
+   answers are the contract in their issue.
+2. **Build the whole slice.** Use the approved tokens in `frontend/DESIGN.md` and components
+   from `shared/ui`; add a missing primitive there, not in the screen. Use `impeccable` for new
+   UI. Wire the real API through the existing query and error layers and render every state from
+   step 1. For a mutation, define double-tap, cancellation and retry with the backend owner. Run
+   `break-ui` with worst-case data.
+3. **Motion where state changes.** Use `animate` for each transition that tells the user
+   something, then apply `review-animations/STANDARDS.md`.
+4. **Verify on the running stand.** `npm run verify` passes. On seeded data, `npm run shots`
+   captures 375 and 1440 in both themes and locales; add `-- --states live,loading,error` for the
+   simulated states. From `frontend/`,
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"` prints
+   `no blocking findings`. Look at every capture and walk the journey by hand, including its
+   failure and retry. Check the list "A screen is not done if" in `frontend/AGENTS.md`. Do not
+   write or run tests.
+5. **Report and update consumers.** Name the tested route, the checks that ran and the gaps: a
+   missing endpoint, an untested device. When accepted design decisions changed, propagate
+   tokens, mark and fonts. When the jury scenario changed, update the README screenshot, demo
+   instructions, deck or handout through that material's skill.
+
+After the P0 route works end to end, and when the user asks or time allows, polish with
+`impeccable critique` and `polish` or run [frontend-audit](../frontend-audit/SKILL.md).

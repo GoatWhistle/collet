@@ -27,7 +27,7 @@ read by direct file pointer without invoking a manual workflow. Overlapping vend
 | `impeccable` | auto | design, critique, audit, polish, harden, clarify, onboard | pbakaus |
 | `ui-ux-pro-max` | auto | UX rules, a11y checks, searchable design data | ui-ux-pro-max |
 | `frontend-design` | auto | aesthetic direction for new surfaces | Anthropic |
-| `frontend-delivery` | auto | connect the screen spec, real API, phone interaction, audit and downstream jury materials | own |
+| `frontend-delivery` | auto | the one screen process: spec, real API, phone layout, live check and jury materials | own |
 | `frontend-audit` | auto | the five audits before polish | own |
 | `mobile-first` | auto | phone layout first: desktop-to-phone pattern map, platform rules, phone motion | own |
 | `mobile-adapt` | auto | bring a desktop screen to phones: inventory, parity, pitfalls, `phone-audit.mjs` | own |
