@@ -16,11 +16,7 @@ interface Term {
   readonly value: ReactNode
 }
 
-export interface FormatSamplesProps {
-  readonly motionIndex?: number | undefined
-}
-
-export function FormatSamples({ motionIndex }: FormatSamplesProps) {
+export function FormatSamples() {
   const { t } = useTranslation()
   const format = useFormatters()
   const terms: readonly Term[] = [
@@ -40,11 +36,7 @@ export function FormatSamples({ motionIndex }: FormatSamplesProps) {
     { key: "missing", label: t("home:formats.missing"), value: <NoValue /> },
   ]
   return (
-    <Card
-      title={t("home:formats.title")}
-      description={t("home:formats.description")}
-      motionIndex={motionIndex}
-    >
+    <Card title={t("home:formats.title")} description={t("home:formats.description")}>
       <dl className={styles.terms}>
         {terms.map((term) => (
           <div key={term.key} className={styles.term}>

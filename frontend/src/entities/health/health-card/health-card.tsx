@@ -5,11 +5,7 @@ import { HEALTH_PATH, useHealth } from "../health.queries"
 import styles from "./health-card.module.css"
 import { healthView } from "./health-view"
 
-export interface HealthCardProps {
-  readonly motionIndex?: number | undefined
-}
-
-export function HealthCard({ motionIndex }: HealthCardProps) {
+export function HealthCard() {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const { time } = useFormatters()
@@ -28,7 +24,6 @@ export function HealthCard({ motionIndex }: HealthCardProps) {
     <Card
       title={t("health:title")}
       eyebrow={HEALTH_PATH}
-      motionIndex={motionIndex}
       aria-busy={view === "loading" || undefined}
       actions={
         view === "ok" ? (
