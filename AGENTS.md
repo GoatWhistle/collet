@@ -32,15 +32,9 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 - Frontend: React, Vite and TypeScript. Backend: Clean Architecture under
   `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
   on domain/usecase interfaces. Read the backend topic documents before implementation.
-- The current template has frontend, backend and `speech` Compose services (the last one: GigaAM
-  recognition, Piper voices) described in `RUNNING.md`. The backend has
-  LLM/embedding ports with Claude Agent SDK and Codex SDK adapters, a decision-model port with a
-  System One HTTP adapter and a lexical fallback, a streaming chat (`ChatModel` port with an
-  offline `demo` and an OpenAI-compatible adapter, SSE at `POST /api/v1/chat/stream`) and an
-  OpenAI-compatible speech-to-text proxy, wired in `main.py`; no database or migrations yet. The
-  frontend ships the reusable chat kit (`features/chat`, `entities/chat`, `shared/ui` Markdown with
-  math, SVG and chart blocks, `shared/audio`) on `/chat`. Add the rest when implementing the
-  project; document only commands that exist.
+- What the starter already implements lives in `RUNNING.md` (services, endpoints, settings) and
+  `backend/AGENTS.md` (ports and adapters). Keep those current instead of restating them here.
+  Add the rest when implementing the project; document only commands that exist.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a
   main scenario that works without paid keys. An LLM lives behind a port with a deterministic fallback.
 - Product screens consume real API responses. Missing endpoints show an honest error state.

@@ -25,7 +25,7 @@ which colour carries action and which carries attention once the palette is chos
 ## Anti-references
 
 Use these rules when designing a screen, reviewing its working preview and adapting the starter
-to a hackathon. The numbers match the team's reference image. Apply each rule to the surface it
+to a hackathon. The numbers are stable IDs for reviews. Apply each rule to the surface it
 describes. A pricing rule applies to a pricing page, for example. Keep a functional resize handle
 where the user can actually drag a boundary.
 
@@ -57,8 +57,8 @@ where the user can actually drag a boundary.
 | 24 | Sparkle badges or AI icons | Name the operation, use the product mark or show the resulting change. |
 | 25 | Arrows moving on a loop | Use a stable affordance. Animate feedback in response to an action or state change. |
 | 26 | No clear offer | At entry, show who can do what and give them an actionable next step. On a task screen, make that action discoverable. |
-| 29 | Neon accents and glow | Establish emphasis through contrast, weight and position. |
-| 30 | Indistinct pastel palettes | Choose distinguishable values for text, controls, data and background. Check the combination in use. |
+| 27 | Neon accents and glow | Establish emphasis through contrast, weight and position. |
+| 28 | Indistinct pastel palettes | Choose distinguishable values for text, controls, data and background. Check the combination in use. |
 
 ### Additional project anti-references
 

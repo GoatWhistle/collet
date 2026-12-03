@@ -70,7 +70,7 @@ A personal skill in `~/.claude/skills/` with the same name overrides the project
 
 ## Origins and updates
 
-Checked against the upstream default branches on 2026-11-26. The catalog includes 18 team
+Checked against the upstream default branches on 2026-11-26. The catalog includes 13 team
 workflows and 12 vendored skills. Each revision below identifies the files reviewed, including
 when newer repository commits left the installed skill untouched. Team skills are maintained
 on the template branch. Both agents use the invocation mode in the catalog above.
