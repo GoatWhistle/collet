@@ -1,4 +1,0 @@
-interface:
-  display_name: "Chat Design"
-  short_description: "Design conversation surfaces and rich replies for review"
-  default_prompt: "Use $chat-design to design the conversation around our product task and show the working preview."

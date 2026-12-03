@@ -25,9 +25,6 @@ specification, implementation, live browser check and audit.
    mutation, define double-tap, cancellation and retry behavior with the backend owner. Start
    from shared components. Use `animate` for meaningful transitions and `break-ui` for
    long values, missing inputs and constrained viewports.
-   For a chat journey, use [chat-delivery](../chat-delivery/SKILL.md) to connect threads,
-   messages and source actions to the product API, and [chat-voice](../chat-voice/SKILL.md)
-   when it takes spoken input.
 4. **Walk the browser journey.** Do not write or run tests. Verify the user-visible result
    and recovery by hand in a live browser on the intended devices. Use [frontend-audit](../frontend-audit/SKILL.md) to inspect captures,
    fix defects at their source and record the retest. A missing endpoint or untested hardware
