@@ -11,11 +11,13 @@ invents its own style and never edits tokens by hand.
 
 ## Steps
 
-1. **Tokens.** `cd frontend && npm run tokens:export` writes `presentation/src/core/css/tokens.css`
-   (both themes, the contract names from `presentation/AGENTS.md`). Rerun after every design
-   change in the frontend; the file is regenerated, never edited.
-2. **Fonts.** `npm run tokens:export -- --fonts` copies the product font files, or place them in
-   `src/fonts/` with `@font-face` rules in `src/core/css/fonts.css`. The build inlines them, the
+1. **Tokens.** `cd frontend && npm run tokens:export -- --fonts` writes
+   `presentation/src/core/css/tokens.css` (both themes, the contract names from
+   `presentation/AGENTS.md`, the product `@font-face` rules) and copies the font files. Always pass
+   `--fonts`: without it the fonts are dropped. Rerun after every design change in the frontend;
+   the file is regenerated, never edited.
+2. **Fonts.** Step 1 brings the product fonts; other fonts go to `src/fonts/` with `@font-face`
+   rules in `src/core/css/fonts.css`. The build inlines them, the
    deck works offline. Numbers use the product mono font with `tabular-nums`.
 3. **Logo.** The symbol paths from `assets/brand/symbol.svg` go into `<template id="brand-mark">`
    in `src/shell.html` (skill `deck-cover-final`). Custom lettering comes from

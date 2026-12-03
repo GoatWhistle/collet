@@ -112,7 +112,9 @@ minutes, limits or criteria.
 
 The deck is a continuation of the product, not a separate design.
 
-- **Tokens.** `cd ../frontend && npm run tokens:export` writes `src/core/css/tokens.css`. That file
+- **Tokens.** `cd ../frontend && npm run tokens:export -- --fonts` writes `src/core/css/tokens.css`
+  with the product `@font-face` rules and copies the font files; without `--fonts` the fonts are
+  dropped. That file
   is the contract: it is regenerated, never edited by hand, and no other deck CSS holds color,
   radius or easing literals. The single exception is the QR code, which stays black on white to scan.
 - **Contract.** `tokens.css` declares the semantic layer twice, under `:root, [data-theme="light"]`
