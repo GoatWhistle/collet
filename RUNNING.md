@@ -1,7 +1,8 @@
 # Running and testing the project
 
-The starter has a frontend, a FastAPI backend and a speech service. Its implemented endpoint is
-`GET /api/v1/health`. Add domain scenarios, seed data and migrations as the project grows.
+The starter has a frontend, a FastAPI backend and a speech service. The backend implements
+`GET /api/v1/health`, the streaming chat and speech recognition described in [Chat](#chat). Add
+domain scenarios, seed data and migrations as the project grows.
 
 ## Start the stand
 
@@ -42,6 +43,48 @@ It listens on `127.0.0.1:8003`. `GET /health` answers `ready` once both models a
 
 The chat preview proxies it as the product backend would:
 `python3 work/design/chat/preview.py --speech-url http://127.0.0.1:8003/v1`.
+
+## Chat
+
+The [chat page](http://localhost:8080/chat) streams answers from `POST /api/v1/chat/stream`. The
+client sends the whole thread as `{"messages": [{"role", "content"}], "language"}` and keeps it in
+browser storage; the backend stores nothing. The response is `text/event-stream` with the events
+`start`, `step` (tool progress), `delta`, then one terminal `done` with the full text or `error`
+with a code. A request that breaks the conversation rules gets 422 before the stream starts.
+
+Replies are Markdown with GitHub tables, LaTeX in `$…$`, `$$…$$`, `\(…\)` or `\[…\]`, and two
+fenced blocks: `svg` holds one complete `<svg>` element, shown as an image, and `chart` holds JSON
+`{"type": "line" | "bar", "title", "x", "y": [keys], "unit", "data": [rows]}`. The system prompt
+in `backend/src/app/usecase/chat_prompt.py` tells the model this contract.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `CHAT_MODEL` | `demo` | `demo` answers offline from the question (formula, chart, SVG, code); `openai` uses any OpenAI-compatible Chat Completions API |
+| `CHAT_MODEL_URL` | `https://api.openai.com/v1` | API base: OpenAI, vLLM, Ollama (`http://host:11434/v1`), OpenRouter |
+| `CHAT_MODEL_API_KEY` | empty | Bearer key; empty sends no header |
+| `CHAT_MODEL_NAME` | `gpt-4o-mini` | Model name sent upstream |
+| `CHAT_MODEL_TIMEOUT_S` | `60` | Upstream timeout in seconds |
+
+Dictation records 16 kHz mono WAV in the browser, stops after three seconds of silence, the finish
+button or one minute, and posts it to `POST /api/v1/audio/transcriptions` (multipart `file` and
+`language`, the OpenAI Whisper shape). After a pause the recognized question is sent; the finish
+button puts it into the draft instead. The microphone appears only in a secure context when
+`GET /api/v1/speech` reports `available`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `SPEECH_URL` | empty; `http://speech:8003/v1` in Compose | OpenAI-compatible transcription base; empty hides the microphone |
+| `SPEECH_HEALTH_URL` | `SPEECH_URL` without `/v1`, plus `/health` | Availability probe; for OpenAI set `https://api.openai.com/v1/models` |
+| `SPEECH_API_KEY` | empty | Bearer key for the transcription API |
+| `SPEECH_MODEL` | `multilingual_v2_rnnt` | Model sent upstream; `whisper-1` for OpenAI |
+| `SPEECH_MAX_BYTES` | `10485760` | Larger clips get 413 |
+| `SPEECH_LANGUAGES` | `ru,en` | Languages reported to the client |
+
+To restyle the chat, override `--chat-*`, `--font-size-chat-*`, `--radius-chat-*` and
+`--shadow-chat-*` in the product token files; the defaults live in
+`frontend/src/shared/styles/tokens/chat.css`. `ChatPanel` takes `title`, `suggestions`,
+`headerActions`, `storageKey` and `blocks`, a map from a fence language to a renderer that
+replaces or adds a block type.
 
 ## Develop locally
 
