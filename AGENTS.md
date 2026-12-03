@@ -65,9 +65,9 @@ supersedes an older answer; cite source, date and page. Label assumptions.
   72 characters. Subject only: no body, trailers or issue numbers. One logical change per commit.
   Types: feat, fix, perf, refactor, test, docs, style, build, ci, chore, revert.
   Scopes: frontend, backend, api, ml, data, deck, video, social, readme, infra, deps; optional.
-- Use the configured human Git identity. Preserve author configuration; setup may configure local
-  hooks. Describe reasoning in product docs or the PR. PR titles follow commit format; issue closing
-  references belong only in issue/PR text. Squash with an empty body.
+- Use the configured human Git identity. Preserve author configuration. Describe reasoning in
+  product docs or the PR. PR titles follow commit format; issue closing references belong only in
+  issue/PR text. Squash with an empty body.
 - Agent names and generated-by signatures stay out of product files, commits and PRs. Models used
   by the product may be named as product dependencies. Internal tooling documents may name agents.
 - Code and config identifiers, paths, logs and test names are English. Product copy uses dictionaries.
@@ -87,8 +87,8 @@ supersedes an older answer; cite source, date and page. Label assumptions.
   relative symlinks. Resolve resources from the canonical source, not an alias. Catalog: `skills/README.md`.
 - Frontend skill commands run in `frontend/`, defense commands in `presentation/`, unless specified.
   Repository paths are relative to its root; resources inside a skill are relative to that skill.
-- Run `bash .claude/scripts/setup.sh` once per clone, before the first commit. It activates Git hooks
-  and syncs aliases. After adding/removing/renaming skills, run `.claude/scripts/sync-agents.sh`.
+- After adding/removing/renaming a skill, create or delete its relative symlinks
+  `../../skills/<name>` in `.claude/skills/` and `.agents/skills/` by hand.
 - Manual skills are invoked explicitly; overlapping vendor workflows stay manual. Codex's policy
   metadata and Claude's frontmatter carry the same invocation choice. Load only relevant skills.
 - For a library API, use current official docs through an available docs tool or primary sources.
@@ -96,17 +96,10 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 
 ## Submission and verification
 
-- At submission, `brief/`, `context/`, `work/`, `skills/`, agent files and paths in
-  `.claude/scrub-paths` are removed. Product docs, including `docs/design-decisions.md`, are preserved.
-  Team-only prose uses `<!-- scrub:start -->` and `<!-- scrub:end -->` blocks.
-- `bash .claude/scripts/strip-ai.sh` previews cleanup on a temporary copy. `--apply` requires a
-  committed tree, backs up files and checks safety before edits. `--apply --history` also rewrites
-  commits to subjects only, fixes attribution and tags, removes internal paths and verifies blobs.
-- `bash .claude/scripts/scrub-history.sh [source [output]]` uses the same engine to create a cleaned
-  bare copy; source history stays unchanged. Review the copy before manually publishing it.
+- At submission, remove `work/`, `skills/`, agent files and the presentation working files by hand.
+  `README.md`, `RUNNING.md` and `assets/` are preserved.
 - Frontend verification: `cd frontend && npm run verify:full` runs checks, build and desktop
   and phone browser journeys. Use `npm run verify` for quick iterations. Deck: `cd presentation && npm run build`.
   Backend: `cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit`, plus `uv run pytest tests/integration` for storage or stand changes.
-  The pre-commit hook runs backend unit tests when `backend/` is staged.
 - Verify the changed scenario, update its docs and inspect visible changes at 375px/1440px, both
   themes and languages when requested. Report which checks actually ran and remaining limitations.

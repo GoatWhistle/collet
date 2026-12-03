@@ -191,35 +191,6 @@ cd frontend && npm ci --silent && npm run dev
   покрывают.}}
 - **{{Что упрощено.}}** {{Границы логики, синтетические данные и детерминированный запасной вариант, если они используются.}}
 
-Все ограничения, со статусом и тем, что закрыло бы каждое, — в [ограничениях](docs/limitations.md).
-
-<!-- scrub:start -->
-## Team workflow
-
-This block is removed during submission cleanup.
-
-1. Run `bash .claude/scripts/setup.sh` once per clone to enable hooks and link both agents to
-   `skills/`. After changing the list of skills, run `bash .claude/scripts/sync-agents.sh`.
-2. Put organizer materials in `brief/sources/`. Record the thesis, criteria, jury journey and
-   initial project context.
-3. Specify the design system in `frontend/DESIGN.md` and review it with the team.
-4. After approval, apply the design to its consumers. For each product screen, follow [frontend delivery](skills/frontend-delivery/SKILL.md)
-   from phone layout and real API wiring through [browser tests](skills/frontend-e2e/SKILL.md).
-   Run `npm run verify:full` in `frontend/`. Start here for [setup and results](docs/running.md).
-5. Export frontend tokens and fonts before running `npm run readme` in `presentation/`.
-6. For printed handouts, use [brochure](skills/brochure/SKILL.md) and the selected fold skill.
-   In `presentation/`, `npm run brochure:sync` exports tokens and local fonts and checks all
-   folds. `npm run brochure:dev` opens the desktop preview at `http://localhost:4174/`.
-   The product mark follows the brand master. The original team goat goes on the back.
-
-Engineering instructions are in English. Set the product and jury language from the brief.
-For an international event, update README and document headings, anchors, assets and slides together.
-
-Before the defense, `bash .claude/scripts/strip-ai.sh` previews cleanup on a copy. The
-`--apply` option backs up the tree and removes internal files listed in `.claude/scrub-paths`.
-Adding `--history` also rewrites commit subjects and attribution.
-<!-- scrub:end -->
-
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/mark.dark.png"><img src="assets/readme/mark.light.png" alt="" width="32" height="32"></picture>
   <br>

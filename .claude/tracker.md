@@ -66,8 +66,7 @@ Use separate worktrees for concurrent issue workers. A single local task may con
 session and branch.
 
 1. Worktree from a fresh `main` (`EnterWorktree`, it lands in `.claude/worktrees/`, which is ignored),
-   branch `<type>/<slug>` (`feat/voice-gate`) — no issue number: the branch name ends up in the merge commit and survives the
-   history scrub. Hooks work in worktrees automatically — `core.hooksPath` is shared.
+   branch `<type>/<slug>` (`feat/voice-gate`) — no issue number: the branch name ends up in the merge commit.
 2. Commits to the branch, push the branch.
 3. PR into `main` — `create_pull_request`, `Closes #N` in the description: GitHub closes the issue on
    merge.

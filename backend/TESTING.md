@@ -15,8 +15,8 @@ Tests are split by what they need to run:
   server goes to `integration/adapter/<provider>/`.
 
 Inside each group, folders mirror layer responsibilities. Put a test in `unit/` only if it passes
-on a clean checkout after `uv sync`, with nothing else started. The pre-commit hook runs
-`tests/unit` whenever `backend/` is staged, so unit tests stay fast and deterministic.
+on a clean checkout after `uv sync`, with nothing else started. Unit tests stay fast and
+deterministic.
 
 ## Test by responsibility
 

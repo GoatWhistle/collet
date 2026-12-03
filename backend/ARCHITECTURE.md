@@ -43,7 +43,7 @@ adding actual content. During bootstrap, add `pyproject.toml`, `uv.lock`, `Docke
 dbmate `migrate` Compose service and package modules. The template already ships `Dockerfile`,
 the `backend` Compose service, `src/app/main.py` and `src/app/settings.py`.
 
-The Markdown instructions are internal and scrubbed before submission. Runtime source, migrations,
+The Markdown instructions are internal and removed before submission. Runtime source, migrations,
 tests and project configuration ship. Benchmarks and scripts call the same use cases as the
 product. Reference material stays outside the runtime package and is read only by its explicit owner.
 

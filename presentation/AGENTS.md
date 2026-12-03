@@ -159,8 +159,8 @@ The deck is a continuation of the product, not a separate design.
   `npm run build:final` also fails on any `{{placeholder}}`, marker or digit on a slide outside
   `data-num` (mark a deliberate literal such as a year or URL with `data-plain`).
 
-The working files `plan.md` and `pitch-evidence.md` are cut from
-history at submission (`.claude/scrub-paths`); the engine, slides and data ship.
+The working files `plan.md` and `pitch-evidence.md` are removed at
+submission; the engine, slides and data ship.
 
 ## Demo and backups
 

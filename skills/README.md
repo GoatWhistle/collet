@@ -5,8 +5,8 @@ All skills live in this root `skills/` directory. Claude Code discovers them thr
 `skills/<name>`. The links are checked in, so a fresh clone has the same skills for both agents.
 
 Edit skills here and read their references from this canonical path. After adding, removing or
-renaming a skill, run `bash .claude/scripts/sync-agents.sh` (also called by `setup.sh`) and commit
-the link changes with the source. Edits to an existing skill are shared immediately. The groups
+renaming a skill, create or delete its relative symlinks in `.claude/skills/` and `.agents/skills/`
+and commit the link changes with the source. Edits to an existing skill are shared immediately. The groups
 below describe their purpose; every group is discoverable from the repository root. Read
 `frontend/AGENTS.md` before UI work and `presentation/AGENTS.md` before defense work. Commands and
 product paths in frontend skills use `frontend/` as cwd; presentation skills use `presentation/`
@@ -93,4 +93,4 @@ For a refresh, compare each installed skill's subtree between the recorded revis
 new upstream revision, including scripts, data, licenses and notices. Merge upstream changes
 with the working copy. Check resource links, local command paths and the Claude/Codex invocation
 settings. Run the changed tools on a temporary output directory and record the revision and
-any retired source here. Use `bash .claude/scripts/sync-agents.sh` to reconcile the aliases.
+any retired source here. Reconcile the symlinks in `.claude/skills/` and `.agents/skills/`.
