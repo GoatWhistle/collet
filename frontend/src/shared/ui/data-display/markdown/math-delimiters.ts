@@ -30,7 +30,7 @@ export function normalizeMath(text: string): string {
     if (fence === null && marker !== undefined) {
       flush(true)
       fence = marker
-    } else if (fence !== null && marker !== undefined && marker.startsWith(fence)) {
+    } else if (fence !== null && marker?.startsWith(fence)) {
       buffer.push(line)
       flush(false)
       fence = null
