@@ -51,7 +51,7 @@ class OpenAITranscriber:
         if response.status_code in UPSTREAM_REFUSALS or response.is_server_error:
             raise SpeechUnavailable(f"Speech service failed: {detail}")
         if response.is_error:
-            raise InvalidAudio(f"Speech service rejected audio: {detail}")
+            raise InvalidAudio(f"Speech service rejected audio: HTTP {response.status_code}")
         try:
             payload = response.json()
         except ValueError as exc:
