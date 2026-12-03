@@ -21,8 +21,11 @@ The skills below live in the shared root [`skills/`](../skills/) directory. Both
 that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
 
 - Any UI work (screens, components, layout, UX, a11y) goes through `impeccable`, with
-  `DESIGN.md` as its context. `frontend-design` is manual: invoke it only when the user asks for
-  a new direction.
+  `DESIGN.md` as its context, except where an own skill below owns the task. `frontend-design` is
+  manual: invoke it only when the user asks for a new direction.
+- Where skills overlap, one runs: motion through `animate` and `review-animations` (not
+  `impeccable animate`); phone layout through `mobile-first` and `mobile-adapt` (not
+  `impeccable adapt`); the pre-polish audit through `frontend-audit` (not `impeccable audit`).
 - `impeccable` runs its launcher `scripts/impeccable context` once per session and downloads
   the pinned engine on first use. Check the current project's detector with
   `/impeccable hooks status`. The project-level setup is described in its hooks reference.
@@ -44,10 +47,9 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
   `// biome-ignore <rule>: <reason>`, `@ts-expect-error <reason>` and a shebang. Explain the
   non-obvious in the PR description, never in code.
 - Generated files (`schema.gen.ts` from OpenAPI) are exempt from line and comment limits.
-- At most 20 source files per folder. Folders named `utils`, `helpers`, `common`, `lib`, `misc`,
-  `core` are forbidden.
-- No import cycles. All imports at the top of the file; dynamic `import()` only for lazy routes.
-  Named exports only; default export only where a tool requires it.
+- At most 20 source files per folder. Folder names and import placement follow the root
+  `AGENTS.md`.
+- No import cycles. Named exports only; default export only where a tool requires it.
 - Identifiers, file names, dictionary keys, logs and errors are in English. Cyrillic lives only in
   `src/shared/i18n/locales/ru/`.
 
@@ -68,10 +70,11 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
   complexity at most 15.
 - TS strict with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`.
   Alias `@/`.
-- No tests and no scripted browser runs: no Vitest, Playwright tests or journeys, Testing Library
-  or axe runs. Playwright stays only as a renderer for `npm run shots`, `npm run brand:assets` and
-  the phone audit `skills/mobile-adapt/phone-audit.mjs`. The agent inspects the PNGs visually; a
-  person walks the journey by hand.
+- Tests and browser use follow «Submission and verification» in the root `AGENTS.md`: no Vitest,
+  Playwright tests or journeys, Testing Library or axe runs. Playwright is only a renderer for
+  `npm run shots`, `npm run brand:assets` and `skills/mobile-adapt/phone-audit.mjs`. `npm run shots
+  -- --states loading,error` simulates those states by intercepting requests in the renderer; it is
+  the one allowed interception and never ships.
 - No UI kits (shadcn, Radix, MUI, Tailwind) and no animation libraries. Our primitives are built on
   CSS, WAAPI and View Transitions.
 - `npm run verify` runs `rules && typecheck && lint && build`. A feature is done when it is
@@ -87,7 +90,7 @@ src/
   entities/   data and its display, *.queries.ts
   shared/
     api/      openapi-fetch client, schema.gen.ts, ApiError (status, code, kind), query client
-    ui/       primitives grouped: data-display, forms, layout, overlays, primitives, states
+    ui/       primitives grouped: data-display, forms, layout, primitives, states; overlays when added
     motion/   motion primitives
     i18n/     locales/{ru,en}/<ns>.json, resources.ts, LocaleProvider, useTranslation, formatters, error keys
     theme/    ThemeProvider, useTheme; light or dark, the system theme until the user picks one
@@ -139,14 +142,13 @@ interaction's frames, durations, commit point, interruption and reduced-motion b
 `DESIGN.md`. Apply the accepted revision through the owning component or provider.
 
 - Animate only `transform`, `opacity`, `clip-path` and `filter: blur` up to 2px. Forbidden: animating
-  `width`/`height`, `transition: all`, `ease-in`, `scale(0)`. Enter starts from `scale(0.95)` with
-  `opacity: 0`.
-- UI animations are shorter than 300ms, exit is faster than enter, no bounce.
-- Milliseconds and curves are written only in `tokens/motion.css`, keyframes only in
-  `tokens/keyframes.css`. Components use them through `--motion-*`. No millisecond numbers in TS: use
-  `motionMs("--dur-base")`.
-- Motion token names and values live only in `tokens/motion.css`; read them there or with
-  `npm run tokens:export -- --print`.
+  `width`/`height`, `transition: all`, `ease-in`, `scale(0)`. Overlays enter from `scale(0.95)` with
+  `opacity: 0`; other entrances use the fade, rise and swap keyframes from the tokens.
+- UI animations are shorter than 300ms, exit is faster than enter, no bounce or springs. Loading
+  loops (`--dur-spin`, `--dur-breathe`) and deck chart drawing (`--dur-draw`) are not UI transitions.
+- Milliseconds, curves and their names live only in `tokens/motion.css`, keyframes only in
+  `tokens/keyframes.css`; read them there or with `npm run tokens:export -- --print`. Components use
+  them through `--motion-*`. No millisecond numbers in TS: use `motionMs("--dur-base")`.
 - Hover works only inside `@media (hover: hover) and (pointer: fine)`. Focus is not animated; one
   shared `:focus-visible` for everything. Keyboard-initiated actions are not animated.
 - Pagination, scroll-to-element and cached data update immediately. Palette changes apply
@@ -222,7 +224,8 @@ own version of what the first one already has.
 ## 7. Styles
 
 - Global styles live only in `shared/styles/`. `global.css` pulls `reset.css` and
-  `tokens/{palette,semantic,radius,space,typography,elevation,motion,keyframes}.css` and is imported
+  `tokens/{palette,semantic,radius,space,typography,elevation,motion,keyframes,chat}.css` and the
+  KaTeX stylesheet, and is imported
   once in `main.tsx`.
 - Everything else is a CSS Module next to its component. A module is imported only by its component,
   selectors start with the component class, no unused classes.
@@ -250,12 +253,15 @@ own version of what the first one already has.
 
 ## 8. Accessibility
 
-- Contrast at least 4.5:1 in both themes.
-- Touch targets at least 44px.
+This section owns the accessibility values; `PRODUCT.md` links here.
+
+- Contrast in both themes: text at least 4.5:1, UI parts and the focus ring at least 3:1.
+- Touch targets at least 44px, no exceptions; `phone-audit.mjs` blocks anything smaller.
 - `:focus-visible` is always visible.
 - State is never conveyed by colour alone.
 - `Select`, `Menu` and `Combobox` work from the keyboard: arrows, Home/End, Esc and focus return.
-- A live browser pass checks geometry, focus and alignment before a feature ships.
+- Before a feature ships, a person walks it by hand in a real browser: geometry, focus order and
+  alignment. The agent gives that person the hand-check list and does not drive the browser.
 
 ## 9. Checks in `scripts/checks/`
 
@@ -290,4 +296,4 @@ works end to end.
 - text is below 4.5:1 contrast in either theme;
 - an element behaves differently from the same element on a neighbouring screen;
 - it shows `null` or a "Loading…" text instead of a skeleton, or an error without "Retry";
-- anything breaks at 375px width or in either theme.
+- anything breaks at 375px width or in a theme in scope.

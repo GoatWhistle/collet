@@ -10,11 +10,11 @@ Scope: audits <1-5>, routes <list>, commit <sha>, <date>.
 
 ## How we checked
 
-- Matrix: widths <375, 768, 1024, 1440, 1920>, themes <light, dark>, languages <ru, en>,
-  states <live, loading, error, empty>.
+- Matrix: widths, themes, languages and states actually captured (SKILL.md step 2).
 - Commands and results: `npm run verify` <result line>,
   `npm run shots -- ...` <count of screenshots>.
-- Measurements: <CLS per route, animation durations, focus checks> with the method used.
+- Person checks: <motion, keyboard, zoom and font size> with who ran them and the result, or
+  `pending`.
 - Screenshots: `frontend/screenshots/before/`, `frontend/screenshots/after/`.
 
 ## Summary

@@ -14,7 +14,7 @@ code. From the repository root, read `frontend/AGENTS.md` for the area rules and
 | 1 | Motion | Does every change of state move once, briefly, from the right origin, and stay still where it should? |
 | 2 | UX and scenarios | Can a user finish the P0 scenario without help, dead ends or lost focus? |
 | 3 | Visual system | Is every screen built from the same tokens and components, with colour meaning one thing? |
-| 4 | Air, rhythm, scaling | Does the layout hold at 375, at 1920+, at 200% zoom and with large system font? |
+| 4 | Air, rhythm, scaling | Does the layout hold from 375 to 2560, at 200% zoom and with large system font? |
 | 5 | Anti-AI-slop and polish | Is there anything a jury would recognise as a generated template? |
 
 What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit file format:
@@ -27,14 +27,16 @@ What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit fil
    header.
    Done when: routes, states and audits are listed in the report header.
 
-2. **Baseline.** Run `npm run verify` and record the result lines. Take the "before" matrix:
-   `npm run shots -- --routes root,<route> --widths 375,768,1024,1440,1920 --states live,loading,error --out screenshots/before`.
+2. **Baseline.** Run `npm run verify` and record the result lines. This skill owns the audit
+   matrix, wider than the everyday done-check: widths 375, 768, 1024, 1440, 1920 and 2560, states
+   live, loading and error, the themes and languages in scope. Take the "before" matrix:
+   `npm run shots -- --routes root,<route> --widths 375,768,1024,1440,1920,2560 --states live,loading,error --themes <in scope> --locales <in scope> --out screenshots/before`.
    Routes are written without the leading slash (`root` is `/`), so Git Bash does not rewrite them.
    Done when: the verify result and the before screenshots are in place, red results included.
 
 3. **Audit.** Go through the audits in order with the checklists in [AUDITS.md](AUDITS.md). Look at
-   every screenshot; measure in the browser what screenshots cannot show (focus, animations,
-   layout shift). Write each finding immediately: where, what is wrong, fix, how to check. Every
+   every screenshot. What screenshots cannot show (focus, motion, zoom) goes to the person's
+   hand-check list; the agent does not script the browser. Write each finding immediately: where, what is wrong, fix, how to check. Every
    number in the report carries the command or measurement that produced it.
    Done when: every audit has a score 0-4 and every checklist line is either passed or a finding.
 

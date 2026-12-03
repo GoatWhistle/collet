@@ -83,17 +83,18 @@ primitive.
 
 - **Button / ButtonLink:** `primary` for the one main action on a screen, `secondary` for the rest,
   `ghost` inside cards and toolbars. Pending keeps the width and sets `aria-busy`.
-- **Card:** `title`, `eyebrow`, `description`, `actions`; `motionIndex` staggers the first load.
+- **Card:** `title`, `eyebrow`, `description`, `actions`; `motionIndex` staggers a card inside a
+  collection on first load. Page panels pass none.
 - **Segmented:** two to four mutually exclusive options; `display="icon"` and `"short"` keep the
   full name for screen readers.
-- **States:** `Skeleton` after 200ms and held 300ms, `Spinner` after 400ms, `stale` dimming when
-  data is already shown, `EmptyState` with a 48px icon, `ErrorState` with retry. `NoValue` replaces
-  manual dashes.
+- **States:** `Skeleton`, `Spinner` and `stale` dimming follow the timings in
+  [frontend/AGENTS.md](AGENTS.md) §5; `EmptyState` with an icon, `ErrorState` with retry. `NoValue`
+  replaces manual dashes.
 - **Data components:** {{the product's signature data component: what it shows, which tokens it
   uses, how it reads at 375px. Add it to `shared/ui/data-display` or `entities/`.}}
-- **Motion per element:** press scales to `--press-scale`; content swaps through `Swap`;
-  overlays fade and scale from 0.95 at the anchor and close faster than they open; screen changes
-  use View Transitions. Values: `src/shared/styles/tokens/motion.css` and `keyframes.css`.
+- **Motion per element:** the behavior of shared elements is fixed in [frontend/AGENTS.md](AGENTS.md)
+  §5; values live in `src/shared/styles/tokens/motion.css` and `keyframes.css`. Record here only
+  what this product adds or changes.
 
 ### Interaction timelines
 
@@ -119,8 +120,8 @@ instantly with reduced motion. Replace the example with decisions for this produ
 - Fill the width with panels and data; let one primary action lead each screen.
 - Take every value from a token and every text from the dictionaries.
 - Give every state a designed look: loading, empty, error, stale, offline.
-- Check 375 and 1440 (`npm run shots`) in both themes and both languages before calling a screen
-  done; wider and intermediate widths belong to `frontend-audit`.
+- Check every screen per the done-check in the root `AGENTS.md` before calling it done; wider and
+  intermediate widths belong to `frontend-audit`.
 
 ### Don't:
 

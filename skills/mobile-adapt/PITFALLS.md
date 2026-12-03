@@ -5,21 +5,21 @@ before calling the phone view done.
 
 ## Styling
 
-**Icons vanish on hover or after a tap.** The base button fills with `--fill` on hover through
-`background-image`, and the text turns `--color-on-ink`. A rule that sets `background: transparent`
-resets the image too, so the hover leaves white on white. Fix: write `background-color: transparent`
-on ghost buttons; keep the shorthand only in rules that intentionally cancel the hover.
+**Icons vanish on hover or after a tap.** A phone rule sets the `background` shorthand and resets
+more than the colour, so the hover state of a shared button leaves text on an identical ground.
+Fix: override only `background-color` with a semantic token; never restyle a shared `Button` from a
+screen.
 
 **A button stays black after a tap.** Touch screens keep `:hover` until the next tap elsewhere.
 Fix: hover fills live in `@media (hover: hover)`; touch feedback lives in `@media (hover: none)` on
 `:active`.
 
 **The phone looks like a different product.** Mobile CSS added its own radii, pill chips, soft grey
-borders, shadows and hex colours. Fix: phone styles use the same tokens as desktop (`--radius`,
-`--rule-width`, `--color-ink`, dashed dividers); a hex literal in a mobile file is a defect.
+borders, shadows and hex colours. Fix: phone styles use the same semantic tokens as desktop
+(`--radius-*`, `--border-*`, `--surface-*`, `--text-*`); a literal in a mobile file is a defect.
 
-**Rounded system with square desktop.** If the system radius is 0, nothing on the phone is rounded:
-FAB, chips, composer buttons, menus, grips. BPMN or chart shapes keep their own notation.
+**Different geometry on the phone.** FAB, chips, composer buttons, menus and grips take the radius
+tokens of the desktop components they replace. Chart shapes keep their own notation.
 
 ## Layout
 
@@ -36,7 +36,7 @@ drawer or disappear.
 
 **Hero visual too small or too big.** A fixed-size SVG scaled into a strip. Fix: choose a layout
 variant from the container's aspect ratio (ResizeObserver, wide vs tall geometry), cap the size per
-variant, and fall back to the wide variant when ResizeObserver is missing (tests run in jsdom).
+variant, and fall back to the wide variant when ResizeObserver is missing.
 
 **Overlay labels truncated to "Подря…".** A custom overlay duplicated lane names on a narrow edge.
 Fix: remove the overlay; the canvas already draws the labels.
@@ -52,7 +52,7 @@ visible height.
 
 **Menu or drawer disappears instantly.** `<details>` and conditional rendering unmount on close, so
 no exit animation can run. Fix: keep the element mounted for the exit with a presence hook
-(`usePresence(open, ms)` → `data-state="open|closed"`), animate `data-state='closed'` with the
+(`usePresence(open, exitToken)` → `mounted` and `state`, rendered as `data-state="open|closed"`), animate `data-state='closed'` with the
 system exit keyframe, and close on outside pointer, Escape and after choosing an item.
 
 **Escape inside a menu closes the whole drawer.** The dialog's `cancel` fires on the same key.

@@ -3,6 +3,25 @@ name: review-animations
 description: "Use when reviewing animation code for motion quality, interaction behavior and accessibility."
 ---
 
+## Project overrides (read first)
+
+This skill is vendored. The root `AGENTS.md` and `frontend/AGENTS.md` win over everything below.
+In this template:
+
+- No animation libraries, springs or bounce: CSS, WAAPI and View Transitions through the
+  primitives in `frontend/src/shared/motion/`.
+- Durations, curves, stagger and shifts come only from `frontend/src/shared/styles/tokens/motion.css`
+  (`npm run tokens:export -- --print`). Every number below is an illustration; the token wins. UI
+  transitions stay under 300ms, exit faster than enter.
+- Animate only `transform`, `opacity`, `clip-path` and `filter: blur` up to 2px; never `height` or
+  `width` (accordions are `Disclosure` with clip-path).
+- Only collections stagger on first load; page sections, headers and panels have no entrance.
+  Pure-fade entrances (`--motion-fade-in`) are allowed.
+- Reduced motion follows `frontend/AGENTS.md` §5: durations become 1ms, `data-motion="fade"` keeps a
+  short fade.
+- `var(--transform-origin)` from Base UI does not exist here; set `transform-origin` at the anchor.
+- Code examples carry comments; ours never do.
+
 # Reviewing Animations
 
 ## Initial Response

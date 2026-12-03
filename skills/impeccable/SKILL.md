@@ -7,6 +7,29 @@ argument-hint: "[shape · audit|critique · animate|colorize|layout|quieter|type
 license: Apache 2.0
 ---
 
+## Project overrides (read first)
+
+This skill is vendored. The root `AGENTS.md` and `frontend/AGENTS.md` win over everything below.
+In this template:
+
+- Taste comes only from `frontend/DESIGN.md`, `frontend/PRODUCT.md` and the accepted tokens. Never
+  propose another palette, type or layout direction (concept seeds, comps, `colorize` or `typeset`
+  toward a new look) unless the user asks for one.
+- The product files are `frontend/PRODUCT.md` and `frontend/DESIGN.md`, not the project root.
+  Values live only in `frontend/src/shared/styles/tokens/`; `DESIGN.md` explains roles and carries no
+  normative token frontmatter.
+- Verification is `npm run shots` PNGs and `skills/mobile-adapt/phone-audit.mjs` only. Do not run
+  `impeccable shot`, `motion-capture`, `live-server`, detector injection or any Playwright or
+  Puppeteer script; what a PNG cannot show goes to the person's hand-check list. No unit, E2E,
+  visual-regression or axe tests.
+- Motion goes through `animate` and `review-animations`, phone layout through `mobile-first` and
+  `mobile-adapt`, the pre-polish audit through `frontend-audit`.
+- Layout: pages have no `max-width`; breakpoints are only 30/48/64/75/90/120rem; prose is capped by
+  `--prose-measure`.
+- `Card` `eyebrow` is allowed; anti-reference 31 bans caps-lock eyebrows above every section.
+- `.impeccable/` stays git-ignored; lasting decisions go into `frontend/DESIGN.md`.
+- `live`, `generate`, `bolder`, `delight` and `overdrive` are removed; ignore references to them.
+
 This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft.
 
 Core principles:

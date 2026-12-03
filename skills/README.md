@@ -18,7 +18,9 @@ the host does not supply that variable. Keep the working directory indicated by 
 "Manual" uses `disable-model-invocation: true` for Claude and
 `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. Invoke explicitly with
 `/name` or `$name`; descriptions are not offered for automatic selection. Shared references may be
-read by direct file pointer without invoking a manual workflow. Overlapping vendor toolkits stay manual.
+read by direct file pointer without invoking a manual workflow. Every vendored `SKILL.md` starts
+with a «Project overrides» section listing what the project rules change; where a vendored skill
+overlaps an own one, `frontend/AGENTS.md` names which runs.
 
 ## Frontend
 

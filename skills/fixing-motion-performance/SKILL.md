@@ -3,6 +3,15 @@ name: fixing-motion-performance
 description: "Use when fixing animation stutter, layout thrashing, scroll-linked jank or expensive visual effects."
 ---
 
+## Project overrides (read first)
+
+This skill is vendored. The root `AGENTS.md` and `frontend/AGENTS.md` win over everything below.
+In this template:
+
+- Blur moves only up to 2px; no animation libraries; durations and curves come from
+  `frontend/src/shared/styles/tokens/motion.css`.
+- Code examples carry comments; ours never do.
+
 # fixing-motion-performance
 
 Fix animation performance issues.

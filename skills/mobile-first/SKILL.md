@@ -24,7 +24,8 @@ References, read when the step names them:
    Done when: every element of the planned screen has a phone pattern and no function is marked
    "desktop only".
 
-2. **Build from 360 up.** Base CSS is the phone layout; wider layouts are added with `min-width`
+2. **Build from 360 up.** 360 is the narrowest phone-audit device; 375 is the done-check frame
+   from the root `AGENTS.md`. Base CSS is the phone layout; wider layouts are added with `min-width`
    breakpoints from the token set (`30/48/64/75/90/120rem`) and container queries for components
    that live in panels of different widths. Follow [PLATFORM.md](PLATFORM.md): `dvh` units, safe-area
    padding on fixed bars, 44px targets, 16px inputs, hover only behind `(hover: hover)`.
@@ -43,6 +44,6 @@ References, read when the step names them:
    the page with scripts. Hand the person a touch check list: reach the primary action at the
    smallest width, rotate mid-task and keep the same selection, input and result, and every
    gesture (swipe, long press, drag) with its tap alternative, on a real phone where possible.
-   Done when: the audit prints `no blocking findings`, small-target and tiny-text warnings are fixed
-   or justified in the report, the screenshots match the phone map, and the report lists the
+   Done when: the audit prints `no blocking findings` (targets under 44px block), tiny-text
+   warnings are fixed or justified in the report, the screenshots match the phone map, and the report lists the
    person's touch checks as done or untested.

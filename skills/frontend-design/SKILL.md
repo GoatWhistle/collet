@@ -5,6 +5,17 @@ license: Complete terms in LICENSE.txt
 disable-model-invocation: true
 ---
 
+## Project overrides (read first)
+
+This skill is vendored. The root `AGENTS.md` and `frontend/AGENTS.md` win over everything below.
+In this template:
+
+- Run only when the user asks for a new visual direction. The result is a proposal for
+  `frontend/DESIGN.md` that the user accepts before tokens change.
+- Fonts are local (`@fontsource-variable/*` or `public/fonts`), never a CDN; anti-references in
+  `frontend/PRODUCT.md` apply to every proposal.
+- Layout, motion and accessibility values follow `frontend/AGENTS.md`.
+
 # Frontend Design
 
 Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.

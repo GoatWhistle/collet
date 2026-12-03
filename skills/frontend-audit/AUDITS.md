@@ -1,7 +1,9 @@
 # What each audit checks
 
-The matrix for every audit: widths 375, 768, 1024, 1440, 1920 (plus 2560 for audit 4), light and
-dark, ru and en, states live, loading, error and empty. Screens are looked at, not only tested.
+The matrix is set in [SKILL.md](SKILL.md) step 2. The agent judges PNGs from `npm run shots`, the
+phone audit, `npm run rules` and the source; it never drives or measures the browser by script
+(root `AGENTS.md`). Whatever a PNG cannot show goes into the person's hand-check list, marked
+**Person**, and its result is recorded when the person reports it.
 
 ## 1. Motion
 
@@ -11,35 +13,20 @@ dark, ru and en, states live, loading, error and empty. Screens are looked at, n
 - Only `transform`, `opacity`, `clip-path` and blur up to 2px move; nothing starts at `scale(0)`;
   no `ease-in`, no bounce; UI animations under 300ms; hover only behind the pointer media query;
   focus never animates; keyboard actions are instant.
-- Reduced motion: emulate it and repeat the pass; feedback must still be visible as a fade.
 - No double animation (parent and child both moving), no animation on cached data or colour change.
-
-Measure:
-
-```js
-document.getAnimations().map((a) => ({
-  target: a.effect?.target?.className,
-  duration: a.effect?.getTiming().duration,
-  easing: a.effect?.getTiming().easing,
-}))
-```
-
-```js
-let shift = 0
-new PerformanceObserver((list) => {
-  for (const entry of list.getEntries()) if (!entry.hadRecentInput) shift += entry.value
-}).observe({ type: "layout-shift", buffered: true })
-```
-
-CLS above 0.1 on any route or state is a P1; above 0.25 is a P0.
+- The agent checks these rules in the source and with `review-animations`; `npm run rules` covers
+  tokens, transitions and hover gating.
+- **Person:** play each transition with reduced motion on and off; feedback must still be visible
+  as a fade. Watch skeleton to content: any visible jump of content is a P1, a jump that moves the
+  control under the pointer is a P0.
 
 ## 2. UX and scenarios
 
 - The P0 scenario end to end: count clicks, note every place a user hesitates, every dead end.
 - Every state of every list and panel: loading (skeleton, not text), empty (why and what next),
   error (key from `errors:*` plus retry), stale, offline.
-- Keyboard: Tab order, Esc closes and returns focus, arrows in menus and selects, visible ring;
-  check `document.activeElement` after closing each dialog and after route changes.
+- **Person:** keyboard Tab order, Esc closes and returns focus, arrows in menus and selects,
+  visible ring, focus position after closing each dialog and after route changes.
 - URLs: the current view (filters, selection, tab) survives reload and can be shared.
 - Copy in ru and en: short, concrete, the same word for the same thing on every screen; no
   backend `message` shown to the user.
@@ -60,19 +47,15 @@ CLS above 0.1 on any route or state is a P1; above 0.25 is a P0.
 - Spacing comes from the scale; vertical rhythm is consistent inside cards and between sections.
 - 1920 and 2560: panels fill the width, no empty side fields, no stretched lines of text.
 - 375: no horizontal scroll, long words and numbers wrap or truncate with a tooltip, header and
-  actions stay reachable, touch targets 44px.
-- 200% zoom: open the page at 720px viewport width with `deviceScaleFactor: 2` and check reflow.
-- Large system font: add `html { font-size: 125% }` through `page.addStyleTag` and repeat 375 and
-  1440.
+  actions stay reachable; `phone-audit.mjs` reports no blocking findings.
+- **Person:** browser zoom 200% and a 125% system font size at 375 and 1440; content reflows
+  without loss or overlap.
 
 ## 5. Anti-AI-slop and polish
 
-- Walk the "screen is not ready if" list in `frontend/AGENTS.md`, section 10, and the
+- Walk «A screen is not done if» in `frontend/AGENTS.md`, section 10, and the
   [numbered anti-references](../../frontend/PRODUCT.md#anti-references), one line at a time.
   For each visible match record its reference number, the affected surface and the verified change.
-- Look for: gradients for decoration, glass, glows, identical icon cards, KPI tiles without a
-  conclusion, centred hero blocks inside the app, caps-lock eyebrows, fake numbering, separators
-  made of dashes or dots, emoji, marketing phrases, paragraphs where a data component would do.
 - Microdetails: alignment to the grid, optical balance of icons and text, consistent corner radii,
   numbers formatted by locale, empty states with a real next step.
 - Finish with `impeccable critique` and `impeccable polish` on the worst two screens.

@@ -59,7 +59,8 @@ entries marked *field rule* are our observation without a primary source.
 | Apple HIG | 28×28pt | 44×44pt |
 | Material 3 | — | 48×48dp, 8dp apart |
 
-Our rule: 44px hit area on touch, never under 24px. Grow the hit area with padding or a
+Our rule: 44px hit area, no exceptions (`frontend/AGENTS.md` §8); `phone-audit.mjs` blocks anything
+smaller. Grow the hit area with padding or a
 pseudo-element, not the visible icon; keep the desktop icon size.
 <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>,
 <https://developer.apple.com/design/human-interface-guidelines/accessibility>,
@@ -103,8 +104,8 @@ pseudo-element, not the visible icon; keep the desktop icon size.
 
 ## Typography
 
-- Body text at least `1rem`; secondary text not under 12px (the audit flags it). Line length
-  45–75 characters (`max-inline-size: 66ch`), unitless line height near 1.5.
+- Body text at least `1rem`; secondary text not under 12px (the audit flags it). Prose width is
+  `--prose-measure` (`frontend/AGENTS.md` §7), unitless line height near 1.5.
   <https://web.dev/learn/design/typography>
 - Fluid type uses `clamp()` with `rem` bounds, never `vw` alone: `vw` text ignores the user's zoom.
 - Figures that update use `tabular-nums`.
@@ -140,8 +141,8 @@ pseudo-element, not the visible icon; keep the desktop icon size.
 | Check | Where | Catches |
 | --- | --- | --- |
 | `phone-audit.mjs` | Playwright, `isMobile` + `hasTouch` + DPR 2 | overflow, small targets, tiny text, input zoom, ungated hover, `100vh` |
-| Widths | 320 (WCAG), 360, 390, 430, landscape 844×390 | reflow and density |
-| Reduced motion, dark theme | Playwright `reducedMotion`, `colorScheme` | motion and theme parity |
+| Widths | phone-audit devices 360, 390, 430, landscape 844×390; done-check 375 via `npm run shots` | reflow and density |
+| Reduced motion, dark theme | the person, by hand; `npm run shots -- --themes light,dark` for theme | motion and theme parity |
 | Real phone | iOS Safari and Chrome Android | keyboard, input zoom, retracting bars, safe areas, gestures, real CPU |
 
 Emulation cannot show the real keyboard, `visualViewport` changes, iOS input zoom, retracting

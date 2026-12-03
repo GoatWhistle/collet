@@ -19,8 +19,9 @@ List the overlays of the screen and check each one opens and closes with motion:
 | Toast | enter from the bottom above the navigation bar | leave faster | bottom |
 | Full-screen dialog | rise and fade, `--dur-panel` | fade, `--dur-base` | bottom |
 
-Closing keeps the element mounted until the exit ends: `usePresence(open, exitMs)` or
-`useLatched(value, exitMs)` returns `mounted` and `state`; render while `mounted` and style
+Closing keeps the element mounted until the exit ends: `usePresence(open, exitToken)` returns
+`mounted` and `state`, and `useLatched(value, open)` keeps the last content while it closes; render
+while `mounted` and style
 `[data-state='closed']` with the exit keyframe and `pointer-events: none`. `<details>` and plain
 conditional rendering cannot animate their close; replace them.
 
