@@ -10,7 +10,7 @@ maps input into a use case command and calls the use case. It maps the result or
 failure into an explicit HTTP response. Business rules and access decisions execute in the use case
 and domain even when the same action arrives through a worker or script.
 
-- Keep Pydantic request/response schemas in `controller/`; use explicit response fields.
+- Use explicit response fields in request/response schemas.
 - Treat actor identity and permissions as server-owned. A submitted user ID or claimed role does
   not grant access.
 - Check visibility before returning protected records; filter list and detail queries consistently.
@@ -46,8 +46,8 @@ failures know no HTTP status; controller error mapping assigns it.
 ## OpenAPI and frontend types
 
 - Generate OpenAPI from the implemented FastAPI routes and explicit schemas; serve `/openapi.json`.
-- Document request, success and error schemas in route configuration. Do not hand-edit generated
-  schemas or add code comments/docstrings to supply descriptions.
+- Document request, success and error schemas in route configuration, not in docstrings. Do not
+  hand-edit generated schemas.
 - Expose only implemented endpoints or a documented, honest unavailable response. A successful
   response comes from actual logic and storage.
 - Regenerate frontend types with `cd frontend && npm run api:types` from the repository root whenever
@@ -58,8 +58,8 @@ failures know no HTTP status; controller error mapping assigns it.
 ## Health and configuration
 
 - Implement `GET /api/v1/health` for the Compose healthcheck. Report the actual health policy;
-  document whether it represents process liveness or dependency readiness.
-- Configuration is validated at startup. Required capabilities fail with a safe, actionable error;
-  optional paid providers use the configured deterministic implementation when no key is present.
-- Construct clients and use cases in the composition root. Routers receive use cases through
-  registered factories or providers, without creating database connections or SDK clients themselves.
+  document in `RUNNING.md` whether it represents process liveness or dependency readiness.
+- Configuration is validated at startup and fails with a safe, actionable error naming the
+  setting. An unconfigured provider follows «Providers and fallback» in [AGENTS.md](AGENTS.md).
+- Clients and use cases are constructed in the composition root; routers read use cases as
+  described in «Composition» in [AGENTS.md](AGENTS.md) and never create connections or SDK clients.

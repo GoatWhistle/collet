@@ -5,37 +5,31 @@ and use cases own their interfaces; outer modules implement transport and extern
 
 ## Layout
 
-Paths below are relative to `backend/`. The scaffold uses `app` as its default package name. Use it
-consistently in the future manifest, imports and startup command; rename it together if the
-project chooses another name. Create subject modules as the real scenario requires them.
+Paths below are relative to `backend/`. Create subject modules as the real scenario requires them.
 
 ```text
 backend/
-  AGENTS.md
-  ARCHITECTURE.md
-  API.md
-  DATABASE.md
+  AGENTS.md  ARCHITECTURE.md  API.md  DATABASE.md
+  Dockerfile  pyproject.toml  uv.lock
   src/app/
+    main.py  settings.py
     domain/
     usecase/
-    repository/
-      postgres/
+    repository/<storage>/
     adapter/
     controller/
-  migrations/
-    postgres/
+  migrations/<storage>/
+  tests/api/
   scripts/
   benchmarks/
 ```
 
-Each empty leaf folder contains `.gitkeep` so Git can preserve the layout. Remove that file when
-adding actual content. During bootstrap, add `pyproject.toml`, `uv.lock`, `Dockerfile`, the
-dbmate `migrate` Compose service and package modules. The template already ships `Dockerfile`,
-the `backend` Compose service, `src/app/main.py` and `src/app/settings.py`.
+`<storage>` is created after the storage decision in [DATABASE.md](DATABASE.md). Each empty leaf
+folder contains `.gitkeep` so Git can preserve the layout; remove it when adding content. Adding a
+database also adds the dbmate `migrate` Compose service.
 
-The Markdown instructions are internal and removed before submission. Runtime source, migrations
-and project configuration ship. Benchmarks and scripts call the same use cases as the
-product. Reference material stays outside the runtime package and is read only by its explicit owner.
+Benchmarks and scripts call the same use cases as the product. Reference material stays outside
+the runtime package and is read only by its explicit owner.
 
 ## Responsibilities and imports
 

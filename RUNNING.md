@@ -1,7 +1,8 @@
 # Running and checking the project
 
 The starter has a frontend, a FastAPI backend and a speech service. The backend implements
-`GET /api/v1/health`, the streaming chat and speech recognition described in [Chat](#chat). Add
+`GET /api/v1/health` (process liveness only, no dependency checks), the streaming chat,
+`GET /api/v1/speech` and speech recognition described in [Chat](#chat). Add
 domain scenarios, seed data and migrations as the project grows.
 
 ## Start the stand
@@ -19,8 +20,10 @@ Bake builds the images; Compose uses local images named
 `<COMPOSE_PROJECT_NAME>-{backend,frontend,speech}:<TAG>`. Initial dependency installation and image
 builds require network access. Services read runtime variables from `.env` when present.
 
-The default backend runs with local deterministic decisions. To include the optional language
-model SDKs, use `LLM=true docker buildx bake` in a POSIX shell before starting Compose.
+The chat needs a configured model (see [Chat](#chat)); without one it answers with an honest
+unavailable error. The decision and language model settings below select implementations that no
+endpoint uses yet. To include the optional language model SDKs, use `LLM=true docker buildx bake`
+in a POSIX shell before starting Compose.
 Bake reads `LLM`, `TAG`, `SITE_URL` and `COMPOSE_PROJECT_NAME` from the shell environment.
 
 ## Speech service
@@ -37,9 +40,10 @@ It listens on `127.0.0.1:8003`. `GET /health` answers `ready` once both models a
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `SPEECH_MODEL` | `multilingual_v2_rnnt` | GigaAM model; a request naming another model is rejected, so the backend needs the same value |
 | `SPEECH_VOICES` | `ru=ru_RU-denis-medium,kk=kk_KZ-issai-high,en=en_US-ljspeech-medium` | Piper voice per language |
 | `SPEECH_PORT` | `8003` | Host port |
+
+`SPEECH_MODEL` (in [Chat](#chat)) is read by both the speech service and the backend.
 
 ## Chat
 
@@ -49,7 +53,8 @@ browser storage; the backend stores nothing. The response is `text/event-stream`
 `start`, `step` (tool progress), `delta`, then one terminal `done` with the full text or `error`
 with a code. A request that breaks the conversation rules gets 422 before the stream starts.
 
-Replies are Markdown with GitHub tables, LaTeX in `$…$`, `$$…$$`, `\(…\)` or `\[…\]`, and two
+Replies are Markdown with GitHub tables, LaTeX in `$…$` or `$$…$$` (the client also renders
+`\(…\)` and `\[…\]`, the prompt asks for dollars), and two
 fenced blocks: `svg` holds one complete `<svg>` element, shown as an image, and `chart` holds JSON
 `{"type": "line" | "bar", "title", "x", "y": [keys], "unit", "data": [rows]}`. The system prompt
 in `backend/src/app/usecase/chat_prompt.py` tells the model this contract.
@@ -73,7 +78,7 @@ button puts it into the draft instead. The microphone appears only in a secure c
 | `SPEECH_URL` | empty; `http://speech:8003/v1` in Compose | OpenAI-compatible transcription base; empty hides the microphone |
 | `SPEECH_HEALTH_URL` | `SPEECH_URL` without `/v1`, plus `/health` | Availability probe; for OpenAI set `https://api.openai.com/v1/models` |
 | `SPEECH_API_KEY` | empty | Bearer key for the transcription API |
-| `SPEECH_MODEL` | `multilingual_v2_rnnt` | Model sent upstream; `whisper-1` for OpenAI |
+| `SPEECH_MODEL` | `multilingual_v2_rnnt` | GigaAM model of the speech service and the model the backend sends; another name is rejected by the service; `whisper-1` for OpenAI |
 | `SPEECH_MAX_BYTES` | `10485760` | Larger clips get 413 |
 | `SPEECH_LANGUAGES` | `ru,en` | Languages reported to the client |
 
@@ -109,7 +114,7 @@ npm run verify
 | Command or setting | When to use it |
 | --- | --- |
 | `API_URL` | Point the local Vite proxy at an existing backend, starting only the frontend |
-| `npx playwright install chromium` | Browser binary for `npm run shots` and `npm run brand:assets` |
+| `npx playwright install chromium` | Browser binary for `npm run shots`, `npm run brand:assets`, the phone audit and the skill tool tests |
 
 ## Backend and presentation checks
 
@@ -136,6 +141,10 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `LANGUAGE_MODEL` | `none` | Language provider identifier from [LanguageProvider](backend/src/app/settings.py) |
 | `BACKEND_PORT`, `FRONTEND_PORT` | `8000`, `8080` | Compose host ports |
 | `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
+| `COMPOSE_PROJECT_NAME` | `app` | Compose project and image name prefix |
+| `SITE_URL` | empty | Public URL baked into the frontend image for social cards |
+| `API_UPSTREAM` | `http://backend:8000` | Backend address nginx proxies `/api` to inside Compose |
+| `API_SCHEMA_URL` | `http://localhost:8000/openapi.json` | OpenAPI source for `npm run api:types` |
 
 If a Compose port is occupied, set its host port in `.env`. If the API card reports an error,
 check `docker compose ps backend`, `docker compose logs backend` and `API_UPSTREAM`. Invalid

@@ -36,7 +36,8 @@ supersedes an older answer; cite source, date and page. Label assumptions.
   `backend/AGENTS.md` (ports and adapters). Keep those current instead of restating them here.
   Add the rest when implementing the project; document only commands that exist.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a
-  main scenario that works without paid keys. An LLM lives behind a port with a deterministic fallback.
+  main scenario that works without paid keys. Every external provider (LLM, speech, decision
+  model) lives behind a port; `backend/AGENTS.md` owns the fallback rule.
 - Product screens consume real API responses. Missing endpoints show an honest error state.
   No test doubles; synthetic seed data and fallback logic compute through real code.
 - Every number has a method, sample size, date and evidence. Distinguish implemented and
@@ -70,9 +71,12 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 - Code and config identifiers, paths and logs are English. Product copy uses dictionaries.
   Write code without comments/docstrings; explain non-obvious behavior in the PR description.
   Exceptions: shebangs and required suppression directives with a reason.
-- Imports go at the top; dynamic imports are for lazy routes. Split files above 250 lines by
-  responsibility. Use named modules rather than utils/helpers/common/misc dumping grounds.
-- Write first-party skills, agent instructions and engineering runbooks in English. Preserve organizer originals and direct user
+- Imports go at the top; dynamic imports are for lazy frontend routes and for optional backend
+  dependency groups inside their factory in `main.py`. Split files above 250 lines by
+  responsibility. Use named modules: no `utils`, `helpers`, `common`, `lib`, `misc` or `core`
+  folders.
+- Write first-party skills, agent instructions, engineering runbooks, issues and PRs in English.
+  Preserve organizer originals and direct user
   quotes in their original language. The user and event determine the language of the UI,
   product README, jury documents, slides and handouts. The starter UI supports RU and EN, with
   RU as fallback.
@@ -85,8 +89,10 @@ supersedes an older answer; cite source, date and page. Label assumptions.
   Repository paths are relative to its root; resources inside a skill are relative to that skill.
 - After adding/removing/renaming a skill, create or delete its relative symlinks
   `../../skills/<name>` in `.claude/skills/` and `.agents/skills/` by hand.
-- Manual skills are invoked explicitly; overlapping vendor workflows stay manual. Codex's policy
-  metadata and Claude's frontmatter carry the same invocation choice. Load only relevant skills.
+- Manual skills are invoked explicitly. Codex's policy metadata and Claude's frontmatter carry
+  the same invocation choice. Where a vendored skill overlaps an own skill, the area `AGENTS.md`
+  names which one runs, and each vendored `SKILL.md` starts with the project overrides it must
+  follow. Load only relevant skills.
 - For a library API, use current official docs through an available docs tool or primary sources.
   Configured optional plugins and MCP services are described in `.claude/settings.json` and `.mcp.json`.
 
@@ -95,19 +101,19 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 - At submission, remove `skills/`, agent files and the presentation working files by hand.
   `README.md`, `RUNNING.md` and `assets/` are preserved.
 - Tests exist only for the backend HTTP API: requests to `/api/v1` endpoints through the app or
-  the running stand, in `backend/tests/api/`, run with `uv run pytest`. Add `pytest` and `httpx`
-  with `uv add --dev` for the first one. No unit tests of domain, use case, repository or adapter
-  code.
+  the running stand, in `backend/tests/api/`, run with `uv run pytest`. Add `pytest` with
+  `uv add --dev pytest` for the first one; `httpx` is already a dependency. No unit tests of domain, use case, repository or adapter
+  code. The one exception: a skill may ship `node --test` tests of its own tooling (for example
+  `skills/mobile-adapt/phone-audit.test.mjs`); they test the tool, never product code.
 - The frontend has no tests and no scripted browser runs: no Playwright journeys, clicks or form
   fills. Beyond `npm run verify`, the agent renders PNGs with `npm run shots`, may run the phone
   audit `skills/mobile-adapt/phone-audit.mjs` and inspects the PNGs visually. A person walks the
   journey by hand. These two rules override any skill, runbook or workflow that asks for other
   tests or browser automation.
-- Frontend verification: `cd frontend && npm run verify` runs rules, typecheck, lint and build.
-  Deck: `cd presentation && npm run build`. Backend: `cd backend && uv run ruff check . && uv run mypy .`
-  plus the API tests.
+- Verification commands for frontend, backend and deck live in `RUNNING.md` («Verify the
+  frontend», «Backend and presentation checks»), plus the backend API tests.
 - Verify the changed scenario on the running stand and update its docs. Backend: call the changed
-  endpoints or run the API tests. Frontend: capture 375px/1440px (both themes and languages when
-  requested), look at every PNG and give the person a short hand-check list: route, actions,
+  endpoints or run the API tests. Frontend: capture 375px/1440px with `npm run shots` (light theme and
+  RU by default; both themes and languages when requested), look at every PNG and give the person a short hand-check list: route, actions,
   failure and retry to trigger, expected result. Report which checks actually ran and remaining
   limitations.

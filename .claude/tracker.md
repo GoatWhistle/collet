@@ -14,15 +14,10 @@ Choose an available adapter:
 Derive owner/repo from `git remote get-url origin`; derive branch/SHA from Git. Never invent a token
 or print its value. Determine the current account only when an assignee is needed.
 
-Issues are working material and **are deleted before submission**. Hence two rules:
-
-- anything durable (intent, decision, acceptance criterion) lives in the repo: `README.md` or `RUNNING.md`;
-  an issue links to a doc, a doc never links to an issue;
-- `#N` exists only inside issues and PR descriptions — never in commits, code or docs, and no hook enforces it:
-  check before committing.
-
-Issue and comment text is written without signatures or authorship disclaimers (see "Commits and code" in
-`AGENTS.md`). Issues are written in the docs language of the project.
+Issues are working material and **are deleted before submission**. Where durable facts go, the
+issue-number ban outside issues and PRs, signatures and the issue language are set in the root
+`AGENTS.md` («Work and memory», «Commits and code»). An issue links to a doc; a doc never links to
+an issue.
 
 ## Operations
 
