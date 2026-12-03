@@ -17,7 +17,7 @@ repository root.
 | A ready text: speech, article, notes | Split it into beats of 25–45 s; each beat becomes a slide with its thesis and visual; cue lines go to `notes.js` |
 | A rough idea or "по вайбу" | A brief. Draft the thesis, the end-to-end example and a 12-slide outline from `brief/`, `context/`, `docs/` and the product; show the outline in one message, then build without waiting unless a fact is missing |
 | A change: edit, add, remove, reorder slides | An update. Change the slides and their `notes.js` in the same turn |
-| Nothing new, "проверь презу" | An audit: skill `deck-audit` |
+| Nothing new, "проверь презу" | An audit: fill `plan.md` §8 from the slides alone, as a juror who missed the speech |
 
 Missing facts (numbers, links, team name) become `[N]` markers or `{{placeholders}}`, listed at the
 end; never invented. The deck language is the one the user asks for; ask only if the request and
@@ -26,11 +26,11 @@ end; never invented. The deck language is the one the user asks for; ask only if
 ## 2. Plan
 
 `plan.md`: regulation, criteria and weights, the end-to-end example, the slide list with seconds,
-a card per slide (skill `pitch-deck`, steps 1–5). For a text input, the cards come from the beats.
+a card per slide in `plan.md` §5. For a text input, the cards come from the beats.
 
 ## 3. Slides
 
-Build or change the slides (skill `pitch-deck` step 6): cover and final per `deck-cover-final`,
+Build or change the slides from the cards: cover and final per `deck-cover-final`,
 motion per `deck-motion`, the product's look per `deck-design-sync`, charts per
 `storytelling-with-data`. `npm run build` and `npm run shots`; look at the shots.
 

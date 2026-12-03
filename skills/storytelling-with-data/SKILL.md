@@ -7,7 +7,7 @@ description: "Use when creating or reviewing charts, dashboards or infographics 
 
 Apply the 6-lesson SWD framework from Cole Nussbaumer Knaflic for visual and design decisions, combined with narrative storytelling frameworks (Dykes, Duarte, Miller, Dicks, Cron, Heath) for structuring compelling stories that drive action.
 
-> **Format-agnostic by design**: This skill covers _what_ to communicate and _how_ to design it. Pair it with format-specific skills that handle output mechanics (in this repo the slide deck is the HTML engine in `presentation/`, built with the `pitch-deck` skill; dashboards are built in the frontend). Charts follow the product tokens in `src/core/css/tokens.css`.
+> **Format-agnostic by design**: This skill covers _what_ to communicate and _how_ to design it. Pair it with format-specific skills that handle output mechanics (in this repo the slide deck is the HTML engine in `presentation/`; dashboards are built in the frontend). Charts follow the product tokens in `src/core/css/tokens.css`.
 
 ---
 

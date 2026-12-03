@@ -16,7 +16,7 @@ one line.
 
 ## Choosing
 
-1. Write the slide card first (skill `pitch-deck`): one thesis, one visual, the number.
+1. Write the slide card first (`plan.md` §5): one thesis, one visual, the number.
 2. Pick the layout whose visual *is* that thesis. Two neighbouring slides never share a layout;
    a deck uses at least eight different layouts and at least three kinds of visual: a chart, a
    diagram, a product screen, a big number.

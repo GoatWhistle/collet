@@ -55,8 +55,6 @@ read by direct file pointer without invoking a manual workflow. Overlapping vend
 | `brochure-zfold` | auto | equal thirds, six faces, concertina reading order and fold checks | own |
 | `brochure-bifold` | auto | half-fold cover, shared inside spread and team back | own |
 | `presentation` | auto | any deck or speech request: structure, text, vibe or edit; deck and speech in sync | own |
-| `pitch-deck` | auto | deck from criteria and evidence, slide cards, variants | own |
-| `deck-audit` | auto | can the jury answer from the deck alone | own |
 | `deck-motion` | auto | slide choreography, steps, runners, counters | own |
 | `deck-cover-final` | auto | animated logo cover, final slide with «Готовы к вашим вопросам» and QR assembly | own |
 | `deck-design-sync` | auto | deck matches the product 1:1: tokens, fonts, radii, icons, data components | own |
@@ -77,7 +75,7 @@ A personal skill in `~/.claude/skills/` with the same name overrides the project
 
 ## Origins and updates
 
-Checked against the upstream default branches on 2026-11-26. The catalog includes 20 team
+Checked against the upstream default branches on 2026-11-26. The catalog includes 18 team
 workflows and 12 vendored skills. Each revision below identifies the files reviewed, including
 when newer repository commits left the installed skill untouched. Team skills are maintained
 on the template branch. Both agents use the invocation mode in the catalog above.

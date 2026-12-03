@@ -60,7 +60,7 @@ minutes, limits or criteria.
 - **Language** is the one the user asks for (default: `../brief/PLATFORM.md`). Every slide text,
   `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
   the texts, it never mixes two languages on a slide.
-- **12 main slides** by default, the template ships them in order (skill `pitch-deck`). 10–13 only
+- **12 main slides** by default, the template ships them in order. 10–13 only
   when the regulation forces it. Everything else goes to appendices after the final slide
   (`data-kind="appendix"`).
 - **Harmony of text and visual.** One slide is one thesis plus one living visualization: a
@@ -247,8 +247,6 @@ Chrome: `CHROME_PATH` points to a binary, otherwise Playwright uses the installe
 | Skill | Reach for it when |
 | --- | --- |
 | `presentation` | Any request for a deck: structure, text, vibe or an edit |
-| `pitch-deck` | Planning or rebuilding the deck: outline by criteria, slide cards, kickoff and no-speaker variants |
-| `deck-audit` | Checking the deck and numbers before a rehearsal or the defense |
 | `deck-motion` | Animating any slide: choreography, charts, runners, counters; deciding when to render video instead |
 | `deck-cover-final` | The cover and the final slide: logo assembly, name, team, «Готовы к вашим вопросам», QR assembly |
 | `deck-design-sync` | Making the deck match the product 1:1: tokens, fonts, radii, icons, data components, logo |
