@@ -10,8 +10,7 @@ const DEVICES = {
   landscape: { width: 844, height: 390 },
   tablet: { width: 768, height: 1024 },
 }
-const TARGET_MIN = 24
-const TARGET_COMFORT = 44
+const TARGET_MIN = 44
 const TEXT_MIN = 12
 const INPUT_MIN = 16
 
@@ -50,7 +49,7 @@ async function launch(chromium) {
   process.exit(2)
 }
 
-function inspect({ targetMin, targetComfort, textMin, inputMin, width }) {
+function inspect({ targetMin, textMin, inputMin, width }) {
   const visible = (element) => {
     const rect = element.getBoundingClientRect()
     const style = getComputedStyle(element)
@@ -73,11 +72,10 @@ function inspect({ targetMin, targetComfort, textMin, inputMin, width }) {
     .map((element) => visible(element) ? element : element.labels?.[0] ?? element)
     .filter(visible)
     .filter((element) => !element.closest("p, li > p"))
-  const targets = interactive
+  const tinyTargets = interactive
     .map((element) => ({ element, rect: element.getBoundingClientRect() }))
-    .filter(({ rect }) => Math.min(rect.width, rect.height) < targetComfort)
-  const tinyTargets = targets.filter(({ rect }) => Math.min(rect.width, rect.height) < targetMin).slice(0, 12)
-  const smallTargets = targets.filter(({ rect }) => Math.min(rect.width, rect.height) >= targetMin).slice(0, 12)
+    .filter(({ rect }) => Math.min(rect.width, rect.height) < targetMin)
+    .slice(0, 12)
   const size = ({ element, rect }) => `${label(element)} ${Math.round(rect.width)}x${Math.round(rect.height)}`
   const tinyText = all
     .filter((element) => visible(element) && [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
@@ -97,7 +95,7 @@ function inspect({ targetMin, targetComfort, textMin, inputMin, width }) {
       if (rule.cssRules && rule.media) walk(rule.cssRules, gated || /hover\s*:\s*hover/.test(rule.media.mediaText))
       else if (rule.cssRules) walk(rule.cssRules, gated)
       if (!rule.selectorText) continue
-      if (!gated && /:hover/.test(rule.selectorText) && /background|color|opacity|transform|border|box-shadow|--wipe/.test(rule.style.cssText)) hoverUngated.push(rule.selectorText.slice(0, 90))
+      if (!gated && /:hover/.test(rule.selectorText) && /background|color|opacity|transform|border|box-shadow/.test(rule.style.cssText)) hoverUngated.push(rule.selectorText.slice(0, 90))
       if (/(^|[^d])100vh/.test(rule.style.cssText)) vhRules.push(rule.selectorText.slice(0, 90))
     }
   }
@@ -121,7 +119,6 @@ function inspect({ targetMin, targetComfort, textMin, inputMin, width }) {
     layoutWidth: window.innerWidth,
     overflow,
     tinyTargets: tinyTargets.map(size),
-    smallTargets: smallTargets.map(size),
     tinyText,
     inputZoom,
     hoverUngated: [...new Set(hoverUngated)].slice(0, 20),
@@ -168,7 +165,7 @@ async function main() {
       const slug = `${route.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "root"}-${device}`
       await page.screenshot({ path: join(out, `${slug}.png`), animations: "disabled" })
       const width = DEVICES[device].width
-      const result = await page.evaluate(inspect, { targetMin: TARGET_MIN, targetComfort: TARGET_COMFORT, textMin: TEXT_MIN, inputMin: INPUT_MIN, width })
+      const result = await page.evaluate(inspect, { targetMin: TARGET_MIN, textMin: TEXT_MIN, inputMin: INPUT_MIN, width })
       const viewport = result.viewport ?? ""
       const zoomLimit = viewport.match(/maximum-scale\s*=\s*([\d.]+)/i)
       if (!/width\s*=\s*device-width/i.test(viewport)) pageErrors.push("Viewport must use device-width")
@@ -185,7 +182,7 @@ async function main() {
     console.log(`\n${entry.failed ? "FAIL" : "ok  "} ${entry.route} ${entry.device} ${entry.width}x${entry.height}`)
     if (!entry.viewport) console.log("  no <meta name=viewport>")
     if (entry.scrollWidth > entry.width + 1) console.log(`  horizontal scroll: page is ${entry.scrollWidth}px wide\n    ${entry.overflow.join("\n    ")}`)
-    for (const [key, title] of [["pageErrors", "page errors"], ["tinyTargets", `targets under ${TARGET_MIN}px`], ["inputZoom", `inputs under ${INPUT_MIN}px (iOS zooms on focus)`], ["smallTargets", `targets under ${TARGET_COMFORT}px`], ["tinyText", `text under ${TEXT_MIN}px`], ["vhRules", "100vh rules (use dvh)"]]) {
+    for (const [key, title] of [["pageErrors", "page errors"], ["tinyTargets", `targets under ${TARGET_MIN}px`], ["inputZoom", `inputs under ${INPUT_MIN}px (iOS zooms on focus)`], ["tinyText", `text under ${TEXT_MIN}px`], ["vhRules", "100vh rules (use dvh)"]]) {
       if (entry[key].length) console.log(`  ${title}:\n    ${entry[key].join("\n    ")}`)
     }
     if (entry.hoverUngatedCount) console.log(`  :hover rules outside (hover: hover): ${entry.hoverUngatedCount}, e.g. ${entry.hoverUngated.slice(0, 3).join(" | ")}`)
