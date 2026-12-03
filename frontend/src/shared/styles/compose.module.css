@@ -42,3 +42,35 @@
   text-align: center;
   animation: var(--motion-fade-in);
 }
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dot {
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
+}
+
+.readingColumn {
+  inline-size: 100%;
+  max-inline-size: var(--prose-measure);
+  margin-inline: auto;
+}
+
+.figureFrame {
+  margin: 0;
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-chat-figure);
+}

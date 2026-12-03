@@ -1,0 +1,32 @@
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-block-size: 0;
+  background-color: var(--chat-canvas);
+  font-family: var(--chat-font);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-block-size: var(--chat-header-compact);
+  padding-inline: var(--chat-gutter-compact) var(--space-8);
+  border-block-end: var(--hairline) solid var(--chat-incoming-edge);
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-chat-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}

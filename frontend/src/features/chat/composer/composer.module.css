@@ -1,0 +1,65 @@
+.composer {
+  composes: readingColumn from "../../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-8);
+  padding: 0 var(--chat-gutter-compact) max(var(--chat-gutter-compact), env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  .composer {
+    padding-inline: var(--chat-gutter);
+    padding-block-end: var(--chat-gutter);
+  }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--chat-pad-inline);
+  border-radius: var(--radius-chat-field);
+  background-color: var(--chat-field);
+  box-shadow: var(--shadow-chat-field);
+  transition: var(--transition-control);
+}
+
+.field:focus-within {
+  box-shadow: var(--shadow-chat-field-focus);
+}
+
+.composer[data-live="true"] .field {
+  box-shadow: var(--shadow-chat-live);
+}
+
+.composer[data-locked="true"] .field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.input {
+  field-sizing: content;
+  min-block-size: var(--target-min);
+  max-block-size: 40vh;
+  padding-block: var(--space-12);
+  border: 0;
+  background: none;
+  line-height: var(--line-height-chat);
+  resize: none;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input[readonly] {
+  color: var(--text-secondary);
+}
+
+.tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding-block: var(--space-4);
+}

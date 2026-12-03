@@ -37,5 +37,17 @@
   "notFound": {
     "title": "Page not found",
     "description": "The address may contain a typo, or the page has moved."
+  },
+  "code": {
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "Could not copy the code",
+    "region": "Code, scrolls sideways"
+  },
+  "figure": {
+    "image": "Illustration from the reply"
+  },
+  "table": {
+    "region": "Table, scrolls sideways"
   }
 }

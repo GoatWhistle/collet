@@ -1,0 +1,12 @@
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--chat-meta-height);
+  color: var(--text-muted);
+  font-size: var(--font-size-chat-caption);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}

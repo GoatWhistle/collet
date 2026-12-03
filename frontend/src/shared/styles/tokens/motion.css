@@ -27,6 +27,10 @@
   --delay-skeleton: 200ms;
   --hold-skeleton: 300ms;
   --delay-spinner: 400ms;
+  --delay-clock: 250ms;
+  --delay-wave-step: 70ms;
+  --delay-voice-limit: 60s;
+  --delay-copied: 1600ms;
   --reduced-fade: 160ms;
   --reduced-fade-exit: 110ms;
   --view-transition-limit: 900ms;

@@ -8,7 +8,7 @@ const backend = {
   command:
     "uv run --isolated --frozen --no-default-groups uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8179",
   cwd: "../backend",
-  env: { LANGUAGE_MODEL: "none", DECISION_MODEL: "lexical" },
+  env: { LANGUAGE_MODEL: "none", DECISION_MODEL: "lexical", CHAT_MODEL: "demo", SPEECH_URL: "" },
   url: `${apiURL}/api/v1/health`,
   timeout: 120_000,
 }

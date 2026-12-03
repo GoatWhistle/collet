@@ -1,0 +1,20 @@
+.empty {
+  composes: statePanel from "../../../shared/styles/compose.module.css";
+  gap: var(--space-12);
+}
+
+.mark {
+  color: var(--chat-mark-front);
+}
+
+.title {
+  composes: subheadingText from "../../../shared/styles/compose.module.css";
+  margin: 0;
+}
+
+.suggestions {
+  composes: wrapRow from "../../../shared/styles/compose.module.css";
+  justify-content: center;
+  gap: var(--space-8);
+  max-inline-size: var(--prose-measure);
+}

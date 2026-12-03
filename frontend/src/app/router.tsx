@@ -11,6 +11,7 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <RouteFallback />,
     children: [
       { index: true, lazy: lazyPage(() => import("@/pages/home/home-page"), "HomePage") },
+      { path: "chat", lazy: lazyPage(() => import("@/pages/chat/chat-page"), "ChatPage") },
       {
         path: "*",
         lazy: lazyPage(() => import("@/pages/not-found/not-found-page"), "NotFoundPage"),

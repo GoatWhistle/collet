@@ -1,14 +1,23 @@
 import {
+  ArrowUp,
+  Check,
   CircleCheck,
+  Copy,
   House,
   Inbox,
   LoaderCircle,
   type LucideProps,
+  MessageSquare,
+  Mic,
   Moon,
   RefreshCw,
   RotateCcw,
+  Square,
+  SquarePen,
   Sun,
+  Trash2,
   TriangleAlert,
+  Wrench,
 } from "lucide-react"
 import type { ComponentType } from "react"
 
@@ -22,6 +31,15 @@ export const ICONS = {
   retry: RotateCcw,
   "theme-light": Sun,
   "theme-dark": Moon,
+  chat: MessageSquare,
+  check: Check,
+  copy: Copy,
+  microphone: Mic,
+  "new-chat": SquarePen,
+  send: ArrowUp,
+  stop: Square,
+  tool: Wrench,
+  trash: Trash2,
 } as const satisfies Record<string, ComponentType<LucideProps>>
 
 export type IconName = keyof typeof ICONS

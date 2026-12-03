@@ -35,3 +35,12 @@
     padding: var(--space-page-wide);
   }
 }
+
+.shell:has([data-viewport-page]) {
+  block-size: 100dvh;
+}
+
+.shell:has([data-viewport-page]) .main {
+  display: grid;
+  min-block-size: 0;
+}

@@ -1,0 +1,10 @@
+.page {
+  display: grid;
+  min-block-size: var(--panel-min);
+}
+
+.panel {
+  overflow: hidden;
+  border-radius: var(--radius-chat-panel);
+  box-shadow: var(--shadow-ring);
+}

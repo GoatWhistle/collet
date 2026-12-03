@@ -1,0 +1,62 @@
+.button {
+  composes: pressable from "../../../styles/compose.module.css";
+  --icon-button-surface: transparent;
+  --icon-button-hover: var(--action-ghost-hover);
+  --icon-button-press: var(--action-ghost-press);
+  --icon-button-text: var(--text-secondary);
+
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-height-compact);
+  block-size: var(--control-height-compact);
+  border-radius: var(--radius-md);
+  background-color: var(--icon-button-surface);
+  color: var(--icon-button-text);
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-height-compact) - var(--target-min)) / 2);
+}
+
+.primary {
+  --icon-button-surface: var(--action-primary);
+  --icon-button-hover: var(--action-primary-hover);
+  --icon-button-press: var(--action-primary-press);
+  --icon-button-text: var(--action-primary-text);
+}
+
+.danger {
+  --icon-button-text: var(--text-danger);
+}
+
+.ghost {
+  --icon-button-text: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    background-color: var(--icon-button-hover);
+  }
+}
+
+.button:active:not(:disabled) {
+  background-color: var(--icon-button-press);
+  scale: var(--press-scale);
+}
+
+.button:disabled {
+  --icon-button-surface: transparent;
+  --icon-button-text: var(--text-disabled);
+}
+
+.primary:disabled {
+  --icon-button-surface: var(--action-disabled);
+}
+
+.spin {
+  animation: var(--motion-spin);
+}

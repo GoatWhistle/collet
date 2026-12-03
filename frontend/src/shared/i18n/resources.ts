@@ -1,14 +1,16 @@
 import type { Locale } from "./locale"
+import enChat from "./locales/en/chat.json"
 import enCommon from "./locales/en/common.json"
 import enErrors from "./locales/en/errors.json"
 import enHealth from "./locales/en/health.json"
 import enHome from "./locales/en/home.json"
+import ruChat from "./locales/ru/chat.json"
 import ruCommon from "./locales/ru/common.json"
 import ruErrors from "./locales/ru/errors.json"
 import ruHealth from "./locales/ru/health.json"
 import ruHome from "./locales/ru/home.json"
 
-export const NAMESPACES = ["common", "errors", "health", "home"] as const
+export const NAMESPACES = ["common", "errors", "chat", "health", "home"] as const
 
 export type Namespace = (typeof NAMESPACES)[number]
 
@@ -17,6 +19,7 @@ export const DEFAULT_NAMESPACE: Namespace = "common"
 const en = {
   common: enCommon,
   errors: enErrors,
+  chat: enChat,
   health: enHealth,
   home: enHome,
 }
@@ -24,6 +27,7 @@ const en = {
 const ru = {
   common: ruCommon,
   errors: ruErrors,
+  chat: ruChat,
   health: ruHealth,
   home: ruHome,
 }

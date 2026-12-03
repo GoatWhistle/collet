@@ -11,7 +11,13 @@
   },
   "api": {
     "server_unavailable": "The server is unavailable right now. Try again in a minute.",
-    "network_unavailable": "No connection to the server. Check the network and try again."
+    "network_unavailable": "No connection to the server. Check the network and try again.",
+    "model_failure": "The assistant could not answer. Try again.",
+    "internal_error": "The server failed while answering. Try again.",
+    "stream_incomplete": "The connection broke before the answer finished. Try again.",
+    "stream_malformed": "The server sent a damaged answer. Try again.",
+    "invalid_conversation": "The conversation is too long or empty. Start a new one.",
+    "validation_error": "The request was rejected as invalid."
   },
   "boundary": {
     "title": "The page failed to open",

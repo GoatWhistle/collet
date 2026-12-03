@@ -1,0 +1,19 @@
+.transcript {
+  display: flex;
+  flex-direction: column;
+}
+
+.column {
+  composes: readingColumn from "../../../shared/styles/compose.module.css";
+  display: grid;
+  align-content: end;
+  gap: var(--space-16);
+  flex: 1;
+  padding: var(--chat-gutter-compact);
+}
+
+@media (min-width: 48rem) {
+  .column {
+    padding: var(--chat-gutter);
+  }
+}

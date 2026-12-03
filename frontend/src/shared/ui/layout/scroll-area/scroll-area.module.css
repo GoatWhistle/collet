@@ -1,0 +1,18 @@
+.area {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overscroll-behavior: contain;
+}
+
+.block {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.inline {
+  overflow-x: auto;
+}
+
+.area:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}

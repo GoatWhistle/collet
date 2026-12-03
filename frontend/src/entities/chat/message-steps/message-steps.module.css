@@ -1,0 +1,24 @@
+.steps {
+  composes: plainList wrapRow from "../../../shared/styles/compose.module.css";
+  gap: var(--space-4) var(--space-12);
+  color: var(--text-secondary);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.step[data-status="running"] svg {
+  animation: var(--motion-spin);
+}
+
+.step[data-status="error"] {
+  color: var(--text-danger);
+}
+
+.name {
+  font-family: var(--chat-font-mono);
+  font-size: var(--font-size-chat-caption);
+}
