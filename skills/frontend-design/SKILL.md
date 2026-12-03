@@ -2,6 +2,7 @@
 name: frontend-design
 description: "Use when building or redesigning UI to choose a distinctive visual direction and typography."
 license: Complete terms in LICENSE.txt
+disable-model-invocation: true
 ---
 
 # Frontend Design

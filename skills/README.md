@@ -25,8 +25,8 @@ read by direct file pointer without invoking a manual workflow. Overlapping vend
 | Skill | Mode | Use for | Origin |
 | --- | --- | --- | --- |
 | `impeccable` | auto | design, critique, audit, polish, harden, clarify, onboard | pbakaus |
-| `ui-ux-pro-max` | auto | UX rules, a11y checks, searchable design data | ui-ux-pro-max |
-| `frontend-design` | auto | aesthetic direction for new surfaces | Anthropic |
+| `ui-ux-pro-max` | manual | UX rules, a11y checks, searchable design data | ui-ux-pro-max |
+| `frontend-design` | manual | a new aesthetic direction, only on the user's request | Anthropic |
 | `frontend-delivery` | auto | the one screen process: spec, real API, phone layout, live check and jury materials | own |
 | `frontend-audit` | auto | the five audits before polish | own |
 | `mobile-first` | auto | phone layout first: desktop-to-phone pattern map, platform rules, phone motion | own |

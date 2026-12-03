@@ -7,7 +7,9 @@ description: "{{One-line visual direction, e.g. calm workspace where data is the
 
 {{Two sentences: the visual idea and the one thing every screen must make obvious.}}
 
-Design source: {{team identity, selected reference, or provisional direction and why it fits}}.
+Design source: {{team identity, or one or two real products the user picked as references}}.
+Taken from each reference: {{per reference: what is borrowed (density, type, colour roles,
+layout of the main task) and what is deliberately not}}.
 Review revision: {{identifier shared with the catalog}}. Catalog: {{local entry and P0 deep link}}.
 Status and scope: {{proposed, or accepted by the user for specific surfaces and decisions}}.
 

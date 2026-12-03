@@ -1,6 +1,7 @@
 ---
 name: ui-ux-pro-max
 description: "Use when designing or reviewing UI to consult domain patterns, accessibility and component guidance."
+disable-model-invocation: true
 ---
 
 # UI/UX Pro Max - Design Intelligence

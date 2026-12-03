@@ -4,8 +4,11 @@ These rules override any skill's recommendations. If a skill says otherwise, thi
 The repo-wide rules in the [root `AGENTS.md`](../AGENTS.md) apply here too.
 
 At kickoff, specify the visual system around the P0 task in `PRODUCT.md` and `DESIGN.md`. Start
-from the user's selected reference or inherited identity. Show candidate tokens, components and
-interactions as a local browsable page under the ignored `.local/`. After the user accepts the revision, update
+from one or two real products the user picks as references, or from an inherited identity, and
+record in `DESIGN.md` what is taken from each. That record and the accepted tokens are the only
+source of visual taste: skills check work against them and never propose another palette, type
+or layout style. Show candidate tokens, components and interactions as a local browsable page
+under the ignored `.local/`. After the user accepts the revision, update
 `src/shared/styles/tokens/`, its consumers and the affected submission materials. Keep the accepted
 system available while reviewing revisions.
 
@@ -17,10 +20,10 @@ it is the one delivery process, described in section 10.
 The skills below live in the shared root [`skills/`](../skills/) directory. Both agents discover
 that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
 
-- Any UI work (screens, components, layout, UX, a11y) goes through `impeccable` and `ui-ux-pro-max`.
-  Take structure and UX/a11y checks from `ui-ux-pro-max`, never its ready-made palettes, fonts or
-  stack advice (it may suggest Tailwind or shadcn; section 2 wins). `frontend-design` sets the
-  aesthetic bar for new surfaces.
+- Any UI work (screens, components, layout, UX, a11y) goes through `impeccable`, with
+  `DESIGN.md` as its context. `ui-ux-pro-max` and `frontend-design` are manual: read the UX/a11y
+  references of `ui-ux-pro-max` by direct file pointer for checks, never its palettes, fonts or
+  stack advice; invoke `frontend-design` only when the user asks for a new direction.
 - `impeccable` runs its launcher `scripts/impeccable context` once per session and downloads
   the pinned engine on first use. Check the current project's detector with
   `/impeccable hooks status`. The project-level setup is described in its hooks reference.

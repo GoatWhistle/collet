@@ -9,7 +9,8 @@
 2. Use the skills required by the task, from canonical `skills/<name>/`. Load supporting references
    only when their branch applies. Skill recommendations yield to project rules and user instructions.
 3. For a new hackathon or a changed organizer brief, agree requirements, criteria and the P0
-   route with the user. Specify the visual system in `frontend/DESIGN.md` and get
+   route with the user. Ask the user for one or two real product references, derive the visual
+   system from them in `frontend/DESIGN.md` and get
    the user's approval before applying it. Use `frontend-delivery` for each product journey,
    including implementation, phone support and the evidence for jury materials.
    Template maintenance and ordinary edits can proceed while missing facts are recorded.
