@@ -24,9 +24,10 @@ end before polishing any screen.
    from `shared/ui`; add a missing primitive there, not in the screen. Use `impeccable` for new
    UI. Wire the real API through the existing query and error layers and render every state from
    step 1. For a mutation, define double-tap, cancellation and retry with the backend owner. Run
-   `break-ui` with worst-case data.
+   worst-case data through the screen: long and non-Latin names, empty
+   and missing fields, huge counts, extreme numbers.
 3. **Motion where state changes.** Use `animate` for each transition that tells the user
-   something, then apply `review-animations/STANDARDS.md`.
+   something, then run `review-animations`.
 4. **Verify on the running stand.** `npm run verify` passes. On seeded data, `npm run shots`
    captures 375 and 1440 in both themes and locales; add `-- --states live,loading,error` for the
    simulated states. From `frontend/`,

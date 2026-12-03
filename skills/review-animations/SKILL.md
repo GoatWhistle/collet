@@ -1,7 +1,6 @@
 ---
 name: review-animations
 description: "Use when reviewing animation code for motion quality, interaction behavior and accessibility."
-disable-model-invocation: true
 ---
 
 # Reviewing Animations

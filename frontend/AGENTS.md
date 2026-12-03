@@ -29,15 +29,8 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
 - Motion:
   - `animate` — builds a new animation, deciding in the right order: whether, purpose, tool,
     properties, curve, interruption, exit;
-  - `emil-design-eng` — polish and motion philosophy, tie-breaker for disputed calls;
-  - `review-animations` with its `STANDARDS.md` — mandatory before shipping any feature with motion;
-    it is user-invoked only, so read `review-animations/SKILL.md` and `STANDARDS.md` directly and apply
-    them;
-  - `improve-animations` — audit and improvement plan;
-  - `find-animation-opportunities` — where motion is missing;
-  - `animation-vocabulary` — the name of an effect.
-- `break-ui` — worst-case data (long names, empty, huge counts, non-Latin, extreme numbers) against a
-  screen before it is called done.
+  - `review-animations` with its `STANDARDS.md` — required before shipping any feature with motion;
+  - `fixing-motion-performance` — stutter, layout thrash, expensive effects.
 - `frontend-audit` — the five audits before final polish.
 - `PRODUCT.md` and `DESIGN.md` are the context `impeccable` loads: a short product brief and the
   meaning of the tokens. Write them by hand or with `impeccable init`; keep values only in tokens.
