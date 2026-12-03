@@ -23,7 +23,7 @@ export async function renderExample(override) {
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const { values } = parseArgs({ options: { css: { type: "string" }, out: { type: "string" } } })
-  const out = resolve(values.out ?? resolve(root, "work/design/motion/index.html"))
+  const out = resolve(values.out ?? resolve(root, ".local/motion/index.html"))
   const html = await renderExample(values.css)
   await mkdir(dirname(out), { recursive: true })
   await writeFile(out, html)

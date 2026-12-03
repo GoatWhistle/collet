@@ -21,8 +21,8 @@ References, read when the step names them:
 1. **Phone frame.** For the screen, write the primary task, the primary action, the thumb zone
    (bottom third) and what fills a 390×844 portrait screen. Map every element of the planned desktop
    screen through [PATTERNS.md](PATTERNS.md) to its phone pattern.
-   Done when: the screen spec (`work/screens/<screen>.md`) has a phone map where every element has a
-   phone pattern and no function is marked "desktop only".
+   Done when: every element of the planned screen has a phone pattern and no function is marked
+   "desktop only".
 
 2. **Build from 360 up.** Base CSS is the phone layout; wider layouts are added with `min-width`
    breakpoints from the token set (`30/48/64/75/90/120rem`) and container queries for components
@@ -40,8 +40,9 @@ References, read when the step names them:
    primary action is reachable at the smallest supported width, then rotate mid-task and verify
    the same selection, input and result. Use an actual touch activation in each orientation.
    From `frontend/`, with the app running:
-   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1" --out ../work/audits/phone`.
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"`
+   (captures land in the ignored `frontend/screenshots/phone`).
    Look at every screenshot; walk [PITFALLS.md](../mobile-adapt/PITFALLS.md) for the screen.
    Gestures (swipe, long press, drag) are confirmed on a real phone or named as untested.
    Done when: the audit prints `no blocking findings`, small-target and tiny-text warnings are fixed
-   or justified in the spec, and the screenshots match the phone map.
+   or justified in the report, and the screenshots match the phone map.

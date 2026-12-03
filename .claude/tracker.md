@@ -8,8 +8,8 @@ Choose an available adapter:
 1. GitHub MCP `github`, configured in `.mcp.json`, if `GITHUB_PERSONAL_ACCESS_TOKEN` is available.
 2. Authenticated `gh` CLI (`gh auth status`), if MCP is unavailable. Use `gh issue` / `gh pr` and
    preserve the same issue bodies, labels and dependency rules.
-3. Otherwise keep the plan in `work/plan.md`, with acceptance criteria, dependencies and status.
-   Implement locally; publish only when credentials and user authorization are available.
+3. Otherwise keep the plan in the session's task list, with acceptance criteria, dependencies and
+   status. Implement locally; publish only when credentials and user authorization are available.
 
 Derive owner/repo from `git remote get-url origin`; derive branch/SHA from Git. Never invent a token
 or print its value. Determine the current account only when an assignee is needed.

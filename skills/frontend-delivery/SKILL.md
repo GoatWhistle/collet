@@ -9,8 +9,8 @@ Start from the requested behavior, the jury route and `frontend/AGENTS.md`. For 
 resume at the affected step. Carry the same object, action and expected result through the screen
 specification, implementation, live browser check and audit.
 
-1. **Specify the slice.** Use [the screen specification](../../work/screens/_template.md)
-   for `work/screens/<screen>.md`. Record entry route, persona, starting
+1. **Specify the slice.** Answer [the screen specification](screen-spec.md)
+   in the reply or the PR description. Record entry route, persona, starting
    data, user decision, observable outcome and recovery from a realistic failure. Identify
    where the data comes from and which screens or shared components already own the behavior.
    List supported devices, themes and locales for this surface. Check explicit device scope

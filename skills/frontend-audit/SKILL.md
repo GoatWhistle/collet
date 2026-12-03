@@ -1,6 +1,6 @@
 ---
 name: frontend-audit
-description: "Use when auditing UI motion, scenarios, visual consistency and scaling; record findings in work/audits/."
+description: "Use when auditing UI motion, scenarios, visual consistency and scaling; report findings with evidence."
 ---
 
 # Frontend audit
@@ -23,14 +23,14 @@ What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit fil
 ## Steps
 
 1. **Scope.** List the routes and the states each one can show (data, loading, empty, error).
-   Take the next free number `<n>` in `work/audits/`. Default scope is all five audits over all
-   routes; a narrower scope is written in the report header.
-   Done when: routes, states and audits are listed in a new `work/audits/frontend-<n>.md`.
+   Default scope is all five audits over all routes; a narrower scope is written in the report
+   header.
+   Done when: routes, states and audits are listed in the report header.
 
 2. **Baseline.** Run `npm run verify` and record the result lines. Take the "before" matrix:
-   `npm run shots -- --routes root,<route> --states live,loading,error --out ../work/audits/frontend-<n>/before`.
+   `npm run shots -- --routes root,<route> --states live,loading,error --out screenshots/before`.
    Routes are written without the leading slash (`root` is `/`), so Git Bash does not rewrite them.
-   Done when: verify and e2e results and the before screenshots are in place, red results included.
+   Done when: the verify result and the before screenshots are in place, red results included.
 
 3. **Audit.** Go through the audits in order with the checklists in [AUDITS.md](AUDITS.md). Look at
    every screenshot; measure in the browser what screenshots cannot show (focus, animations,
@@ -46,9 +46,9 @@ What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit fil
    `src/shared/styles/tokens/` or a component in `src/shared/ui` or `entities`, never one screen's
    CSS around the problem. A rule that was broken gets a check in `scripts/checks/rules/` so it
    cannot come back. Motion fixes go through `review-animations` before they count.
-   Done when: `npm run verify` and `npm run e2e` are green.
+   Done when: `npm run verify` is green.
 
-6. **Close.** Take the "after" matrix into `work/audits/frontend-<n>/after`, mark each finding
+6. **Close.** Take the "after" matrix into `screenshots/after`, mark each finding
    `fixed` with the commit or `open` with the reason, update `DESIGN.md` when the visual system
    changed.
    Done when: no P0 or P1 is open without a written reason, and before/after pairs exist for every

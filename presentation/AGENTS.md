@@ -150,8 +150,8 @@ The deck is a continuation of the product, not a separate design.
 
 - `value`: a number (formatted for the deck language, animatable) or a string.
 - `source`: a repo-relative file path, optionally with `#anchor`, or an http(s) URL. The file
-  must exist and must ship: point to a shipped report or `RUNNING.md`, never into `work/` or the
-  working files below. The row in that file states sample size, date and how it
+  must exist and must ship: point to a shipped report or `RUNNING.md`, never into the working
+  files below. The row in that file states sample size, date and how it
   was measured.
 - On a slide: `<span class="num" data-num="key"></span>` prints the value, add class `count` to
   count up; `<span data-source="key"></span>` prints the source. Both elements hold plain text only.

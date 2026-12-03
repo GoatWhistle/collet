@@ -6,8 +6,6 @@
 ## Start a session
 
 1. Read the area's `AGENTS.md` before touching `frontend/`, `backend/` or `presentation/`.
-   For work on this template itself, consult `work/template-development.md`; its history does not
-   become instructions for a new hackathon.
 2. Use the skills required by the task, from canonical `skills/<name>/`. Load supporting references
    only when their branch applies. Skill recommendations yield to project rules and user instructions.
 3. For a new hackathon or a changed organizer brief, agree requirements, criteria and the P0
@@ -22,7 +20,6 @@
 |---|---|
 | Product overview, running and checks | `README.md`, `RUNNING.md` |
 | Brand and README graphics | `assets/` |
-| Internal working artifacts | `work/README.md`, by pointer |
 | UI / backend / defense rules | `frontend/AGENTS.md` / `backend/AGENTS.md` / `presentation/AGENTS.md` |
 
 On conflict, organizer originals win over derived notes and product docs. A newer official source
@@ -60,7 +57,9 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 - Parallel work requires explicit path ownership and agreed API, seed and token contracts. Each
   worker uses its own worktree. Shared files have one owner; avoid destructive Git operations in a
   tree another worker is using.
-- Keep working detail in `work/`; durable product facts in `README.md` or `RUNNING.md`.
+- Durable product facts go in `README.md` or `RUNNING.md`, design decisions in `frontend/DESIGN.md`
+  and `frontend/PRODUCT.md`. Plans, specs and audit findings stay in the session reply, the issue
+  or the PR. Generated local files (screenshots, previews) go to ignored paths such as `.local/`.
 
 ## Commits and code
 
@@ -78,8 +77,7 @@ supersedes an older answer; cite source, date and page. Label assumptions.
   Exceptions: shebangs and required suppression directives with a reason.
 - Imports go at the top; dynamic imports are for lazy routes. Split files above 250 lines by
   responsibility. Use named modules rather than utils/helpers/common/misc dumping grounds.
-- Write first-party skills, agent instructions, engineering runbooks, screen specifications
-  and internal audit reports in English. Preserve organizer originals and direct user
+- Write first-party skills, agent instructions and engineering runbooks in English. Preserve organizer originals and direct user
   quotes in their original language. The user and event determine the language of the UI,
   product README, jury documents, slides and handouts. The starter UI supports RU and EN, with
   RU as fallback.
@@ -99,7 +97,7 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 
 ## Submission and verification
 
-- At submission, remove `work/`, `skills/`, agent files and the presentation working files by hand.
+- At submission, remove `skills/`, agent files and the presentation working files by hand.
   `README.md`, `RUNNING.md` and `assets/` are preserved.
 - No tests. Do not write, add or run unit, integration, e2e, browser or contract tests in
   `frontend/` or `backend/`, and do not add test frameworks or test directories. This rule overrides

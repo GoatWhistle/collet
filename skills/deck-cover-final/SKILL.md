@@ -24,7 +24,7 @@ Done when: the cover, final and QR center show the product mark, not the placeho
 
 ## 2. Pick the assembly that acts out the name
 
-Write what the name means as a verb (`work/naming.md` keeps its origin), then pick the movement:
+Write what the name means as a verb, then pick the movement:
 
 | The name means | Assembly |
 | --- | --- |

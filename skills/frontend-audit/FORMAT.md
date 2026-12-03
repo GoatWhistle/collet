@@ -1,10 +1,10 @@
 # Audit file format
 
-Copy into `work/audits/frontend-<n>.md` and write the engineering report in English. Preserve
+Use this structure for the report in the reply or the PR description, in English. Preserve
 exact user-facing labels and source quotes when they are needed to reproduce a finding.
 
 ```markdown
-# Frontend audit <n>: <audits covered>
+# Frontend audit: <audits covered>
 
 Scope: audits <1-5>, routes <list>, commit <sha>, <date>.
 
@@ -15,7 +15,7 @@ Scope: audits <1-5>, routes <list>, commit <sha>, <date>.
 - Commands and results: `npm run verify` <result line>,
   `npm run shots -- ...` <count of screenshots>.
 - Measurements: <CLS per route, animation durations, focus checks> with the method used.
-- Screenshots: `work/audits/frontend-<n>/before/`, `work/audits/frontend-<n>/after/`.
+- Screenshots: `frontend/screenshots/before/`, `frontend/screenshots/after/`.
 
 ## Summary
 

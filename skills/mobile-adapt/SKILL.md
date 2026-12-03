@@ -19,7 +19,7 @@ a missing route and an unknown device.
 ## Steps
 
 1. **Baseline.** Start the app and run, from `frontend/`:
-   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1" --out ../work/audits/phone-before`.
+   `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1" --out screenshots/phone-before`.
    Use `--base` for another stand and a meaningful ready selector for the route. Check the HTTP
    status, requested device width and actual layout width recorded for each capture.
    It emulates phones (360×640, 390×844, 430×932, landscape) with touch and no hover, saves
@@ -28,7 +28,7 @@ a missing route and an unknown device.
    Done when: the before screenshots and report exist and every route of the screen is covered.
 
 2. **Inventory.** List every control and panel of the desktop screen (open its menus, dialogs and
-   hover states at 1440) next to what the phone shows now. Write it to `work/audits/mobile-<n>.md`.
+   hover states at 1440) next to what the phone shows now, in the reply.
    Done when: every desktop function appears in the list with its phone location or "missing".
 
 3. **Map.** Give each item its phone pattern from PATTERNS.md and decide what to drop from the phone
@@ -49,6 +49,6 @@ a missing route and an unknown device.
    Done when: each entry is checked as clear or fixed.
 
 7. **Verify.** Re-check by hand the behavior that broke. Exercise the critical tap in both phone engines. Re-run the same audit into
-   `phone-after`, inspect the pairs and run `npm run verify` in the template frontend.
+   `screenshots/phone-after`, inspect the pairs and run `npm run verify` in the template frontend.
    Done when: the audit prints `no blocking findings`, the checks pass, and the report states what
    was verified in emulation and what still needs a real device.

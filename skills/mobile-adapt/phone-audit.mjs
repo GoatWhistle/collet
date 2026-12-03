@@ -140,7 +140,7 @@ async function main() {
   for (const name of devices) {
     if (!Object.hasOwn(DEVICES, name)) throw new Error(`Unknown device "${name}". Choose: ${Object.keys(DEVICES).join(", ")}`)
   }
-  const out = resolve(option("out", "phone-audit"))
+  const out = resolve(option("out", "screenshots/phone"))
   const scale = Number(option("scale", "2"))
   if (!Number.isFinite(scale) || scale <= 0) throw new Error("Scale must be a positive number")
   const ready = option("ready", null)

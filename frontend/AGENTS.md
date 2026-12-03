@@ -5,7 +5,7 @@ The repo-wide rules in the [root `AGENTS.md`](../AGENTS.md) apply here too.
 
 At kickoff, specify the visual system around the P0 task in `PRODUCT.md` and `DESIGN.md`. Start
 from the user's selected reference or inherited identity. Show candidate tokens, components and
-interactions as a browsable page under `work/design/`. After the user accepts the revision, update
+interactions as a local browsable page under the ignored `.local/`. After the user accepts the revision, update
 `src/shared/styles/tokens/`, its consumers and the affected submission materials. Keep the accepted
 system available while reviewing revisions.
 
@@ -288,7 +288,7 @@ The bar: a product you could put next to Linear, Stripe and Raycast.
 
 1. **Shape before code.** `impeccable shape <screen>`: task, states, hierarchy, panels;
    `ui-ux-pro-max` checks against domain rules; `mobile-first` adds the phone map, where every
-   element has its phone pattern. Output: a screen spec in `work/screens/<screen>.md`.
+   element has its phone pattern. Output: a screen spec in the reply or the PR.
 2. **Build.** `impeccable` new work from the spec, only from `shared/ui`.
 3. **Motion.** `find-animation-opportunities` on the screen, `animate` for each chosen spot, then
    `review-animations`. **Edges:** `break-ui` with worst-case data.
@@ -306,7 +306,7 @@ The bar: a product you could put next to Linear, Stripe and Raycast.
 ### A screen is not done if
 
 Apply the [team's visual anti-patterns](PRODUCT.md#anti-references) to the running screen,
-including prototypes in `work/design/`. Fix applicable matches before handing it off.
+including local prototypes. Fix applicable matches before handing it off.
 The starter icon package and type tokens are implementation resources, not a visual direction.
 
 - there is a narrow centred column with empty margins;

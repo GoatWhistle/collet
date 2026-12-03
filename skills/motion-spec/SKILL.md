@@ -56,7 +56,7 @@ page, theme and locale changes. From the repository root:
 
 ```sh
 node skills/motion-spec/scripts/build.mjs
-python -m http.server 4175 --bind 127.0.0.1 --directory work/design/motion
+python -m http.server 4175 --bind 127.0.0.1 --directory .local/motion
 ```
 
 Open `http://127.0.0.1:4175/`. The build reads the frontend's current tokens. Pass
