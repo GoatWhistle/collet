@@ -6,7 +6,7 @@ dark, ru and en, states live, loading, error and empty. Screens are looked at, n
 ## 1. Motion
 
 - Enter and exit of every overlay, menu, popover, dialog, toast, disclosure; exit faster than entry.
-- Content changes go through `Swap`, first load staggers cards, screen changes use View
+- Content changes go through `Swap`, first load staggers collection items and nothing else, screen changes use View
   Transitions, skeleton to content has no jump.
 - Only `transform`, `opacity`, `clip-path` and blur up to 2px move; nothing starts at `scale(0)`;
   no `ease-in`, no bounce; UI animations under 300ms; hover only behind the pointer media query;

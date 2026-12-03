@@ -19,8 +19,9 @@ This document explains when to use each role and what the user should see or be 
 
 - **Register:** product UI. {{Density: calm, standard or dense, and why for these users.}}
 - **Layout:** the site uses the full screen width. Pages have no `max-width`; padding is
-  `--space-page` and `--space-page-wide` from 75rem. Width is filled by panels: sidebar, list with
-  detail, filters with results. Grids use `minmax()` and `fr`. Only prose (`--prose-measure`) and a
+  `--space-page` and `--space-page-wide` from 75rem. Width is filled by the task's own
+  structure: list with detail where users compare, filters with results where they narrow, a
+  sidebar only when the product has navigation for it. Grids use `minmax()` and `fr`. Only prose (`--prose-measure`) and a
   single field (`--field-max-width`) are capped.
 - **Breakpoints:** 30, 48, 64, 75, 90 and 120rem, the same values in `matchMedia`.
 - **Motion:** identify what each transition tells the user. Specify the timing and reduced-motion

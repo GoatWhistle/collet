@@ -172,7 +172,9 @@ interaction's frames, durations, commit point, interruption and reduced-motion b
     and sets `aria-busy`;
   - screen change goes through the router's `viewTransition` (`ButtonLink`, `Link viewTransition`);
     in-page layout changes go through `withViewTransition`;
-  - first load: cards appear staggered with `calc(var(--i) * var(--stagger))`;
+  - first load of a collection (list, card grid, table rows) staggers its items once with
+    `calc(var(--i) * var(--stagger))`; page sections, headers and panels render without an
+    entrance;
   - content swap goes through `Swap`;
   - `Disclosure` animates clip-path and opacity; a second click reverses from the current frame;
   - `Select`, `Menu`, `Popover`, `Combobox`: fade, scale 0.95→1 and a 4px shift from the anchor,
@@ -213,9 +215,13 @@ All controls are ours, one component per role:
 - `NoValue` instead of hand-written `—`, `-`, `n/a`;
 - `Icon` — raw SVG and emoji inside features are forbidden.
 
-Icons are mandatory on navigation items, action buttons, statuses, field prefixes and empty states
-(48px). No icons above section titles or inside prose. An icon button has `aria-label` and a tooltip; a
-decorative icon has `aria-hidden`. One concept, one icon, one canonical name.
+Icons are required where text alone cannot carry the meaning: statuses (state is never colour
+alone), icon-only buttons and empty states (48px). On navigation items, action buttons and field
+prefixes, add an icon only when it is recognised faster than the word; otherwise the label stands
+alone. Objects and actions specific to the product use its own icon set; `lucide-react` covers
+generic actions (close, search, chevrons, check). No icons above section titles or inside prose.
+An icon button has `aria-label` and a tooltip; a decorative icon has `aria-hidden`.
+One concept, one icon, one canonical name.
 
 Country flags come only from `flag-icons` through a `Flag` component; logos of companies, partners and
 technologies only from theSVG, downloaded into `src/shared/ui/brand-logos/`. Never emoji flags, CDN
@@ -244,7 +250,8 @@ own version of what the first one already has.
 - The site uses the full screen width; a narrow centred column is forbidden (AI pattern):
   - pages and work areas have no `max-width`;
   - gutters 24px, from 75rem — 32px;
-  - width is filled with panels: sidebar, list with detail, filters with results;
+  - width is filled by the task's own structure: list with detail where users compare, filters
+    with results where they narrow, a sidebar only when the product has navigation for it;
   - grids use `minmax()` and `fr`;
   - width limits only for prose (≤ 70ch) and a single field (≤ 480px).
 - Breakpoints only `30/48/64/75/90/120rem`; the same values in `matchMedia`.
