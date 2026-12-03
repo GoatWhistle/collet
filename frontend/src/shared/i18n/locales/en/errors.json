@@ -12,6 +12,7 @@
   "api": {
     "server_unavailable": "The server is unavailable right now. Try again in a minute.",
     "network_unavailable": "No connection to the server. Check the network and try again.",
+    "chat_unavailable": "The assistant is not connected on this stand.",
     "model_failure": "The assistant could not answer. Try again.",
     "internal_error": "The server failed while answering. Try again.",
     "stream_incomplete": "The connection broke before the answer finished. Try again.",

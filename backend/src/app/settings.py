@@ -22,7 +22,7 @@ class LanguageProvider(StrEnum):
 
 
 class ChatProvider(StrEnum):
-    DEMO = "demo"
+    NONE = "none"
     OPENAI = "openai"
 
 
@@ -37,7 +37,7 @@ class Settings:
     decision_api_key: str | None = None
     decision_timeout_s: float = 10.0
     language_provider: LanguageProvider = LanguageProvider.NONE
-    chat_provider: ChatProvider = ChatProvider.DEMO
+    chat_provider: ChatProvider = ChatProvider.NONE
     chat_url: str = OPENAI_URL
     chat_api_key: str | None = None
     chat_model_name: str = DEFAULT_MODEL
@@ -60,7 +60,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         decision_api_key=env.get("DECISION_MODEL_API_KEY") or None,
         decision_timeout_s=_positive(env, "DECISION_MODEL_TIMEOUT_S", 10.0),
         language_provider=_choice(env, "LANGUAGE_MODEL", LanguageProvider, LanguageProvider.NONE),
-        chat_provider=_choice(env, "CHAT_MODEL", ChatProvider, ChatProvider.DEMO),
+        chat_provider=_choice(env, "CHAT_MODEL", ChatProvider, ChatProvider.NONE),
         chat_url=env.get("CHAT_MODEL_URL") or OPENAI_URL,
         chat_api_key=env.get("CHAT_MODEL_API_KEY") or None,
         chat_model_name=env.get("CHAT_MODEL_NAME") or DEFAULT_MODEL,

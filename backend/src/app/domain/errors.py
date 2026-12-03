@@ -48,6 +48,11 @@ class SpeechNotDetected(DomainError):
     message = "No speech detected"
 
 
+class ChatUnavailable(DomainError):
+    code = "chat_unavailable"
+    message = "Chat model is not configured"
+
+
 class SpeechUnavailable(DomainError):
     code = "speech_unavailable"
     message = "Speech recognition unavailable"

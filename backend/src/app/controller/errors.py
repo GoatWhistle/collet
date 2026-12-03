@@ -8,6 +8,7 @@ from starlette.exceptions import HTTPException
 
 from app.domain.errors import (
     AudioTooLarge,
+    ChatUnavailable,
     DomainError,
     InvalidAudio,
     InvalidConversation,
@@ -26,6 +27,7 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     InvalidAudio: HTTPStatus.UNPROCESSABLE_ENTITY,
     SpeechNotDetected: HTTPStatus.UNPROCESSABLE_ENTITY,
     SpeechUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,
+    ChatUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,
 }
 
 

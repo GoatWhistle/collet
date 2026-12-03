@@ -56,7 +56,7 @@ in `backend/src/app/usecase/chat_prompt.py` tells the model this contract.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `CHAT_MODEL` | `demo` | `demo` answers offline from the question (formula, chart, SVG, code); `openai` uses any OpenAI-compatible Chat Completions API |
+| `CHAT_MODEL` | `none` | `none` answers `POST /api/v1/chat/stream` with `503 chat_unavailable`; `openai` uses any OpenAI-compatible Chat Completions API |
 | `CHAT_MODEL_URL` | `https://api.openai.com/v1` | API base: OpenAI, vLLM, Ollama (`http://host:11434/v1`), OpenRouter |
 | `CHAT_MODEL_API_KEY` | empty | Bearer key; empty sends no header |
 | `CHAT_MODEL_NAME` | `gpt-4o-mini` | Model name sent upstream |

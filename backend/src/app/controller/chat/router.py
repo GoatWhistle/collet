@@ -25,6 +25,7 @@ def stream_reply(request: Request) -> StreamReply:
     responses={
         200: {"content": {"text/event-stream": {"schema": {"type": "string"}}}},
         422: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
     },
 )
 async def chat_stream(

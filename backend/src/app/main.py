@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 from fastapi import FastAPI
 
-from app.adapter.chat.demo import DemoChatModel
 from app.adapter.chat.openai_chat import OpenAIChatModel
 from app.adapter.decision.lexical import LexicalDecisionModel
 from app.adapter.decision.system_one import SystemOneModel
@@ -37,12 +36,13 @@ class Providers:
     decision: DecisionModel
     language: LanguageModel | None
     logger: Logger
-    chat: ChatModel
+    chat: ChatModel | None
     speech: SpeechRecognizer | None
 
     async def aclose(self) -> None:
         await self.decision.aclose()
-        await self.chat.aclose()
+        if self.chat is not None:
+            await self.chat.aclose()
         if self.speech is not None:
             await self.speech.aclose()
 
@@ -59,10 +59,10 @@ def build_decision_model(settings: Settings) -> DecisionModel:
             )
 
 
-def build_chat_model(settings: Settings) -> ChatModel:
+def build_chat_model(settings: Settings) -> ChatModel | None:
     match settings.chat_provider:
-        case ChatProvider.DEMO:
-            return DemoChatModel()
+        case ChatProvider.NONE:
+            return None
         case ChatProvider.OPENAI:
             return OpenAIChatModel(
                 base_url=settings.chat_url,
