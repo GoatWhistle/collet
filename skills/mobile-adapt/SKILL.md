@@ -27,8 +27,9 @@ a missing route and an unknown device.
    12px, inputs under 16px, `:hover` rules outside `(hover: hover)` and `100vh` rules.
    Done when: the before screenshots and report exist and every route of the screen is covered.
 
-2. **Inventory.** List every control and panel of the desktop screen (open its menus, dialogs and
-   hover states at 1440) next to what the phone shows now, in the reply.
+2. **Inventory.** List every control and panel of the desktop screen, including its menus,
+   dialogs and hover states read from the source and the 1440 captures, next to what the phone
+   shows now, in the reply.
    Done when: every desktop function appears in the list with its phone location or "missing".
 
 3. **Map.** Give each item its phone pattern from PATTERNS.md and decide what to drop from the phone
@@ -43,12 +44,15 @@ a missing route and an unknown device.
 
 5. **Motion parity.** Every overlay of the screen gets enter and exit per MOTION.md, including
    elements that used to unmount instantly.
-   Done when: each overlay animates on open and on close at 390×844.
+   Done when: each overlay uses the paired enter and exit motion in code, and the person's hand
+   check lists opening and closing each one at 390×844.
 
 6. **Pitfalls pass.** Walk every entry of [PITFALLS.md](PITFALLS.md) against the screen.
    Done when: each entry is checked as clear or fixed.
 
-7. **Verify.** Re-check by hand the behavior that broke. Exercise the critical tap in both phone engines. Re-run the same audit into
-   `screenshots/phone-after`, inspect the pairs and run `npm run verify` in the template frontend.
-   Done when: the audit prints `no blocking findings`, the checks pass, and the report states what
-   was verified in emulation and what still needs a real device.
+7. **Verify.** Re-run the same audit into `screenshots/phone-after`, inspect the before and after
+   pairs and run `npm run verify` in the template frontend. Do not drive the page with scripts.
+   Hand the person a check list: the behavior that broke, the critical tap in both phone engines
+   and the overlays from step 5, on a real phone where possible.
+   Done when: the audit prints `no blocking findings`, the checks pass, and the report lists the
+   person's checks as done or untested and what still needs a real device.
