@@ -52,8 +52,8 @@ minutes, limits or criteria.
   `library/README.md`, sheets: `npm run library`), added with `npm run slide:add`. Charts are
   drawn from data by the `data-viz` engine. When none fits the thesis, build the slide from the
   blocks in `src/core/css/blocks.css` and the chart types, and add a good generic one back to
-  `library/`. Neighbouring slides never share a layout; a deck uses at least eight different
-  layouts and at least three kinds of visual (chart, diagram, screen, number).
+  `library/`. The thesis picks the layout: two slides share one only when their theses have the
+  same shape, and the deck has no quota of layouts or visual kinds.
 - **Language** is the one the user asks for (Russian by default). Every slide text,
   `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
   the texts, it never mixes two languages on a slide.

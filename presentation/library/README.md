@@ -17,9 +17,8 @@ one line.
 ## Choosing
 
 1. Write the slide card first (`plan.md` §5): one thesis, one visual, the number.
-2. Pick the layout whose visual *is* that thesis. Two neighbouring slides never share a layout;
-   a deck uses at least eight different layouts and at least three kinds of visual: a chart, a
-   diagram, a product screen, a big number.
+2. Pick the layout whose visual *is* that thesis. Variety is not a goal: two slides share a
+   layout when their theses have the same shape.
 3. Nothing fits: build the slide from the blocks and chart types below, then, if it is good and
    generic, add it here as the next `NNN-id` folder with placeholders.
 
