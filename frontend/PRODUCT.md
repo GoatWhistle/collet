@@ -24,28 +24,30 @@ which colour carries action and which carries attention once the palette is chos
 
 ## Anti-references
 
-Use these rules when designing a screen, reviewing its working preview and adapting the starter
-to a hackathon. The numbers are stable IDs for reviews. Apply each rule to the surface it
+This table is the one list of visual and copy anti-patterns for the product, its deck and its
+handouts; other documents link here instead of repeating it. Use these rules when designing a
+screen, reviewing its working preview and adapting the starter to a hackathon. The numbers are
+stable IDs for reviews. A name in backticks is the `npm run rules` check that enforces the row. Apply each rule to the surface it
 describes. A pricing rule applies to a pricing page, for example. Keep a functional resize handle
 where the user can actually drag a boundary.
 
 | Ref | Pattern to avoid | What to build or verify |
 | --- | --- | --- |
-| 1 | Harsh gradients | Separate areas with changes in tone, spacing or an edge. |
+| 1 | Gradients, including gradient text | Separate areas with changes in tone, spacing or an edge. `no-gradients` |
 | 2 | Stock Lucide pictograms throughout the UI | Use the product's own symbols for its objects and actions. Use text when it communicates the action better. |
 | 3 | A pure white page canvas | Choose a deliberate ground for the workspace and check the contrast of text and controls against it. |
 | 4 | Rainbow palettes | Assign a purpose to each accent and keep status colours consistent. |
 | 5 | Shadows on every surface | Reserve elevation for an actual overlap. Let adjacent content share a plane. |
 | 6 | Three interchangeable cards in a row | Lay out the objects according to how people read, compare or act on them. |
-| 7 | Emoji as interface decoration | Use a word or a product pictogram with an accessible name. |
+| 7 | Emoji, or characters that imitate icons (→ ✓ ✗ ▶) | Use a word or `Icon` with an accessible name. `no-emoji`, `symbol-glyphs` |
 | 8 | Liquid glass | Use legible, opaque controls over content. |
-| 9 | Long dashes in interface copy | Write short sentences. Give labels and values their own elements. |
+| 9 | Long dashes, middle dots or pipes in copy or as separators | Write short sentences. Give labels and values their own elements. A short dash only in numeric ranges. `text-separators` |
 | 10 | Inter, Geist or Grotesk chosen by habit | Choose type using actual product names, Cyrillic, numbers and reading sizes. Starter fonts are provisional. |
-| 11 | A decorative stripe down the side | Convey selection and errors through the control or message itself. |
+| 11 | A decorative stripe down the side | Convey selection and errors through the control or message itself. `no-side-stripe` |
 | 12 | Fabricated testimonials | Use attributed feedback with permission or omit the testimonial. |
 | 13 | Bento grids | Build the hierarchy around the user's next decision and the evidence it needs. |
 | 14 | A decorative terminal window | Show the working UI. Show a terminal when users actually enter commands or inspect its output. |
-| 15 | “It’s not X, it’s Y” copy | State what the person can do and what changes. |
+| 15 | “It’s not X, it’s Y” copy and generic phrases | State what the person can do and what changes, with specific nouns and numbers. |
 | 16 | Checkmark feature lists | Show the capability in the product or use plain, specific list items. |
 | 17 | Three stock pricing tiers | Present the actual offer and its terms. Include tiers only when those options exist. |
 | 18 | No live demo | Provide a working entry point to the main task, with a result the visitor can inspect. |
@@ -59,16 +61,14 @@ where the user can actually drag a boundary.
 | 26 | No clear offer | At entry, show who can do what and give them an actionable next step. On a task screen, make that action discoverable. |
 | 27 | Neon accents and glow | Establish emphasis through contrast, weight and position. |
 | 28 | Indistinct pastel palettes | Choose distinguishable values for text, controls, data and background. Check the combination in use. |
+| 29 | KPI tiles for the sake of tiles: a big number and a caption with no conclusion | Pair a figure with what it means for the decision and its source. |
+| 30 | A narrow centred column with empty margins on a wide screen | Fill the width with the task's own structure; cap only prose and single fields. `page-width` |
+| 31 | Caps-lock eyebrows above every section, numbering 01, 02, 03 without a real sequence | Use the heading itself; number only real steps. |
+| 32 | The same entrance on every section, motion that communicates nothing | Animate a state change the user caused or needs to notice. |
+| 33 | A paragraph of explanation where a data component would do | Show the product's data component with the evidence. |
 
-### Additional project anti-references
+### Project anti-references
 
-- Generic AI SaaS: gradients and glows for decoration, glassmorphism, sparkle icons, purple-blue
-  hero washes, gradient text.
-- Grids of identical cards with an icon, a title and a sentence.
-- KPI tiles for the sake of tiles: a big number, a caption and a gradient with no conclusion.
-- Centred narrow column with empty fields on the sides of a wide screen.
-- Caps-lock eyebrows above every section, fake step numbers 01, 02, 03.
-- Dashes and middle dots as separators, emoji instead of icons.
 - {{Domain-specific anti-reference: the legacy system or competitor screen users already dislike,
   and what exactly is wrong with it.}}
 

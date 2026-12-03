@@ -123,13 +123,8 @@ instantly with reduced motion. Replace the example with decisions for this produ
 
 ### Don't:
 
-- No gradients, glows, glass or gradient text; no emoji in the interface.
-- No narrow centred column, no `max-width` on pages.
-- No grids of identical icon cards, no KPI tiles without a conclusion.
-- No caps-lock section labels, no fake 01/02/03 numbering, no coloured side stripe on cards.
-- No dash or middle dot as a separator; no `null` or "Loading..." text instead of a skeleton.
-- No colour as the only signal of state; no text below 4.5:1 in either theme.
-- {{Product-specific don't.}}
+- Anything in [PRODUCT.md anti-references](PRODUCT.md#anti-references).
+- {{Product-specific don't that follows from this visual system.}}
 
 ## 7. Identity in use
 

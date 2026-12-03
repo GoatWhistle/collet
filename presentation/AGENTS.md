@@ -72,9 +72,8 @@ minutes, limits or criteria.
   final slide have neither (`data-bare`). No progress bar, step dots, menu, toolbar, hint or notes
   overlay. Navigation is hotkeys and the clicker; notes and the timer live only in the separate
   presenter window (`S`). Do not add anything else on screen.
-- **No fake icons or AI punctuation on slides**: no em dashes at all, no middle dots or pipes as
-  separators, no arrow, check, cross or pointer characters (→ ✓ ✗ ▶), no emoji. Use inline lucide
-  icons; flags from flag-icons, company logos from theSVG. The build fails on
+- **No fake icons or AI punctuation on slides**: [anti-references](../frontend/PRODUCT.md#anti-references)
+  7 and 9 apply to every slide. Use inline lucide icons; flags from flag-icons, company logos from theSVG. The build fails on
   these characters in slide text, alt texts, deck strings and CSS `content`.
 - **Everything is animated**: every slide has an entry choreography, the logo too, and nothing on
   a slide just appears. Motion follows the speech order (skill `deck-motion`).

@@ -127,12 +127,8 @@ src/
 - The data model stores no phrases. Statuses render through `Record<Status, MessageKey>`.
 - Errors render by key `errors:api.<code>`, falling back to `errors:kind.<kind>`. The backend
   `message` field never reaches the UI.
-- No em dashes anywhere in UI text, not even inside a sentence, and no middle dots or pipes as
-  separators: "A · B", "x — y" read as AI output. Rephrase with a colon, a comma or a new sentence;
-  show several attributes as separate elements with an icon and `gap`. A short `–` is allowed only
-  in numeric ranges.
-- No characters that imitate icons: arrows (→ ← ⇒ ➜), checks and crosses (✓ ✔ ✗ ✕), pointer
-  triangles (▶ ▸). Use `Icon` (`arrow-right`, `check`, `x`, `chevron-right`) or `StatusBadge`.
+- Copy follows [anti-references](PRODUCT.md#anti-references) 7, 9 and 15: no dashes, dots or
+  pipes as separators, no characters imitating icons.
 - The EN version is fully English. Assets with text exist in two versions, `.ru.svg` and `.en.svg`.
 - Backend data (LLM output, user content) is not translated and is rendered with its own `lang`.
 
@@ -149,12 +145,8 @@ interaction's frames, durations, commit point, interruption and reduced-motion b
 - Milliseconds and curves are written only in `tokens/motion.css`, keyframes only in
   `tokens/keyframes.css`. Components use them through `--motion-*`. No millisecond numbers in TS: use
   `motionMs("--dur-base")`.
-- Motion tokens:
-  - curves: `--ease-out` cubic-bezier(0.23, 1, 0.32, 1), `--ease-in-out`
-    cubic-bezier(0.77, 0, 0.175, 1), `--ease-drawer` cubic-bezier(0.32, 0.72, 0, 1);
-  - durations, ms: `--dur-instant` 80, `--dur-press` 140, `--dur-fast` 160, `--dur-fast-exit` 110,
-    `--dur-base` 200, `--dur-exit` 140, `--dur-panel` 260, `--dur-slow` 320, `--dur-draw` 900;
-  - other: `--stagger` 40ms, `--press-scale` 0.97, `--press-scale-surface` 0.99.
+- Motion token names and values live only in `tokens/motion.css`; read them there or with
+  `npm run tokens:export -- --print`.
 - Hover works only inside `@media (hover: hover) and (pointer: fine)`. Focus is not animated; one
   shared `:focus-visible` for everything. Keyboard-initiated actions are not animated.
 - Pagination, scroll-to-element and cached data update immediately. Palette changes apply
@@ -244,7 +236,7 @@ own version of what the first one already has.
   the system setting (and its changes); the pick is kept in `localStorage` and wins from then on. The
   theme is applied before first paint with no flash. Every token exists in both themes
   (check `theme-parity`).
-- The site uses the full screen width; a narrow centred column is forbidden (AI pattern):
+- The site uses the full screen width ([anti-reference](PRODUCT.md#anti-references) 30):
   - pages and work areas have no `max-width`;
   - gutters 24px, from 75rem — 32px;
   - width is filled by the task's own structure: list with detail where users compare, filters
@@ -252,7 +244,7 @@ own version of what the first one already has.
   - grids use `minmax()` and `fr`;
   - width limits only for prose (≤ 70ch) and a single field (≤ 480px).
 - Breakpoints only `30/48/64/75/90/120rem`; the same values in `matchMedia`.
-- Radius, shadow, text size and spacing scales are fixed by tokens. No gradients and no emoji in the UI.
+- Radius, shadow, text size and spacing scales are fixed by tokens.
 - Fonts are local (`@fontsource-variable/*` or `public/fonts`) with `font-display: swap`. No external
   assets or CDNs: the demo must work offline.
 
@@ -293,20 +285,9 @@ works end to end.
 
 ### A screen is not done if
 
-Apply the [team's visual anti-patterns](PRODUCT.md#anti-references) to the running screen,
-including local prototypes. Fix applicable matches before handing it off.
-The starter icon package and type tokens are implementation resources, not a visual direction.
-
-- there is a narrow centred column with empty margins;
-- identical cards in a grid "icon, title, text";
-- all-caps labels above every section, numbering 01, 02, 03 without a real sequence;
-- the "big number, caption, gradient" template;
-- gradient text, glass for the sake of glass, a coloured stripe on the side of a card;
-- "—" or "·" used as a separator, emoji instead of an icon;
-- text below 4.5:1 contrast in either theme;
-- the same enter animation on every section; motion that communicates nothing;
+- it matches an applicable [anti-reference](PRODUCT.md#anti-references), including in local
+  prototypes; the starter icon package and type tokens do not set the visual direction;
+- text is below 4.5:1 contrast in either theme;
 - an element behaves differently from the same element on a neighbouring screen;
-- a paragraph of explanation where a signature data component would do;
-- generic phrases instead of specific ones;
-- `null` or a "Loading…" text instead of a skeleton; an error without "Retry";
+- it shows `null` or a "Loading…" text instead of a skeleton, or an error without "Retry";
 - anything breaks at 375px width or in either theme.
