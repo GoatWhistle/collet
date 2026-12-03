@@ -99,10 +99,20 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 
 - At submission, remove `skills/`, agent files and the presentation working files by hand.
   `README.md`, `RUNNING.md` and `assets/` are preserved.
-- No tests. Do not write, add or run unit, integration, e2e, browser or contract tests in
-  `frontend/` or `backend/`, and do not add test frameworks or test directories. This rule overrides
-  any skill, runbook or workflow that asks for tests.
+- Tests exist only for the backend HTTP API: requests to `/api/v1` endpoints through the app or
+  the running stand, in `backend/tests/api/`, run with `uv run pytest`. Add `pytest` and `httpx`
+  with `uv add --dev` for the first one. No unit tests of domain, use case, repository or adapter
+  code.
+- The frontend has no tests and no scripted browser runs: no Playwright journeys, clicks or form
+  fills. Beyond `npm run verify`, the agent renders PNGs with `npm run shots`, may run the phone
+  audit `skills/mobile-adapt/phone-audit.mjs` and inspects the PNGs visually. A person walks the
+  journey by hand. These two rules override any skill, runbook or workflow that asks for other
+  tests or browser automation.
 - Frontend verification: `cd frontend && npm run verify` runs rules, typecheck, lint and build.
-  Deck: `cd presentation && npm run build`. Backend: `cd backend && uv run ruff check . && uv run mypy .`.
-- Verify the changed scenario on the running stand, update its docs and inspect visible changes at 375px/1440px, both
-  themes and languages when requested. Report which checks actually ran and remaining limitations.
+  Deck: `cd presentation && npm run build`. Backend: `cd backend && uv run ruff check . && uv run mypy .`
+  plus the API tests.
+- Verify the changed scenario on the running stand and update its docs. Backend: call the changed
+  endpoints or run the API tests. Frontend: capture 375px/1440px (both themes and languages when
+  requested), look at every PNG and give the person a short hand-check list: route, actions,
+  failure and retry to trigger, expected result. Report which checks actually ran and remaining
+  limitations.

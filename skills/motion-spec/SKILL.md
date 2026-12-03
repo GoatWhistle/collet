@@ -22,7 +22,7 @@ For every meaningful state change in the P0 route, write:
 | Timeline | Duration token **and its resolved milliseconds** for each phase, delay, stagger, easing token and curve, whether phases overlap, total time until visual completion |
 | Commit and ownership | When the actual state, URL, focus, language, title, selected object or stored preference updates; which layer owns timing and cleanup |
 | Interruption and scope | Two quick actions, reversing, Back/Forward, touch, keyboard, reduced motion, missing APIs, and the behavior of any in-flight work |
-| Evidence | Catalog anchor or replay action, source token path, browser test and verified revision. Identify values shown as proposals. |
+| Evidence | Catalog anchor or replay action, source token path, the person's hand check and verified revision. Identify values shown as proposals. |
 
 Compute the end of the timeline from phase start times. For a staggered group, record item
 count or cap, last start and last finish. Give indefinite indicators a cycle length and stop
@@ -65,9 +65,11 @@ Open `http://127.0.0.1:4175/`. The build reads the frontend's current tokens. Pa
 values and motion preference. For a new hack, demonstrate the same decisions on its own
 P0 screen.
 
-Use the ordinary action at real speed, reverse it mid-flight, replay it from both inputs and
-inspect the reduced-motion result. Run `node --test skills/motion-spec/scripts/example.test.mjs`
-after changing the reference. On approval, apply the revision to the product and walk the actual product path in a live
-browser. Check the moving
-property and its duration **as well as** the final state; a screenshot at rest proves only
-the latter. Record the browser and whether a device was emulated.
+The agent builds the catalog and checks the specified values against the token sources; it does
+not drive the browser. The person opens the catalog and uses each action at real speed, reverses
+it mid-flight, replays it from both inputs and inspects the reduced-motion result. Run
+`node --test skills/motion-spec/scripts/example.test.mjs` after changing the reference. On
+approval, apply the revision to the product and give the person a short list of product actions
+to repeat in a live browser: the moving property and its duration **as well as** the final
+state, since a screenshot at rest proves only the latter. Record what the person checked, the
+browser and whether a device was emulated.

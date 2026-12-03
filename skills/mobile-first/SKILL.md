@@ -36,13 +36,13 @@ References, read when the step names them:
    Done when: opening and closing each overlay on a phone shows motion both ways, and reduced motion
    keeps the state change visible.
 
-4. **Check.** Walk the touch journey by hand in device emulation. Confirm the
-   primary action is reachable at the smallest supported width, then rotate mid-task and verify
-   the same selection, input and result. Use an actual touch activation in each orientation.
-   From `frontend/`, with the app running:
+4. **Check.** From `frontend/`, with the app running:
    `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"`
-   (captures land in the ignored `frontend/screenshots/phone`).
-   Look at every screenshot; walk [PITFALLS.md](../mobile-adapt/PITFALLS.md) for the screen.
-   Gestures (swipe, long press, drag) are confirmed on a real phone or named as untested.
+   (captures land in the ignored `frontend/screenshots/phone`). Look at every screenshot and
+   compare it with the phone map and [PITFALLS.md](../mobile-adapt/PITFALLS.md). Do not drive
+   the page with scripts. Hand the person a touch check list: reach the primary action at the
+   smallest width, rotate mid-task and keep the same selection, input and result, and every
+   gesture (swipe, long press, drag) with its tap alternative, on a real phone where possible.
    Done when: the audit prints `no blocking findings`, small-target and tiny-text warnings are fixed
-   or justified in the report, and the screenshots match the phone map.
+   or justified in the report, the screenshots match the phone map, and the report lists the
+   person's touch checks as done or untested.

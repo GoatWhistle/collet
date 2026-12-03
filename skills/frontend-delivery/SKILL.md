@@ -31,11 +31,11 @@ end before polishing any screen.
    captures 375 and 1440 in both themes and locales; add `-- --states live,loading,error` for the
    simulated states. From `frontend/`,
    `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"` prints
-   `no blocking findings`. Look at every capture and walk the journey by hand, including its
-   failure and retry. Check the list "A screen is not done if" in `frontend/AGENTS.md`. Do not
-   write or run tests.
-5. **Report and update consumers.** Name the tested route, the checks that ran and the gaps: a
-   missing endpoint, an untested device. When accepted design decisions changed, propagate
+   `no blocking findings`. Look at every PNG and check it against "A screen is not done if" in
+   `frontend/AGENTS.md`. Do not drive the browser with scripts and do not write or run tests.
+5. **Report and update consumers.** Name the captured route, the checks that ran and the gaps: a
+   missing endpoint, an untested device. Give the person a hand-check list: the actions to
+   perform, the failure and retry to trigger and what each should show. When accepted design decisions changed, propagate
    tokens, mark and fonts. When the jury scenario changed, update the README screenshot, demo
    instructions, deck or handout through that material's skill.
 

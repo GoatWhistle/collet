@@ -73,8 +73,10 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
   complexity at most 15.
 - TS strict with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`.
   Alias `@/`.
-- No tests: no Vitest, Playwright tests, Testing Library or axe runs. Playwright stays only as a
-  browser driver for `npm run shots` and `npm run brand:assets`.
+- No tests and no scripted browser runs: no Vitest, Playwright tests or journeys, Testing Library
+  or axe runs. Playwright stays only as a renderer for `npm run shots`, `npm run brand:assets` and
+  the phone audit `skills/mobile-adapt/phone-audit.mjs`. The agent inspects the PNGs visually; a
+  person walks the journey by hand.
 - No UI kits (shadcn, Radix, MUI, Tailwind) and no animation libraries. Our primitives are built on
   CSS, WAAPI and View Transitions.
 - `npm run verify` runs `rules && typecheck && lint && build`. A feature is done when it is

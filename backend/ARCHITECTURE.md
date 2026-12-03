@@ -126,4 +126,4 @@ their owning module; an interface is needed where a use case depends on an exter
 
 Use subject names within each layer. A new generic `models/` or `service/` bucket obscures whether
 code owns domain rules, transport, persistence or orchestration; place it by that responsibility.
-Keep the import contract in review; there are no tests.
+Keep the import contract in review; API tests check behavior, not layering.

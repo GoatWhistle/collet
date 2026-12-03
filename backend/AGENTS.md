@@ -36,8 +36,8 @@ implemented system; product files must not link to these internal instructions.
 
 Unless the task or an explicit project decision chooses otherwise: Python 3.12+, FastAPI,
 Pydantic only for HTTP schemas in `controller/`, standard `dataclasses` everywhere else, uv, Ruff
-with line length 100 and mypy strict. No tests: do not write or run pytest or any other tests
-(root `AGENTS.md`).
+with line length 100 and mypy strict. Tests cover only the HTTP API, in
+`backend/tests/api/` with pytest and httpx; no unit tests of inner layers (root `AGENTS.md`).
 
 Persistence has fixed rules, detailed in [DATABASE.md](DATABASE.md): ask the user whether storage is
 in-memory only or a database (SQLite or PostgreSQL 16) before the first repository; no ORM, only
