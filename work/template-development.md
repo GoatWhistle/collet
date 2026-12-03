@@ -74,11 +74,13 @@ template itself rather than a specific hackathon scenario.
 
 ## Done
 
+- Tests are removed from `frontend/` and `backend/`; root `AGENTS.md` forbids writing or running
+  them (2026-12-03).
 - Shared root skill sources and discovery symlinks for both agents are present.
 - Backend instruction layout and dependency contract are written in `backend/AGENTS.md` and
-  `backend/ARCHITECTURE.md`, with topic rules in `API.md`, `DATABASE.md` and `TESTING.md`. The four
+  `backend/ARCHITECTURE.md`, with topic rules in `API.md` and `DATABASE.md`. The three
   topic documents are listed in `.claude/scrub-paths` for submission cleanup.
-- Backend source layers, PostgreSQL repository folder, migrations, tests by layer, scripts and
+- Backend source layers, PostgreSQL repository folder, migrations, scripts and
   benchmarks are scaffolded with `.gitkeep`, included in `ee9ef76`.
 
 ## Left, in order

@@ -67,7 +67,7 @@ P0 screen.
 
 Use the ordinary action at real speed, reverse it mid-flight, replay it from both inputs and
 inspect the reduced-motion result. Run `node --test skills/motion-spec/scripts/example.test.mjs`
-after changing the reference. On approval, apply the revision to the product and put the corresponding regression
-on the actual product path with [frontend-e2e](../frontend-e2e/SKILL.md). Check the moving
+after changing the reference. On approval, apply the revision to the product and walk the actual product path in a live
+browser. Check the moving
 property and its duration **as well as** the final state; a screenshot at rest proves only
 the latter. Record the browser and whether a device was emulated.

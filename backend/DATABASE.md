@@ -15,9 +15,6 @@ answer in the README «Устройство» section.
 | `sqlite` | Single-process stand, durable file, no extra service | dbmate SQL migrations; database file in a named volume; one writer at a time |
 | `postgres` | Concurrent writes, several processes, jury load, pgvector | dbmate SQL migrations; PostgreSQL 16 service |
 
-A database project still keeps the in-memory implementation when unit tests of use cases need fast
-fakes; it passes the same contract tests (see [Contract tests](#contract-tests)).
-
 ## Repository rules
 
 - **No ORM.** Repositories run hand-written SQL through the driver: `psycopg` 3 with `psycopg_pool`
@@ -114,26 +111,16 @@ async with self._uow() as uow:
 - Assess defaults, nullability, uniqueness, indexes and existing data together. Data conversion is
   SQL in the same sequence. SQLite PRAGMAs that cannot run in a transaction use
   `-- migrate:up transaction:false`. Document any irreversible or destructive step.
-- Integration tests build the schema with `dbmate --url <test url> up` on the same files and fail
-  clearly when the `dbmate` binary is missing.
 
 ## Seed data
 
 - One documented command seeds synthetic demo data into the chosen storage by calling use cases,
   preserving business rules and permissions. For `memory`, `main.py` runs the same seed at startup.
-- Unit test fixtures stay in `tests/`. Demo source records may live in an explicitly named data file
+- Demo source records may live in an explicitly named data file
   read by the seed command; they are never returned as canned API responses.
 - Stable seed identifiers and `ON CONFLICT DO NOTHING` make the command repeatable. Mark demo data
   as synthetic in product documentation.
 - For a database, seeding is an explicit command; startup does not silently populate it.
-
-## Contract tests
-
-Write behavior tests for each repository port once, as functions that receive a UoW factory. Run
-them against every implementation the project keeps: `memory` in `tests/unit/repository/memory/`,
-`sqlite` (temporary file) and `postgres` in `tests/integration/repository/<storage>/`, both with
-the schema applied by dbmate. A fake that
-diverges from the database fails the same test. Details are in [TESTING.md](TESTING.md).
 
 ## Product documentation
 

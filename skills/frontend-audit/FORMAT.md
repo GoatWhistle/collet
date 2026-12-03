@@ -12,7 +12,7 @@ Scope: audits <1-5>, routes <list>, commit <sha>, <date>.
 
 - Matrix: widths <375, 768, 1024, 1440, 1920>, themes <light, dark>, languages <ru, en>,
   states <live, loading, error, empty>.
-- Commands and results: `npm run verify` <result line>, `npm run e2e` <result line>,
+- Commands and results: `npm run verify` <result line>,
   `npm run shots -- ...` <count of screenshots>.
 - Measurements: <CLS per route, animation durations, focus checks> with the method used.
 - Screenshots: `work/audits/frontend-<n>/before/`, `work/audits/frontend-<n>/after/`.
@@ -40,7 +40,7 @@ Findings: P0 <n>, P1 <n>, P2 <n>.
 - **Where:** <route, state, width, theme>; `<file>:<line>`.
 - **What is wrong:** <observable behaviour>, screenshot `<path>`.
 - **Fix:** <token or shared component to change>.
-- **Check:** <test, e2e step or screenshot that proves it>.
+- **Check:** <browser step or screenshot that proves it>.
 - **Status:** open | fixed in <sha> | won't fix: <reason>.
 
 ### P1: clearly visible

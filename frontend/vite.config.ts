@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vitest/config"
+import { defineConfig } from "vite"
 import { htmlMeta } from "./scripts/htmlMeta.ts"
 
 const apiUrl = process.env.API_URL ?? "http://localhost:8000"
@@ -13,22 +13,4 @@ export default defineConfig({
   resolve: { alias: { "@": sourceRoot } },
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
-  test: {
-    css: { modules: { classNameStrategy: "non-scoped" } },
-    projects: [
-      {
-        extends: true,
-        test: { name: "node", environment: "node", include: ["tests/**/*.test.ts"] },
-      },
-      {
-        extends: true,
-        test: {
-          name: "dom",
-          environment: "jsdom",
-          include: ["tests/**/*.test.tsx"],
-          setupFiles: ["tests/setup/polyfills.ts", "tests/setup/dom.ts"],
-        },
-      },
-    ],
-  },
 })

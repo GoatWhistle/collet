@@ -1,4 +1,4 @@
-# Running and testing the project
+# Running and checking the project
 
 The starter has a frontend, a FastAPI backend and a speech service. The backend implements
 `GET /api/v1/health`, the streaming chat and speech recognition described in [Chat](#chat). Add
@@ -104,28 +104,15 @@ From `frontend/`:
 
 ```sh
 npm ci
-npx playwright install chromium webkit
-npm run verify:full
+npm run verify
 ```
 
-The full run checks project rules, types, lint, unit tests and the production build, then runs
-Playwright against Vite (port 15179) and the actual FastAPI service (port 8179). Playwright
-starts and stops both. Local backend startup uses uv with the locked runtime dependencies in an
-isolated environment, the lexical provider and no language model.
+`npm run verify` checks project rules, types, lint and the production build.
 
 | Command or setting | When to use it |
 | --- | --- |
-| `npm run verify` | Rules, typecheck, lint, unit tests and build during development |
-| `npm run e2e` | Browser journeys and axe checks on desktop Chromium, Android Chromium and iOS WebKit profiles |
-| `npm run e2e -- --project=ios` | Iterate on one browser profile; the other projects are `android` and `chromium` |
-| `E2E_BASE_URL` | Target an existing test stand, for example `http://localhost:8080`; the runner leaves its servers running |
 | `API_URL` | Point the local Vite proxy at an existing backend, starting only the frontend |
-| `npx playwright show-report` | Open the HTML report with phone captures, failure screenshots and traces |
-
-The starter exercises 404 recovery, persisted language and theme, a failed request followed by
-retry against the real API, reflow and touch activation. Add the project's seeded jury scenario
-as soon as the domain endpoint exists. Record physical-device evidence separately for system
-keyboards, cameras and gestures when the product uses them.
+| `npx playwright install chromium` | Browser binary for `npm run shots` and `npm run brand:assets` |
 
 ## Backend and presentation checks
 
@@ -135,13 +122,9 @@ In `backend/` run:
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy .
-uv run pytest tests/unit
-uv run pytest tests/integration
 ```
 
-Unit tests work without storage or network calls. Integration tests use the local infrastructure
-their scenarios require. `uv run pytest` runs both groups. Adapter unit tests substitute the SDK
-call. A live provider check requires credentials, incurs provider cost and runs on explicit request.
+A live provider check requires credentials, incurs provider cost and runs on explicit request.
 
 In `presentation/` run `npm ci` and `npm run build`.
 
@@ -161,7 +144,6 @@ If a Compose port is occupied, set its host port in `.env`. If the API card repo
 check `docker compose ps backend`, `docker compose logs backend` and `API_UPSTREAM`. Invalid
 provider settings name the variable and supported values at startup. For missing images, rerun
 Bake with the same project name and tag. For missing browser binaries, repeat the Playwright
-install command above. On a Linux runner use `npx playwright install --with-deps chromium webkit`
-if system browser libraries are missing.
+install command above.
 
 [Project README](README.md)

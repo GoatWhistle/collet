@@ -11,8 +11,6 @@
       "!dist",
       "!node_modules",
       "!src/shared/api/schema.gen.ts",
-      "!test-results",
-      "!playwright-report",
       "!screenshots",
       "!public",
       "!.claude",
@@ -82,7 +80,7 @@
   },
   "overrides": [
     {
-      "includes": ["vite.config.ts", "playwright.config.ts"],
+      "includes": ["vite.config.ts"],
       "linter": {
         "rules": {
           "style": {

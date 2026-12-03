@@ -10,9 +10,8 @@ code style, language, file limits and the requirement to use real logic and stor
 | Any backend implementation or refactor | [ARCHITECTURE.md](ARCHITECTURE.md): layers, imports, ports and composition |
 | Changing routes, schemas, errors or authentication | [API.md](API.md): HTTP contracts and permission handling |
 | Changing persistence, repositories, migrations, transactions or seed data | [DATABASE.md](DATABASE.md): storage choice, SQL repositories, Unit of Work |
-| Adding or changing tests, or reporting validation | [TESTING.md](TESTING.md): test scope and checks |
 
-Read every matching document when a task spans several areas. These four files are internal working
+Read every matching document when a task spans several areas. These three files are internal working
 instructions removed at submission. Product documentation lives in `README.md` and `RUNNING.md` and describes the
 implemented system; product files must not link to these internal instructions.
 
@@ -37,7 +36,8 @@ implemented system; product files must not link to these internal instructions.
 
 Unless the task or an explicit project decision chooses otherwise: Python 3.12+, FastAPI,
 Pydantic only for HTTP schemas in `controller/`, standard `dataclasses` everywhere else, uv, Ruff
-with line length 100, mypy strict and pytest.
+with line length 100 and mypy strict. No tests: do not write or run pytest or any other tests
+(root `AGENTS.md`).
 
 Persistence has fixed rules, detailed in [DATABASE.md](DATABASE.md): ask the user whether storage is
 in-memory only or a database (SQLite or PostgreSQL 16) before the first repository; no ORM, only
@@ -52,7 +52,7 @@ covers typed-decision models: `adapter/decision/system_one.py` speaks the `/v1/s
 of TypeSafe Jev, `laya-serve` and the OpenJev decider; `adapter/decision/lexical.py` is the offline
 fallback. The `Logger` port takes an event name and `LogValue` fields; `adapter/log/stdlib.py`
 implements it over `logging`. Modules outside `adapter/log/`, `main.py` included, do not import
-`logging`; the import check enforces it.
+`logging`.
 Other implementations go to `adapter/llm/`, `adapter/embeddings/`, `adapter/decision/` and
 `adapter/log/`; empty layer folders keep `.gitkeep`.
 

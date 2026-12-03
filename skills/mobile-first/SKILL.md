@@ -36,7 +36,7 @@ References, read when the step names them:
    Done when: opening and closing each overlay on a phone shows motion both ways, and reduced motion
    keeps the state change visible.
 
-4. **Check.** Write the touch journey with [frontend-e2e](../frontend-e2e/SKILL.md). Assert the
+4. **Check.** Walk the touch journey by hand in device emulation. Confirm the
    primary action is reachable at the smallest supported width, then rotate mid-task and verify
    the same selection, input and result. Use an actual touch activation in each orientation.
    From `frontend/`, with the app running:

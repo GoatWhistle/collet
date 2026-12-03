@@ -1,4 +1,0 @@
-interface:
-  display_name: "Frontend E2E"
-  short_description: "Write and run browser journeys against the real application"
-  default_prompt: "Use $frontend-e2e to cover the changed route, recovery path and mobile behavior with Playwright."

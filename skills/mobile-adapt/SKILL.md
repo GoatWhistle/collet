@@ -48,8 +48,7 @@ a missing route and an unknown device.
 6. **Pitfalls pass.** Walk every entry of [PITFALLS.md](PITFALLS.md) against the screen.
    Done when: each entry is checked as clear or fixed.
 
-7. **Verify.** Add a [frontend-e2e](../frontend-e2e/SKILL.md) regression for the behavior that
-   broke. Exercise the critical tap in both phone engines. Re-run the same audit into
-   `phone-after`, inspect the pairs and run `npm run verify:full` in the template frontend.
+7. **Verify.** Re-check by hand the behavior that broke. Exercise the critical tap in both phone engines. Re-run the same audit into
+   `phone-after`, inspect the pairs and run `npm run verify` in the template frontend.
    Done when: the audit prints `no blocking findings`, the checks pass, and the report states what
    was verified in emulation and what still needs a real device.

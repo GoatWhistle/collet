@@ -1,9 +1,8 @@
-import { type Check, directoryOf, extensionOf, isTest, type Violation } from "../../types.ts"
+import { type Check, directoryOf, extensionOf, type Violation } from "../../types.ts"
 
 export const MAX_SOURCES = 20
-export const MAX_TESTS = 30
 
-const PACKAGE_ROOTS = ["src/", "tests/", "e2e/", "scripts/"]
+const PACKAGE_ROOTS = ["src/", "scripts/"]
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".css"])
 const FORBIDDEN_NAMES = new Set([
   "utils",
@@ -16,7 +15,7 @@ const FORBIDDEN_NAMES = new Set([
   "misc",
   "core",
 ])
-const SHARED_ALLOWED = ["src/shared", "tests/shared"]
+const SHARED_ALLOWED = ["src/shared"]
 
 function inPackageRoot(path: string): boolean {
   return PACKAGE_ROOTS.some((root) => path.startsWith(root))
@@ -26,21 +25,17 @@ export const packageSize: Check = {
   id: "package-size",
   run: (files) => {
     const sources = new Map<string, number>()
-    const tests = new Map<string, number>()
     for (const file of files) {
       if (!inPackageRoot(file.path) || !SOURCE_EXTENSIONS.has(extensionOf(file.path))) continue
-      const bucket = isTest(file.path) ? tests : sources
       const directory = directoryOf(file.path)
-      bucket.set(directory, (bucket.get(directory) ?? 0) + 1)
+      sources.set(directory, (sources.get(directory) ?? 0) + 1)
     }
-    const over = (bucket: Map<string, number>, limit: number, kind: string): Violation[] =>
-      [...bucket]
-        .filter(([, count]) => count > limit)
-        .map(([directory, count]) => ({
-          file: directory,
-          message: `${count} ${kind} > ${limit}`,
-        }))
-    return [...over(sources, MAX_SOURCES, "sources"), ...over(tests, MAX_TESTS, "tests")]
+    return [...sources]
+      .filter(([, count]) => count > MAX_SOURCES)
+      .map(([directory, count]) => ({
+        file: directory,
+        message: `${count} sources > ${MAX_SOURCES}`,
+      }))
   },
 }
 

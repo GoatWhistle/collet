@@ -11,9 +11,9 @@ system available while reviewing revisions.
 
 ## Skills
 
-Follow [frontend-delivery](../skills/frontend-delivery/SKILL.md) for a product slice.
-Use [frontend-e2e](../skills/frontend-e2e/SKILL.md) to write the journey and recovery test as
-part of implementation. Run `npm run verify:full` before handing off the changed journey.
+Follow [frontend-delivery](../skills/frontend-delivery/SKILL.md) for a product slice, skipping
+its test steps: tests are forbidden (root `AGENTS.md`). Run `npm run verify` and check the journey
+in a live browser before handing it off.
 
 The skills below live in the shared root [`skills/`](../skills/) directory. Both agents discover
 that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
@@ -67,17 +67,18 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
   files, `__mocks__`, fixtures or hardcoded domain arrays in `src/`, no MSW, json-server or faker,
   no `VITE_USE_MOCKS` switches, no `queryFn` or `initialData` with literal data. A missing endpoint
   means the screen shows its error state and the endpoint is requested from the backend stream.
-  Test doubles live only in `tests/`. Check `no-mocks`.
+  No test doubles anywhere. Check `no-mocks`.
 - Texts — `i18next` and `react-i18next`; classes — `clsx`; icons — `lucide-react` plus our own set.
 - Linter — Biome: indent 2, width 100, double quotes, no semicolons, LF. Enabled: `noDefaultExport`,
   `noExplicitAny`, `noNonNullAssertion`, `useImportType`, `noConsole` (except error/warn), cognitive
   complexity at most 15.
 - TS strict with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`.
   Alias `@/`.
-- Tests: Vitest (`tests/` mirrors `src/`), e2e on Playwright with axe.
+- No tests: no Vitest, Playwright tests, Testing Library or axe runs. Playwright stays only as a
+  browser driver for `npm run shots` and `npm run brand:assets`.
 - No UI kits (shadcn, Radix, MUI, Tailwind) and no animation libraries. Our primitives are built on
   CSS, WAAPI and View Transitions.
-- `npm run verify` runs `rules && typecheck && lint && test && build`. A feature is done when it is
+- `npm run verify` runs `rules && typecheck && lint && build`. A feature is done when it is
   green.
 
 ## 3. Structure (FSD)
@@ -119,13 +120,12 @@ src/
 - Two languages, RU by default and EN. Every UI string comes only from
   `shared/i18n/locales/{ru,en}/<ns>.json`, namespaced per feature plus `common`/`errors`.
 - Keys are always full `ns:path`, in English. `resources.ts` uses `satisfies`, key types are inferred
-  from `en`, so a typo in a key breaks typecheck. A test asserts that ru and en have the same key set.
+  from `en`, so a typo in a key breaks typecheck. ru and en keep the same key set.
 - Import `useTranslation` from `@/shared/i18n`, never from `react-i18next`: the wrapper loads every
   namespace so full keys typecheck.
 - `LocaleProvider` takes the saved choice from `localStorage` (inside try/catch), then
   `navigator.languages`, otherwise ru. It sets `<html lang>` and the document title.
-- Literal text is forbidden in JSX, `aria-label`, `title` and `placeholder`. Expected text in tests
-  also comes from the dictionary.
+- Literal text is forbidden in JSX, `aria-label`, `title` and `placeholder`. 
 - Numbers, percentages, dates and money are formatted with `Intl` per locale; in messages use
   `{{x, number}}`. Never concatenate strings out of numbers.
 - The data model stores no phrases. Statuses render through `Record<Status, MessageKey>`.
@@ -190,7 +190,7 @@ interaction's frames, durations, commit point, interruption and reduced-motion b
 - Animate only through the `shared/motion/` primitives: `usePresence`, `useLatched`,
   `<Swap swapKey>`, `useSlidingIndicator`, `withViewTransition`, `motionMs`, `readEasing`,
   `useReducedMotion`, `useLoadingIndicator`.
-- Motion tests assert: no literal ms, `cubic-bezier` or `!important` in CSS outside `tokens/`; every
+- Motion rules: no literal ms, `cubic-bezier` or `!important` in CSS outside `tokens/`; every
   `--motion-*` points to an existing keyframe; every `*-exit` is shorter than its enter; reduced motion
   compresses every `--dur-*`.
 
@@ -240,8 +240,8 @@ own version of what the first one already has.
   `:root[data-theme="dark"]`. Components know nothing about the theme. The switch has exactly two
   options, light and dark; there is no "system" option. Until the user picks one, the theme follows
   the system setting (and its changes); the pick is kept in `localStorage` and wins from then on. The
-  theme is applied before first paint with no flash. A test
-  asserts every token exists in both themes.
+  theme is applied before first paint with no flash. Every token exists in both themes
+  (check `theme-parity`).
 - The site uses the full screen width; a narrow centred column is forbidden (AI pattern):
   - pages and work areas have no `max-width`;
   - gutters 24px, from 75rem — 32px;
@@ -260,8 +260,7 @@ own version of what the first one already has.
 - `:focus-visible` is always visible.
 - State is never conveyed by colour alone.
 - `Select`, `Menu` and `Combobox` work from the keyboard: arrows, Home/End, Esc and focus return.
-- e2e runs with axe. Tests cannot see geometry, focus or alignment: a live browser pass is required
-  before a feature ships.
+- A live browser pass checks geometry, focus and alignment before a feature ships.
 
 ## 9. Checks in `scripts/checks/`
 
@@ -270,8 +269,7 @@ own version of what the first one already has.
 - `npm run rules` runs all checks in a single process; `npm run rules -- --only <id>[,<id>]` runs a
   subset.
 - A new rule is a new file in `scripts/checks/rules/<code|text|css|motion>/` exporting a `Check`, plus
-  a line in `scripts/checks/registry.ts`. `tests/scripts/checks/engine.test.ts` fails when a rule file
-  is not registered.
+  a line in `scripts/checks/registry.ts`. Register every rule file.
 - When rules are introduced into existing code, record a ratchet baseline with
   `npm run rules -- --record-missing` (`scripts/baselines/<id>.txt`). Recorded violations may only
   shrink; `--prune` lowers the baseline after fixes.
@@ -297,8 +295,7 @@ The bar: a product you could put next to Linear, Stripe and Raycast.
 4. **Live check** on seeded demo data from the running backend: `npm run shots` captures widths
    375, 768, 1024, 1440 and 1920 in both themes and locales. Pass `--states live,loading,error`
    after `--` for the simulated states. For an empty result, visit a real empty seed or filter.
-   Look at the shots with your own eyes: tests do
-   not see the screen. Phones are checked in device emulation, not a narrow window:
+   Look at the shots with your own eyes. Phones are checked in device emulation, not a narrow window:
    `node ../skills/mobile-adapt/phone-audit.mjs --routes root,<route> --ready "main h1"` must print
    `no blocking findings`; a desktop screen brought to phones later goes through `mobile-adapt`.
 5. **Critique.** `impeccable critique`; every P0 and P1 is fixed before the next screen. Then

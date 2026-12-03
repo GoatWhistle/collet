@@ -57,10 +57,6 @@ export function isStyle(path: string): boolean {
   return path.endsWith(".css")
 }
 
-export function isTest(path: string): boolean {
-  return /\.(test|spec)\.tsx?$/.test(path)
-}
-
 export function isSource(path: string): boolean {
   return path.startsWith("src/")
 }

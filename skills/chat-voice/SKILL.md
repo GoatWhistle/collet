@@ -1,6 +1,6 @@
 ---
 name: chat-voice
-description: "Use when a chat speaks or listens: dictation into the composer, microphone and recording states, speech-to-text transport, reading replies aloud, or their tests."
+description: "Use when a chat speaks or listens: dictation into the composer, microphone and recording states, speech-to-text transport, or reading replies aloud."
 ---
 
 # Add voice to a conversation
@@ -136,7 +136,7 @@ queue that fires `onstart` and `onend` on a timer, as `fakeSpeech` in
 highlighted unit and the stop paths.
 
 The voice work is done when finish, Escape, closing mid-recording, silence, denial, the limit,
-two quick starts and each transport outcome pass in the product spec. The preview check in
+two quick starts and each transport outcome work in the running product. The preview check in
 [chat-review](../chat-review/SKILL.md) exercises the composer states, the limit and the
 cancellation races against the reference, and its `voice-cases.mjs` shows the stubs; transport
 outcomes exist only in the product. Report emulation and physical devices

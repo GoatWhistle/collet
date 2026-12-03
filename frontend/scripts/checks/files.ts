@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative, resolve, sep } from "node:path"
 import type { SourceFile } from "./types.ts"
 
-export const SCANNED_DIRECTORIES = ["src", "tests", "scripts", "e2e", "public"]
+export const SCANNED_DIRECTORIES = ["src", "scripts", "public"]
 const ROOT_FILE =
   /^(index\.html|Dockerfile|nginx\.conf|[\w.-]+\.config\.ts|biome\.json|package\.json|tsconfig[\w.-]*\.json)$/
 const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist", "baselines"])

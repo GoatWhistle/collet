@@ -171,8 +171,8 @@ docker compose up
 cd frontend && npm ci --silent && npm run dev
 ```
 
-Проверки: `cd frontend && npm run verify`; бэкенд — `cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit`. Переменные окружения,
-демо-учётки, тесты и деплой — в [запуске и проверках](RUNNING.md).
+Проверки: `cd frontend && npm run verify`; бэкенд — `cd backend && uv run ruff check . && uv run mypy .`. Переменные окружения,
+демо-учётки и деплой — в [запуске и проверках](RUNNING.md).
 
 </details>
 

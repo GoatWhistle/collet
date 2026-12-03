@@ -7,8 +7,8 @@ description: "Use when testing a chat in the browser on desktop and phones, or c
 
 Pick the reported defect or the supported product journey and enter through its real entry
 point, including the object that opened a dock or widget. Run every row the product supports.
-For API-backed products, [frontend-e2e](../frontend-e2e/SKILL.md) arranges records and
-interrupts a request inside the test; retry then reaches the real backend.
+For API-backed products, seed records through the real API and interrupt a request in the
+browser's devtools; retry then reaches the real backend.
 
 | Exercise | What to observe |
 | --- | --- |
@@ -50,8 +50,7 @@ runs with reduced motion and without voice, and on Linux needs
 With the speech service up, `node ../skills/chat-review/live-voice.mjs [port]` runs the same loop
 on the real GigaAM and Piper engines and prints what was recognized and how much audio played.
 The check asserts the template's fixtures and Russian strings, so a hack that replaces them
-updates the expectations in the same change. Network behavior belongs to the product's own
-Playwright spec.
+updates the expectations in the same change. Check network behavior by hand in the running product.
 
 The review is done when every row in scope has passed on each profile, the quiet read finds
 zero defects, and you have inspected the running surface yourself. Report a link to the thread

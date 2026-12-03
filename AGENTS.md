@@ -13,7 +13,7 @@
 3. For a new hackathon or a changed organizer brief, agree requirements, criteria and the P0
    route with the user. Specify the visual system in `frontend/DESIGN.md` and get
    the user's approval before applying it. Use `frontend-delivery` for each product journey,
-   including implementation, phone support, browser tests and the evidence for jury materials.
+   including implementation, phone support and the evidence for jury materials.
    Template maintenance and ordinary edits can proceed while missing facts are recorded.
 
 ## Sources of truth
@@ -46,8 +46,8 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 - The completed product runs through Compose, with synthetic data seeded into real storage and a
   main scenario that works without paid keys. An LLM lives behind a port with a deterministic fallback.
 - Product screens consume real API responses. Missing endpoints show an honest error state.
-  Test doubles belong in tests; synthetic seed data and fallback logic compute through real code.
-- Every number has a method, sample size, date and evidence. Distinguish implemented, tested and
+  No test doubles; synthetic seed data and fallback logic compute through real code.
+- Every number has a method, sample size, date and evidence. Distinguish implemented and
   verified on the stand. Fix evaluation plans before runs; publish negative results and limitations.
 - Paid checks require an explicit manual request. Commands work or fail clearly naming the missing part.
 
@@ -73,13 +73,13 @@ supersedes an older answer; cite source, date and page. Label assumptions.
   issue/PR text. Squash with an empty body.
 - Agent names and generated-by signatures stay out of product files, commits and PRs. Models used
   by the product may be named as product dependencies. Internal tooling documents may name agents.
-- Code and config identifiers, paths, logs and test names are English. Product copy uses dictionaries.
+- Code and config identifiers, paths and logs are English. Product copy uses dictionaries.
   Write code without comments/docstrings; explain non-obvious behavior in the PR description.
   Exceptions: shebangs and required suppression directives with a reason.
 - Imports go at the top; dynamic imports are for lazy routes. Split files above 250 lines by
   responsibility. Use named modules rather than utils/helpers/common/misc dumping grounds.
-- Write first-party skills, agent instructions, engineering runbooks, screen specifications,
-  test names and internal audit reports in English. Preserve organizer originals and direct user
+- Write first-party skills, agent instructions, engineering runbooks, screen specifications
+  and internal audit reports in English. Preserve organizer originals and direct user
   quotes in their original language. The user and event determine the language of the UI,
   product README, jury documents, slides and handouts. The starter UI supports RU and EN, with
   RU as fallback.
@@ -101,8 +101,10 @@ supersedes an older answer; cite source, date and page. Label assumptions.
 
 - At submission, remove `work/`, `skills/`, agent files and the presentation working files by hand.
   `README.md`, `RUNNING.md` and `assets/` are preserved.
-- Frontend verification: `cd frontend && npm run verify:full` runs checks, build and desktop
-  and phone browser journeys. Use `npm run verify` for quick iterations. Deck: `cd presentation && npm run build`.
-  Backend: `cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit`, plus `uv run pytest tests/integration` for storage or stand changes.
-- Verify the changed scenario, update its docs and inspect visible changes at 375px/1440px, both
+- No tests. Do not write, add or run unit, integration, e2e, browser or contract tests in
+  `frontend/` or `backend/`, and do not add test frameworks or test directories. This rule overrides
+  any skill, runbook or workflow that asks for tests.
+- Frontend verification: `cd frontend && npm run verify` runs rules, typecheck, lint and build.
+  Deck: `cd presentation && npm run build`. Backend: `cd backend && uv run ruff check . && uv run mypy .`.
+- Verify the changed scenario on the running stand, update its docs and inspect visible changes at 375px/1440px, both
   themes and languages when requested. Report which checks actually ran and remaining limitations.

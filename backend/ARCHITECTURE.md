@@ -6,7 +6,7 @@ and use cases own their interfaces; outer modules implement transport and extern
 ## Layout
 
 Paths below are relative to `backend/`. The scaffold uses `app` as its default package name. Use it
-consistently in the future manifest, imports, startup command and tests; rename it together if the
+consistently in the future manifest, imports and startup command; rename it together if the
 project chooses another name. Create subject modules as the real scenario requires them.
 
 ```text
@@ -15,7 +15,6 @@ backend/
   ARCHITECTURE.md
   API.md
   DATABASE.md
-  TESTING.md
   src/app/
     domain/
     usecase/
@@ -25,15 +24,6 @@ backend/
     controller/
   migrations/
     postgres/
-  tests/
-    domain/
-    usecase/
-    repository/
-      postgres/
-    adapter/
-    controller/
-    architecture/
-    e2e/
   scripts/
   benchmarks/
 ```
@@ -43,8 +33,8 @@ adding actual content. During bootstrap, add `pyproject.toml`, `uv.lock`, `Docke
 dbmate `migrate` Compose service and package modules. The template already ships `Dockerfile`,
 the `backend` Compose service, `src/app/main.py` and `src/app/settings.py`.
 
-The Markdown instructions are internal and removed before submission. Runtime source, migrations,
-tests and project configuration ship. Benchmarks and scripts call the same use cases as the
+The Markdown instructions are internal and removed before submission. Runtime source, migrations
+and project configuration ship. Benchmarks and scripts call the same use cases as the
 product. Reference material stays outside the runtime package and is read only by its explicit owner.
 
 ## Responsibilities and imports
@@ -136,4 +126,4 @@ their owning module; an interface is needed where a use case depends on an exter
 
 Use subject names within each layer. A new generic `models/` or `service/` bucket obscures whether
 code owns domain rules, transport, persistence or orchestration; place it by that responsibility.
-Enforce the import contract as described in [TESTING.md](TESTING.md).
+Keep the import contract in review; there are no tests.

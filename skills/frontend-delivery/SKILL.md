@@ -1,13 +1,13 @@
 ---
 name: frontend-delivery
-description: "Use when building or revising a product journey from screen specification and API wiring through phone interaction tests and verified jury materials."
+description: "Use when building or revising a product journey from screen specification and API wiring through phone interaction checks and verified jury materials."
 ---
 
 # Deliver a working frontend journey
 
 Start from the requested behavior, the jury route and `frontend/AGENTS.md`. For a narrow change,
 resume at the affected step. Carry the same object, action and expected result through the screen
-specification, implementation, browser test and audit.
+specification, implementation, live browser check and audit.
 
 1. **Specify the slice.** Use [the screen specification](../../work/screens/_template.md)
    for `work/screens/<screen>.md`. Record entry route, persona, starting
@@ -28,9 +28,8 @@ specification, implementation, browser test and audit.
    For a chat journey, use [chat-delivery](../chat-delivery/SKILL.md) to connect threads,
    messages and source actions to the product API, and [chat-voice](../chat-voice/SKILL.md)
    when it takes spoken input.
-4. **Write and run the browser journey.** Use [frontend-e2e](../frontend-e2e/SKILL.md).
-   Extend the checked-in spec in the same change. Verify the user-visible result and recovery
-   on the intended devices. Use [frontend-audit](../frontend-audit/SKILL.md) to inspect captures,
+4. **Walk the browser journey.** Do not write or run tests. Verify the user-visible result
+   and recovery by hand in a live browser on the intended devices. Use [frontend-audit](../frontend-audit/SKILL.md) to inspect captures,
    fix defects at their source and record the retest. A missing endpoint or untested hardware
    capability remains an explicit gap in the report.
 5. **Update consumers.** When the change alters accepted design decisions, propagate
