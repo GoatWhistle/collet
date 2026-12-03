@@ -5,7 +5,7 @@ description: "Use when designing or building a screen, layout or component: deci
 
 # Mobile first
 
-The phone is the first layout, not a shrunken desktop. A screen starts as a 390×844 portrait frame
+The phone is the first layout, not a shrunken desktop. A screen starts as a 375px-wide portrait frame
 with one primary task and one primary action; wider screens add panels around the same content.
 Every desktop function has a phone place, so adapting later costs nothing.
 
@@ -19,7 +19,7 @@ References, read when the step names them:
 ## Steps
 
 1. **Phone frame.** For the screen, write the primary task, the primary action, the thumb zone
-   (bottom third) and what fills a 390×844 portrait screen. Map every element of the planned desktop
+   (bottom third) and what fills a 375px-wide portrait screen. Map every element of the planned desktop
    screen through [PATTERNS.md](PATTERNS.md) to its phone pattern.
    Done when: every element of the planned screen has a phone pattern and no function is marked
    "desktop only".

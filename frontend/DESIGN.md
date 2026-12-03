@@ -119,7 +119,8 @@ instantly with reduced motion. Replace the example with decisions for this produ
 - Fill the width with panels and data; let one primary action lead each screen.
 - Take every value from a token and every text from the dictionaries.
 - Give every state a designed look: loading, empty, error, stale, offline.
-- Check 375, 1440 and 1920 in both themes and both languages before calling a screen done.
+- Check 375 and 1440 (`npm run shots`) in both themes and both languages before calling a screen
+  done; wider and intermediate widths belong to `frontend-audit`.
 
 ### Don't:
 

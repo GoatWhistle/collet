@@ -40,7 +40,7 @@ function parse(): Options {
   return {
     base: process.argv.includes("--base") ? option("base", "") : null,
     routes: list("routes", "root").map(routePath),
-    widths: list("widths", "375,768,1024,1440,1920").map(Number),
+    widths: list("widths", "375,1440").map(Number),
     themes: list("themes", "light,dark"),
     locales: list("locales", "ru,en"),
     states: states.length === 0 ? ["live"] : states,

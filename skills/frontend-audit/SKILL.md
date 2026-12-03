@@ -28,7 +28,7 @@ What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit fil
    Done when: routes, states and audits are listed in the report header.
 
 2. **Baseline.** Run `npm run verify` and record the result lines. Take the "before" matrix:
-   `npm run shots -- --routes root,<route> --states live,loading,error --out screenshots/before`.
+   `npm run shots -- --routes root,<route> --widths 375,768,1024,1440,1920 --states live,loading,error --out screenshots/before`.
    Routes are written without the leading slash (`root` is `/`), so Git Bash does not rewrite them.
    Done when: the verify result and the before screenshots are in place, red results included.
 
@@ -48,7 +48,7 @@ What to look at and how to measure each audit: [AUDITS.md](AUDITS.md). Audit fil
    cannot come back. Motion fixes go through `review-animations` before they count.
    Done when: `npm run verify` is green.
 
-6. **Close.** Take the "after" matrix into `screenshots/after`, mark each finding
+6. **Close.** Take the "after" matrix with the same widths into `screenshots/after`, mark each finding
    `fixed` with the commit or `open` with the reason, update `DESIGN.md` when the visual system
    changed.
    Done when: no P0 or P1 is open without a written reason, and before/after pairs exist for every
