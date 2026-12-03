@@ -18,11 +18,11 @@ Issues are working material and **are deleted before submission**. Hence two rul
 
 - anything durable (intent, decision, acceptance criterion) lives in the repo: `README.md` or `RUNNING.md`;
   an issue links to a doc, a doc never links to an issue;
-- `#N` exists only inside issues and PR descriptions — never in commits, code or docs (the
-  `commit-msg` hook checks this).
+- `#N` exists only inside issues and PR descriptions — never in commits, code or docs, and no hook enforces it:
+  check before committing.
 
-Issue and comment text is written without signatures or authorship disclaimers (see "No traces of AI
-agents" in `AGENTS.md`). Issues are written in the docs language of the project.
+Issue and comment text is written without signatures or authorship disclaimers (see "Commits and code" in
+`AGENTS.md`). Issues are written in the docs language of the project.
 
 ## Operations
 
