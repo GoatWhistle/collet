@@ -16,7 +16,7 @@ or print its value. Determine the current account only when an assignee is neede
 
 Issues are working material and **are deleted before submission**. Hence two rules:
 
-- anything durable (intent, decision, acceptance criterion) lives in the repo: `docs/`, or `brief/` for organizer facts; `context/` holds only the current state;
+- anything durable (intent, decision, acceptance criterion) lives in the repo: `README.md` or `RUNNING.md`;
   an issue links to a doc, a doc never links to an issue;
 - `#N` exists only inside issues and PR descriptions — never in commits, code or docs (the
   `commit-msg` hook checks this).

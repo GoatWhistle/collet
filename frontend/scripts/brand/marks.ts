@@ -32,7 +32,7 @@ const PALETTE_TOKENS: Readonly<Record<keyof ThemePalette, string>> = {
 }
 
 export function readMark(repoRoot: string): Mark {
-  const symbol = join(repoRoot, "docs", "brand", "symbol.svg")
+  const symbol = join(repoRoot, "assets", "brand", "symbol.svg")
   const shell = join(repoRoot, "presentation", "src", "shell.html")
   const svg = existsSync(symbol)
     ? readFileSync(symbol, "utf8")
@@ -40,7 +40,7 @@ export function readMark(repoRoot: string): Mark {
   const match = SVG.exec(svg)
   if (match === null)
     throw new Error(
-      "brand mark not found: docs/brand/symbol.svg or brand-mark in presentation/src/shell.html",
+      "brand mark not found: assets/brand/symbol.svg or brand-mark in presentation/src/shell.html",
     )
   return { viewBox: match[1] ?? "0 0 32 32", body: (match[2] ?? "").trim() }
 }

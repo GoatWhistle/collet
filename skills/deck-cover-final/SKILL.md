@@ -13,7 +13,7 @@ motion language, so the deck opens and closes on the product's identity. Templat
 
 - The logo lives once, in `<template id="brand-mark">` in `src/shell.html`. Every `[data-mark]`
   element (cover, final, the name in the slide corner, QR center) is filled from it.
-- Take the paths from `docs/brand/symbol.svg`. Split the symbol into
+- Take the paths from `assets/brand/symbol.svg`. Split the symbol into
   `mark-base` (the body) and `mark-accent` (the part that carries the meaning: a dot, a facet, a
   stroke). More parts are fine; give each its own class and delay.
 - The wordmark is live text in the product font (`.wordmark.is-letters`, split by

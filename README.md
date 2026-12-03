@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner.dark.png">
-    <img src="docs/readme/banner.light.png" alt="{{PRODUCT}}: {{обещание одной фразой}}" width="880" height="200">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner.dark.png">
+    <img src="assets/readme/banner.light.png" alt="{{PRODUCT}}: {{обещание одной фразой}}" width="880" height="200">
   </picture>
 </p>
 
@@ -12,49 +12,49 @@
 
 <p align="center">
   <!-- readme:buttons -->
-  <a href="https://{{DOMAIN}}"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-live.dark.png"><img src="docs/readme/cta-live.light.png" alt="Открыть стенд" width="172" height="44"></picture></a>
-  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-run.dark.png"><img src="docs/readme/cta-run.light.png" alt="Запустить локально" width="212" height="44"></picture></a>
-  <a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-docs.dark.png"><img src="docs/readme/cta-docs.light.png" alt="Документация" width="173" height="44"></picture></a>
+  <a href="https://{{DOMAIN}}"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-live.dark.png"><img src="assets/readme/cta-live.light.png" alt="Открыть стенд" width="172" height="44"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-run.dark.png"><img src="assets/readme/cta-run.light.png" alt="Запустить локально" width="212" height="44"></picture></a>
+  <a href="RUNNING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-docs.dark.png"><img src="assets/readme/cta-docs.light.png" alt="Документация" width="173" height="44"></picture></a>
   <!-- /readme:buttons -->
 </p>
 
 <p align="center">
   <!-- readme:status -->
-  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-1.dark.png"><img src="docs/readme/badge-status-1.light.png" alt="{{M1}}: {{значение на n}}" width="180" height="28"></picture></a>
-  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-2.dark.png"><img src="docs/readme/badge-status-2.light.png" alt="офлайн: без ключей" width="159" height="28"></picture></a>
+  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-1.dark.png"><img src="assets/readme/badge-status-1.light.png" alt="{{M1}}: {{значение на n}}" width="180" height="28"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-2.dark.png"><img src="assets/readme/badge-status-2.light.png" alt="офлайн: без ключей" width="159" height="28"></picture></a>
   <br>
-  <a href="docs/running.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-3.dark.png"><img src="docs/readme/badge-status-3.light.png" alt="тесты: {{N пройдено}}" width="167" height="28"></picture></a>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-4.dark.png"><img src="docs/readme/badge-status-4.light.png" alt="интерфейс: RU и EN" width="155" height="28"></picture>
-  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-status-5.dark.png"><img src="docs/readme/badge-status-5.light.png" alt="лицензия: MIT" width="121" height="28"></picture></a>
+  <a href="RUNNING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-3.dark.png"><img src="assets/readme/badge-status-3.light.png" alt="тесты: {{N пройдено}}" width="167" height="28"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-4.dark.png"><img src="assets/readme/badge-status-4.light.png" alt="интерфейс: RU и EN" width="155" height="28"></picture>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-5.dark.png"><img src="assets/readme/badge-status-5.light.png" alt="лицензия: MIT" width="121" height="28"></picture></a>
   <!-- /readme:status -->
 </p>
 
 <p align="center">
   <!-- readme:stack -->
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-1.dark.png"><img src="docs/readme/badge-stack-1.light.png" alt="фронтенд: React 19 и TypeScript" width="227" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-2.dark.png"><img src="docs/readme/badge-stack-2.light.png" alt="API: {{FastAPI}}" width="122" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-3.dark.png"><img src="docs/readme/badge-stack-3.light.png" alt="хранилище: {{PostgreSQL 16}}" width="212" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-1.dark.png"><img src="assets/readme/badge-stack-1.light.png" alt="фронтенд: React 19 и TypeScript" width="227" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-2.dark.png"><img src="assets/readme/badge-stack-2.light.png" alt="API: {{FastAPI}}" width="122" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-3.dark.png"><img src="assets/readme/badge-stack-3.light.png" alt="хранилище: {{PostgreSQL 16}}" width="212" height="28"></picture>
   <br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-4.dark.png"><img src="docs/readme/badge-stack-4.light.png" alt="модель: {{название, локально}}" width="225" height="28"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-stack-5.dark.png"><img src="docs/readme/badge-stack-5.light.png" alt="запуск: Docker Compose" width="181" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-4.dark.png"><img src="assets/readme/badge-stack-4.light.png" alt="модель: {{название, локально}}" width="225" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-5.dark.png"><img src="assets/readme/badge-stack-5.light.png" alt="запуск: Docker Compose" width="181" height="28"></picture>
   <!-- /readme:stack -->
 </p>
 
 <p align="center">
   <!-- readme:nav -->
-  <a href="#зачем-это"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-1.dark.png"><img src="docs/readme/badge-nav-1.light.png" alt="Зачем это" width="86" height="26"></picture></a>
-  <a href="#как-это-работает"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-2.dark.png"><img src="docs/readme/badge-nav-2.light.png" alt="Как это работает" width="128" height="26"></picture></a>
-  <a href="#попробовать-за-две-минуты"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-3.dark.png"><img src="docs/readme/badge-nav-3.light.png" alt="Попробовать" width="109" height="26"></picture></a>
+  <a href="#зачем-это"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-1.dark.png"><img src="assets/readme/badge-nav-1.light.png" alt="Зачем это" width="86" height="26"></picture></a>
+  <a href="#как-это-работает"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-2.dark.png"><img src="assets/readme/badge-nav-2.light.png" alt="Как это работает" width="128" height="26"></picture></a>
+  <a href="#попробовать-за-две-минуты"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-3.dark.png"><img src="assets/readme/badge-nav-3.light.png" alt="Попробовать" width="109" height="26"></picture></a>
   <br>
-  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-4.dark.png"><img src="docs/readme/badge-nav-4.light.png" alt="Результаты" width="94" height="26"></picture></a>
-  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-5.dark.png"><img src="docs/readme/badge-nav-5.light.png" alt="Запуск" width="67" height="26"></picture></a>
-  <a href="#устройство"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-6.dark.png"><img src="docs/readme/badge-nav-6.light.png" alt="Устройство" width="95" height="26"></picture></a>
-  <a href="#ограничения"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/badge-nav-7.dark.png"><img src="docs/readme/badge-nav-7.light.png" alt="Ограничения" width="108" height="26"></picture></a>
+  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-4.dark.png"><img src="assets/readme/badge-nav-4.light.png" alt="Результаты" width="94" height="26"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-5.dark.png"><img src="assets/readme/badge-nav-5.light.png" alt="Запуск" width="67" height="26"></picture></a>
+  <a href="#устройство"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-6.dark.png"><img src="assets/readme/badge-nav-6.light.png" alt="Устройство" width="95" height="26"></picture></a>
+  <a href="#ограничения"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-7.dark.png"><img src="assets/readme/badge-nav-7.light.png" alt="Ограничения" width="108" height="26"></picture></a>
   <!-- /readme:nav -->
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="{{Что на экране: какой экран, какие данные, какое состояние; так, чтобы понял человек, не видящий картинки}}" width="880">
+  <img src="assets/images/hero.png" alt="{{Что на экране: какой экран, какие данные, какое состояние; так, чтобы понял человек, не видящий картинки}}" width="880">
   <br>
   <sub>{{Реальный прогон на демо-данных: что ввели, что система сделала, что видно в кадре.}}</sub>
 </p>
@@ -64,8 +64,7 @@
 
 ## Зачем это
 
-{{Как задачу решают сейчас и где это ломается: конкретный случай, одно число с источником в
-[доказательствах](docs/evidence.md).}}
+{{Как задачу решают сейчас и где это ломается: конкретный случай, одно число с источником.}}
 
 {{Что меняет продукт, на том же сквозном примере: что вводит пользователь, что делает система, что он
 получает. Три предложения, ключевое жирным.}}
@@ -126,14 +125,10 @@ flowchart LR
 | 2 | {{Действие, на котором видно главное правило}} | {{Результат}} |
 | 3 | {{Действие, которое система не даёт сделать}} | {{Отказ и его причина на экране}} |
 
-Полный маршрут, что доказывает каждый шаг и где ответ на каждый критерий оценки — в
-[маршруте для жюри](docs/for-jury.md). Каждое требование ТЗ по пунктам — в
-[карте требований](docs/requirements-map.md).
-
 ## Результаты
 
 {{Метод одной фразой: на каких данных, сколько объектов, откуда они.}} План с метриками и порогами
-зафиксирован до первого прогона — [план валидации](docs/validation-plan.md).
+зафиксирован до первого прогона.
 
 | Метрика | {{PRODUCT}} | База | Порог |
 |---|---|---|---|
@@ -176,7 +171,7 @@ cd frontend && npm ci --silent && npm run dev
 ```
 
 Проверки: `cd frontend && npm run verify`; бэкенд — `cd backend && uv run ruff check . && uv run mypy . && uv run pytest tests/unit`. Переменные окружения,
-демо-учётки, тесты и деплой — в [запуске и проверках](docs/running.md).
+демо-учётки, тесты и деплой — в [запуске и проверках](RUNNING.md).
 
 </details>
 
@@ -185,13 +180,8 @@ cd frontend && npm ci --silent && npm run dev
 {{Два предложения: из каких частей собран стенд и в какой точке принимается ключевое решение
 продукта.}}
 
-| Документ | Что внутри |
-|---|---|
-| [Архитектура](docs/architecture.md) | Роли, части стенда, путь данных основного сценария, что заменяется без правки кода |
-| [API](docs/api.md) | Вход и права, формат ошибок, методы; OpenAPI генерируется из кода |
-| [Зависимости](docs/dependencies.md) | Компоненты, библиотеки и модели с версиями и лицензиями |
-| [Глоссарий](docs/glossary.md) | Термины предметной области, одно понятие — одно слово |
-| [Оглавление](docs/README.md) | Все страницы и где ответ на каждый пункт ТЗ о документации |
+Запуск, проверки и переменные окружения — в [RUNNING.md](RUNNING.md). Методы API — в Swagger
+бэкенда, OpenAPI генерируется из кода.
 
 ## Ограничения
 
@@ -231,7 +221,7 @@ Adding `--history` also rewrites commit subjects and attribution.
 <!-- scrub:end -->
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark.dark.png"><img src="docs/readme/mark.light.png" alt="" width="32" height="32"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/mark.dark.png"><img src="assets/readme/mark.light.png" alt="" width="32" height="32"></picture>
   <br>
   <sub>Команда {{TEAM}}, {{HACKATHON}}, {{YEAR}}.</sub>
 </p>

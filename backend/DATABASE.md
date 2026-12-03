@@ -7,7 +7,7 @@ follows [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Before writing the first repository, ask the user which storage the project needs, and wait for the
 answer: in-memory only, or a database (SQLite or PostgreSQL). Do not pick one silently. Record the
-answer in `docs/adr/`, the `context/README.md` facts and `docs/architecture.md`.
+answer in the README «Устройство» section.
 
 | Storage | Fits | Consequences |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ diverges from the database fails the same test. Details are in [TESTING.md](TEST
 
 ## Product documentation
 
-Document the chosen storage, connection settings and seed/migration commands in `docs/running.md`,
-persistence ownership in `docs/architecture.md`, the storage decision in `docs/adr/`, and the
-in-memory data loss in `docs/limitations.md` when applicable. These files remain after the internal
+Document the chosen storage, connection settings and seed/migration commands in `RUNNING.md`,
+the storage decision in the README «Устройство» section, and the in-memory data loss in the README
+«Ограничения» section when applicable. These files remain after the internal
 instructions are removed.

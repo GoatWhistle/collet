@@ -8,7 +8,7 @@ import { launch } from "./browser.mjs"
 const REPO = path.resolve(ROOT, "..")
 const SOURCE = path.join(ROOT, "readme", "assets.html")
 const DATA = path.join(ROOT, "readme", "readme.json")
-const OUT = path.join(REPO, "docs", "readme")
+const OUT = path.join(REPO, "assets", "readme")
 const README = path.join(REPO, "README.md")
 const THEMES = ["light", "dark"]
 const ROWS = ["buttons", "status", "stack", "nav"]
@@ -140,7 +140,7 @@ await browser.close()
 const escape = (text) => String(text).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;")
 const picture = (name, alt) => {
   const { width, height } = sizes[name]
-  return `<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/${name}.dark.png"><img src="docs/readme/${name}.light.png" alt="${escape(alt)}" width="${width}" height="${height}"></picture>`
+  return `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/${name}.dark.png"><img src="assets/readme/${name}.light.png" alt="${escape(alt)}" width="${width}" height="${height}"></picture>`
 }
 const tag = (b) => (b.href ? `  <a href="${escape(b.href)}">${picture(b.asset, b.alt)}</a>` : `  ${picture(b.asset, b.alt)}`)
 const span = (line) => line.reduce((sum, b) => sum + sizes[b.asset].width, 0) + GAP * Math.max(0, line.length - 1)
@@ -180,24 +180,16 @@ for (const kind of ROWS) {
   readme = readme.replace(block, (match, open, close) => `${open}\n${row(items[kind])}\n  ${close}`)
 }
 for (const name of ["banner", "mark"]) {
-  const tag = new RegExp(`<img src="docs/readme/${name}\\.light\\.png"([^>]*?)\\s*/?>`, "g")
+  const tag = new RegExp(`<img src="assets/readme/${name}\\.light\\.png"([^>]*?)\\s*/?>`, "g")
   readme = readme.replace(tag, (match, attrs) => {
     const rest = attrs.replace(/\s(width|height)="[^"]*"/g, "")
-    return `<img src="docs/readme/${name}.light.png"${rest} width="${sizes[name].width}" height="${sizes[name].height}">`
+    return `<img src="assets/readme/${name}.light.png"${rest} width="${sizes[name].width}" height="${sizes[name].height}">`
   })
 }
 fs.writeFileSync(README, readme)
 
 const init = `%%{init: ${JSON.stringify({ theme: "base", themeVariables: palette })}}%%`
 const markdown = [README]
-const collect = (dir) => {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory() && !entry.name.startsWith(".")) collect(full)
-    else if (entry.isFile() && entry.name.endsWith(".md")) markdown.push(full)
-  }
-}
-collect(path.join(REPO, "docs"))
 let blocks = 0
 for (const file of markdown) {
   const lines = fs.readFileSync(file, "utf8").split("\n")
@@ -213,5 +205,5 @@ for (const file of markdown) {
 }
 
 const counts = ROWS.map((kind) => `${kind} ${items[kind].length}`).join(", ")
-console.log(`docs/readme: banner, mark, ${counts}; light and dark at 2x`)
+console.log(`assets/readme: banner, mark, ${counts}; light and dark at 2x`)
 console.log(`README rows rebuilt from readme/readme.json; mermaid blocks themed: ${blocks}`)

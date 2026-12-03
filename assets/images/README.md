@@ -12,4 +12,4 @@ Capture README and documentation images from a running product with demo data.
 
 Keep internal viewport matrices and Playwright traces with the engineering audit.
 
-[Documentation index](../README.md) · [Project README](../../README.md)
+[Project README](../../README.md)

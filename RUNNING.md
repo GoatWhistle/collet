@@ -110,7 +110,7 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `DECISION_MODEL_URL` | `https://api.typesafe.ai` | Base URL for the System One `/v1/systemone` contract |
 | `DECISION_MODEL_API_KEY` | empty | Optional authorization for the decision model |
 | `DECISION_MODEL_TIMEOUT_S` | `10` | Model request timeout in seconds |
-| `LANGUAGE_MODEL` | `none` | Language provider identifier from [LanguageProvider](../backend/src/app/settings.py) |
+| `LANGUAGE_MODEL` | `none` | Language provider identifier from [LanguageProvider](backend/src/app/settings.py) |
 | `BACKEND_PORT`, `FRONTEND_PORT` | `8000`, `8080` | Compose host ports |
 | `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
 
@@ -121,4 +121,4 @@ Bake with the same project name and tag. For missing browser binaries, repeat th
 install command above. On a Linux runner use `npx playwright install --with-deps chromium webkit`
 if system browser libraries are missing.
 
-[Documentation index](README.md) · [Project README](../README.md)
+[Project README](README.md)

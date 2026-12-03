@@ -69,8 +69,8 @@ their owning module; an interface is needed where a use case depends on an exter
 
 ## Domain
 
-- Express business invariants next to the entity or value they protect, using domain language from
-  `docs/glossary.md`. Reuse the same rule for HTTP, seed scripts, workers and command-line entry points.
+- Express business invariants next to the entity or value they protect, using the domain language
+  of the product. Reuse the same rule for HTTP, seed scripts, workers and command-line entry points.
 - Reject invalid transitions before mutating state. Domain errors describe the business failure,
   without HTTP statuses or localized text.
 - Use a pure domain function for a rule spanning several entities. Give its file the subject's name.

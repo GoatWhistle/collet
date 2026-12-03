@@ -11,4 +11,4 @@ Use the SVG masters for browser and app icons, the presentation mark and README 
 Use the product colors from `frontend/src/shared/styles/tokens/`. Keep master artwork that has
 an active consumer here.
 
-[Documentation index](../README.md) · [Project README](../../README.md)
+[Project README](../../README.md)

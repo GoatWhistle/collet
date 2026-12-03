@@ -89,7 +89,7 @@ async function serve() {
   const paths = [
     BROCHURE_DIR,
     path.join(ROOT, "src"),
-    path.join(ROOT, "..", "docs", "brand"),
+    path.join(ROOT, "..", "assets", "brand"),
     path.dirname(PRODUCT_LOCALE),
   ]
   const watchers = paths.map((dir) =>

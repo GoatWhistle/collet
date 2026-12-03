@@ -48,7 +48,7 @@ that same source through their root skill symlinks; catalog: [`skills/README.md`
   mechanically.
 - No comments in code at all: no line, block, JSDoc, nor in CSS, HTML or configs. Exceptions:
   `// biome-ignore <rule>: <reason>`, `@ts-expect-error <reason>` and a shebang. Explain the
-  non-obvious in `docs/` (usually `docs/design-decisions.md`), never in code.
+  non-obvious in the PR description, never in code.
 - Generated files (`schema.gen.ts` from OpenAPI) are exempt from line and comment limits.
 - At most 20 source files per folder. Folders named `utils`, `helpers`, `common`, `lib`, `misc`,
   `core` are forbidden.

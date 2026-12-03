@@ -7,7 +7,7 @@ Rules: [AGENTS.md](AGENTS.md). Proofs: [pitch-evidence.md](pitch-evidence.md).
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Talk | {{6:00}} | `../brief/PLATFORM.md` |
+| Talk | {{6:00}} | {{organizer regulation}} |
 | Q&A | {{5:00}} | |
 | Format | {{on site / online call / recorded video}} | |
 | Demo | {{inside the talk / separate slot / video only}} | |

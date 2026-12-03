@@ -29,7 +29,7 @@ gesture hints, draft notices, print-help text and the A4/A3 selector were explic
 ## Brand Commitments
 
 Use the hackathon product's design system. Keep GOATWHISTLE and https://goatwhistle.ru as team
-attribution. The original whistling goat is in `docs/brand/goatwhistle-original.jpg`; preserve its
+attribution. The original whistling goat is in `assets/brand/goatwhistle-original.jpg`; preserve its
 whistle, grey backing and sound waves. User rejected redesigns and approximate traces. The source
 is a 640 x 640 JPEG. The cover uses the shared product symbol and Russian app name by default.
 

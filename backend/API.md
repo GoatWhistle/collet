@@ -18,7 +18,7 @@ and domain even when the same action arrives through a worker or script.
 - Validate format, required fields and basic bounds at the HTTP edge. Business invariants remain
   authoritative in the core and cannot depend on Pydantic validation having run.
 - Pagination, ordering, timestamp/timezone and identifier conventions are fixed for the project
-  and recorded in product `docs/api.md`; new routes follow those conventions.
+  and visible in the generated OpenAPI; new routes follow those conventions.
 
 ## Errors
 
@@ -51,7 +51,7 @@ failures know no HTTP status; controller error mapping assigns it.
 - Expose only implemented endpoints or a documented, honest unavailable response. A successful
   response comes from actual logic and storage.
 - Regenerate frontend types with `cd frontend && npm run api:types` from the repository root whenever
-  the public contract changes. Update consumers and `docs/api.md` in the same change.
+  the public contract changes. Update consumers in the same change.
 - A breaking rollout follows: consumers accept both forms, backend changes, old form is removed.
   A coordinated first implementation may establish a single contract before any consumer ships.
 

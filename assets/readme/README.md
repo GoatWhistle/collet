@@ -10,10 +10,9 @@ and symbol.
 | Button and badge text, links and accents | `presentation/readme/readme.json` |
 | Banner promise | `presentation/readme/assets.html` |
 | Color, type and radius | Frontend tokens; run `npm run tokens:export -- --fonts` in `frontend/` |
-| Mark | `docs/brand/symbol.svg` or `brand-mark` in `presentation/src/shell.html`; the brochure shares these sources |
+| Mark | `assets/brand/symbol.svg` or `brand-mark` in `presentation/src/shell.html`; the brochure shares these sources |
 
 Run `npm run readme` in `presentation/`. It renders the images at 2×, updates README button and
-badge rows and image dimensions, and applies product colors to Mermaid diagrams in the README and
-docs. Check badge numbers against the README results and [evidence](../evidence.md).
+badge rows and image dimensions, and applies product colors to Mermaid diagrams in the README. Check badge numbers against the README results.
 
-[Documentation index](../README.md) · [Project README](../../README.md)
+[Project README](../../README.md)

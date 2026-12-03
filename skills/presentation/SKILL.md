@@ -13,15 +13,15 @@ repository root.
 
 | The user gave | Treat it as |
 | --- | --- |
-| A structure: list of slides, theses or sections | The outline. Map each item onto the 12 template slots in `plan.md` §4; extra items become appendices or merge; missing slots are filled from `context/` and `docs/` |
+| A structure: list of slides, theses or sections | The outline. Map each item onto the 12 template slots in `plan.md` §4; extra items become appendices or merge; missing slots are filled from the README and the product |
 | A ready text: speech, article, notes | Split it into beats of 25–45 s; each beat becomes a slide with its thesis and visual; cue lines go to `notes.js` |
-| A rough idea or "по вайбу" | A brief. Draft the thesis, the end-to-end example and a 12-slide outline from `brief/`, `context/`, `docs/` and the product; show the outline in one message, then build without waiting unless a fact is missing |
+| A rough idea or "по вайбу" | A brief. Draft the thesis, the end-to-end example and a 12-slide outline from the organizer materials, the README and the product; show the outline in one message, then build without waiting unless a fact is missing |
 | A change: edit, add, remove, reorder slides | An update. Change the slides and their `notes.js` in the same turn |
 | Nothing new, "проверь презу" | An audit: fill `plan.md` §8 from the slides alone, as a juror who missed the speech |
 
 Missing facts (numbers, links, team name) become `[N]` markers or `{{placeholders}}`, listed at the
-end; never invented. The deck language is the one the user asks for; ask only if the request and
-`brief/PLATFORM.md` both leave it open.
+end; never invented. The deck language is the one the user asks for; ask only if the request leaves
+it open.
 
 ## 2. Plan
 

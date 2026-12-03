@@ -5,16 +5,13 @@
 
 ## Start a session
 
-1. Read `context/README.md`, `context/SESSION.md` and `context/open-questions.md` before acting.
-   Claude's SessionStart hook injects them; Codex reads them explicitly. These files contain state,
-   not workflow rules. Preserve active user instructions word for word.
-2. Read the area's `AGENTS.md` before touching `frontend/`, `backend/` or `presentation/`.
+1. Read the area's `AGENTS.md` before touching `frontend/`, `backend/` or `presentation/`.
    For work on this template itself, consult `work/template-development.md`; its history does not
    become instructions for a new hackathon.
-3. Use the skills required by the task, from canonical `skills/<name>/`. Load supporting references
+2. Use the skills required by the task, from canonical `skills/<name>/`. Load supporting references
    only when their branch applies. Skill recommendations yield to project rules and user instructions.
-4. For a new hackathon or a changed organizer brief, record requirements and criteria in `brief/`
-   and agree the P0 route with the user. Specify the visual system in `frontend/DESIGN.md` and get
+3. For a new hackathon or a changed organizer brief, agree requirements, criteria and the P0
+   route with the user. Specify the visual system in `frontend/DESIGN.md` and get
    the user's approval before applying it. Use `frontend-delivery` for each product journey,
    including implementation, phone support, browser tests and the evidence for jury materials.
    Template maintenance and ordinary edits can proceed while missing facts are recorded.
@@ -23,18 +20,13 @@
 
 | What | Where and when to read |
 |---|---|
-| Original task, organizer answers, platform and event | `brief/README.md`, then the relevant source |
-| Criteria and weights | `brief/requirements.md`, for scope and priorities |
-| Current state, instructions, unresolved questions | The three `context/` files, at session start |
-| Domain vocabulary | `docs/glossary.md` |
-| Durable decisions and uncommented code explanations | `docs/adr/`, `docs/design-decisions.md` |
-| Product documentation and measured claims | `docs/README.md`, `docs/evidence.md` |
+| Product overview, running and checks | `README.md`, `RUNNING.md` |
+| Brand and README graphics | `assets/` |
 | Internal working artifacts | `work/README.md`, by pointer |
 | UI / backend / defense rules | `frontend/AGENTS.md` / `backend/AGENTS.md` / `presentation/AGENTS.md` |
 
-On conflict: organizer originals, then `brief/QA.md`, then derived brief views, then product docs.
-A newer official source supersedes an older answer; record source, date and page. Label assumptions.
-Originals and verbatim quotes are preserved; derived views may be updated with their citations.
+On conflict, organizer originals win over derived notes and product docs. A newer official source
+supersedes an older answer; cite source, date and page. Label assumptions.
 
 ## Priorities and architecture
 
@@ -43,7 +35,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
   `src/app/{domain,usecase,repository,adapter,controller}`, wired in `main.py`. Outer layers depend
   on domain/usecase interfaces. Read the backend topic documents before implementation.
 - The current template has frontend, backend and `speech` Compose services (the last one: GigaAM
-  recognition, Piper voices) described in `docs/running.md`. The backend has
+  recognition, Piper voices) described in `RUNNING.md`. The backend has
   LLM/embedding ports with Claude Agent SDK and Codex SDK adapters, a decision-model port with a
   System One HTTP adapter and a lexical fallback, and a FastAPI composition root in `main.py`
   serving only `GET /api/v1/health`; no use cases, database or migrations yet. Add them when
@@ -65,13 +57,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - Parallel work requires explicit path ownership and agreed API, seed and token contracts. Each
   worker uses its own worktree. Shared files have one owner; avoid destructive Git operations in a
   tree another worker is using.
-- Before stopping, update `context/SESSION.md` with current task, branch/SHA from Git, next actions,
-  unresolved pitfalls and failed checks. Keep full working detail in `work/`; durable facts in `docs/`.
-- `context/` has exactly three files, budgeted at 6000/6000/3000 characters. Run
-  `python3 .claude/scripts/context_budget.py`. On overflow move durable entries to their home
-  and delete finished ones; active user instructions are protected and may exceed the SESSION target with an explicit notice.
-- Quick facts in `context/README.md` link to evidence and carry approved/implemented/verified status.
-  Organizer answers go verbatim to `brief/QA.md`; unresolved assumptions stay in open questions.
+- Keep working detail in `work/`; durable product facts in `README.md` or `RUNNING.md`.
 
 ## Commits and code
 
@@ -85,7 +71,7 @@ Originals and verbatim quotes are preserved; derived views may be updated with t
 - Agent names and generated-by signatures stay out of product files, commits and PRs. Models used
   by the product may be named as product dependencies. Internal tooling documents may name agents.
 - Code and config identifiers, paths, logs and test names are English. Product copy uses dictionaries.
-  Write code without comments/docstrings; explain non-obvious behavior in `docs/design-decisions.md`.
+  Write code without comments/docstrings; explain non-obvious behavior in the PR description.
   Exceptions: shebangs and required suppression directives with a reason.
 - Imports go at the top; dynamic imports are for lazy routes. Split files above 250 lines by
   responsibility. Use named modules rather than utils/helpers/common/misc dumping grounds.

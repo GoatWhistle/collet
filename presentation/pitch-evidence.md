@@ -1,7 +1,7 @@
 # Defense evidence: {{PRODUCT}}
 
 Every claim on a slide, in the talk or in an answer has a row here. No row, no
-claim. Product-level proofs (reports, test runs, measurements) live in `../docs/evidence.md`;
+claim. Product-level proofs (reports, test runs, measurements) ship with the code;
 link to them instead of copying.
 
 Statuses:
@@ -28,7 +28,7 @@ always stated.
 
 | Key | Value | Population and runs | How measured | Source | Date |
 | --- | --- | --- | --- | --- | --- |
-| `ours_metric` | {{N}} | {{held-out set, size, split}} | {{command or procedure}} | {{../docs/evidence.md#...}} | {{date}} |
+| `ours_metric` | {{N}} | {{held-out set, size, split}} | {{command or procedure}} | {{shipped report#...}} | {{date}} |
 
 ## Done, in progress, next
 

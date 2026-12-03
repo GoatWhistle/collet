@@ -13,7 +13,7 @@ code style, language, file limits and the requirement to use real logic and stor
 | Adding or changing tests, or reporting validation | [TESTING.md](TESTING.md): test scope and checks |
 
 Read every matching document when a task spans several areas. These four files are internal working
-instructions removed at submission. Product documentation lives in `docs/` and describes the
+instructions removed at submission. Product documentation lives in `README.md` and `RUNNING.md` and describes the
 implemented system; product files must not link to these internal instructions.
 
 ## Architecture contract
@@ -27,7 +27,7 @@ implemented system; product files must not link to these internal instructions.
   other.
 - Supply dependencies through use case constructors. Concrete implementations are selected at
   startup in `main.py`; controllers call use cases rather than storage or provider SDKs.
-- Type hints are required. Explain any necessary `Any` in `docs/design-decisions.md`.
+- Type hints are required. Explain any necessary `Any` in the PR description.
 - External providers have a deterministic implementation for the main offline scenario. It computes
   from the input and real stored data. Missing implementations produce an honest error.
 - Secrets come from environment variables, with safe defaults in `.env.example`. The stand starts

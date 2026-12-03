@@ -84,7 +84,7 @@ that is not evidence of integration coverage.
 
 Configure the commands to include `src/app/`, the applicable scripts and tests. Declare the
 architecture check and integration command alongside them in the implemented project and product
-`docs/running.md`. Report which suites ran and what each demonstrates.
+`RUNNING.md`. Report which suites ran and what each demonstrates.
 
 For behavior changes, validate the affected use case and applicable HTTP/database behavior. For
 concurrency rules, exercise overlapping operations. For documentation-only changes, check affected

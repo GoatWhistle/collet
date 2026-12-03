@@ -1,37 +1,37 @@
 {
   "problem_cost": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#problem-cost}}",
+    "source": "{{shipped report or URL#problem-cost}}",
     "note": "{{population, unit, date}}"
   },
   "baseline_metric": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#baseline}}",
+    "source": "{{shipped report or URL#baseline}}",
     "note": "{{metric name, sample size, split}}"
   },
   "ours_metric": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#ours}}",
+    "source": "{{shipped report or URL#ours}}",
     "note": "{{metric name, sample size, split}}"
   },
   "funnel_in": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#funnel}}",
+    "source": "{{shipped report or URL#funnel}}",
     "note": "{{what is counted, on which example}}"
   },
   "funnel_out": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#funnel}}",
+    "source": "{{shipped report or URL#funnel}}",
     "note": "{{what is counted, on which example}}"
   },
   "impact_before": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#impact}}",
+    "source": "{{shipped report or URL#impact}}",
     "note": "{{metric, unit, sample, date}}"
   },
   "impact_after": {
     "value": "{{N}}",
-    "source": "{{docs/evidence.md#impact}}",
+    "source": "{{shipped report or URL#impact}}",
     "note": "{{metric, unit, same sample, date}}"
   }
 }

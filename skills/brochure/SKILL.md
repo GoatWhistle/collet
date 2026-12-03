@@ -26,7 +26,7 @@ an unequal tuck panel; do not silently exchange them.
 
 ## Gather the material
 
-Read `presentation/AGENTS.md`, the relevant brief criteria, `docs/for-jury.md`, the product's
+Read `presentation/AGENTS.md`, the judging criteria, the product's
 design context and the evidence behind the claims being printed. Reuse the live demo's scenario.
 Keep the handout consistent with the deck and stand without changing either unasked.
 
@@ -53,7 +53,7 @@ team biographies or working destinations. A hypothesis is labelled as a hypothes
    come from the frontend's `src/main.tsx` imports. Install the frontend and presentation
    dependencies before syncing; a missing package or contract must fail with its name.
 2. Reuse the product symbol in this order: a local `assets.productMark` override in
-   `content.json`, `docs/brand/symbol.svg`, then the deck's `brand-mark` template in
+   `content.json`, `assets/brand/symbol.svg`, then the deck's `brand-mark` template in
    `presentation/src/shell.html`. README graphics use the same resolver. With
    `productName: null`, the cover takes `app.name` from the frontend's Russian common dictionary.
    Asset overrides are repository-local paths relative to
@@ -70,7 +70,7 @@ type, accent, spacing rhythm and symbol. Inspect all three folds on both sides a
 token or asset change; changing only the cover does not complete the sync.
 
 Place the GOATWHISTLE name and `https://goatwhistle.ru` team destination on the team panel only. Use the supplied
-team mark from `docs/brand/goatwhistle-original.jpg`. Preserve the original whistling goat,
+team mark from `assets/brand/goatwhistle-original.jpg`. Preserve the original whistling goat,
 including its whistle, grey backing and sound waves. The user rejected redraws and approximate
 traces; do not claim that the original 640 px JPEG is lossless vector artwork.
 

@@ -17,7 +17,7 @@
       "name": "docs",
       "label": "Документация",
       "icon": "book-open",
-      "href": "docs/README.md"
+      "href": "RUNNING.md"
     }
   ],
   "status": [
@@ -35,7 +35,7 @@
     {
       "label": "тесты",
       "value": "{{N пройдено}}",
-      "href": "docs/running.md"
+      "href": "RUNNING.md"
     },
     {
       "label": "интерфейс",

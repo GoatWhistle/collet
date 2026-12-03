@@ -18,29 +18,5 @@
         "repo": "superdesigndev/superdesign-skill"
       }
     }
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/scripts/context_budget.py\" --hook session-start",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/scripts/context_budget.py\" --hook stop",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
   }
 }

@@ -10,29 +10,26 @@ Use `brochure` and the matching `brochure-gatefold`, `brochure-zfold` or `brochu
 The three formats share content, physical geometry, product tokens and print output. Keep the
 viewer simple: format, unfold/fold, turn, flat sides and print; advanced production
 settings belong in export commands. The user's explicit scope for this tool is desktop, Russian
-and light only; do not add phone adaptation, language switching or a dark theme. Instructions
-and command details: [brochure docs](../docs/brochure.md).
+and light only; do not add phone adaptation, language switching or a dark theme.
 The canvas fills the remaining window height. Do not restore descriptions, gesture hints, draft
 notices, print-help blocks or a paper selector. Paper dimensions sit in a canvas corner; paper
 selection belongs in configuration or export commands.
 
 Language: everything an agent reads (this file, skills, the working files' headings and instructions)
 is English. Everything the audience sees or hears (slide text, `notes.js`, spoken lines, on-screen
-labels) is in the defense language from `../brief/PLATFORM.md`, Russian by default. Code follows
+labels) is in the defense language the user sets, Russian by default. Code follows
 the repo code rules: no comments, English identifiers, Cyrillic only in `src/locales/ru/`.
 
 ## Inputs
 
 Read these before planning or changing any slide:
 
-- `../brief/TASK.md`: the task statement.
-- `../brief/PLATFORM.md`: the regulation (talk and Q&A minutes, on site or online, video limits,
-  submission fields and character limits) and the organizer memo with mandatory slides.
-- `../brief/requirements.md`: judging criteria with weights. Slide time follows the weights.
-- `../docs/for-jury.md`: what the jury must take away. The deck tells the same story.
+- The organizer materials the user provides: task statement, regulation (talk and Q&A minutes,
+  on site or online, video limits, submission fields and character limits), the memo with
+  mandatory slides and judging criteria with weights. Slide time follows the weights.
 - `pitch-evidence.md`: what is proven, how and when. A claim without a row there is not made.
 
-Missing or ambiguous regulation goes to `../context/open-questions.md` as a question. Never guess
+Missing or ambiguous regulation is a question to the user. Never guess
 minutes, limits or criteria.
 
 ## Deck defaults
@@ -57,7 +54,7 @@ minutes, limits or criteria.
   blocks in `src/core/css/blocks.css` and the chart types, and add a good generic one back to
   `library/`. Neighbouring slides never share a layout; a deck uses at least eight different
   layouts and at least three kinds of visual (chart, diagram, screen, number).
-- **Language** is the one the user asks for (default: `../brief/PLATFORM.md`). Every slide text,
+- **Language** is the one the user asks for (Russian by default). Every slide text,
   `notes.js`, QR caption and `<html lang>` in `src/shell.html` use it; a language switch rewrites
   the texts, it never mixes two languages on a slide.
 - **12 main slides** by default, the template ships them in order. 10–13 only
@@ -143,7 +140,7 @@ The deck is a continuation of the product, not a separate design.
 - **Data components.** Reproduce the product's own data components (score, badge, status, chart) on
   the same tokens. Use a screenshot only when the real screen is itself the proof.
 - **Logo.** One source: `<template id="brand-mark">` in `src/shell.html`. Replace its paths with
-  the product symbol from `docs/brand/symbol.svg`, split into `mark-base` and `mark-accent` (more
+  the product symbol from `assets/brand/symbol.svg`, split into `mark-base` and `mark-accent` (more
   parts are fine), never a redraw. Every `[data-mark]` element (cover, final, slide corner, QR
   center) is filled from it, so the logo changes in one place.
 
@@ -153,8 +150,8 @@ The deck is a continuation of the product, not a separate design.
 
 - `value`: a number (formatted for the deck language, animatable) or a string.
 - `source`: a repo-relative file path, optionally with `#anchor`, or an http(s) URL. The file
-  must exist and must ship: point into `docs/` (validation report, evidence), never into
-  `brief/`, `context/`, `work/` or the working files below. The row in that file states sample size, date and how it
+  must exist and must ship: point to a shipped report or `RUNNING.md`, never into `work/` or the
+  working files below. The row in that file states sample size, date and how it
   was measured.
 - On a slide: `<span class="num" data-num="key"></span>` prints the value, add class `count` to
   count up; `<span data-source="key"></span>` prints the source. Both elements hold plain text only.
@@ -231,7 +228,7 @@ Run in `presentation/`:
 | `npm run brochure:final` | Exports the configured brochure with strict content and link checks |
 | `npm run build` | Checks and writes `dist/deck.html` |
 | `npm run build:final` | Same with strict checks; must pass before the defense |
-| `npm run readme` | Renders the README banner, buttons and badges from `readme/assets.html` and `readme/readme.json` into `docs/readme/` in light and dark, rebuilds the README rows, colors mermaid blocks with product tokens |
+| `npm run readme` | Renders the README banner, buttons and badges from `readme/assets.html` and `readme/readme.json` into `assets/readme/` in light and dark, rebuilds the README rows, colors mermaid blocks with product tokens |
 | `npm run readme:preview` | The README header as GitHub shows it, light and dark, in `shots/` |
 | `npm run final` | Strict build, then `dist/deck.html` and `dist/deck.pdf`: the set that goes to the jury |
 | `npm run library` | Builds the slide library into `dist/library.html` and contact sheets `shots/library-1.png` to `library-5.png` |

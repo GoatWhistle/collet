@@ -52,7 +52,7 @@ own; the doors answer a juror's technical and commercial follow-up questions.
 
 Give the original whistling goat and GOATWHISTLE wordmark room to be memorable. Include the team website QR
 and a concise contributor/role block when real names are supplied. Use the unchanged source at
-`docs/brand/goatwhistle-original.jpg`; preserve the goat's whistle and sound waves exactly.
+`assets/brand/goatwhistle-original.jpg`; preserve the goat's whistle and sound waves exactly.
 Do not substitute a redesigned mascot. The back should stay quieter than
 the inside demonstration and should not repeat its technical pitch.
 

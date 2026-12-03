@@ -17,9 +17,9 @@ invents its own style and never edits tokens by hand.
 2. **Fonts.** `npm run tokens:export -- --fonts` copies the product font files, or place them in
    `src/fonts/` with `@font-face` rules in `src/core/css/fonts.css`. The build inlines them, the
    deck works offline. Numbers use the product mono font with `tabular-nums`.
-3. **Logo.** The symbol paths from `docs/brand/symbol.svg` go into `<template id="brand-mark">`
+3. **Logo.** The symbol paths from `assets/brand/symbol.svg` go into `<template id="brand-mark">`
    in `src/shell.html` (skill `deck-cover-final`). Custom lettering comes from
-   `docs/brand/wordmark-*.svg`.
+   `assets/brand/wordmark-*.svg`.
 4. **Shape and color.** Radii only through `--radius-*`; surfaces, text, lines and accent only
    through the `--deck-*` aliases in `deck.css`. One accent; status colors only for statuses.
    Every slide, the cover and final included, on the base surface of the deck theme, which is
