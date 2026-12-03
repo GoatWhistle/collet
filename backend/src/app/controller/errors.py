@@ -6,12 +6,26 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from app.domain.errors import DomainError, InvalidQuestion, ModelFailure
+from app.domain.errors import (
+    AudioTooLarge,
+    DomainError,
+    InvalidAudio,
+    InvalidConversation,
+    InvalidQuestion,
+    ModelFailure,
+    SpeechNotDetected,
+    SpeechUnavailable,
+)
 from app.usecase.interface import Logger
 
 STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     InvalidQuestion: HTTPStatus.UNPROCESSABLE_ENTITY,
     ModelFailure: HTTPStatus.SERVICE_UNAVAILABLE,
+    InvalidConversation: HTTPStatus.UNPROCESSABLE_ENTITY,
+    AudioTooLarge: HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+    InvalidAudio: HTTPStatus.UNPROCESSABLE_ENTITY,
+    SpeechNotDetected: HTTPStatus.UNPROCESSABLE_ENTITY,
+    SpeechUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,
 }
 
 

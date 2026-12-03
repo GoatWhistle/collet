@@ -26,3 +26,28 @@ class DecisionFailure(ModelFailure):
 class InvalidQuestion(DomainError):
     code = "invalid_question"
     message = "Decision question is invalid"
+
+
+class InvalidConversation(DomainError):
+    code = "invalid_conversation"
+    message = "Conversation is invalid"
+
+
+class AudioTooLarge(DomainError):
+    code = "audio_too_large"
+    message = "Audio file is too large"
+
+
+class InvalidAudio(DomainError):
+    code = "invalid_audio"
+    message = "Audio is invalid"
+
+
+class SpeechNotDetected(DomainError):
+    code = "speech_not_detected"
+    message = "No speech detected"
+
+
+class SpeechUnavailable(DomainError):
+    code = "speech_unavailable"
+    message = "Speech recognition unavailable"

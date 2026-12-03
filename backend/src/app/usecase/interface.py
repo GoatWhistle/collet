@@ -1,8 +1,10 @@
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from typing import Protocol
 
+from app.domain.chat import Conversation, ReplyEvent
 from app.domain.decision import Decision, DecisionRequest
 from app.domain.inference import Completion, StructuredRequest, Vector
+from app.domain.speech import Transcript
 
 type LogValue = str | int | float | bool | None
 
@@ -31,5 +33,22 @@ class Embeddings(Protocol):
 
 class DecisionModel(Protocol):
     async def decide(self, request: DecisionRequest) -> Decision: ...
+
+    async def aclose(self) -> None: ...
+
+
+class ChatModel(Protocol):
+    @property
+    def name(self) -> str: ...
+
+    def stream(self, conversation: Conversation) -> AsyncIterator[ReplyEvent]: ...
+
+    async def aclose(self) -> None: ...
+
+
+class SpeechRecognizer(Protocol):
+    async def transcribe(self, audio: bytes, filename: str, language: str) -> Transcript: ...
+
+    async def available(self) -> bool: ...
 
     async def aclose(self) -> None: ...
