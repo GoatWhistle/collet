@@ -24,8 +24,7 @@ read by direct file pointer without invoking a manual workflow. Overlapping vend
 
 | Skill | Mode | Use for | Origin |
 | --- | --- | --- | --- |
-| `impeccable` | auto | design, critique, audit, polish, harden, clarify, onboard | pbakaus |
-| `ui-ux-pro-max` | manual | UX rules, a11y checks, searchable design data | ui-ux-pro-max |
+| `impeccable` | auto | design, critique, audit, polish, harden, clarify, onboard; no live or variant modes | pbakaus |
 | `frontend-design` | manual | a new aesthetic direction, only on the user's request | Anthropic |
 | `frontend-delivery` | auto | the one screen process: spec, real API, phone layout, live check and jury materials | own |
 | `frontend-audit` | auto | the five audits before polish | own |
@@ -58,8 +57,10 @@ read by direct file pointer without invoking a manual workflow. Overlapping vend
 ## Plugins kept as plugins
 
 `.claude/settings.json` enables `context7` (current
-library docs) and `superdesign` (design canvas). The plugin versions of `impeccable`, `ui-ux-pro-max`
-and `frontend-design` are disabled at project level because the vendored copies above replace them.
+library docs) and `superdesign` (design canvas). The plugin versions of `impeccable` and
+`frontend-design` are disabled at project level because the vendored copies above replace them.
+`ui-ux-pro-max` stays disabled and is not vendored: its palettes, fonts and stack advice conflict
+with `frontend/DESIGN.md`.
 `/impeccable hooks status` reports detector wiring for the current project.
 See [hook setup](impeccable/reference/hooks.md) for per-project settings.
 
@@ -71,15 +72,14 @@ A personal skill in `~/.claude/skills/` with the same name overrides the project
 ## Origins and updates
 
 Checked against the upstream default branches on 2026-11-26. The catalog includes 13 team
-workflows and 12 vendored skills. Each revision below identifies the files reviewed, including
+workflows and 11 vendored skills. Each revision below identifies the files reviewed, including
 when newer repository commits left the installed skill untouched. Team skills are maintained
 on the template branch. Both agents use the invocation mode in the catalog above.
 
 | Source | Reviewed revision | Template adaptation |
 | --- | --- | --- |
 | [Emil Kowalski skills](https://github.com/emilkowalski/skills/tree/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c) | `64eb3de` · MIT | Seven skills. Shared controls come from the frontend and group entrances use the product's motion specification. |
-| [Impeccable](https://github.com/pbakaus/impeccable/tree/2fc5e1459efbbf06d92c7306517c286bf12490cf/plugin/skills/impeccable) | skill 4.11.1 · `2fc5e14` · Apache-2.0 | Portable plugin build with its engine checksum manifest, matching notices and local discovery description. |
-| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/b73ee96f8d4ff7bbc279c52dadcd907ffe23629c/.claude/skills) | `b73ee96` · MIT | One installed skill. Commands resolve from the skill's directory. Generated design tokens and HTML previews feed the project's design review. |
+| [Impeccable](https://github.com/pbakaus/impeccable/tree/2fc5e1459efbbf06d92c7306517c286bf12490cf/plugin/skills/impeccable) | skill 4.11.1 · `2fc5e14` · Apache-2.0 | Portable plugin build with its engine checksum manifest, matching notices and local discovery description. The `live`, `generate`, `bolder`, `delight` and `overdrive` commands and the live-browser scripts are removed: they drive a browser or push a new visual direction. |
 | [Anthropic frontend design](https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/plugins/frontend-design/skills/frontend-design) | `0fbfda5` · Apache-2.0 | Upstream skill files last changed at `44490cc`. Project discovery description retained. |
 | [Storytelling with Data](https://github.com/sammcj/agentic-coding/tree/a6e5d333d2e127c9b65e3fb1386ea3d1b9d9d53b/Skills/storytelling-with-data) | `a6e5d33` · Apache-2.0 | [HTML deck and chart token integration](storytelling-with-data/VENDORED.md). |
 | [Fixing Motion Performance](https://github.com/ibelick/ui-skills/tree/1a2f2bf91b18365abc102b67400f48ab1046b449/skills/fixing-motion-performance) | `1a2f2bf` · MIT | [Scope and provenance](fixing-motion-performance/VENDORED.md). |

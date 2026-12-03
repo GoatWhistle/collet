@@ -21,9 +21,8 @@ The skills below live in the shared root [`skills/`](../skills/) directory. Both
 that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
 
 - Any UI work (screens, components, layout, UX, a11y) goes through `impeccable`, with
-  `DESIGN.md` as its context. `ui-ux-pro-max` and `frontend-design` are manual: read the UX/a11y
-  references of `ui-ux-pro-max` by direct file pointer for checks, never its palettes, fonts or
-  stack advice; invoke `frontend-design` only when the user asks for a new direction.
+  `DESIGN.md` as its context. `frontend-design` is manual: invoke it only when the user asks for
+  a new direction.
 - `impeccable` runs its launcher `scripts/impeccable context` once per session and downloads
   the pinned engine on first use. Check the current project's detector with
   `/impeccable hooks status`. The project-level setup is described in its hooks reference.
