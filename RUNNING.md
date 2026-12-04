@@ -52,6 +52,11 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /health` | Process liveness |
 | `GET /reference/catalog` | Machines, operations, transitions, resources, modes, norms, feature rules |
 | `GET /reference/links` | Column links between the case tables |
+| `POST /reference/machines`, `PATCH /reference/machines/{id}`, `DELETE /reference/machines/{id}` | Add a machine (JSON `MachineInput`; `like_machine_id` copies the tooling and cutting modes of that machine; the new id is listed on its `operation_ids`), switch `{available}`, delete a machine and its id from operations, resources and modes (readings and events stay) |
+| `POST /reference/resources`, `DELETE /reference/resources/{id}` | Add a tool or other A06_01 resource; delete one |
+| `GET /parts`, `GET /parts/{id}`, `GET /parts/{id}/geometry` | Stored parts (case parts by id, then uploads newest first) with designation, name, material, size, A02 element and run counts; STEP geometry of a part |
+| `POST /parts`, `DELETE /parts/{id}` | Store a part (multipart: `step`, `requirements`, optional `task`, `designation`); files are read before storing. Delete a part; its runs keep their own inputs |
+| `POST /parts/{id}/runs` | Run a stored part (multipart: optional `task`, else the stored one; repeated `machine_ids`: listed machines available, all others not; `mode`) |
 | `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09 |
 | `GET /forecast/readings?machine=M01` | Machine readings and events for the charts |
 | `GET /runs/demo`, `POST /runs/demo/{part}` | Case parts in `data/parts/`; run one with an availability override and `mode` (`auto` or `interactive`) |
@@ -65,7 +70,17 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /runs/{id}/documents`, `GET /runs/{id}/documents/{kind}` | Stored documents: `route_card`, `operation_cards`, `summary`, `workbook`, `sketch`, `package` |
 
 Errors use the envelope `{code, message}`; the frontend renders `errors:api.<code>`. An unknown
-decision answers 404 `decision_not_found`, an unknown option 422 `option_not_found`.
+decision answers 404 `decision_not_found`, an unknown option 422 `option_not_found`. Parts: 404
+`part_not_found`; an unreadable STEP, CSV or DOCX 422 `invalid_case_file` (nothing is stored); a
+run of a part without a stored or uploaded task 422 `task_required`. Machines and resources: 404
+`machine_not_found` or `resource_not_found` for the id in the path; 409 `machine_exists` or
+`resource_exists`; 422 `operation_not_found`, 422 `machine_not_found` for an unknown machine in
+`machine_ids` or `like_machine_id`, 422 `invalid_equipment_id`. Deleting a resource that
+transitions use is allowed: the planner then blocks the operations that need it
+(`tool_not_in_catalog`) or asks about the affected element. `GET /runs` gives each run `part_id`
+(the stored part it came from, `null` for runs from uploaded files) and `designation` (the part
+designation from the task). A machine without readings gets no forecast risk and a question in
+the report.
 
 A run report carries `status` (`completed` or `awaiting_decision`), `mode`, `checks` (ten
 verifier checks: passed, repaired, warning or failed), `repairs` (each error found in a draft and
@@ -147,6 +162,12 @@ without a language model (empty, then 503 `language_model_unavailable`). `test_d
 chat messages (pin, rejected skip of a prerequisite, rejected order, unsuitable machine, unclear
 message with suggestions), answers the high-risk decision of the NP-K condition change and checks
 that a rerun keeps the directives.
+`test_parts.py` lists the four case parts, stores NP-02 files under a new name, reads its
+geometry, runs it with a machine subset and deletes it (its run stays readable); it also checks a
+part without a task (422 `task_required`), unreadable files (422) and unknown ids.
+`test_equipment.py` adds M09 like M01 and runs NP-01 with only M09, Q01 and LOG01 (all machining
+on M09, a forecast question for M09), switches it off, deletes it and reruns; it checks duplicate
+and unknown ids, adds and deletes a tool, and deletes T02 to see OP20 blocked before reseeding.
 `test_unfamiliar.py` runs parts the stand has not seen and changed machine parameters: the
 defense part NP-K, a plate with chamfered holes (`tests/api/parts/fz-lplate`: the part
 `Mechanical Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step` of the
