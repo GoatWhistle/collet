@@ -1,1 +1,45 @@
-{ "title": "" }
+{
+  "title": "Parts",
+  "lead": "The models the agents build routes for",
+  "count": {
+    "one": "{{count}} part",
+    "few": "{{count}} parts",
+    "many": "{{count}} parts",
+    "other": "{{count}} parts"
+  },
+  "upload": {
+    "open": "Upload part",
+    "title": "New part",
+    "description": "The model and requirements are required, the task can be added at run start.",
+    "step": "STEP model",
+    "stepHint": "A .step or .stp file",
+    "requirements": "A02 requirements",
+    "requirementsHint": "A .csv table",
+    "task": "A03 task",
+    "taskHint": "A .docx document, optional",
+    "designation": "Designation",
+    "designationHint": "Optional: taken from the model otherwise",
+    "submit": "Upload",
+    "missing": "Add the model and the requirements",
+    "done": "Part {{name}} uploaded"
+  },
+  "delete": "Delete part {{name}}",
+  "deleted": "Part {{name}} deleted",
+  "back": "All parts",
+  "route": "Build route",
+  "empty": {
+    "title": "No parts yet",
+    "body": "Upload a STEP model to build the first route"
+  },
+  "facts": {
+    "size": "Size",
+    "material": "Material",
+    "elements": "Elements",
+    "runs": "Runs"
+  },
+  "source": {
+    "case": "Case",
+    "upload": "Uploaded"
+  },
+  "scene": "3D model of part {{name}}"
+}
