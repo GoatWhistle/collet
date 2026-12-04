@@ -42,3 +42,6 @@ models/
 *.pt
 *.gguf
 var/
+
+.local/jury/
+.local/archives/

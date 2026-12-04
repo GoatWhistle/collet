@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АВИА-хакатон — что требуется</title>
+<style>
+  :root { --bg:#f7f7f5; --fg:#1d1d1b; --muted:#6b6b66; --line:#e2e1dc; --accent:#1f5fbf; --warn:#b4540a; --card:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161615; --fg:#ecebe6; --muted:#9d9c95; --line:#2e2e2b; --accent:#7aa7ff; --warn:#f0a35e; --card:#1e1e1c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin-bottom: 36px; }
+  h2 { font-size: 22px; margin: 48px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  table { width:100%; border-collapse: collapse; margin: 12px 0; background: var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; vertical-align:top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight:600; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  code { font: 13.5px ui-monospace, Menlo, monospace; background: color-mix(in srgb, var(--fg) 8%, transparent); padding: 1px 5px; border-radius: 4px; }
+  ul, ol { padding-left: 22px; } li { margin: 4px 0; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0; font-size:14px; }
+  .flow span { background:var(--card); border:1px solid var(--line); padding:6px 10px; border-radius:6px; }
+  .flow b { color: var(--muted); font-weight:400; }
+  .scores { display:grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap:10px; margin:12px 0; }
+  .scores div { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .scores strong { display:block; font-size:26px; font-variant-numeric: tabular-nums; }
+  .scores span { color:var(--muted); font-size:13px; }
+  .warn { border-left: 3px solid var(--warn); background: var(--card); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .warn strong { color: var(--warn); }
+  .note { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>АВИА-хакатон: что требуется</h1>
+  <div class="sub">Обзор всех файлов в папке проекта · 4 декабря 2026</div>
+
+  <p>В папке лежат <strong>два разных кейса</strong>. Они почти не связаны между собой.</p>
+
+  <h2><span class="tag">Кейс 1 · основной</span><br>Мультиагентная система для станков с ЧПУ</h2>
+  <p class="note">Файлы: <code>Презентация_Хакатон.pptx</code>, папка <code>Модели/</code> (архивы команд 1–4 и комплект контроля). Сроки: 4–6 декабря 2026.</p>
+
+  <h3>Суть</h3>
+  <p>Нужен прототип из шести агентов. На входе 3D-модель детали (STEP) и таблица требований. На выходе технологический процесс изготовления и документы для инженера-технолога.</p>
+
+  <div class="flow">
+    <span>Агент 1 · Требования</span><span>Агент 2 · Геометрия</span><span>Агент 6 · ML</span>
+    <b>→</b><span>Агент 3 · Маршрут</span><b>⇄</b><span>Агент 4 · Переходы</span><b>→</b><span>Агент 5 · Документы</span>
+  </div>
+
+  <table>
+    <tr><th>Агент</th><th>Что делает</th></tr>
+    <tr><td>1. Требования</td><td>Выбирает нужные пункты из нормативов <code>A04</code> (N01–N07, U01–U10) и указывает источники.</td></tr>
+    <tr><td>2. Геометрия</td><td>Читает из STEP габариты, карман, отверстия H01–H04 и уступ, сопоставляет их со строками CSV требований.</td></tr>
+    <tr><td>6. ML-прогноз</td><td>Обучает модель на показаниях станков <code>A08</code> и журнале событий <code>A09</code>, выдаёт риск отказа M01/M02/M03 на 24 часа.</td></tr>
+    <tr><td>3. Маршрут</td><td>Составляет порядок операций OP10…OP80. Станок выбирает так: сначала доступность и применимость по <code>A05</code>, затем риск отказа.</td></tr>
+    <tr><td>4. Переходы</td><td>Расписывает переходы, базирование, инструмент, режимы по <code>A06</code> и контроль. Невыполнимую операцию возвращает агенту 3.</td></tr>
+    <tr><td>5. Документы</td><td>Оформляет маршрутную карту (МК), операционные карты (ОК) обработки и ОК контроля по образцу DEMO-00 из <code>A07_01</code>, сводку прогноза по форме <code>A07_02</code>.</td></tr>
+  </table>
+
+  <h3>Что сдать к концу 5 декабря</h3>
+  <ol>
+    <li>Код, который запускается <strong>одной командой</strong> на папке с исходными данными, и README: зависимости, роли агентов, обучение и проверка модели, ограничения.</li>
+    <li>МК, ОК обработки и отдельная ОК контроля, связанные номерами операций. Формат DOCX, XLSX или PDF.</li>
+    <li>Сводка исходных данных, сводка прогноза и список вопросов технологу. Если вопросов нет, так и написать.</li>
+    <li>Питч на 3–5 минут.</li>
+  </ol>
+
+  <h3>Правила для ML-модели</h3>
+  <ul>
+    <li>Метка равна 1, если в ближайшие 24 ч начнётся новый отказ (<code>FAILURE</code>). Плановое обслуживание (<code>PLANNED_MAINT</code>) и прочие остановки (<code>OTHER_STOP</code>) отказом не считаются.</li>
+    <li>Обучение на данных до 19.11.2026, проверка на более поздних. Брать только полные 24-часовые окна и не заглядывать в будущее.</li>
+    <li>Тренировочный прогноз строится на момент 28.11.2026 09:00 мск.</li>
+    <li>Если наработка станка на стыке старых и новых данных уменьшилась, это разрыв, его нужно обработать отдельно.</li>
+    <li>Нужно показать метрику и объяснить, что она означает, а также как риск повлиял на выбор станка.</li>
+  </ul>
+
+  <h3>Защита 6 декабря</h3>
+  <ul>
+    <li>Все команды получают одну новую деталь NP-K. В ней есть дополнительный элемент, поэтому <strong>размеры нельзя хардкодить</strong>: всё должно читаться из STEP и CSV.</li>
+    <li>После первого прогона жюри меняет одно условие, например убирает станок. Систему запускают повторно и показывают, что изменилось в документах до и после.</li>
+  </ul>
+
+  <h3>Баллы</h3>
+  <div class="scores">
+    <div><strong>25</strong><span>Работа прототипа</span></div>
+    <div><strong>15</strong><span>ML-прогноз</span></div>
+    <div><strong>25</strong><span>Новая деталь</span></div>
+    <div><strong>15</strong><span>Изменение условий</span></div>
+    <div><strong>20</strong><span>Защита</span></div>
+    <div><strong>+5</strong><span>Карта эскизов (КЭ) в PDF из STEP со ссылкой из ОК</span></div>
+  </div>
+
+  <h3>С чего начать (по ТЗ)</h3>
+  <ol>
+    <li>Открыть <code>NP-XX_Задание.docx</code> своей команды: материал EN AW-6082 T6, заготовка, партия, момент прогноза.</li>
+    <li>Загрузить STEP, получить габариты и найти одно отверстие по координатам. Например, у NP-01 это H04: Ø10 мм, центр X=88, Y=56, допуск 10,000–10,015 мм.</li>
+    <li>Посмотреть образец DEMO-00 в <code>A07_01</code>: так должен выглядеть результат.</li>
+  </ol>
+
+  <h2><span class="tag">Кейс 2</span><br>Вибродиагностика станков с ЧПУ</h2>
+  <p class="note">Файлы: архив «АВИА-Хакатон-вибрации-исходные+задание» — 5 записей <code>.dat</code>, графики, ГОСТ Р 72040.1, статья про подшипники.</p>
+  <p>Отдельная задача про анализ сигналов, без агентов:</p>
+  <ul>
+    <li>Расшифровать бинарные <code>.dat</code> с осциллографа. Формат не описан, внутри числа типа double.</li>
+    <li>Перевести напряжение в виброускорение (датчик KD13, 3,9 мВ/(м/с²)), затем в виброскорость и виброперемещение.</li>
+    <li>Посчитать СКЗ виброскорости, пик-фактор, эксцесс, спектр (БПФ с разными окнами) и спектр огибающей.</li>
+    <li>Оценить состояние подшипников шпинделя по зонам A–D из ГОСТ (границы 1,1 / 2,8 / 7,1 мм/с).</li>
+    <li>Найти тренд износа фрезы по трём записям MAHO-500 (новые пластины → средний → предельный износ) и спрогнозировать стойкость. Шум шпинделя можно вычесть по записи холостого хода.</li>
+  </ul>
+
+  <h2>На что обратить внимание</h2>
+  <div class="warn">
+    <strong>Материалы жюри.</strong> В <code>Копия 05_Kontrol_i_ekspert.zip</code> лежит папка «03_Только_для_жюри»: правильные ответы для ML-прогноза, фактические отказы и контрольный лист. Там же файл изменения условия, которое на защите выдадут только после первого прогона. Я эти файлы не открывал. Участнику их лучше не использовать: это нечестно, и система всё равно должна работать без них.
+  </div>
+  <p>Задания команд 1–4 одинаковые по структуре, отличаются только геометрией детали (NP-01…NP-04).</p>
+
+  <h3>Что нужно уточнить</h3>
+  <ol>
+    <li>Какой кейс ваш: мультиагентный или вибродиагностика?</li>
+    <li>Какой номер команды (от него зависит деталь NP-01…NP-04)?</li>
+  </ol>
+</main>
+</body>
+</html>
