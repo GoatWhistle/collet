@@ -7,10 +7,19 @@ description: "Calm engineering workspace where the route and the part geometry a
 
 A quiet drafting table: neutral surfaces, the part built from its STEP faces and the route laid out as a line of stations, one per machine. Every screen makes obvious which machine does what and where each value came from.
 
-Design source: starter tokens, provisional. The user has not picked product references yet.
-Taken from each reference: nothing yet; palette and type are the starter values until a reference is chosen.
-Review revision: r0 (starter). Catalog: none yet.
-Status and scope: proposed; tokens unchanged from the starter.
+Design source: r0 starter tokens are live. Revision r1 «strict» is proposed: the user asked for a
+strict design the way a process engineer would want to see it, so r1 is derived from the documents
+and the shop floor that engineers already read, not from a software product.
+Taken from each reference (r1): ГОСТ 3.1118 route and operation cards give ruled cells with a
+caption over each value and the run header as a title block; ГОСТ 2.303 drawing lines give two
+weights, thin 1 px to separate and main 2 px for the active object and document frames; ГОСТ
+12.4.026 signal colours give the only hues: blue for action and selection, green for normal,
+yellow for a needed decision, red for prohibited; the narrow drawing font of ГОСТ 2.304 gives
+condensed field labels, set in IBM Plex Sans (local, full Cyrillic, width axis) with IBM Plex
+Mono for reference codes.
+Review revision: r1 proposed. Catalog: `.local/design/r1/index.html`, served from the repository
+root (`python3 -m http.server 5180 --bind 127.0.0.1`), light and dark, 375 px and wider.
+Status and scope: proposed; `src/shared/styles/tokens/` stay r0 until the user accepts r1.
 
 The catalog reads candidate values from its review stylesheet. Once accepted, implemented values
 live in `src/shared/styles/tokens/`. Use `npm run tokens:export -- --print` to inspect them.
@@ -167,4 +176,18 @@ Tabs inside the run keep the URL query so a reload reopens the same tab.
 
 ## 9. Review and adoption
 
-Open decision: product references and palette. Until then the starter tokens apply everywhere.
+Open decision: accept revision r1 «strict» (catalog above). Until then r0 applies everywhere.
+
+On acceptance r1 changes:
+
+- tokens: steel and signal palette in `palette.css`; the semantic layer in both themes, plus
+  `--border-frame` for document frames; radii 1, 2 and 3 px; `--line-main: 2px`; selection as a
+  2 px inset line; `--shadow-raised` becomes a hairline ring, so only overlays keep a shadow;
+  IBM Plex Sans and Mono replace Inter and JetBrains Mono, with `--font-stretch-label: 87.5%`
+  and a denser scale (body 15 px, headings 17, 21 and up to 28 px);
+- components: the run header becomes a title block of ruled cells; `Card` gets a header row
+  under a rule; `DataTable` is ruled on every cell with condensed headers on the sunken tone;
+  `Stat` facts sit in ruled cells; `Switch` gets a rectangular track and square thumb;
+  `StatusBadge` and tab counters become rectangular marks; fields get a unit cell;
+- the route map needs no code change: its shaders read the semantic tokens;
+- materials: brand assets regenerated with `npm run brand:assets`, README screenshots retaken.
