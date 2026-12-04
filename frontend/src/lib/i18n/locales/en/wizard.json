@@ -1,1 +1,95 @@
-{ "title": "" }
+{
+  "title": "New run",
+  "steps": {
+    "part": "Part",
+    "task": "Task",
+    "machines": "Machines",
+    "launch": "Launch"
+  },
+  "nav": {
+    "back": "Back",
+    "next": "Next",
+    "shortcut": "Ctrl Enter",
+    "progress": "New run steps",
+    "step": "Step {{index}} of {{total}}: {{name}}"
+  },
+  "rail": {
+    "label": "Selected",
+    "taskStored": "Stored task",
+    "machines": {
+      "one": "{{count}} machine",
+      "few": "{{count}} machines",
+      "many": "{{count}} machines",
+      "other": "{{count}} machines"
+    }
+  },
+  "part": {
+    "title": "Which part to machine?",
+    "upload": "Upload new",
+    "empty": "No parts in the database yet",
+    "stageEmpty": "Pick a part",
+    "uploaded": "uploaded",
+    "size": "{{x}} × {{y}} × {{z}} mm"
+  },
+  "upload": {
+    "title": "New part",
+    "hint": "It goes to the database and stays available for runs.",
+    "step": "STEP model",
+    "stepHint": ".step or .stp",
+    "requirements": "A02 requirements",
+    "requirementsHint": ".csv",
+    "designation": "Designation",
+    "designationPlaceholder": "NP-05",
+    "optional": "optional",
+    "submit": "Upload",
+    "cancel": "Cancel"
+  },
+  "task": {
+    "title": "Technical task",
+    "hint": "Form A03, DOCX.",
+    "stored": "Use the task from the database",
+    "storedHint": "Uploaded with the part",
+    "file": "Task file",
+    "fileHint": ".docx"
+  },
+  "machines": {
+    "title": "Which machines?",
+    "hint": "Machines left out count as unavailable.",
+    "add": "New machine",
+    "off": "off",
+    "missing": "Some operations will be blocked",
+    "lacking": "Not selected: {{roles}}",
+    "roles": {
+      "mill": "milling",
+      "inspection": "inspection",
+      "transport": "transport"
+    },
+    "kind": {
+      "mill": "Milling, 3 axes",
+      "mill5": "Milling, 5 axes",
+      "lathe": "Lathe",
+      "drill": "Drilling",
+      "inspection": "Inspection",
+      "transport": "Transport"
+    }
+  },
+  "launch": {
+    "title": "Ready",
+    "mode": "Mode",
+    "auto": "Automatic",
+    "autoHint": "Agents decide on their own",
+    "interactive": "With questions",
+    "interactiveHint": "Agents ask the engineer at forks",
+    "submit": "Build the route",
+    "building": "Agents are building the route",
+    "toTask": "To the task",
+    "agents": {
+      "requirements": "Requirements",
+      "geometry": "Geometry",
+      "forecast": "Forecast",
+      "route": "Route",
+      "transitions": "Transitions",
+      "verification": "Verification"
+    }
+  }
+}

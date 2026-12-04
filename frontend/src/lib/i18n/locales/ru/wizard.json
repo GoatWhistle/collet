@@ -1,1 +1,95 @@
-{ "title": "" }
+{
+  "title": "Новый прогон",
+  "steps": {
+    "part": "Деталь",
+    "task": "Задание",
+    "machines": "Станки",
+    "launch": "Запуск"
+  },
+  "nav": {
+    "back": "Назад",
+    "next": "Далее",
+    "shortcut": "Ctrl Enter",
+    "progress": "Шаги нового прогона",
+    "step": "Шаг {{index}} из {{total}}: {{name}}"
+  },
+  "rail": {
+    "label": "Выбрано",
+    "taskStored": "Задание из базы",
+    "machines": {
+      "one": "{{count}} станок",
+      "few": "{{count}} станка",
+      "many": "{{count}} станков",
+      "other": "{{count}} станка"
+    }
+  },
+  "part": {
+    "title": "Какую деталь обработать?",
+    "upload": "Загрузить новую",
+    "empty": "В базе пока нет деталей",
+    "stageEmpty": "Выберите деталь",
+    "uploaded": "загружена",
+    "size": "{{x}} × {{y}} × {{z}} мм"
+  },
+  "upload": {
+    "title": "Новая деталь",
+    "hint": "Попадёт в базу и будет доступна для прогонов.",
+    "step": "Модель STEP",
+    "stepHint": ".step или .stp",
+    "requirements": "Требования A02",
+    "requirementsHint": ".csv",
+    "designation": "Обозначение",
+    "designationPlaceholder": "NP-05",
+    "optional": "необязательно",
+    "submit": "Загрузить",
+    "cancel": "Отмена"
+  },
+  "task": {
+    "title": "Техническое задание",
+    "hint": "Форма A03, DOCX.",
+    "stored": "Использовать задание из базы",
+    "storedHint": "Загружено вместе с деталью",
+    "file": "Файл задания",
+    "fileHint": ".docx"
+  },
+  "machines": {
+    "title": "На каких станках?",
+    "hint": "Невыбранные станки считаются недоступными.",
+    "add": "Новый станок",
+    "off": "отключён",
+    "missing": "Часть операций заблокируется",
+    "lacking": "Не выбраны: {{roles}}",
+    "roles": {
+      "mill": "фрезерный",
+      "inspection": "контроль",
+      "transport": "транспорт"
+    },
+    "kind": {
+      "mill": "Фрезерный, 3 оси",
+      "mill5": "Фрезерный, 5 осей",
+      "lathe": "Токарный",
+      "drill": "Сверлильный",
+      "inspection": "Контроль",
+      "transport": "Транспорт"
+    }
+  },
+  "launch": {
+    "title": "Всё готово",
+    "mode": "Режим",
+    "auto": "Автоматически",
+    "autoHint": "Агенты решают сами",
+    "interactive": "С вопросами",
+    "interactiveHint": "Агенты спросят технолога на развилках",
+    "submit": "Построить маршрут",
+    "building": "Агенты строят маршрут",
+    "toTask": "К заданию",
+    "agents": {
+      "requirements": "Требования",
+      "geometry": "Геометрия",
+      "forecast": "Прогноз",
+      "route": "Маршрут",
+      "transitions": "Переходы",
+      "verification": "Проверка"
+    }
+  }
+}
