@@ -1,0 +1,12 @@
+.form {
+  display: grid;
+  gap: var(--space-16);
+  justify-items: start;
+}
+
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--panel-min), 1fr));
+  gap: var(--space-12);
+  inline-size: 100%;
+}

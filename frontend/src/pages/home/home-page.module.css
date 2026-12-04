@@ -5,7 +5,13 @@
 
 .panels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-min)), 1fr));
+  grid-template-columns: minmax(0, 3fr) minmax(var(--panel-min), 1fr);
   align-items: start;
   gap: var(--space-16);
+}
+
+@media (max-width: 64rem) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

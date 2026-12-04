@@ -11,7 +11,16 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <RouteFallback />,
     children: [
       { index: true, lazy: lazyPage(() => import("@/pages/home/home-page"), "HomePage") },
-      { path: "chat", lazy: lazyPage(() => import("@/pages/chat/chat-page"), "ChatPage") },
+      { path: "runs/:runId", lazy: lazyPage(() => import("@/pages/run/run-page"), "RunPage") },
+      {
+        path: "runs/:runId/compare/:otherId",
+        lazy: lazyPage(() => import("@/pages/compare/compare-page"), "ComparePage"),
+      },
+      {
+        path: "reference",
+        lazy: lazyPage(() => import("@/pages/reference/reference-page"), "ReferencePage"),
+      },
+      { path: "model", lazy: lazyPage(() => import("@/pages/model/model-page"), "ModelPage") },
       {
         path: "*",
         lazy: lazyPage(() => import("@/pages/not-found/not-found-page"), "NotFoundPage"),

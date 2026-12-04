@@ -1,10 +1,10 @@
 {
   "app": {
-    "name": "Product",
-    "tagline": "Product interface skeleton"
+    "name": "CNC Route Planner",
+    "tagline": "machining route from a STEP model"
   },
   "meta": {
-    "description": "Product interface skeleton: shell, themes, languages and shared states."
+    "description": "Multi-agent machining route planning for CNC machines."
   },
   "shell": {
     "skip": "Skip to content"
@@ -38,16 +38,13 @@
     "title": "Page not found",
     "description": "The address may contain a typo, or the page has moved."
   },
-  "code": {
-    "copy": "Copy code",
-    "copied": "Code copied",
-    "copyFailed": "Could not copy the code",
-    "region": "Code, scrolls sideways"
-  },
-  "figure": {
-    "image": "Illustration from the reply"
-  },
   "table": {
     "region": "Table, scrolls sideways"
+  },
+  "nav": {
+    "label": "Sections",
+    "runs": "Runs",
+    "reference": "Reference",
+    "model": "Failure model"
   }
 }

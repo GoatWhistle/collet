@@ -12,13 +12,17 @@
   "api": {
     "server_unavailable": "The server is unavailable right now. Try again in a minute.",
     "network_unavailable": "No connection to the server. Check the network and try again.",
-    "chat_unavailable": "The assistant is not connected on this stand.",
-    "model_failure": "The assistant could not answer. Try again.",
+    "model_failure": "The language model did not answer.",
     "internal_error": "The server failed while answering. Try again.",
-    "stream_incomplete": "The connection broke before the answer finished. Try again.",
-    "stream_malformed": "The server sent a damaged answer. Try again.",
-    "invalid_conversation": "The conversation is too long or empty. Start a new one.",
-    "validation_error": "The request was rejected as invalid."
+    "validation_error": "The request was rejected as invalid.",
+    "invalid_step_model": "The STEP model cannot be read. Check the file.",
+    "invalid_case_file": "The file could not be parsed. Check its format and columns.",
+    "missing_case_file": "A required file is missing.",
+    "reference_not_seeded": "Reference data is not loaded. Run the seed command.",
+    "forecast_not_trained": "The forecast model is not trained.",
+    "run_not_found": "Run not found.",
+    "document_not_found": "Document not found.",
+    "demo_part_not_found": "Part not found in the case data."
   },
   "boundary": {
     "title": "The page failed to open",

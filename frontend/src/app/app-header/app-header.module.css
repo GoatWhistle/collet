@@ -28,6 +28,12 @@
   gap: var(--space-8);
 }
 
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
 @media (min-width: 75rem) {
   .header {
     padding-inline: var(--space-page-wide);

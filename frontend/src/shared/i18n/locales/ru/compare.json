@@ -1,0 +1,26 @@
+{
+  "title": "Сравнение прогонов",
+  "description": "Как изменился маршрут {{part}} после смены условий",
+  "openBase": "Исходный прогон",
+  "openOther": "Новый прогон",
+  "summary": "Что изменилось",
+  "availability": "Доступность",
+  "machineOn": "{{machine}} включён",
+  "machineOff": "{{machine}} отключён",
+  "moved": "Переназначено операций",
+  "blocked": "Операций без станка",
+  "questions": "Вопросов технологу",
+  "beforeAfter": "было {{before}}, стало {{after}}",
+  "noChanges": "Назначения станков не изменились",
+  "operation": "Операция",
+  "before": "Было",
+  "after": "Стало",
+  "changeColumn": "Изменение",
+  "change": {
+    "reassigned": "Другой станок",
+    "added": "Добавлена",
+    "removed": "Снята"
+  },
+  "baseRoute": "Исходный маршрут",
+  "otherRoute": "Новый маршрут"
+}

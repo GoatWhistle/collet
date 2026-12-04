@@ -1,0 +1,38 @@
+import type {
+  useRun,
+  useRunComparison,
+  useRunDocuments,
+  useRunGeometry,
+  useRuns,
+} from "./run.queries"
+
+type DataOf<Hook> = Hook extends (...args: never[]) => { data: infer D } ? NonNullable<D> : never
+
+export type RunReport = DataOf<typeof useRun>
+export type RouteStep = RunReport["steps"][number]
+export type OperationCard = RunReport["cards"][number]
+export type TransitionPlan = OperationCard["transitions"][number]
+export type ControlRow = OperationCard["controls"][number]
+export type MachineRisk = RunReport["forecast"]["risks"][number]
+export type ElementMatch = RunReport["geometry"]["matches"][number]
+export type AgentStep = RunReport["agents"][number]
+export type Question = RunReport["questions"][number]
+export type Requirement = RunReport["requirements"][number]
+export type BlockedOperation = RunReport["blocked"][number]
+export type PartGeometry = DataOf<typeof useRunGeometry>
+export type RunSummary = DataOf<typeof useRuns>["runs"][number]
+export type RunDocument = DataOf<typeof useRunDocuments>["documents"][number]
+export type RunComparison = DataOf<typeof useRunComparison>
+export type Availability = Record<string, boolean>
+
+export interface UploadFiles {
+  readonly step: File
+  readonly requirements: File
+  readonly task: File
+  readonly readings: File | null
+  readonly availability: File | null
+}
+
+export function documentUrl(runId: string, kind: string): string {
+  return `/api/v1/runs/${encodeURIComponent(runId)}/documents/${encodeURIComponent(kind)}`
+}

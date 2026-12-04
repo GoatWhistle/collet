@@ -1,0 +1,36 @@
+.page {
+  display: grid;
+  gap: var(--space-section);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--term-min), 1fr));
+  gap: var(--space-12);
+  margin: 0;
+}
+
+.badges {
+  composes: wrapRow from "../../shared/styles/compose.module.css";
+  gap: var(--space-4);
+}
+
+.blocked {
+  composes: plainList from "../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-8);
+  font-size: var(--font-size-body-sm);
+}
+
+.blocked li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--panel-min) * 1.5)), 1fr));
+  gap: var(--space-16);
+}

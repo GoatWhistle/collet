@@ -1,20 +1,20 @@
 {
-  "title": "Workspace",
-  "description": "Check the API connection and preview local number and date formats.",
-  "formats": {
-    "title": "Locale formats",
-    "description": "Numbers, amounts and dates follow the interface language.",
-    "number": "Number",
-    "percent": "Share",
-    "money": "Amount",
+  "title": "Machining route from a part model",
+  "description": "Upload a STEP model, requirements and a task. Six agents choose machines, transitions and modes, estimate failure risk and build the card package.",
+  "runs": {
+    "title": "Recent runs",
+    "description": "Every run is stored in the database with its input files and documents.",
+    "empty": "No runs yet",
+    "emptyHint": "Build the first route above.",
+    "open": "Open run {{part}}",
+    "part": "Part",
     "date": "Date",
-    "count": "Count",
-    "records_one": "{{count, number}} record",
-    "records_other": "{{count, number}} records",
-    "missing": "Missing value"
-  },
-  "empty": {
-    "title": "Nothing here yet",
-    "description": "An empty state says why the area is empty and what to do next."
+    "source": "Source",
+    "steps": "Operations",
+    "blocked": "Without machine",
+    "questions": "Questions",
+    "noQuestions": "None",
+    "parent": "Kind",
+    "rerun": "Condition change"
   }
 }

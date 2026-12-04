@@ -1,0 +1,15 @@
+.group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--panel-min), 1fr));
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  composes: labelText from "../../../shared/styles/compose.module.css";
+  margin-block-end: var(--space-8);
+  padding: 0;
+  color: var(--text-muted);
+}

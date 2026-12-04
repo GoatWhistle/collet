@@ -13,9 +13,17 @@ export function AppHeader() {
         {t("common:app.name")}
       </Link>
       <div className={styles.controls}>
-        <ButtonLink to="/chat" variant="ghost" size="compact" icon="chat">
-          {t("chat:page.title")}
-        </ButtonLink>
+        <nav className={styles.nav} aria-label={t("common:nav.label")}>
+          <ButtonLink to="/" variant="ghost" size="compact">
+            {t("common:nav.runs")}
+          </ButtonLink>
+          <ButtonLink to="/reference" variant="ghost" size="compact">
+            {t("common:nav.reference")}
+          </ButtonLink>
+          <ButtonLink to="/model" variant="ghost" size="compact">
+            {t("common:nav.model")}
+          </ButtonLink>
+        </nav>
         <LocaleSwitch />
         <ThemeSwitch />
       </div>

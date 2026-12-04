@@ -1,0 +1,5 @@
+.mode {
+  display: grid;
+  white-space: nowrap;
+  font-variant-numeric: var(--font-numeric);
+}
