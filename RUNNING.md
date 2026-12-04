@@ -1,6 +1,6 @@
 # Running and checking the project
 
-The stand is a React frontend, a FastAPI backend and PostgreSQL 16. Compose applies the dbmate
+The stand is a Next.js frontend, a FastAPI backend and PostgreSQL 16. Compose applies the dbmate
 migrations, seeds the reference tables and machine history from `data/reference/`, trains the
 failure model and then starts the backend. The main scenario runs without network access to
 providers and without paid keys.
@@ -101,9 +101,11 @@ uv run python -m app.seed --source ../data/reference
 uv run uvicorn app.main:create_app --factory --reload
 ```
 
-In `frontend/`: `npm ci` and `npm run dev`. Vite proxies `/api` to `API_URL`. After a backend
-schema change run `npm run api:types` with the backend running. The route map needs a browser
-with WebGL2; without it the run page shows the flat flow diagram.
+In `frontend/`: `npm ci` and `npm run dev` (port 5173). The Next.js route handler
+`src/app/api/[...path]/route.ts` forwards `/api` to `API_UPSTREAM` (default
+`http://localhost:8000`). After a backend schema change run `npm run api:types` with the backend
+running. The 3D scenes need a browser with WebGL2; without it each scene shows a short notice and
+the pages keep their lists, cards and documents.
 
 ### Route briefing with Codex
 
@@ -120,7 +122,7 @@ LANGUAGE_MODEL=codex uv run uvicorn app.main:create_app --factory --port 8001
 
 The `openai-codex` SDK from the `llm` dependency group starts its bundled Codex binary, which
 reads the login stored in `~/.codex`; no key goes into `.env` or the repository. Point the
-frontend at that backend with `API_URL=http://localhost:8001 npm run dev`. Each briefing is one
+frontend at that backend with `API_UPSTREAM=http://localhost:8001 npm run dev`. Each briefing is one
 request on the signed-in Codex account and is stored in `run_briefing`, so reopening a run does
 not call the model again. The Compose backend image is built without the SDK unless
 `LLM=true`, and it has no Codex login; keep `LANGUAGE_MODEL=none` there.
@@ -132,17 +134,20 @@ From `frontend/`:
 ```sh
 npm ci
 npm run verify
-npm run shots -- --routes "root,reference,model" --out ../.local/shots
+npm run shots -- --routes "/,/runs/new,/machines,/parts,/tools" --out ../.local/shots
 ```
 
-`npm run verify` checks the 36 project rules, types, lint and the production build. `npm run
-shots` renders 375px and 1440px PNGs of the given routes from the running stand; run pages need
-a run id, for example `--routes "runs/<id>,runs/<id>?tab=part"`.
+`npm run verify` checks the project rules (file length, no comments, Cyrillic only in RU
+dictionaries, requests only through `src/lib/api`, folder size, RU and EN key parity), types,
+Biome and the production build. `npm run shots` renders 375px and 1440px PNGs of the given routes
+from the running dev server (`--base`, default `http://localhost:5173`; `--locales ru,en`,
+`--wait` for 3D scenes, `--full` for whole pages). Run pages need a run id, for example
+`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation of the route.
 
 | Command or setting | When to use it |
 | --- | --- |
-| `API_URL` | Point the local Vite proxy at an existing backend |
-| `npx playwright install chromium` | Browser binary for `npm run shots`, `npm run brand:assets` and the phone audit |
+| `API_UPSTREAM` | Point the local Next.js proxy at an existing backend |
+| `npx playwright install chromium` | Browser binary for `npm run shots` and the phone audit |
 
 ## Backend and presentation checks
 
@@ -193,7 +198,7 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
 | `COMPOSE_PROJECT_NAME` | `app` | Compose project and image name prefix |
 | `SITE_URL` | empty | Public URL baked into the frontend image for social cards |
-| `API_UPSTREAM` | `http://backend:8000` | Backend address nginx proxies `/api` to inside Compose |
+| `API_UPSTREAM` | `http://backend:8000` | Backend address the Next.js server forwards `/api` to inside Compose |
 | `API_SCHEMA_URL` | `http://localhost:8000/openapi.json` | OpenAPI source for `npm run api:types` |
 
 A run answers 503 `reference_not_seeded` until the seed has loaded the reference tables, and the
