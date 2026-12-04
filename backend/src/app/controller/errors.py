@@ -15,11 +15,15 @@ from app.domain.errors import (
     InvalidCaseFile,
     InvalidStepModel,
     LanguageModelUnavailable,
+    MachineNotFound,
     MissingCaseFile,
     ModelFailure,
     OptionNotFound,
+    PartNotFound,
     ReferenceNotSeeded,
     RunNotFound,
+    TaskRequired,
+    UnknownMachine,
 )
 from app.usecase.interface import Logger
 
@@ -36,6 +40,10 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     DemoPartNotFound: HTTPStatus.NOT_FOUND,
     DecisionNotFound: HTTPStatus.NOT_FOUND,
     OptionNotFound: HTTPStatus.UNPROCESSABLE_ENTITY,
+    PartNotFound: HTTPStatus.NOT_FOUND,
+    TaskRequired: HTTPStatus.UNPROCESSABLE_ENTITY,
+    MachineNotFound: HTTPStatus.NOT_FOUND,
+    UnknownMachine: HTTPStatus.UNPROCESSABLE_ENTITY,
 }
 
 

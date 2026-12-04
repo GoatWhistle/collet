@@ -71,3 +71,23 @@ class DecisionNotFound(DomainError):
 class OptionNotFound(DomainError):
     code = "option_not_found"
     message = "Option not found for this decision"
+
+
+class PartNotFound(DomainError):
+    code = "part_not_found"
+    message = "Part not found"
+
+
+class TaskRequired(DomainError):
+    code = "task_required"
+    message = "The part has no stored task; upload an A03 task"
+
+
+class MachineNotFound(DomainError):
+    code = "machine_not_found"
+    message = "Machine not found"
+
+
+class UnknownMachine(MachineNotFound):
+    code = "machine_not_found"
+    message = "A referenced machine is not in the catalog"

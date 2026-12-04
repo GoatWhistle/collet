@@ -25,6 +25,7 @@ from app.usecase.briefing import RouteBriefing
 from app.usecase.dialog import PlanDialog
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import LanguageModel, UnitOfWork
+from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
 from app.usecase.reference import ReferenceQueries, SeedReference
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
@@ -45,6 +46,8 @@ class Services:
     geometry: PartGeometry
     briefing: RouteBriefing
     dialog: PlanDialog
+    parts: PartLibrary
+    part_run: StartPartRun
 
     async def aclose(self) -> None:
         await self.pool.close()
@@ -56,6 +59,10 @@ def utc_now() -> datetime:
 
 def new_message_id() -> str:
     return f"msg-{datetime.now(UTC):%Y%m%d%H%M%S%f}-{uuid.uuid4().hex[:6]}"
+
+
+def new_part_id() -> str:
+    return f"part-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
 
 
 def new_run_id() -> str:
@@ -108,11 +115,13 @@ async def build_services(settings: Settings) -> Services:
         forecast=ForecastQueries(uow),
         pipeline=pipeline,
         rerun=RerunPipeline(uow, pipeline),
-        demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline),
+        demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline, uow),
         runs=RunQueries(uow),
         geometry=PartGeometry(uow, step_reader),
         briefing=RouteBriefing(uow, language_model, utc_now, logger),
         dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
+        parts=PartLibrary(uow, step_reader, files, utc_now, new_part_id),
+        part_run=StartPartRun(uow, pipeline),
     )
 
 
@@ -135,6 +144,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "geometry",
             "briefing",
             "dialog",
+            "parts",
+            "part_run",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

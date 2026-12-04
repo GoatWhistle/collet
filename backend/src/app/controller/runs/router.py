@@ -20,14 +20,13 @@ from app.controller.runs.schemas import (
     RunListResponse,
     RunSummarySchema,
 )
-from app.domain.errors import InvalidCaseFile
+from app.controller.uploads import read_upload as _read
 from app.usecase.briefing import RouteBriefing
 from app.usecase.dto import RunInputs
 from app.usecase.interface import CaseFileReader
 from app.usecase.pipeline import RunPipeline
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
 
-MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 ERRORS: dict[int | str, dict[str, object]] = {
     404: {"model": ErrorResponse},
     422: {"model": ErrorResponse},
@@ -35,15 +34,6 @@ ERRORS: dict[int | str, dict[str, object]] = {
 }
 
 router = APIRouter(tags=["runs"])
-
-
-async def _read(upload: UploadFile, label: str) -> bytes:
-    data = await upload.read(MAX_UPLOAD_BYTES + 1)
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise InvalidCaseFile(f"{label} is larger than 30 MB")
-    if not data:
-        raise InvalidCaseFile(f"{label} is empty")
-    return data
 
 
 @router.post("/runs", response_model=RunCreated, status_code=201, responses=ERRORS)

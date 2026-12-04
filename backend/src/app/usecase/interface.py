@@ -24,6 +24,9 @@ from app.usecase.dto import (
     DocumentInfo,
     JsonObject,
     MachineHistory,
+    NewPart,
+    PartFiles,
+    PartSummary,
     RunInputs,
     RunRecord,
     RunSummary,
@@ -144,6 +147,20 @@ class MessageRepository(Protocol):
     async def thread(self, thread_id: str) -> list[StoredMessage]: ...
 
 
+class PartRepository(Protocol):
+    async def summaries(self) -> list[PartSummary]: ...
+
+    async def get(self, part_id: str) -> PartSummary | None: ...
+
+    async def files(self, part_id: str) -> PartFiles | None: ...
+
+    async def add(self, part: NewPart) -> bool: ...
+
+    async def replace_case_parts(self, parts: Sequence[NewPart]) -> None: ...
+
+    async def delete(self, part_id: str) -> bool: ...
+
+
 class UnitOfWork(Protocol):
     @property
     def reference(self) -> ReferenceRepository: ...
@@ -162,6 +179,9 @@ class UnitOfWork(Protocol):
 
     @property
     def messages(self) -> MessageRepository: ...
+
+    @property
+    def parts(self) -> PartRepository: ...
 
     async def __aenter__(self) -> Self: ...
 

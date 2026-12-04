@@ -109,9 +109,10 @@ class PartGeometry:
 
 
 class StartDemoRun:
-    def __init__(self, library: CaseLibrary, pipeline: RunPipeline) -> None:
+    def __init__(self, library: CaseLibrary, pipeline: RunPipeline, uow: UnitOfWorkFactory) -> None:
         self._library = library
         self._pipeline = pipeline
+        self._uow = uow
 
     def parts(self) -> tuple[str, ...]:
         return self._library.parts()
@@ -120,7 +121,12 @@ class StartDemoRun:
         inputs = self._library.part_inputs(part)
         if inputs is None:
             raise DemoPartNotFound()
-        return await self._pipeline.execute(replace(inputs, availability=availability, mode=mode))
+        async with self._uow() as uow:
+            stored = await uow.parts.get(part)
+        stored_part_id = stored.part_id if stored is not None and stored.source == "case" else None
+        return await self._pipeline.execute(
+            replace(inputs, availability=availability, mode=mode, stored_part_id=stored_part_id)
+        )
 
 
 def _items(report: JsonObject, key: str) -> list[JsonObject]:
