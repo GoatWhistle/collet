@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from app.domain.geometry import CylinderFace, Orientation, PlaneFace, Shape
+from app.domain.geometry import CylinderFace, Orientation, PlaneFace, Shape, orientation_of
 from app.domain.part import Element
 
 POSITION_TOLERANCE_MM = 0.05
@@ -31,14 +31,6 @@ class ElementMatch:
     depth_mm: float | None
     measured: tuple[tuple[str, float], ...]
     evidence: str
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ExtraFace:
-    face_id: str
-    kind: str
-    explained_by: str | None
-    detail: str
 
 
 def match_element(element: Element, shape: Shape) -> ElementMatch:
@@ -113,11 +105,17 @@ def _match_envelope(element: Element, shape: Shape) -> ElementMatch:
     return _result(element, status, (), Side.PERIMETER, evidence, measured=measured)
 
 
+def _diameter(element: Element) -> float | None:
+    return next(
+        (r.nominal for r in element.requirements if r.parameter.startswith("Диаметр")), None
+    )
+
+
 def _cylinder_at(element: Element, shape: Shape) -> CylinderFace | None:
     x, y, _ = element.anchor
     if x is None or y is None:
         return None
-    diameter = element.value("Диаметр")
+    diameter = _diameter(element)
     candidates = [
         c
         for c in shape.cylinders_along(Orientation.Z)
@@ -135,12 +133,12 @@ def _match_cylinder(element: Element, shape: Shape) -> ElementMatch:
     if cylinder is None:
         return _result(element, MatchStatus.MISSING, (), Side.TOP, "no cylinder at the axis")
     thickness = shape.box.size[2]
-    low, high = cylinder.box.low[2], cylinder.box.high[2]
+    low, high = _with_chamfers(cylinder, shape)
     through = low <= shape.box.low[2] + 1e-6 and high >= shape.box.high[2] - 1e-6
     side = Side.TOP if through or high >= shape.box.high[2] - 1e-6 else Side.BOTTOM
     if through:
         side = Side.BOTH
-    diameter = element.value("Диаметр")
+    diameter = _diameter(element)
     status = MatchStatus.MATCHED
     if diameter is not None and abs(cylinder.diameter - diameter) > SIZE_TOLERANCE_MM:
         status = MatchStatus.MISMATCH
@@ -204,30 +202,22 @@ def _floor_measures(floor: PlaneFace, shape: Shape, depth: float) -> tuple[tuple
     )
 
 
-def extra_faces(shape: Shape, matches: tuple[ElementMatch, ...]) -> tuple[ExtraFace, ...]:
-    used = {face for m in matches for face in m.face_ids}
-    floors = {face: m.element_id for m in matches for face in m.face_ids if m.side == Side.TOP}
-    floor_planes = [p for p in shape.planes if p.face_id in floors]
-    extras: list[ExtraFace] = []
-    for cylinder in shape.cylinders:
-        if cylinder.face_id in used:
-            continue
-        owner = next(
-            (
-                floors[p.face_id]
-                for p in floor_planes
-                if abs(cylinder.box.low[2] - p.level) < 1e-6
-                and p.box.low[0] - 1e-6 <= cylinder.axis_point[0] <= p.box.high[0] + 1e-6
-                and p.box.low[1] - 1e-6 <= cylinder.axis_point[1] <= p.box.high[1] + 1e-6
-            ),
-            None,
-        )
-        detail = (
-            f"cylinder R{cylinder.radius:g} axis ({cylinder.axis_point[0]:g}; "
-            f"{cylinder.axis_point[1]:g}) z {cylinder.box.low[2]:g}..{cylinder.box.high[2]:g}"
-        )
-        kind = "corner_fillet" if owner else "unexplained_cylinder"
-        extras.append(
-            ExtraFace(face_id=cylinder.face_id, kind=kind, explained_by=owner, detail=detail)
-        )
-    return tuple(extras)
+def _with_chamfers(cylinder: CylinderFace, shape: Shape) -> tuple[float, float]:
+    low, high = cylinder.box.low[2], cylinder.box.high[2]
+    cones = [
+        s
+        for s in shape.surfaces
+        if s.kind == "cone"
+        and s.axis is not None
+        and s.axis_point is not None
+        and orientation_of(s.axis) == Orientation.Z
+        and abs(s.axis_point[0] - cylinder.axis_point[0]) <= POSITION_TOLERANCE_MM
+        and abs(s.axis_point[1] - cylinder.axis_point[1]) <= POSITION_TOLERANCE_MM
+    ]
+    for cone in sorted(cones, key=lambda s: s.box.low[2], reverse=True):
+        if abs(cone.box.high[2] - low) <= 1e-4:
+            low = cone.box.low[2]
+    for cone in sorted(cones, key=lambda s: s.box.low[2]):
+        if abs(cone.box.low[2] - high) <= 1e-4:
+            high = cone.box.high[2]
+    return low, high

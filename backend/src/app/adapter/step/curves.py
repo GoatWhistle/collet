@@ -23,6 +23,9 @@ class Resolver:
     def __init__(self, entities: dict[int, Entity]) -> None:
         self._entities = entities
 
+    def find(self, arg: StepArg) -> Entity | None:
+        return self._entities.get(arg.target) if isinstance(arg, Ref) else None
+
     def get(self, arg: StepArg) -> Entity:
         if not isinstance(arg, Ref):
             raise TypeError(f"Expected reference, got {arg!r}")
@@ -54,10 +57,16 @@ class Resolver:
     def edge_points(self, edge: Entity) -> list[Vec]:
         start = self.vertex(edge.args[1])
         end = self.vertex(edge.args[2])
-        curve = self.get(edge.args[3])
+        target = edge.args[3]
+        if not isinstance(target, Ref) or target.target not in self._entities:
+            return [start, end]
+        curve = self.get(target)
         same_sense = edge.args[4] != "F"
         if curve.kind == "SURFACE_CURVE" or curve.kind == "SEAM_CURVE":
-            curve = self.get(curve.args[1])
+            inner = curve.args[1]
+            if not isinstance(inner, Ref) or inner.target not in self._entities:
+                return [start, end]
+            curve = self.get(inner)
         if curve.kind == "CIRCLE":
             radius = curve.args[2]
             assert isinstance(radius, float)
@@ -79,7 +88,15 @@ def _arc(frame: Frame, radius: float, start: Vec, end: Vec, same_sense: bool) ->
     if sweep < 1e-9:
         sweep = 2 * math.pi
     steps = max(2, math.ceil(ARC_SEGMENTS_PER_TURN * sweep / (2 * math.pi)))
-    points = [_on_circle(frame, radius, first + sweep * i / steps) for i in range(steps + 1)]
+    offsets = {sweep * i / steps for i in range(steps + 1)}
+    side = frame.side
+    for index in range(3):
+        extreme = math.atan2(side[index], frame.ref[index])
+        for angle in (extreme, extreme + math.pi):
+            offset = (angle - first) % (2 * math.pi)
+            if offset < sweep:
+                offsets.add(offset)
+    points = [_on_circle(frame, radius, first + offset) for offset in sorted(offsets)]
     return points if same_sense else points[::-1]
 
 

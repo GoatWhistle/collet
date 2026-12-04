@@ -1,9 +1,10 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.domain.extras import ExtraFace
 from app.domain.machining import TransitionPlan
 from app.domain.part import PartTask, Requirement
-from app.domain.recognition import ElementMatch, ExtraFace
+from app.domain.recognition import ElementMatch
 from app.domain.route import BlockedOperation, RouteStep
 
 

@@ -68,6 +68,15 @@ class CylinderFace:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class SurfaceFace:
+    face_id: str
+    kind: str
+    box: Box
+    axis_point: tuple[float, float, float] | None = None
+    axis: tuple[float, float, float] | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Outline:
     face_id: str
     level: float
@@ -81,6 +90,7 @@ class Shape:
     cylinders: tuple[CylinderFace, ...]
     outlines: tuple[Outline, ...]
     entity_count: int
+    surfaces: tuple[SurfaceFace, ...] = ()
 
     def planes_facing(self, orientation: Orientation) -> tuple[PlaneFace, ...]:
         return tuple(p for p in self.planes if p.orientation == orientation)

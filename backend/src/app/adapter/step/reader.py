@@ -7,6 +7,7 @@ from app.domain.geometry import (
     Outline,
     PlaneFace,
     Shape,
+    SurfaceFace,
     box_of,
     merge_boxes,
     orientation_of,
@@ -14,6 +15,12 @@ from app.domain.geometry import (
 
 FACE_KINDS = ("ADVANCED_FACE", "FACE_SURFACE")
 BOUND_KINDS = ("FACE_BOUND", "FACE_OUTER_BOUND")
+SURFACE_KINDS = {
+    "CONICAL_SURFACE": "cone",
+    "TOROIDAL_SURFACE": "torus",
+    "SPHERICAL_SURFACE": "sphere",
+}
+FREEFORM = "freeform"
 
 
 class StepReader:
@@ -21,9 +28,12 @@ class StepReader:
         try:
             entities = parse_entities(text)
             return _build(entities)
+        except KeyError as exc:
+            raise InvalidStepModel(
+                f"STEP model is incomplete: entity #{exc.args[0]} is referenced but missing"
+            ) from exc
         except (
             StepSyntaxError,
-            KeyError,
             IndexError,
             AssertionError,
             ValueError,
@@ -37,6 +47,7 @@ def _build(entities: dict[int, Entity]) -> Shape:
     planes: list[PlaneFace] = []
     cylinders: list[CylinderFace] = []
     outlines: list[Outline] = []
+    surfaces: list[SurfaceFace] = []
     for entity in entities.values():
         if entity.kind not in FACE_KINDS:
             continue
@@ -44,10 +55,12 @@ def _build(entities: dict[int, Entity]) -> Shape:
         points = [p for loop in loops for p in loop]
         if not points:
             continue
-        surface = resolver.get(entity.args[2])
+        surface = resolver.find(entity.args[2])
         face_id = f"#{entity.entity_id}"
         box = box_of(points)
-        if surface.kind == "PLANE":
+        if surface is None:
+            surfaces.append(SurfaceFace(face_id=face_id, kind=FREEFORM, box=box))
+        elif surface.kind == "PLANE":
             frame = resolver.frame(surface.args[1])
             planes.append(PlaneFace(face_id=face_id, normal=frame.axis, box=box))
             if orientation_of(frame.axis) == Orientation.Z:
@@ -66,15 +79,26 @@ def _build(entities: dict[int, Entity]) -> Shape:
                     box=box,
                 )
             )
-    faces = [p.box for p in planes] + [c.box for c in cylinders]
+        elif surface.kind == "CONICAL_SURFACE":
+            frame = resolver.frame(surface.args[1])
+            surfaces.append(
+                SurfaceFace(
+                    face_id=face_id, kind="cone", box=box, axis_point=frame.origin, axis=frame.axis
+                )
+            )
+        else:
+            kind = SURFACE_KINDS.get(surface.kind, FREEFORM)
+            surfaces.append(SurfaceFace(face_id=face_id, kind=kind, box=box))
+    faces = [p.box for p in planes] + [c.box for c in cylinders] + [s.box for s in surfaces]
     if not faces:
-        raise InvalidStepModel("STEP model has no planar or cylindrical faces")
+        raise InvalidStepModel("STEP model has no faces with readable boundaries")
     return Shape(
         box=merge_boxes(faces),
         planes=tuple(planes),
         cylinders=tuple(cylinders),
         outlines=tuple(outlines),
         entity_count=len(entities),
+        surfaces=tuple(surfaces),
     )
 
 

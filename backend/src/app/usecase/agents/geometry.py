@@ -1,6 +1,7 @@
+from app.domain.extras import GROUPED_KINDS, ExtraFace, extra_faces
 from app.domain.geometry import Shape
 from app.domain.part import Element, PartTask, Requirement, group_elements
-from app.domain.recognition import MatchStatus, extra_faces, match_element
+from app.domain.recognition import MatchStatus, match_element
 from app.domain.report import GeometryReport, Question
 
 SIZE_TOLERANCE_MM = 0.05
@@ -36,7 +37,7 @@ class GeometryAgent:
                     )
                 )
         for extra in extras:
-            if extra.explained_by is None:
+            if extra.explained_by is None and extra.kind not in GROUPED_KINDS:
                 questions.append(
                     Question(
                         topic="geometry_unexplained",
@@ -45,6 +46,7 @@ class GeometryAgent:
                         "строки в A02. Нужны ли требования к ней?",
                     )
                 )
+        questions.extend(_grouped(extras))
         size = shape.box.size
         if any(abs(a - b) > SIZE_TOLERANCE_MM for a, b in zip(size, task.part_mm, strict=True)):
             questions.append(
@@ -62,3 +64,37 @@ class GeometryAgent:
             extras=extras,
         )
         return elements, report, tuple(questions)
+
+
+GROUP_TEXT = {
+    "oblique_plane": "наклонные плоскости (фаски, скосы): операции A05_02 ведут обработку "
+    "вдоль Z и по осям X/Y",
+    "side_cylinder": "цилиндрические поверхности с осью не вдоль Z (боковые отверстия или "
+    "радиусы): нужен переустанов, которого нет в A05_02",
+    "cone": "конические поверхности (фаски отверстий, зенковки): в A05_03 нет перехода для них",
+    "torus": "тороидальные поверхности (скругления кромок): в A05_03 нет перехода для них",
+    "sphere": "сферические поверхности: в A05_03 нет перехода для них",
+    "freeform": "поверхности свободной формы: распознаются только плоскости и цилиндры",
+    "unexplained_floor": "горизонтальные плоскости на промежуточной высоте (возможен карман, "
+    "паз или уступ)",
+}
+LISTED_FACES = 6
+
+
+def _grouped(extras: tuple[ExtraFace, ...]) -> list[Question]:
+    questions: list[Question] = []
+    for kind in GROUPED_KINDS:
+        faces = [e.face_id for e in extras if e.kind == kind and e.explained_by is None]
+        if not faces:
+            continue
+        shown = ", ".join(faces[:LISTED_FACES]) + (" и другие" if len(faces) > LISTED_FACES else "")
+        topic = "geometry_unexplained" if kind == "unexplained_floor" else "geometry_unsupported"
+        questions.append(
+            Question(
+                topic=topic,
+                operation_id=None,
+                text=f"В модели без строк в A02: {GROUP_TEXT[kind]}. Поверхностей: {len(faces)} "
+                f"({shown}). Маршрут их не обрабатывает, нужны требования или решение технолога.",
+            )
+        )
+    return questions
