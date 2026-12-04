@@ -18,41 +18,41 @@ class EmbeddingsFailure(ModelFailure):
     message = "Embeddings service unavailable"
 
 
-class DecisionFailure(ModelFailure):
-    code = "decision_failure"
-    message = "Decision model failed"
+class InvalidStepModel(DomainError):
+    code = "invalid_step_model"
+    message = "STEP model could not be read"
 
 
-class InvalidQuestion(DomainError):
-    code = "invalid_question"
-    message = "Decision question is invalid"
+class InvalidCaseFile(DomainError):
+    code = "invalid_case_file"
+    message = "Input file could not be read"
 
 
-class InvalidConversation(DomainError):
-    code = "invalid_conversation"
-    message = "Conversation is invalid"
+class MissingCaseFile(DomainError):
+    code = "missing_case_file"
+    message = "Required input file is missing"
 
 
-class AudioTooLarge(DomainError):
-    code = "audio_too_large"
-    message = "Audio file is too large"
+class ReferenceNotSeeded(DomainError):
+    code = "reference_not_seeded"
+    message = "Reference data is not loaded; run the seed command"
 
 
-class InvalidAudio(DomainError):
-    code = "invalid_audio"
-    message = "Audio is invalid"
+class ForecastNotTrained(DomainError):
+    code = "forecast_not_trained"
+    message = "Failure forecast model is not trained"
 
 
-class SpeechNotDetected(DomainError):
-    code = "speech_not_detected"
-    message = "No speech detected"
+class RunNotFound(DomainError):
+    code = "run_not_found"
+    message = "Run not found"
 
 
-class ChatUnavailable(DomainError):
-    code = "chat_unavailable"
-    message = "Chat model is not configured"
+class DocumentNotFound(DomainError):
+    code = "document_not_found"
+    message = "Document not found"
 
 
-class SpeechUnavailable(DomainError):
-    code = "speech_unavailable"
-    message = "Speech recognition unavailable"
+class DemoPartNotFound(DomainError):
+    code = "demo_part_not_found"
+    message = "Demo part not found"
