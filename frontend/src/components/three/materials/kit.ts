@@ -25,7 +25,7 @@ export function createKit(): MaterialKit {
     aluminum: surfaceMaterial(tone, "aluminum", { rough: 0.22, metal: 1, brushed: true }),
     tool: surfaceMaterial(tone, "steel", { rough: 0.18, metal: 1, spin: 40 }),
     glass: glassMaterial(tone),
-    lamp: surfaceMaterial(tone, "signal", { rough: 0.3, emissive: 1.4 }),
+    lamp: surfaceMaterial(tone, "signal", { rough: 0.3, emissive: 0.5 }),
     warning: surfaceMaterial(tone, "warning", { rough: 0.4, emissive: 0.4 }),
   }
 }

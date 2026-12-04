@@ -1,1 +1,21 @@
-{ "title": "" }
+{
+  "title": "A machining route from the part model",
+  "lead": "Upload a part, a task and the machines. Six agents build the route, the cards and a failure forecast.",
+  "sceneLabel": "A CNC milling machine cuts a workpiece",
+  "start": "New run",
+  "history": "Run history",
+  "empty": "No runs yet. Start a new one.",
+  "steps": {
+    "one": "{{count}} operation",
+    "few": "{{count}} operations",
+    "many": "{{count}} operations",
+    "other": "{{count}} operations"
+  },
+  "status": {
+    "completed": "Ready",
+    "awaiting_decision": "Needs a decision",
+    "blocked": "Operations without a machine"
+  },
+  "rerun": "Rebuilt",
+  "more": "Show more"
+}

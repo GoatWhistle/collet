@@ -43,6 +43,7 @@ function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
 
 export function AppHeader() {
   const { t } = useT()
+  const pathname = usePathname()
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="flex h-14 items-center gap-4 px-4 md:px-6">
@@ -57,12 +58,14 @@ export function AppHeader() {
           <div className="hidden md:block">
             <LocaleSwitch />
           </div>
-          <Button asChild size="lg" className="h-9 px-3">
-            <Link href="/runs/new">
-              <PlusIcon />
-              {t("common.nav.newRun")}
-            </Link>
-          </Button>
+          {pathname !== "/" && pathname !== "/runs/new" && (
+            <Button asChild size="lg" className="h-9 px-3">
+              <Link href="/runs/new">
+                <PlusIcon />
+                {t("common.nav.newRun")}
+              </Link>
+            </Button>
+          )}
           <Sheet>
             <SheetTrigger asChild>
               <Button
