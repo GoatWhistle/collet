@@ -6,7 +6,6 @@ OBJECTIVE_TEXT = {
     "risk": "минимальный риск отказа",
     "setups": "минимум смен рабочего места",
 }
-STATUS_TEXT = {"applied": "учтено", "rejected": "отклонено", "unused": "не повлияло"}
 
 
 def describe(directive: Directive) -> str:
@@ -95,11 +94,9 @@ def compose(
     parts: list[str] = []
     if understood:
         parts.append("Понял: " + "; ".join(understood) + ".")
-    for outcome in outcomes:
-        status = str(outcome.get("status"))
-        if status != "applied":
-            reason = outcome.get("reason") or ""
-            parts.append(f"{outcome.get('text')}: {STATUS_TEXT.get(status, status)} ({reason}).")
+    rejected = [o for o in outcomes if o.get("status") == "rejected"]
+    if rejected:
+        parts.append(f"Отклонено проверками цеха указаний: {len(rejected)}.")
     if moved:
         parts.append(
             "Изменения: "
