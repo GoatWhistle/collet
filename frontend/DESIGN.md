@@ -89,9 +89,11 @@ primitive.
 - **States:** `Skeleton`, `Spinner` and `stale` dimming follow the timings in
   [frontend/AGENTS.md](AGENTS.md) §5; `EmptyState` with an icon, `ErrorState` with retry. `NoValue`
   replaces manual dashes.
-- **Data components:** the route lanes (`entities/run/route-lanes`): one column per
-  workplace, one row per operation, the part path as a line; at 375px it becomes a vertical list
-  of operations with the machine as a badge. The part view (`entities/run/part-view`) draws
+- **Data components:** the route flow (`entities/run/route-flow`), a low-code style diagram:
+  blank, then one block per consecutive machine with its stages in order, then the finished part,
+  joined by arrows. A stage is a pressable `Tile`; operations without a machine sit in a dashed
+  block under the flow with the reason per machine. At 375px the flow stacks vertically and the
+  arrows point down. The part view (`entities/run/part-view`) draws
   outlines and holes from the STEP geometry in the semantic text and accent colours.
 - **Motion per element:** the behavior of shared elements is fixed in [frontend/AGENTS.md](AGENTS.md)
   §5; values live in `src/shared/styles/tokens/motion.css` and `keyframes.css`. Record here only
