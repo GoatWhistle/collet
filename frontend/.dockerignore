@@ -1,6 +1,7 @@
 node_modules
-dist
+.next
 screenshots
 .claude
 .impeccable
+tsconfig.tsbuildinfo
 *.md

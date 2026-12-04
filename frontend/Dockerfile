@@ -4,11 +4,15 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 ARG SITE_URL=""
-ENV SITE_URL=$SITE_URL
-RUN npm run build
+ENV SITE_URL=$SITE_URL NEXT_TELEMETRY_DISABLED=1
+RUN npx next build
 
-FROM nginx:1.27-alpine
-ENV API_UPSTREAM=http://backend:8000
-COPY nginx.conf /etc/nginx/templates/default.conf.template
-COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 API_UPSTREAM=http://backend:8000
+COPY --from=build /app/public ./public
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
