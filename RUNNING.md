@@ -127,6 +127,8 @@ A run answers 503 `reference_not_seeded` until the seed has loaded the reference
 forecast agent needs a trained model (`forecast_not_trained`; the seed trains one, `POST
 /forecast/train` retrains). If a Compose port is occupied, set its host port in `.env`. If the
 API card on the home page reports an error, check `docker compose ps` and `docker compose logs
-backend seed`.
+backend seed`. If `docker compose up` reports `No such image: app-backend:latest` after a
+successful Bake, the active buildx builder uses the `docker-container` driver and did not load the
+images: run `docker buildx bake --builder desktop-linux` (or `--builder default`).
 
 [Project README](README.md)
