@@ -58,6 +58,7 @@ export function RouteSection({ report, onRerun }: RouteSectionProps) {
         report={report}
         geometry={geometry.data ?? null}
         selected={station?.key ?? null}
+        operation={step?.number ?? null}
         onSelect={selectStation}
         fallback={
           <RouteFlow

@@ -3,7 +3,7 @@ import { type CSSProperties, type ReactNode, useMemo } from "react"
 import { useMediaQuery } from "@/shared/hooks"
 import { useTranslation } from "@/shared/i18n"
 import { StatusBadge, Tile } from "@/shared/ui"
-import type { MachineRisk, PartGeometry, RunReport } from "../run.types"
+import type { ElementMatch, MachineRisk, PartGeometry, RouteStep, RunReport } from "../run.types"
 import styles from "./route-map.module.css"
 import type { LineContent } from "./scene/line"
 import { type Station, stationFaces, stationsOf } from "./stations"
@@ -13,6 +13,7 @@ export interface RouteMapProps {
   readonly report: RunReport
   readonly geometry: PartGeometry | null
   readonly selected: string | null
+  readonly operation: string | null
   readonly onSelect: (key: string) => void
   readonly fallback: ReactNode
 }
@@ -52,24 +53,36 @@ function StationLabel({
   )
 }
 
-export function RouteMap({ report, geometry, selected, onSelect, fallback }: RouteMapProps) {
+function facesOf(station: Station, step: RouteStep | undefined, matches: readonly ElementMatch[]) {
+  const narrowed = step === undefined ? null : stationFaces({ ...station, steps: [step] }, matches)
+  return narrowed !== null && narrowed.size > 0 ? narrowed : stationFaces(station, matches)
+}
+
+export function RouteMap(props: RouteMapProps) {
+  const { report, geometry, selected, operation, onSelect, fallback } = props
   const { t } = useTranslation()
   const vertical = useMediaQuery(PHONE_QUERY)
   const stations = useMemo(() => stationsOf(report), [report])
+  const index = stations.findIndex((station) => station.key === selected)
+  const focusStep = stations[index]?.steps.find((step) => step.number === operation)
+  const focusKey = focusStep === undefined ? null : selected
   const content = useMemo<LineContent>(
     () => ({
       stations: stations.map((station) => ({
         kind: station.kind,
-        faces: stationFaces(station, report.geometry.matches),
+        faces: facesOf(
+          station,
+          station.key === focusKey ? focusStep : undefined,
+          report.geometry.matches,
+        ),
       })),
       geometry,
       blankMm: report.task.blank_mm,
       partMm: report.task.part_mm,
       vertical,
     }),
-    [stations, report, geometry, vertical],
+    [stations, report, geometry, vertical, focusKey, focusStep],
   )
-  const index = stations.findIndex((station) => station.key === selected)
   const scene = useRouteScene(content, index < 0 ? null : index, (picked) => {
     const station = stations[picked]
     if (station !== undefined) onSelect(station.key)

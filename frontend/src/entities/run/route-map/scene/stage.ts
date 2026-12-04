@@ -166,7 +166,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
         .map(
           (station) => [station.select, line?.stations[index ?? -1] === station ? 1 : 0] as const,
         )
-      const reached = index === null ? 0 : index
+      const reached = line.stations[index ?? -1]?.linked === true ? (index ?? 0) : 0
       const links = line.links.map((link, position) => [link, position < reached ? 1 : 0] as const)
       animate([...stations, ...links], duration)
     },
