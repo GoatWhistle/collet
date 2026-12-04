@@ -38,6 +38,7 @@
     "rpm": "rpm",
     "feed": "mm/min",
     "pcs": "pcs",
-    "h": "h"
+    "h": "h",
+    "kb": "KB"
   }
 }

@@ -1,0 +1,33 @@
+{
+  "file": {
+    "drop": "Drop a file or click to choose",
+    "change": "Replace file",
+    "remove": "Remove file"
+  },
+  "machine": {
+    "title": "New machine",
+    "description": "It goes straight to the database and into the machine choice for runs.",
+    "kind": "Type",
+    "id": "Code",
+    "idHint": "Latin letters, digits, dash. For example, M04",
+    "model": "Model",
+    "modelPlaceholder": "VMC-F3-04",
+    "operations": "Operations",
+    "capacity": "Work envelope, mm",
+    "toolSlots": "Tools in magazine",
+    "rpm": "Spindle, rpm",
+    "like": "Tooling like",
+    "likeNone": "Own tooling",
+    "likeHint": "The new machine gets the tools and cutting modes of the chosen one",
+    "submit": "Add machine",
+    "created": "Machine {{id}} added"
+  },
+  "kind": {
+    "mill": "Milling centre, 3 axes",
+    "mill5": "Milling centre, 5 axes",
+    "lathe": "Lathe",
+    "drill": "Drilling machine",
+    "inspection": "Inspection station",
+    "transport": "Transport"
+  }
+}

@@ -68,3 +68,8 @@ export function useReadings(machine: string | null) {
     queryFn: () => unwrap(api.GET("/api/v1/forecast/readings", { params: { query: { machine } } })),
   })
 }
+
+export type Catalog = NonNullable<ReturnType<typeof useCatalog>["data"]>
+export type CatalogMachine = Catalog["machines"][number]
+export type CatalogResource = Catalog["resources"][number]
+export type CatalogOperation = Catalog["operations"][number]
