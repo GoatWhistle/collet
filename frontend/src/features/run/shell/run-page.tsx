@@ -4,12 +4,38 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useRun } from "@/lib/api"
+import {
+  DOCUMENT_TABS,
+  type DocumentTab,
+  documentTabLabel,
+  documentTabTitle,
+  RunDocument,
+} from "@/features/run-documents"
+import { RunRisks } from "@/features/run-risks"
+import { type RunReport, useRun } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { Pipeline } from "../pipeline/pipeline"
 import { ChatAside, ChatSheet, ChatToggle } from "./chat-dock"
 import { RunHeader } from "./run-header"
 import { type RunTab, RunTabs } from "./run-tabs"
+
+function documentOf(tab: string): DocumentTab | null {
+  return DOCUMENT_TABS.find((item) => `card-${item}` === tab) ?? null
+}
+
+function TabBody({ report, active }: { readonly report: RunReport; readonly active: string }) {
+  const document = documentOf(active)
+  if (document === null && active !== "risks") return null
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-24 md:px-6 lg:pb-10">
+      {document === null ? (
+        <RunRisks report={report} />
+      ) : (
+        <RunDocument report={report} tab={document} />
+      )}
+    </div>
+  )
+}
 
 function stepParam(value: string | null): number | null {
   const number = Number(value)
@@ -36,7 +62,15 @@ export function RunPage({ runId }: { readonly runId: string }) {
     null,
     run.data === undefined ? undefined : t("run.title", { part: run.data.task.part_id }),
   )
-  const tabs: RunTab[] = [{ id: "route", label: t("run.tabs.route") }]
+  const tabs: RunTab[] = [
+    { id: "route", label: t("run.tabs.route") },
+    ...DOCUMENT_TABS.map((tab) => ({
+      id: `card-${tab}`,
+      label: t(documentTabLabel[tab]),
+      title: t(documentTabTitle[tab]),
+    })),
+    { id: "risks", label: t("risks.title") },
+  ]
   const active = tabs.some((tab) => tab.id === params.get("tab"))
     ? (params.get("tab") ?? "route")
     : "route"
@@ -71,6 +105,7 @@ export function RunPage({ runId }: { readonly runId: string }) {
           {active === "route" && (
             <Pipeline report={report} initialStep={stepParam(params.get("step"))} />
           )}
+          <TabBody report={report} active={active} />
         </div>
       </div>
       <ChatAside report={report} open={chatOpen} onOpenChange={setChatOpen} />
