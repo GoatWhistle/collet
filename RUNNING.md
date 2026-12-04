@@ -31,7 +31,12 @@ names (STEP model, `A02` requirements CSV, `A03` task DOCX; optional `A10_01` re
 cd backend
 uv run python -m app.cli run --input ../data/parts/np-01 --out ../.local/out/np-01
 uv run python -m app.cli run --input ../data/parts/np-01 --availability ../path/to/A10_03.csv --out ../.local/out/np-01-change
+uv run python -m app.cli run --input ../data/defense/np-k/initial --availability "../data/defense/np-k/condition-change/!A10_03_Доступность_оборудования.csv" --out ../.local/out/np-k --interactive
 ```
+
+Without `--interactive` a doubt takes the recommended option and lands in the questions. With it
+the CLI prints each pending decision with numbered options, reads the choice from the terminal and
+renders the documents once nothing is pending.
 
 It needs the database from `docker compose up postgres migrate seed` or a local PostgreSQL with
 `DATABASE_URL`. The output folder receives the route card and operation cards (DOCX), the
@@ -49,15 +54,26 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /reference/links` | Column links between the case tables |
 | `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09 |
 | `GET /forecast/readings?machine=M01` | Machine readings and events for the charts |
-| `GET /runs/demo`, `POST /runs/demo/{part}` | Case parts in `data/parts/`; run one with an availability override |
-| `POST /runs` | Run on uploaded files (multipart: `step`, `requirements`, `task`, optional `readings`, `availability`) |
+| `GET /runs/demo`, `POST /runs/demo/{part}` | Case parts in `data/parts/`; run one with an availability override and `mode` (`auto` or `interactive`) |
+| `POST /runs` | Run on uploaded files (multipart: `step`, `requirements`, `task`, optional `readings`, `availability`, `mode`) |
 | `POST /runs/availability` | Parse an A10_03 file into machine availability |
 | `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/geometry` | Run list, full report, STEP geometry for the part view |
-| `POST /runs/{id}/rerun`, `GET /runs/{id}/compare/{other}` | Rerun with changed availability; diff of two runs |
+| `POST /runs/{id}/rerun`, `GET /runs/{id}/compare/{other}` | Rerun with changed availability, keeping the engineer directives and mode; diff of two runs |
+| `GET /runs/{id}/messages`, `POST /runs/{id}/messages` | Chat thread of the run lineage; a message `{text}` becomes directives, a replan and, when the directives change, a child run (`run_id` in the answer) |
+| `POST /runs/{id}/decisions` | Answer a pending decision `{decision_id, option_id}`; the same run is replanned and, when nothing blocking is left, gets its documents |
 | `GET /runs/{id}/briefing`, `POST /runs/{id}/briefing` | Stored plain-language briefing of the route (`briefing: null` until generated); generate it with the configured language model |
 | `GET /runs/{id}/documents`, `GET /runs/{id}/documents/{kind}` | Stored documents: `route_card`, `operation_cards`, `summary`, `workbook`, `sketch`, `package` |
 
-Errors use the envelope `{code, message}`; the frontend renders `errors:api.<code>`.
+Errors use the envelope `{code, message}`; the frontend renders `errors:api.<code>`. An unknown
+decision answers 404 `decision_not_found`, an unknown option 422 `option_not_found`.
+
+A run report carries `status` (`completed` or `awaiting_decision`), `mode`, `checks` (ten
+verifier checks: passed, repaired, warning or failed), `repairs` (each error found in a draft and
+the alternative taken), `directives` (engineer directives, applied or rejected with a reason) and
+`decisions` (forks with options, the chosen one and who chose it). In `interactive` mode a
+blocking fork (high failure risk without an alternative, a risk trade-off, an A02 element missing
+in STEP, an operation found only by name) stops the run before the documents. Equal machines are a
+non-blocking fork: the first one in A05_01 is taken and the engineer may change it.
 
 ## Develop locally
 
@@ -77,6 +93,9 @@ with WebGL2; without it the run page shows the flat flow diagram.
 ### Route briefing with Codex
 
 The briefing is optional: the route, the cards and the forecast never call a language model.
+With a provider set, chat messages are parsed by the model too; its directives are checked
+against the case ids and the verifier like any other, and the built-in rules take over when the
+model fails.
 To generate briefings locally, sign in once with the Codex CLI (`codex login`) and start the
 backend from `backend/` with the provider set:
 
@@ -124,7 +143,10 @@ uv run pytest
 The API tests in `backend/tests/api/` call `/api/v1` through the app against the database on
 `DATABASE_URL`: demo runs of NP-01, rerun without M01, blocked milling with M01 and M02 off,
 upload, invalid STEP (422), unknown run (404), documents, reference, forecast and the briefing
-without a language model (empty, then 503 `language_model_unavailable`).
+without a language model (empty, then 503 `language_model_unavailable`). `test_dialog.py` sends
+chat messages (pin, rejected skip of a prerequisite, rejected order, unsuitable machine, unclear
+message with suggestions), answers the high-risk decision of the NP-K condition change and checks
+that a rerun keeps the directives.
 `test_unfamiliar.py` runs parts the stand has not seen and changed machine parameters: the
 defense part NP-K, a plate with chamfered holes (`tests/api/parts/fz-lplate`: the part
 `Mechanical Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step` of the
@@ -132,7 +154,8 @@ defense part NP-K, a plate with chamfered holes (`tests/api/parts/fz-lplate`: th
 thickness is along Z and moved to the origin) and a block with a narrow pocket
 (`tests/api/parts/mf-07`, model `4-8-11-12-14-23` of the
 [MFCAD dataset](https://github.com/hducg/MFCAD), MIT). It reseeds A05_01 with slow spindles,
-coarse positioning, an extra machine and untidy numbers, and restores the reference afterwards.
+coarse positioning, an extra machine, untidy numbers and a three-slot tool magazine on M01 (the
+verifier moves work to M02), and restores the reference afterwards.
 
 In `presentation/` run `npm ci` and `npm run build`.
 
@@ -143,7 +166,7 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `DATABASE_URL` | `postgresql://app:app@localhost:5432/app` | PostgreSQL for reference data, runs and documents |
 | `DATA_DIR` | `data/` of the repository | Case folder for demo parts and the seed |
 | `DOCUMENT_FONT` | empty | TTF used in the PDF sketch card; Compose installs DejaVu Sans |
-| `LANGUAGE_MODEL` | `none` | Provider of the route briefing: `none`, `codex` or `claude`; `none` answers 503 `language_model_unavailable` |
+| `LANGUAGE_MODEL` | `none` | Provider of the route briefing and of chat parsing: `none`, `codex` or `claude`; with `none` the briefing answers 503 `language_model_unavailable` and chat messages are parsed by the built-in rules |
 | `LANGUAGE_MODEL_NAME` | empty | Model for the briefing; default `gpt-6.2-sol` with `codex`, `sonnet` with `claude` |
 | `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT` | `8000`, `8080`, `5432` | Compose host ports |
 | `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |

@@ -57,31 +57,47 @@ Ports in `usecase/interface.py` and their implementations:
 | `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
-| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
-| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Route briefing on request; the six pipeline agents never call it |
+| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
+| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Route briefing on request and, when configured, parsing of chat messages into directives; the planner never calls it |
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
-Use cases: `usecase/pipeline.py` (`RunPipeline` runs the six agents in `usecase/agents/` with the
-route and transitions loop that repeats until every assignment passes), `usecase/runs.py`
-(`RunQueries`,
-`RerunPipeline`, `StartDemoRun`, `PartGeometry`), `usecase/reference.py` (`ReferenceQueries`,
-`SeedReference`), `usecase/forecast.py` (`TrainForecast`, `ForecastQueries`) and
-`usecase/briefing.py` (`RouteBriefing` sends a digest of a stored report to the `LanguageModel`
-and stores the validated answer; without a model it raises `LanguageModelUnavailable`). Pure
-calculations live in `domain/` (`recognition.py`, `extras.py`, `needs.py`, `route.py`,
-`machining.py`, `forecast.py`).
+Planning is a deterministic plan, verify and repair loop:
+
+- `usecase/pipeline.py` (`RunPipeline`): `plan` computes a run without saving it, `save` stores
+  it (`replace_existing` continues an awaiting run in place), `execute` does both. Requirements,
+  geometry and forecast agents run first, then `usecase/planner.py` (`RoutePlanner`) repeats
+  route (`agents/route.py`), transitions (`agents/transitions.py`) and verifier
+  (`agents/verifier.py`) until no check yields a new repair. Documents render only when no
+  blocking decision is pending (`status` `completed`, otherwise `awaiting_decision`).
+- Domain: `directive.py` (engineer directives and their merge), `needs.py` (element chains with
+  alternative rules), `precedence.py` (operation order from rules, notes, bases and element
+  mentions), `assignment.py` and `routing.py` (candidates and the cost search), `cards.py`
+  (transition cards), `verification.py` and `finding.py` (ten checks with a repair kind),
+  `repair.py` (nogoods, restores, chain switches, dropped orders), `doubts.py` and `decision.py`
+  (forks the engineer decides), `outcome.py` (applied or rejected directives), `feedback.py`,
+  `feedback_patterns.py`, `feedback_schema.py` and `vocabulary.py` (chat parsing).
+- `usecase/dialog.py` (`PlanDialog`): `send` parses a message (rules, or the `LanguageModel` when
+  configured, validated against the same ids), merges directives, replans and stores a child run
+  when the directives change; rejected directives are not kept. `answer` applies a decision option
+  and replans the same run. Messages are stored per lineage root in `run_message`.
+- Other use cases: `usecase/runs.py` (`RunQueries`, `RerunPipeline` keeps directives and mode,
+  `StartDemoRun`, `PartGeometry`), `usecase/reference.py`, `usecase/forecast.py` and
+  `usecase/briefing.py` (`RouteBriefing`; without a model it raises `LanguageModelUnavailable`).
+  Other pure calculations live in `domain/` (`recognition.py`, `extras.py`, `machining.py`,
+  `forecast.py`).
 Domain errors live in `domain/errors.py`. Modules outside `adapter/log/`, `main.py` included, do
 not import `logging`.
 
 Settings are parsed in `settings.py`; the user-facing list with defaults is in `RUNNING.md`.
-Entry points besides the API: `python -m app.seed` and `python -m app.cli run`.
+Entry points besides the API: `python -m app.seed` and `python -m app.cli run` (`--interactive`
+asks pending decisions in the terminal through `PlanDialog.answer`).
 
 ## Composition
 
 `main.py` exposes `create_app()` (run as `uvicorn app.main:create_app --factory`). It reads
 `Settings`, builds a `StdlibLogger` for `ErrorHandlers` and, in the lifespan, `Services` through
 `build_services`, which opens the PostgreSQL pool and closes it at shutdown. Each use case is
-stored on `app.state` (`pipeline`, `runs`, `reference`, `forecast`, `briefing` and others); its router reads
+stored on `app.state` (`pipeline`, `runs`, `reference`, `forecast`, `briefing`, `dialog` and others); its router reads
 it through a `Depends` function in `controller/state.py`. The seed and the CLI call the same
 `build_services`.
 
