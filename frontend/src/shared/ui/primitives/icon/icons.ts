@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Ban,
+  Box,
   Check,
   CircleCheck,
   CircleDot,
@@ -14,11 +15,14 @@ import {
   LoaderCircle,
   type LucideProps,
   Moon,
+  PackageCheck,
   Play,
   RefreshCw,
   RotateCcw,
+  Ruler,
   Sun,
   TriangleAlert,
+  Truck,
   Upload,
   Wrench,
 } from "lucide-react"
@@ -46,6 +50,10 @@ export const ICONS = {
   run: Play,
   upload: Upload,
   next: ArrowRight,
+  blank: Box,
+  part: PackageCheck,
+  transport: Truck,
+  control: Ruler,
 } as const satisfies Record<string, ComponentType<LucideProps>>
 
 export type IconName = keyof typeof ICONS

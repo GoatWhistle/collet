@@ -12,9 +12,9 @@ export {
   type OperationDetailProps,
 } from "./operation-detail/operation-detail"
 export { type PartMarker, PartView, type PartViewProps } from "./part-view/part-view"
-export { choiceText, rejectionText } from "./reason-text/reason-text"
+export { blockedReasons, choiceText, rejectionText } from "./reason-text/reason-text"
 export { RiskBadge, type RiskBadgeProps } from "./risk-badge/risk-badge"
-export { RouteLanes, type RouteLanesProps } from "./route-lanes/route-lanes"
+export { RouteFlow, type RouteFlowProps } from "./route-flow/route-flow"
 export {
   runKeys,
   useDemoParts,

@@ -21,6 +21,6 @@
     "added": "Added",
     "removed": "Removed"
   },
-  "baseRoute": "Source route",
-  "otherRoute": "New route"
+  "otherRoute": "New route",
+  "otherRouteHint": "Stages moved to another machine are marked."
 }

@@ -28,3 +28,10 @@ export function choiceText(t: TFunction, reason: string): string {
   if (kind === "control") return t("run:choice.control")
   return reason
 }
+
+export function blockedReasons(t: TFunction, reason: string): string[] {
+  return reason.split("; ").map((part) => {
+    const [machine, why = ""] = part.split(": ", 2)
+    return why === "" ? part : `${machine} ${rejectionText(t, why)}`
+  })
+}

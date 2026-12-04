@@ -30,6 +30,12 @@
   font-size: var(--font-size-body-sm);
 }
 
+.totals {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-sm);
+  white-space: nowrap;
+}
+
 @media (max-width: 75rem) {
   .split {
     grid-template-columns: minmax(0, 1fr);

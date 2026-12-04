@@ -1,5 +1,5 @@
 import { useParams } from "react-router"
-import { RouteLanes, rejectionText, useRun, useRunComparison } from "@/entities/run"
+import { RouteFlow, rejectionText, useRun, useRunComparison } from "@/entities/run"
 import { useDocumentTitle, useErrorText, useTranslation } from "@/shared/i18n"
 import {
   ButtonLink,
@@ -55,6 +55,17 @@ export function ComparePage() {
           </>
         }
       />
+      <Card title={t("compare:otherRoute")} description={t("compare:otherRouteHint")}>
+        <ScrollArea axis="inline">
+          <RouteFlow
+            task={other.data.task}
+            steps={other.data.steps}
+            blocked={other.data.blocked}
+            risks={other.data.forecast.risks}
+            changed={new Map(diff.steps.map((c) => [c.operation_id, c.before ?? ""]))}
+          />
+        </ScrollArea>
+      </Card>
       <Card title={t("compare:summary")}>
         <dl className={styles.stats}>
           <Stat
@@ -144,18 +155,6 @@ export function ComparePage() {
           </ul>
         ) : null}
       </Card>
-      <div className={styles.routes}>
-        {[base.data, other.data].map((report, index) => (
-          <Card
-            key={report.run_id}
-            title={t(index === 0 ? "compare:baseRoute" : "compare:otherRoute")}
-          >
-            <ScrollArea axis="inline">
-              <RouteLanes steps={report.steps} risks={report.forecast.risks} selected={null} />
-            </ScrollArea>
-          </Card>
-        ))}
-      </div>
     </div>
   )
 }

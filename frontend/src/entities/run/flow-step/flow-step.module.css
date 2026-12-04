@@ -1,0 +1,21 @@
+.step {
+  justify-self: stretch;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.number {
+  composes: codeText from "../../../shared/styles/compose.module.css";
+  flex: none;
+  font-variant-numeric: var(--font-numeric);
+}
+
+.name {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-height-body-sm);
+}

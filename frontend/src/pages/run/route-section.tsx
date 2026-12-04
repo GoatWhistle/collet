@@ -1,9 +1,9 @@
 import { useSearchParams } from "react-router"
 import { useCatalog } from "@/entities/reference"
-import { OperationDetail, RouteLanes, type RunReport, rejectionText } from "@/entities/run"
+import { OperationDetail, RouteFlow, type RunReport } from "@/entities/run"
 import { ConditionChange } from "@/features/condition-change"
 import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Card, EmptyState, ScrollArea, StatusBadge } from "@/shared/ui"
+import { Card, EmptyState, ScrollArea } from "@/shared/ui"
 import styles from "./run-page.module.css"
 
 export interface RouteSectionProps {
@@ -32,26 +32,33 @@ export function RouteSection({ report, onRerun }: RouteSectionProps) {
   const piece = report.steps.reduce((sum, s) => sum + s.piece_min, 0)
   return (
     <>
+      <Card
+        title={t("run:route.title")}
+        description={t("run:flow.hint")}
+        actions={
+          <span className={styles.totals}>
+            {t("run:route.totals", {
+              steps: report.steps.length,
+              setup: format.number(setup, 0),
+              piece: format.number(piece, 1),
+            })}
+          </span>
+        }
+      >
+        <ScrollArea axis="inline">
+          <RouteFlow
+            task={report.task}
+            steps={report.steps}
+            blocked={report.blocked}
+            risks={report.forecast.risks}
+            selected={selected}
+            onSelect={(number) =>
+              setParams({ tab: "route", op: number }, { replace: true, preventScrollReset: true })
+            }
+          />
+        </ScrollArea>
+      </Card>
       <div className={styles.split}>
-        <Card
-          title={t("run:route.title")}
-          description={t("run:route.totals", {
-            steps: report.steps.length,
-            setup: format.number(setup, 0),
-            piece: format.number(piece, 1),
-          })}
-        >
-          <ScrollArea axis="inline">
-            <RouteLanes
-              steps={report.steps}
-              risks={report.forecast.risks}
-              selected={selected}
-              onSelect={(number) =>
-                setParams({ tab: "route", op: number }, { replace: true, preventScrollReset: true })
-              }
-            />
-          </ScrollArea>
-        </Card>
         <Card
           title={step === undefined ? t("run:route.pick") : `${step.number} ${step.name}`}
           eyebrow={step?.operation_id}
@@ -63,34 +70,14 @@ export function RouteSection({ report, onRerun }: RouteSectionProps) {
             <OperationDetail step={step} card={card} />
           )}
         </Card>
+        <ConditionChange
+          key={report.run_id}
+          runId={report.run_id}
+          machines={machines}
+          current={current}
+          onRerun={onRerun}
+        />
       </div>
-      {report.blocked.length > 0 ? (
-        <Card title={t("run:route.blocked")} description={t("run:route.blockedHint")}>
-          <ul className={styles.list}>
-            {report.blocked.map((b) => (
-              <li key={b.operation_id} className={styles.blockedItem}>
-                <StatusBadge tone="danger" label={`${b.operation_id} ${b.name}`} />
-                <span>
-                  {b.reason
-                    .split("; ")
-                    .map((part) => {
-                      const [machine, why = ""] = part.split(": ", 2)
-                      return why === "" ? part : `${machine} ${rejectionText(t, why)}`
-                    })
-                    .join(", ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-      <ConditionChange
-        key={report.run_id}
-        runId={report.run_id}
-        machines={machines}
-        current={current}
-        onRerun={onRerun}
-      />
     </>
   )
 }

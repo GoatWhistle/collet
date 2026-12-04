@@ -9,7 +9,7 @@
   },
   "tabs": {
     "label": "Run sections",
-    "route": "Route",
+    "route": "Flow",
     "agents": "Agents",
     "part": "Part",
     "documents": "Documents",
@@ -48,7 +48,7 @@
     "submit": "Rebuild and compare"
   },
   "route": {
-    "title": "Route card",
+    "title": "Machining flow",
     "totals": "{{steps}} operations, setup {{setup}} min, piece {{piece}} min",
     "number": "Op.",
     "moved": "Workplace change",
@@ -262,5 +262,15 @@
       "control": "Control",
       "document": "Document"
     }
+  },
+  "flow": {
+    "label": "Machining flow",
+    "blank": "Blank",
+    "part": "Finished part",
+    "size": "{{size}} mm",
+    "blocked": "No suitable machine",
+    "hint": "Click a stage to see its transitions, tools and modes.",
+    "movedFrom": "Was on {{machine}}",
+    "added": "New stage"
   }
 }
