@@ -1,1 +1,59 @@
-{ "title": "" }
+{
+  "title": "Tools",
+  "lead": "Cutting tools, tooling and inspection instruments",
+  "count": {
+    "one": "{{count}} item",
+    "few": "{{count}} items",
+    "many": "{{count}} items",
+    "other": "{{count}} items"
+  },
+  "family": {
+    "cutting": "Cutting",
+    "holders": "Holders",
+    "fixtures": "Fixtures",
+    "instruments": "Inspection"
+  },
+  "add": "Add tool",
+  "dialog": {
+    "title": "New tool",
+    "description": "It goes straight to the reference and into tool choice for transitions.",
+    "family": "Family",
+    "code": "Code",
+    "text": "Description",
+    "textPlaceholder": "End mill Ø6",
+    "diameter": "Diameter, mm",
+    "length": "Work length, mm",
+    "machines": "Machines",
+    "submit": "Add",
+    "created": "{{id}} added",
+    "invalid": "Check the code, description and sizes"
+  },
+  "size": "Ø{{diameter}} × {{length}} mm",
+  "diameter": "Ø{{diameter}} mm",
+  "delete": "Delete {{id}}",
+  "deleted": "{{id}} deleted",
+  "empty": {
+    "title": "No tools yet",
+    "body": "Add the first reference item"
+  },
+  "scene": "3D model of {{id}}",
+  "match": {
+    "faceMill": "face",
+    "endMill": "endmill",
+    "drill": "drill",
+    "reamer": "reamer",
+    "scraper": "scraper deburr",
+    "arbor": "arbor",
+    "collet": "holder collet",
+    "vise": "vise vice",
+    "clamps": "clamp plate",
+    "rests": "rest support",
+    "tray": "tray",
+    "caliper": "caliper",
+    "micrometer": "micrometer",
+    "cmm": "coordinate cmm",
+    "boreGauge": "bore",
+    "profilometer": "profilometer roughness",
+    "lens": "magnifier lens light"
+  }
+}
