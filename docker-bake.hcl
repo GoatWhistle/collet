@@ -15,7 +15,7 @@ variable "SITE_URL" {
 }
 
 group "default" {
-  targets = ["backend", "frontend", "speech"]
+  targets = ["backend", "frontend"]
 }
 
 target "backend" {
@@ -24,12 +24,6 @@ target "backend" {
     LLM = LLM
   }
   tags = ["${COMPOSE_PROJECT_NAME}-backend:${TAG}"]
-  output = ["type=docker"]
-}
-
-target "speech" {
-  context = "speech"
-  tags = ["${COMPOSE_PROJECT_NAME}-speech:${TAG}"]
   output = ["type=docker"]
 }
 
