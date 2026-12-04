@@ -75,7 +75,6 @@
   text-align: start;
 }
 
-
 .rowButton::after {
   content: "";
   position: absolute;
