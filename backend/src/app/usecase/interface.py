@@ -1,10 +1,35 @@
-from collections.abc import AsyncIterator, Sequence
-from typing import Protocol
+from collections.abc import Callable, Sequence
+from datetime import datetime
+from typing import Protocol, Self
 
-from app.domain.chat import Conversation, ReplyEvent
-from app.domain.decision import Decision, DecisionRequest
-from app.domain.inference import Completion, StructuredRequest, Vector
-from app.domain.speech import Transcript
+from app.domain.forecast import Sample
+from app.domain.geometry import Shape
+from app.domain.inference import Completion, StructuredRequest
+from app.domain.part import PartTask, Requirement
+from app.domain.reference import (
+    Catalog,
+    CuttingMode,
+    FeatureRule,
+    Machine,
+    MachineEvent,
+    Norm,
+    Operation,
+    Reading,
+    Resource,
+    Transition,
+)
+from app.domain.report import RunReport
+from app.usecase.dto import (
+    DocumentFile,
+    DocumentInfo,
+    JsonObject,
+    MachineHistory,
+    RunInputs,
+    RunRecord,
+    RunSummary,
+    StoredModel,
+    TrainedModel,
+)
 
 type LogValue = str | int | float | bool | None
 
@@ -23,32 +48,104 @@ class LanguageModel(Protocol):
     async def complete(self, request: StructuredRequest) -> Completion: ...
 
 
-class Embeddings(Protocol):
-    async def embed_queries(self, texts: Sequence[str]) -> list[Vector]: ...
-
-    async def embed_documents(self, texts: Sequence[str]) -> list[Vector]: ...
-
-    async def aclose(self) -> None: ...
+class StepModelReader(Protocol):
+    def read(self, text: str) -> Shape: ...
 
 
-class DecisionModel(Protocol):
-    async def decide(self, request: DecisionRequest) -> Decision: ...
+class CaseFileReader(Protocol):
+    def requirements(self, data: bytes) -> tuple[Requirement, ...]: ...
 
-    async def aclose(self) -> None: ...
+    def task(self, data: bytes) -> PartTask: ...
+
+    def readings(self, data: bytes) -> tuple[Reading, ...]: ...
+
+    def events(self, data: bytes) -> tuple[MachineEvent, ...]: ...
+
+    def availability(self, data: bytes) -> dict[str, bool]: ...
+
+    def machines(self, data: bytes) -> tuple[Machine, ...]: ...
+
+    def operations(self, data: bytes) -> tuple[Operation, ...]: ...
+
+    def transitions(self, data: bytes) -> tuple[Transition, ...]: ...
+
+    def resources(self, data: bytes) -> tuple[Resource, ...]: ...
+
+    def modes(self, data: bytes) -> tuple[CuttingMode, ...]: ...
+
+    def norms(self, data: bytes) -> tuple[Norm, ...]: ...
+
+    def feature_rules(self, data: bytes) -> tuple[FeatureRule, ...]: ...
 
 
-class ChatModel(Protocol):
+class ForecastTrainer(Protocol):
+    async def fit(self, train: Sequence[Sample], test: Sequence[Sample]) -> TrainedModel: ...
+
+
+class DocumentRenderer(Protocol):
+    async def render(self, report: RunReport, shape: Shape) -> tuple[DocumentFile, ...]: ...
+
+
+class CaseLibrary(Protocol):
+    def parts(self) -> tuple[str, ...]: ...
+
+    def part_inputs(self, part: str) -> RunInputs | None: ...
+
+
+class ReferenceRepository(Protocol):
+    async def replace_catalog(self, catalog: Catalog) -> None: ...
+
+    async def catalog(self) -> Catalog | None: ...
+
+
+class MachineDataRepository(Protocol):
+    async def add_readings(self, readings: Sequence[Reading]) -> int: ...
+
+    async def add_events(self, events: Sequence[MachineEvent]) -> int: ...
+
+    async def history(self) -> MachineHistory: ...
+
+
+class ForecastModelRepository(Protocol):
+    async def save(self, model: StoredModel) -> None: ...
+
+    async def latest(self) -> StoredModel | None: ...
+
+
+class RunRepository(Protocol):
+    async def save(self, record: RunRecord, documents: Sequence[DocumentFile]) -> None: ...
+
+    async def get(self, run_id: str) -> RunRecord | None: ...
+
+    async def report(self, run_id: str) -> JsonObject | None: ...
+
+    async def recent(self, limit: int) -> list[RunSummary]: ...
+
+    async def documents(self, run_id: str) -> list[DocumentInfo]: ...
+
+    async def document(self, run_id: str, kind: str) -> DocumentFile | None: ...
+
+
+class UnitOfWork(Protocol):
     @property
-    def name(self) -> str: ...
+    def reference(self) -> ReferenceRepository: ...
 
-    def stream(self, conversation: Conversation) -> AsyncIterator[ReplyEvent]: ...
+    @property
+    def machine_data(self) -> MachineDataRepository: ...
 
-    async def aclose(self) -> None: ...
+    @property
+    def models(self) -> ForecastModelRepository: ...
+
+    @property
+    def runs(self) -> RunRepository: ...
+
+    async def __aenter__(self) -> Self: ...
+
+    async def __aexit__(self, *exc: object) -> None: ...
+
+    async def commit(self) -> None: ...
 
 
-class SpeechRecognizer(Protocol):
-    async def transcribe(self, audio: bytes, filename: str, language: str) -> Transcript: ...
-
-    async def available(self) -> bool: ...
-
-    async def aclose(self) -> None: ...
+type UnitOfWorkFactory = Callable[[], UnitOfWork]
+type Clock = Callable[[], datetime]
+type IdFactory = Callable[[], str]
