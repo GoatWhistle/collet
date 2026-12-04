@@ -32,12 +32,12 @@ This section is the one rule for external providers.
 
 - Each provider sits behind a port in `usecase/interface.py` and is selected by a setting.
 - A local implementation is allowed only when it computes the result from the input and stored
-  data through real code, like `adapter/decision/lexical.py`. Canned or scripted replies are not
-  an implementation.
+  data through real code, like `adapter/ml/sklearn_forecast.py`. Canned or scripted replies are
+  not an implementation.
 - Without a configured implementation the factory returns `None`, and the use case raises a
-  `<Capability>Unavailable` domain error mapped to 503 in `controller/errors.py`, as chat
-  (`chat_unavailable`) and speech (`speech_unavailable`) do. The frontend shows its localized
-  error with retry.
+  `<Capability>Unavailable` domain error mapped to 503 in `controller/errors.py`, as a missing
+  seed (`reference_not_seeded`) and an untrained model (`forecast_not_trained`) do. The frontend
+  shows its localized error with retry.
 - Optional provider SDKs form a dependency group and are imported inside their factory in
   `main.py`, so the image builds without them.
 
@@ -46,34 +46,40 @@ This section is the one rule for external providers.
 Unless the task or an explicit project decision chooses otherwise: Python 3.12+, FastAPI, uv, Ruff
 with line length 100 and mypy strict. Persistence is owned by [DATABASE.md](DATABASE.md).
 
-## What the starter ships
+## What the project ships
 
-Ports in `usecase/interface.py`, with domain types and their implementations:
+Ports in `usecase/interface.py` and their implementations:
 
-| Port | Domain types | Implementations | Setting |
-| --- | --- | --- | --- |
-| `ChatModel` | `domain/chat.py` | `adapter/chat/openai_chat.py`; none by default | `CHAT_MODEL` |
-| `SpeechRecognizer` | `domain/speech.py` | `adapter/speech/openai_transcriber.py`; none without `SPEECH_URL` | `SPEECH_*` |
-| `DecisionModel` | `domain/decision.py` | `adapter/decision/lexical.py` (local), `adapter/decision/system_one.py` (`/v1/systemone` contract of TypeSafe Jev, `laya-serve`, OpenJev) | `DECISION_MODEL*` |
-| `LanguageModel` | `domain/inference.py` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` dependency group) | `LANGUAGE_MODEL` |
-| `Embeddings` | `domain/inference.py` | none yet; add to `adapter/embeddings/` | none |
-| `Logger` | event name and `LogValue` fields | `adapter/log/stdlib.py` over `logging` | none |
+| Port | Implementation | Purpose |
+| --- | --- | --- |
+| `StepModelReader` | `adapter/step/reader.py` (own ISO 10303-21 parser) | Planes, cylinders, outlines and box of a STEP model |
+| `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 and A04 DOCX |
+| `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
+| `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
+| `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
+| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
+| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Reserved; no agent calls it yet |
+| `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
-Use cases: `usecase/chat.py` (`StreamReply`, prompt in `usecase/chat_prompt.py`) and
-`usecase/speech.py` (`SpeechRecognition`). `DecisionModel` and `LanguageModel` are built in
-`main.py` but no use case reads them yet. Domain errors live in `domain/errors.py`. Modules outside
-`adapter/log/`, `main.py` included, do not import `logging`.
+Use cases: `usecase/pipeline.py` (`RunPipeline` runs the six agents in `usecase/agents/` with the
+route and transitions loop of up to three iterations), `usecase/runs.py` (`RunQueries`,
+`RerunPipeline`, `StartDemoRun`, `PartGeometry`), `usecase/reference.py` (`ReferenceQueries`,
+`SeedReference`) and `usecase/forecast.py` (`TrainForecast`, `ForecastQueries`). Pure
+calculations live in `domain/` (`recognition.py`, `route.py`, `machining.py`, `forecast.py`).
+Domain errors live in `domain/errors.py`. Modules outside `adapter/log/`, `main.py` included, do
+not import `logging`.
 
 Settings are parsed in `settings.py`; the user-facing list with defaults is in `RUNNING.md`.
+Entry points besides the API: `python -m app.seed` and `python -m app.cli run`.
 
 ## Composition
 
 `main.py` exposes `create_app()` (run as `uvicorn app.main:create_app --factory`). It reads
-`Settings`, builds a `StdlibLogger` for `ErrorHandlers` and, in the lifespan, `Providers`, kept on
-`app.state.providers` and closed at shutdown. Each use case is built there from `Providers` and
-stored on `app.state` (`stream_reply`, `speech_recognition`); its router reads it through a
-`Depends` function. A new implementation gets a `build_<capability>` factory next to
-`build_chat_model`.
+`Settings`, builds a `StdlibLogger` for `ErrorHandlers` and, in the lifespan, `Services` through
+`build_services`, which opens the PostgreSQL pool and closes it at shutdown. Each use case is
+stored on `app.state` (`pipeline`, `runs`, `reference`, `forecast` and others); its router reads
+it through a `Depends` function in `controller/state.py`. The seed and the CLI call the same
+`build_services`.
 
 `controller/errors.py` owns the error envelope and `STATUS_BY_ERROR`. `controller/router.py` holds
 `api_router_v1` with the `/api/v1` prefix; feature routers carry no prefix and are included there,

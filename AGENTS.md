@@ -1,7 +1,12 @@
-# {{PRODUCT}} — {{one-line positioning}}
+# CNC Route Planner — multi-agent machining route from a STEP model
 
-{{HACKATHON}}, track {{TRACK}}. Deadline: {{date, time, timezone}}.
-{{User, product action and observable benefit. Fill during hackathon kickoff.}}
+Hackathon for 1st and 2nd year students, 4–6 December 2026, case «Мультиагентная система для
+станков с ЧПУ» (`data/brief/`). Deadline: the version is submitted by the end of 5 December
+2026 (exact time per organizers, not recorded); defense on 6 December runs the submitted version
+on a new part, then on a condition change.
+A process engineer uploads a STEP model, A02 requirements and an A03 task; six agents return a
+route across CNC machines with operation, control and sketch cards, a failure forecast and
+questions, and rebuild the route when machine availability changes.
 
 ## Start a session
 
