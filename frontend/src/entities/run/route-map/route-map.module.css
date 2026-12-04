@@ -1,0 +1,75 @@
+.frame {
+  position: relative;
+  min-inline-size: 0;
+  block-size: var(--map-height);
+  overflow: hidden;
+  border: var(--hairline) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-base);
+}
+
+.frame[data-vertical="true"] {
+  block-size: calc(var(--stations) * var(--map-station-pitch));
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.frame[data-ready="true"] .canvas {
+  opacity: 1;
+  animation: var(--motion-fade-in);
+}
+
+.labels {
+  composes: plainList from "../../../shared/styles/compose.module.css";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  inline-size: min(var(--label-span, var(--term-min)), var(--term-min));
+  translate: calc(var(--anchor-x, 0) - 50%) var(--anchor-y, 0);
+  pointer-events: auto;
+}
+
+.frame[data-vertical="true"] .label {
+  inline-size: 44%;
+  translate: var(--anchor-x, 0) calc(var(--anchor-y, 0) - 50%);
+}
+
+.tile {
+  justify-self: stretch;
+}
+
+.name {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-height-body-sm);
+}
+
+.code {
+  font-family: var(--font-mono);
+}
+
+.place {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

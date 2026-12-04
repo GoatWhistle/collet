@@ -1,0 +1,23 @@
+.list {
+  composes: plainList from "../../../shared/styles/compose.module.css";
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panel-min)), 1fr));
+  justify-self: stretch;
+  gap: var(--space-8);
+}
+
+.item {
+  display: grid;
+}
+
+.step {
+  justify-self: stretch;
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+}
+
+.meta {
+  composes: secondaryText from "../../../shared/styles/compose.module.css";
+}

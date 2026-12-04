@@ -9,6 +9,7 @@ export const runKeys = {
   detail: (id: string) => ["runs", "detail", id] as const,
   geometry: (id: string) => ["runs", "geometry", id] as const,
   documents: (id: string) => ["runs", "documents", id] as const,
+  briefing: (id: string) => ["runs", "briefing", id] as const,
   compare: (base: string, other: string) => ["runs", "compare", base, other] as const,
 }
 
@@ -59,6 +60,29 @@ export function useRunDocuments(runId: string) {
           signal,
         }),
       ),
+  })
+}
+
+export function useRunBriefing(runId: string) {
+  return useQuery({
+    queryKey: runKeys.briefing(runId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/runs/{run_id}/briefing", {
+          params: { path: { run_id: runId } },
+          signal,
+        }),
+      ),
+    staleTime: Number.POSITIVE_INFINITY,
+  })
+}
+
+export function useCreateBriefing(runId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.POST("/api/v1/runs/{run_id}/briefing", { params: { path: { run_id: runId } } })),
+    onSuccess: (data) => client.setQueryData(runKeys.briefing(runId), data),
   })
 }
 

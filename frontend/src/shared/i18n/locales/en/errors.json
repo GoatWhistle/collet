@@ -22,7 +22,8 @@
     "forecast_not_trained": "The forecast model is not trained.",
     "run_not_found": "Run not found.",
     "document_not_found": "Document not found.",
-    "demo_part_not_found": "Part not found in the case data."
+    "demo_part_not_found": "Part not found in the case data.",
+    "language_model_unavailable": "No language model is connected. Set LANGUAGE_MODEL on the backend and retry."
   },
   "boundary": {
     "title": "The page failed to open",

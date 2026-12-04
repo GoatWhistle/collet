@@ -1,9 +1,19 @@
 import { useSearchParams } from "react-router"
-import { useCatalog } from "@/entities/reference"
-import { OperationDetail, RouteFlow, type RunReport } from "@/entities/run"
+import {
+  OperationDetail,
+  RouteFlow,
+  RouteMap,
+  type RunReport,
+  type Station,
+  StationDetail,
+  stationsOf,
+  useRunBriefing,
+  useRunGeometry,
+} from "@/entities/run"
 import { ConditionChange } from "@/features/condition-change"
-import { useFormatters, useTranslation } from "@/shared/i18n"
-import { Card, EmptyState, ScrollArea } from "@/shared/ui"
+import { RouteBriefing } from "@/features/route-briefing"
+import { useTranslation } from "@/shared/i18n"
+import { Card } from "@/shared/ui"
 import styles from "./run-page.module.css"
 
 export interface RouteSectionProps {
@@ -11,72 +21,92 @@ export interface RouteSectionProps {
   readonly onRerun: (runId: string) => void
 }
 
-export function RouteSection({ report, onRerun }: RouteSectionProps) {
+function useStationTitle(): (station: Station) => string {
   const { t } = useTranslation()
-  const format = useFormatters()
-  const catalog = useCatalog()
+  return (station) => {
+    if (station.machine !== null) return station.machine
+    if (station.kind === "blank") return t("run:flow.blank")
+    return t(station.kind === "part" ? "run:flow.part" : "run:flow.blocked")
+  }
+}
+
+export function RouteSection({ report, onRerun }: RouteSectionProps) {
+  const geometry = useRunGeometry(report.run_id)
+  const briefing = useRunBriefing(report.run_id)
+  const titleOf = useStationTitle()
   const [params, setParams] = useSearchParams()
-  const selected = params.get("op") ?? report.steps[0]?.number ?? null
-  const step = report.steps.find((s) => s.number === selected)
+  const stations = stationsOf(report)
+  const station =
+    stations.find((s) => s.key === params.get("st")) ??
+    stations.find((s) => s.machine !== null) ??
+    stations[0]
+  const step = report.steps.find((s) => s.number === params.get("op"))
   const cards = [...report.cards, ...(report.control === null ? [] : [report.control])]
-  const card = cards.find((c) => c.number === step?.number)
-  const hints = new Map(catalog.data?.machines.map((m) => [m.machine_id, m.equipment_type]))
+  const select = (next: { st: string; op?: string }) =>
+    setParams({ tab: "route", ...next }, { replace: true, preventScrollReset: true })
+  const selectStation = (key: string) => select({ st: key })
   const machines = report.availability.map(([id]) => ({
     id: String(id),
-    hint: hints.get(String(id)) ?? "",
+    hint: report.steps.find((s) => s.machine_id === id)?.workplace ?? "",
   }))
   const current = Object.fromEntries(
     report.availability.map(([id, on]) => [String(id), on === true]),
   )
-  const setup = report.steps.reduce((sum, s) => sum + s.setup_min, 0)
-  const piece = report.steps.reduce((sum, s) => sum + s.piece_min, 0)
   return (
     <>
-      <Card
-        title={t("run:route.title")}
-        description={t("run:flow.hint")}
-        actions={
-          <span className={styles.totals}>
-            {t("run:route.totals", {
-              steps: report.steps.length,
-              setup: format.number(setup, 0),
-              piece: format.number(piece, 1),
-            })}
-          </span>
-        }
-      >
-        <ScrollArea axis="inline">
+      <RouteMap
+        report={report}
+        geometry={geometry.data ?? null}
+        selected={station?.key ?? null}
+        onSelect={selectStation}
+        fallback={
           <RouteFlow
             task={report.task}
             steps={report.steps}
             blocked={report.blocked}
             risks={report.forecast.risks}
-            selected={selected}
-            onSelect={(number) =>
-              setParams({ tab: "route", op: number }, { replace: true, preventScrollReset: true })
-            }
+            selected={step?.number}
+            onSelect={(number) => select({ st: station?.key ?? "", op: number })}
           />
-        </ScrollArea>
-      </Card>
+        }
+      />
       <div className={styles.split}>
-        <Card
-          title={step === undefined ? t("run:route.pick") : `${step.number} ${step.name}`}
-          eyebrow={step?.operation_id}
-          aria-live="polite"
-        >
-          {step === undefined ? (
-            <EmptyState icon="empty" title={t("run:route.pick")} />
-          ) : (
-            <OperationDetail step={step} card={card} />
+        <div className={styles.panel}>
+          {station === undefined ? null : (
+            <Card
+              title={titleOf(station)}
+              description={station.workplace === "" ? undefined : station.workplace}
+              aria-live="polite"
+            >
+              <StationDetail
+                station={station}
+                task={report.task}
+                risk={report.forecast.risks.find((r) => r.machine_id === station.machine)}
+                note={
+                  briefing.data?.briefing?.stations.find((n) => n.machine_id === station.machine)
+                    ?.note
+                }
+                operation={step?.number ?? null}
+                onOperation={(number) => select({ st: station.key, op: number })}
+              />
+            </Card>
           )}
-        </Card>
-        <ConditionChange
-          key={report.run_id}
-          runId={report.run_id}
-          machines={machines}
-          current={current}
-          onRerun={onRerun}
-        />
+          {step === undefined ? null : (
+            <Card title={`${step.number} ${step.name}`} eyebrow={step.operation_id}>
+              <OperationDetail step={step} card={cards.find((c) => c.number === step.number)} />
+            </Card>
+          )}
+        </div>
+        <div className={styles.panel}>
+          <RouteBriefing runId={report.run_id} />
+          <ConditionChange
+            key={report.run_id}
+            runId={report.run_id}
+            machines={machines}
+            current={current}
+            onRerun={onRerun}
+          />
+        </div>
       </div>
     </>
   )

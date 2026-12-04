@@ -1,5 +1,6 @@
 import type {
   useRun,
+  useRunBriefing,
   useRunComparison,
   useRunDocuments,
   useRunGeometry,
@@ -22,6 +23,7 @@ export type BlockedOperation = RunReport["blocked"][number]
 export type PartGeometry = DataOf<typeof useRunGeometry>
 export type RunSummary = DataOf<typeof useRuns>["runs"][number]
 export type RunDocument = DataOf<typeof useRunDocuments>["documents"][number]
+export type RouteBriefing = NonNullable<DataOf<typeof useRunBriefing>["briefing"]>
 export type RunComparison = DataOf<typeof useRunComparison>
 export type Availability = Record<string, boolean>
 

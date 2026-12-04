@@ -76,18 +76,6 @@
   gap: var(--space-4);
 }
 
-.blockedList {
-  composes: plainList from "../../../shared/styles/compose.module.css";
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panel-min)), 1fr));
-  justify-self: stretch;
-  gap: var(--space-8);
-}
-
-.blockedStep {
-  justify-self: stretch;
-}
-
 @media (max-width: 48rem) {
   .flow,
   .stage {

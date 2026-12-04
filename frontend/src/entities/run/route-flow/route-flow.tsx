@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { useFormatters, useTranslation } from "@/shared/i18n"
 import { Icon, type IconName, StatusBadge, Tile } from "@/shared/ui"
+import { BlockedList } from "../blocked-list/blocked-list"
 import { FlowStep } from "../flow-step/flow-step"
-import { blockedReasons } from "../reason-text/reason-text"
 import { RiskBadge } from "../risk-badge/risk-badge"
 import type { BlockedOperation, MachineRisk, RouteStep, RunReport } from "../run.types"
 import styles from "./route-flow.module.css"
@@ -138,20 +138,7 @@ export function RouteFlow(props: RouteFlowProps) {
       {blocked.length > 0 ? (
         <Tile tone="sunken" dashed className={styles.blocked}>
           <StatusBadge tone="danger" icon="blocked" label={t("run:flow.blocked")} />
-          <ul className={styles.blockedList}>
-            {blocked.map((b) => (
-              <li key={b.operation_id} className={styles.link}>
-                <Tile dashed className={styles.blockedStep}>
-                  <span className={styles.title}>{`${b.operation_id} ${b.name}`}</span>
-                  {blockedReasons(t, b.reason).map((line) => (
-                    <span key={line} className={styles.meta}>
-                      {line}
-                    </span>
-                  ))}
-                </Tile>
-              </li>
-            ))}
-          </ul>
+          <BlockedList operations={blocked} />
         </Tile>
       ) : null}
     </div>

@@ -272,5 +272,21 @@
     "hint": "Click a stage to see its transitions, tools and modes.",
     "movedFrom": "Was on {{machine}}",
     "added": "New stage"
+  },
+  "station": {
+    "blankHint": "Raw stock before the first operation.",
+    "partHint": "The part after every operation and the final inspection.",
+    "blockedHint": "No available machine could take these operations. Reasons per machine:",
+    "operations": "Operations at this station",
+    "risk": "{{level}} failure risk",
+    "blocked": "No machine"
+  },
+  "briefing": {
+    "title": "Route briefing",
+    "description": "A language model reads the finished route and explains it in plain words. The route itself does not depend on it.",
+    "create": "Explain the route",
+    "pending": "The model is reading the route. This usually takes up to a minute.",
+    "attention": "Needs the engineer's decision",
+    "source": "Model {{model}}, {{date}}"
   }
 }
