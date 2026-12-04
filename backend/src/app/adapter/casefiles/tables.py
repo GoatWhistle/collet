@@ -1,8 +1,6 @@
-import csv
-import io
-from collections.abc import Iterator
 from datetime import datetime
 
+from app.adapter.casefiles.cells import flag, ids, number, required_number, rows
 from app.domain.errors import InvalidCaseFile
 from app.domain.part import Requirement
 from app.domain.reference import (
@@ -16,40 +14,19 @@ from app.domain.reference import (
     Transition,
 )
 
-type Row = dict[str, str]
-
-
-def rows(data: bytes, required: tuple[str, ...], label: str) -> Iterator[Row]:
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise InvalidCaseFile(f"{label}: file is not UTF-8") from exc
-    reader = csv.DictReader(io.StringIO(text))
-    missing = [c for c in required if c not in (reader.fieldnames or [])]
-    if missing:
-        raise InvalidCaseFile(f"{label}: missing columns {', '.join(missing)}")
-    for row in reader:
-        yield {k: (v or "").strip() for k, v in row.items() if k is not None}
-
-
-def ids(value: str) -> tuple[str, ...]:
-    return tuple(part.strip() for part in value.split("|") if part.strip())
-
-
-def number(value: str) -> float | None:
-    return float(value) if value else None
-
 
 def requirements(data: bytes) -> tuple[Requirement, ...]:
     needed = ("requirement_id", "element_id", "feature_type", "parameter", "nominal_or_limit")
     result = []
     for row in rows(data, needed, "requirements"):
         raw = row["nominal_or_limit"].strip()
+        if not raw:
+            continue
+        if not row["element_id"]:
+            raise InvalidCaseFile(f"requirements: {row['requirement_id']} has no element_id")
         try:
-            nominal, designation = float(raw), None
-        except ValueError:
-            if not raw:
-                continue
+            nominal, designation = number(raw) or 0.0, None
+        except InvalidCaseFile:
             nominal, designation = 0.0, raw
         result.append(
             Requirement(
@@ -85,7 +62,7 @@ def machines(data: bytes) -> tuple[Machine, ...]:
             model=r.get("model", ""),
             equipment_type=r.get("equipment_type", ""),
             cnc_type=r.get("cnc_type", ""),
-            available=r["available"].lower() in ("yes", "true", "1", "да"),
+            available=flag(r["available"], f"machine {r['machine_id']} available"),
             operation_ids=ids(r["operation_ids"]),
             capacity_mm=(
                 number(r.get("capacity_x_mm", "")) or 0.0,
@@ -163,8 +140,8 @@ def modes(data: bytes) -> tuple[CuttingMode, ...]:
                 material=r["material"],
                 tool_id=r["tool_id"],
                 machine_ids=ids(r.get("machine_ids", "")),
-                rpm=(float(r["n_min_rpm"]), float(r["n_max_rpm"])),
-                feed=(float(r["feed_min_mm_min"]), float(r["feed_max_mm_min"])),
+                rpm=(required_number(r, "n_min_rpm"), required_number(r, "n_max_rpm")),
+                feed=(required_number(r, "feed_min_mm_min"), required_number(r, "feed_max_mm_min")),
                 depth=(ap_min, ap_max) if ap_min is not None and ap_max is not None else None,
                 note=r.get("note", ""),
             )
@@ -195,8 +172,8 @@ def readings(data: bytes) -> tuple[Reading, ...]:
             state=r["state"],
             operating_hours=number(r.get("operating_hours_h", "")) or 0.0,
             spindle_load_pct=number(r.get("spindle_load_pct", "")) or 0.0,
-            spindle_temp_c=float(r["spindle_temp_c"]),
-            vibration_rms_mm_s=float(r["vibration_rms_mm_s"]),
+            spindle_temp_c=required_number(r, "spindle_temp_c"),
+            vibration_rms_mm_s=required_number(r, "vibration_rms_mm_s"),
             warning_count=int(number(r.get("warning_count", "")) or 0),
         )
         for r in rows(data, needed, "readings")
@@ -220,6 +197,7 @@ def events(data: bytes) -> tuple[MachineEvent, ...]:
 
 def availability(data: bytes) -> dict[str, bool]:
     return {
-        r["machine_id"]: r["available"].lower() in ("yes", "true", "1", "да")
+        r["machine_id"]: flag(r["available"], f"availability of {r['machine_id']}")
         for r in rows(data, ("machine_id", "available"), "availability")
+        if r["machine_id"]
     }
