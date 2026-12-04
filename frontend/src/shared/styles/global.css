@@ -8,7 +8,6 @@
 @import "./tokens/motion.css";
 @import "./tokens/keyframes.css";
 @import "./tokens/chat.css";
-@import "katex/dist/katex.min.css";
 
 html {
   background-color: var(--surface-base);
