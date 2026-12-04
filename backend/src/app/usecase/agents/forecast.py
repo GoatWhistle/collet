@@ -1,7 +1,8 @@
 from app.domain.forecast import hour_gaps
 from app.domain.part import PartTask
+from app.domain.question import Question
 from app.domain.reference import Reading
-from app.domain.report import ForecastReport, Question
+from app.domain.report import ForecastReport
 from app.usecase.dto import MachineHistory, StoredModel
 from app.usecase.forecast import predict_risks
 

@@ -1,7 +1,7 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 
 from app.controller import state
 from app.controller.errors import ErrorResponse
@@ -54,6 +54,7 @@ async def create_run(
     task: Annotated[UploadFile, File()],
     readings: Annotated[UploadFile | None, File()] = None,
     availability: Annotated[UploadFile | None, File()] = None,
+    mode: Annotated[Literal["auto", "interactive"], Form()] = "auto",
 ) -> RunCreated:
     step_data = await _read(step, "STEP model")
     overrides = (
@@ -67,6 +68,7 @@ async def create_run(
         task=await _read(task, "task"),
         readings=await _read(readings, "readings") if readings else None,
         availability=overrides,
+        mode=mode,
     )
     return RunCreated(run_id=await pipeline.execute(inputs))
 
@@ -92,7 +94,7 @@ async def create_demo_run(
     body: AvailabilityRequest,
     demo: Annotated[StartDemoRun, Depends(state.demo)],
 ) -> RunCreated:
-    return RunCreated(run_id=await demo.execute(part, body.availability))
+    return RunCreated(run_id=await demo.execute(part, body.availability, body.mode))
 
 
 @router.get("/runs", response_model=RunListResponse)

@@ -116,11 +116,11 @@ class StartDemoRun:
     def parts(self) -> tuple[str, ...]:
         return self._library.parts()
 
-    async def execute(self, part: str, availability: dict[str, bool]) -> str:
+    async def execute(self, part: str, availability: dict[str, bool], mode: str = "auto") -> str:
         inputs = self._library.part_inputs(part)
         if inputs is None:
             raise DemoPartNotFound()
-        return await self._pipeline.execute(replace(inputs, availability=availability))
+        return await self._pipeline.execute(replace(inputs, availability=availability, mode=mode))
 
 
 def _items(report: JsonObject, key: str) -> list[JsonObject]:

@@ -30,8 +30,11 @@ def test_demo_runs_build_full_route(client: TestClient, demo_runs: dict[str, str
             "forecast",
             "route",
             "transitions",
+            "verifier",
             "documents",
         }
+        assert report["status"] == "completed"
+        assert all(c["status"] == "passed" for c in report["checks"])
 
 
 def test_geometry_matches_model_size(client: TestClient, demo_runs: dict[str, str]) -> None:

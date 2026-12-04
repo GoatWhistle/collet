@@ -1,8 +1,10 @@
 import re
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass
 
 from app.domain.part import Element
+from app.domain.question import Question
 from app.domain.reference import Catalog, FeatureRule
-from app.domain.report import Question
 from app.domain.route import (
     CONTROL_OPERATION,
     DEBURR_OPERATION,
@@ -13,17 +15,37 @@ from app.domain.route import (
 DIAMETER = "Диаметр"
 DIAMETER_MATCH_MM = 0.01
 TOOL_DEFINED = ("Диаметр", "Радиус")
+KEYWORD_RULE = "keyword"
+MANDATORY = (DEBURR_OPERATION, CONTROL_OPERATION)
 
 
-def operation_needs(
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ElementChain:
+    rule_id: str
+    operation_ids: tuple[str, ...]
+    reason: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ElementPlan:
+    element_id: str
+    feature_type: str
+    chains: tuple[ElementChain, ...]
+    tolerance_mm: float | None
+
+    @property
+    def by_keyword(self) -> bool:
+        return bool(self.chains) and self.chains[0].rule_id == KEYWORD_RULE
+
+
+def element_plans(
     elements: tuple[Element, ...], catalog: Catalog
-) -> tuple[tuple[OperationNeed, ...], tuple[Question, ...]]:
-    found: dict[str, OperationNeed] = {}
+) -> tuple[tuple[ElementPlan, ...], tuple[Question, ...]]:
+    plans: list[ElementPlan] = []
     questions: list[Question] = []
     for element in elements:
-        rule = _rule_for(element, catalog.rules)
-        operation_ids = rule.operation_ids if rule else _keyword_match(element, catalog)
-        if not operation_ids:
+        chains = _chains(element, catalog)
+        if not chains:
             questions.append(
                 Question(
                     topic="no_operation",
@@ -33,33 +55,74 @@ def operation_needs(
                 )
             )
             continue
-        gap = _hole_tool_gap(element, operation_ids, catalog)
-        if gap is not None:
+        viable = [c for c in chains if _hole_tool_gap(element, c.operation_ids, catalog) is None]
+        if not viable:
+            gap = _hole_tool_gap(element, chains[0].operation_ids, catalog) or ""
             questions.append(
-                Question(topic="no_tool_for_element", operation_id=operation_ids[-1], text=gap)
+                Question(
+                    topic="no_tool_for_element",
+                    operation_id=chains[0].operation_ids[-1],
+                    text=gap,
+                )
             )
             continue
-        reason = rule.rationale if rule else "keyword_match_in_A05_02"
-        rule_id = rule.rule_id if rule else "keyword"
-        for operation_id in operation_ids:
-            _merge(found, operation_id, element.element_id, rule_id, reason, _tolerance(element))
-    for operation_id in (DEBURR_OPERATION, CONTROL_OPERATION):
-        if catalog.operation(operation_id) is not None:
-            _merge(found, operation_id, "*", "always", "mandatory_finishing_or_control", None)
-    ordered = sorted(found.values(), key=lambda n: operation_order(n.operation_id))
-    return tuple(ordered), tuple(questions)
+        plans.append(
+            ElementPlan(
+                element_id=element.element_id,
+                feature_type=element.feature_type,
+                chains=tuple(viable),
+                tolerance_mm=_tolerance(element),
+            )
+        )
+    return tuple(plans), tuple(questions)
 
 
-def _rule_for(element: Element, rules: tuple[FeatureRule, ...]) -> FeatureRule | None:
-    kind = element.feature_type.lower()
-    if element.is_base:
-        kind = "базовая поверхность"
-    matching = [r for r in rules if r.feature_type in kind]
+def build_needs(
+    plans: tuple[ElementPlan, ...],
+    choice: Mapping[str, int],
+    excluded_elements: Collection[str],
+    skipped_operations: Collection[str],
+    catalog: Catalog,
+) -> tuple[OperationNeed, ...]:
+    found: dict[str, OperationNeed] = {}
+    for plan in plans:
+        if plan.element_id in excluded_elements:
+            continue
+        chain = plan.chains[min(choice.get(plan.element_id, 0), len(plan.chains) - 1)]
+        for operation_id in chain.operation_ids:
+            if operation_id in skipped_operations:
+                continue
+            _merge(found, operation_id, plan.element_id, chain, plan.tolerance_mm)
+    always = ElementChain(rule_id="always", operation_ids=MANDATORY, reason="mandatory")
+    for operation_id in MANDATORY:
+        if catalog.operation(operation_id) is not None and operation_id not in skipped_operations:
+            _merge(found, operation_id, "*", always, None)
+    return tuple(sorted(found.values(), key=lambda n: operation_order(n.operation_id)))
+
+
+def _chains(element: Element, catalog: Catalog) -> list[ElementChain]:
+    kind = "базовая поверхность" if element.is_base else element.feature_type.lower()
+    matching = [r for r in catalog.rules if r.feature_type in kind]
     precise = [r for r in matching if r.precision_only]
-    if element.is_precise and precise:
-        return precise[0]
     plain = [r for r in matching if not r.precision_only]
-    return plain[0] if plain else None
+    ordered: list[FeatureRule] = (precise or plain) if element.is_precise else [*plain, *precise]
+    chains = [
+        ElementChain(rule_id=r.rule_id, operation_ids=r.operation_ids, reason=r.rationale)
+        for r in ordered
+        if r.operation_ids
+    ]
+    if chains:
+        return chains
+    keyword = _keyword_match(element, catalog)
+    return (
+        [
+            ElementChain(
+                rule_id=KEYWORD_RULE, operation_ids=keyword, reason="keyword_match_in_A05_02"
+            )
+        ]
+        if keyword
+        else []
+    )
 
 
 def _keyword_match(element: Element, catalog: Catalog) -> tuple[str, ...]:
@@ -110,8 +173,7 @@ def _merge(
     found: dict[str, OperationNeed],
     operation_id: str,
     element: str,
-    rule: str,
-    why: str,
+    chain: ElementChain,
     tolerance: float | None,
 ) -> None:
     current = found.get(operation_id)
@@ -119,8 +181,8 @@ def _merge(
         found[operation_id] = OperationNeed(
             operation_id=operation_id,
             element_ids=(element,),
-            rule_ids=(rule,),
-            reason=why,
+            rule_ids=(chain.rule_id,),
+            reason=chain.reason,
             tolerance_mm=tolerance,
         )
         return
@@ -128,7 +190,7 @@ def _merge(
     found[operation_id] = OperationNeed(
         operation_id=operation_id,
         element_ids=tuple(dict.fromkeys((*current.element_ids, element))),
-        rule_ids=tuple(dict.fromkeys((*current.rule_ids, rule))),
+        rule_ids=tuple(dict.fromkeys((*current.rule_ids, chain.rule_id))),
         reason=current.reason,
         tolerance_mm=min(known) if known else None,
     )

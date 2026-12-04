@@ -4,12 +4,27 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 
+from app.usecase.directive_json import directives_from_json, directives_to_json
 from app.usecase.dto import DocumentFile, DocumentInfo, JsonObject, RunInputs, RunRecord, RunSummary
 
 INSERT_RUN = """
 INSERT INTO run (run_id, parent_run_id, created_at, part_id, source, step_name, step_text,
-    requirements, task, readings, availability, report)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    requirements, task, readings, availability, report, status, mode, directives)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+"""
+UPDATE_RUN = """
+UPDATE run SET created_at = %s, report = %s, status = %s, mode = %s, directives = %s
+WHERE run_id = %s
+"""
+DELETE_DOCUMENTS = "DELETE FROM run_document WHERE run_id = %s"
+SELECT_LINEAGE = """
+WITH RECURSIVE lineage AS (
+    SELECT run_id, parent_run_id, 0 AS depth FROM run WHERE run_id = %s
+    UNION ALL
+    SELECT r.run_id, r.parent_run_id, l.depth + 1
+    FROM run r JOIN lineage l ON r.run_id = l.parent_run_id
+)
+SELECT run_id FROM lineage ORDER BY depth DESC
 """
 INSERT_DOCUMENT = """
 INSERT INTO run_document (run_id, kind, filename, media_type, content)
@@ -17,12 +32,12 @@ VALUES (%s, %s, %s, %s, %s)
 """
 SELECT_RUN = """
 SELECT run_id, parent_run_id, created_at, part_id, source, step_name, step_text, requirements,
-    task, readings, availability, report
+    task, readings, availability, report, status, mode, directives
 FROM run WHERE run_id = %s
 """
 SELECT_REPORT = "SELECT report FROM run WHERE run_id = %s"
 SELECT_RECENT = """
-SELECT run_id, parent_run_id, created_at, part_id, source,
+SELECT run_id, parent_run_id, created_at, part_id, source, status,
     jsonb_array_length(report -> 'steps') AS step_count,
     jsonb_array_length(report -> 'blocked') AS blocked_count,
     jsonb_array_length(report -> 'questions') AS question_count
@@ -59,12 +74,41 @@ class PostgresRunRepository:
                     inputs.readings,
                     Jsonb(inputs.availability),
                     Jsonb(record.report),
+                    record.status,
+                    inputs.mode,
+                    Jsonb(directives_to_json(inputs.directives)),
                 ),
             )
             await cur.executemany(
                 INSERT_DOCUMENT,
                 [(record.run_id, d.kind, d.filename, d.media_type, d.content) for d in documents],
             )
+
+    async def replace(self, record: RunRecord, documents: Sequence[DocumentFile]) -> None:
+        inputs = record.inputs
+        async with self._db.cursor() as cur:
+            await cur.execute(
+                UPDATE_RUN,
+                (
+                    record.created_at,
+                    Jsonb(record.report),
+                    record.status,
+                    inputs.mode,
+                    Jsonb(directives_to_json(inputs.directives)),
+                    record.run_id,
+                ),
+            )
+            await cur.execute(DELETE_DOCUMENTS, (record.run_id,))
+            await cur.executemany(
+                INSERT_DOCUMENT,
+                [(record.run_id, d.kind, d.filename, d.media_type, d.content) for d in documents],
+            )
+
+    async def lineage(self, run_id: str) -> list[str]:
+        async with self._db.cursor() as cur:
+            await cur.execute(SELECT_LINEAGE, (run_id,))
+            rows = await cur.fetchall()
+        return [str(r["run_id"]) for r in rows]
 
     async def get(self, run_id: str) -> RunRecord | None:
         async with self._db.cursor() as cur:
@@ -85,8 +129,11 @@ class PostgresRunRepository:
                 task=bytes(row["task"]),
                 readings=bytes(row["readings"]) if row["readings"] is not None else None,
                 availability={str(k): bool(v) for k, v in row["availability"].items()},
+                directives=directives_from_json(row["directives"]),
+                mode=row["mode"],
             ),
             report=row["report"],
+            status=row["status"],
         )
 
     async def report(self, run_id: str) -> JsonObject | None:
@@ -112,6 +159,7 @@ class PostgresRunRepository:
                 step_count=r["step_count"] or 0,
                 blocked_count=r["blocked_count"] or 0,
                 question_count=r["question_count"] or 0,
+                status=r["status"],
             )
             for r in rows
         ]

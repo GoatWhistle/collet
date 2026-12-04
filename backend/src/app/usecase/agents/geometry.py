@@ -1,8 +1,9 @@
 from app.domain.extras import GROUPED_KINDS, ExtraFace, extra_faces
 from app.domain.geometry import Shape
 from app.domain.part import Element, PartTask, Requirement, group_elements
+from app.domain.question import Question
 from app.domain.recognition import MatchStatus, match_element
-from app.domain.report import GeometryReport, Question
+from app.domain.report import GeometryReport
 
 SIZE_TOLERANCE_MM = 0.05
 

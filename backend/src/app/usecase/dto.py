@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.briefing import Briefing
+from app.domain.directive import Directive
 from app.domain.forecast import LogisticModel
 from app.domain.reference import MachineEvent, Reading
 
@@ -70,6 +71,8 @@ class RunInputs:
     task: bytes
     readings: bytes | None
     availability: dict[str, bool]
+    directives: tuple[Directive, ...] = ()
+    mode: str = "auto"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -88,6 +91,7 @@ class RunRecord:
     part_id: str
     inputs: RunInputs
     report: JsonObject
+    status: str = "completed"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -100,6 +104,7 @@ class RunSummary:
     step_count: int
     blocked_count: int
     question_count: int
+    status: str = "completed"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -116,3 +121,14 @@ class StoredBriefing:
     created_at: datetime
     model: str
     briefing: Briefing
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StoredMessage:
+    message_id: str
+    thread_id: str
+    run_id: str
+    created_at: datetime
+    role: str
+    body: str
+    payload: JsonObject

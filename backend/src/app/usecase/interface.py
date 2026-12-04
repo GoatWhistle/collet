@@ -28,6 +28,7 @@ from app.usecase.dto import (
     RunRecord,
     RunSummary,
     StoredBriefing,
+    StoredMessage,
     StoredModel,
     TrainedModel,
 )
@@ -116,6 +117,10 @@ class ForecastModelRepository(Protocol):
 class RunRepository(Protocol):
     async def save(self, record: RunRecord, documents: Sequence[DocumentFile]) -> None: ...
 
+    async def replace(self, record: RunRecord, documents: Sequence[DocumentFile]) -> None: ...
+
+    async def lineage(self, run_id: str) -> list[str]: ...
+
     async def get(self, run_id: str) -> RunRecord | None: ...
 
     async def report(self, run_id: str) -> JsonObject | None: ...
@@ -133,6 +138,12 @@ class BriefingRepository(Protocol):
     async def get(self, run_id: str) -> StoredBriefing | None: ...
 
 
+class MessageRepository(Protocol):
+    async def add(self, message: StoredMessage) -> None: ...
+
+    async def thread(self, thread_id: str) -> list[StoredMessage]: ...
+
+
 class UnitOfWork(Protocol):
     @property
     def reference(self) -> ReferenceRepository: ...
@@ -148,6 +159,9 @@ class UnitOfWork(Protocol):
 
     @property
     def briefings(self) -> BriefingRepository: ...
+
+    @property
+    def messages(self) -> MessageRepository: ...
 
     async def __aenter__(self) -> Self: ...
 

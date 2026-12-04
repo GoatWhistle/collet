@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -9,6 +10,7 @@ from app.usecase.runs import RunComparison
 
 class AvailabilityRequest(BaseModel):
     availability: dict[str, bool] = Field(default_factory=dict)
+    mode: Literal["auto", "interactive"] = "auto"
 
 
 class AvailabilityResponse(BaseModel):
@@ -32,6 +34,7 @@ class RunSummarySchema(BaseModel):
     step_count: int
     blocked_count: int
     question_count: int
+    status: Literal["completed", "awaiting_decision"]
 
     @classmethod
     def of(cls, summary: RunSummary) -> "RunSummarySchema":
@@ -44,6 +47,7 @@ class RunSummarySchema(BaseModel):
             step_count=summary.step_count,
             blocked_count=summary.blocked_count,
             question_count=summary.question_count,
+            status="awaiting_decision" if summary.status == "awaiting_decision" else "completed",
         )
 
 

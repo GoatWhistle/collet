@@ -3,6 +3,7 @@ from typing import cast
 from fastapi import Request
 
 from app.usecase.briefing import RouteBriefing
+from app.usecase.dialog import PlanDialog
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import CaseFileReader
 from app.usecase.pipeline import RunPipeline
@@ -48,3 +49,7 @@ def files(request: Request) -> CaseFileReader:
 
 def briefing(request: Request) -> RouteBriefing:
     return cast(RouteBriefing, request.app.state.briefing)
+
+
+def dialog(request: Request) -> PlanDialog:
+    return cast(PlanDialog, request.app.state.dialog)

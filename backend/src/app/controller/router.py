@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.controller.dialog.router import router as dialog_router
 from app.controller.forecast.router import router as forecast_router
 from app.controller.health.router import router as health_router
 from app.controller.reference.router import router as reference_router
@@ -10,3 +11,4 @@ api_router_v1.include_router(health_router)
 api_router_v1.include_router(reference_router)
 api_router_v1.include_router(forecast_router)
 api_router_v1.include_router(runs_router)
+api_router_v1.include_router(dialog_router)

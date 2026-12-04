@@ -184,3 +184,23 @@ def test_untidy_machine_table_is_read(client: TestClient, reseed: Reseed) -> Non
     report = _upload(client, DEFENSE)
     modes = [t["mode"] for c in report["cards"] for t in c["transitions"] if t["mode"]]
     assert modes and all(m["rpm"] <= 5000 and m["feed"] <= 300 for m in modes)
+
+
+def test_small_tool_magazine_moves_work_to_another_machine(
+    client: TestClient, reseed: Reseed
+) -> None:
+    reseed(lambda rows: _set(rows, ("M01",), tool_slots="3"))
+    report = _upload(client, DEFENSE)
+    checks = {c["check"]: c["status"] for c in report["checks"]}
+    assert checks["magazine"] == "repaired"
+    assert any(r["check"] == "magazine" and "M01" in r["action"] for r in report["repairs"])
+    assert not report["blocked"]
+    tools_on_m01 = {
+        t["tool"]["resource_id"]
+        for c in report["cards"]
+        if c["machine_id"] == "M01"
+        for t in c["transitions"]
+        if t["tool"] and t["mode"]
+    }
+    assert len(tools_on_m01) <= 3
+    _assert_every_step_has_a_card(report)

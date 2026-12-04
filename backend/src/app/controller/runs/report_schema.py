@@ -1,6 +1,14 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+from app.controller.runs.audit_schema import (
+    CheckResultSchema,
+    DecisionSchema,
+    DirectiveOutcomeSchema,
+    RepairEventSchema,
+)
 
 
 class TaskSchema(BaseModel):
@@ -104,6 +112,7 @@ class CandidateSchema(BaseModel):
     eligible: bool
     risk: float | None
     rejected_because: str | None
+    cost_delta: float | None = None
 
 
 class RouteStepSchema(BaseModel):
@@ -198,6 +207,8 @@ class RunReportSchema(BaseModel):
     run_id: str
     parent_run_id: str | None
     created_at: datetime
+    status: Literal["completed", "awaiting_decision"] = "completed"
+    mode: Literal["auto", "interactive"] = "auto"
     task: TaskSchema
     requirements: list[RequirementSchema]
     availability: list[tuple[str, bool, bool]]
@@ -211,3 +222,7 @@ class RunReportSchema(BaseModel):
     control: OperationCardSchema | None
     questions: list[QuestionSchema]
     trace: list[TraceLinkSchema]
+    checks: list[CheckResultSchema] = []
+    repairs: list[RepairEventSchema] = []
+    directives: list[DirectiveOutcomeSchema] = []
+    decisions: list[DecisionSchema] = []

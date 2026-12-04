@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from app.domain.errors import (
+    DecisionNotFound,
     DemoPartNotFound,
     DocumentNotFound,
     DomainError,
@@ -16,6 +17,7 @@ from app.domain.errors import (
     LanguageModelUnavailable,
     MissingCaseFile,
     ModelFailure,
+    OptionNotFound,
     ReferenceNotSeeded,
     RunNotFound,
 )
@@ -32,6 +34,8 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     RunNotFound: HTTPStatus.NOT_FOUND,
     DocumentNotFound: HTTPStatus.NOT_FOUND,
     DemoPartNotFound: HTTPStatus.NOT_FOUND,
+    DecisionNotFound: HTTPStatus.NOT_FOUND,
+    OptionNotFound: HTTPStatus.UNPROCESSABLE_ENTITY,
 }
 
 

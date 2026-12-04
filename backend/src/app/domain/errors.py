@@ -61,3 +61,13 @@ class DocumentNotFound(DomainError):
 class DemoPartNotFound(DomainError):
     code = "demo_part_not_found"
     message = "Demo part not found"
+
+
+class DecisionNotFound(DomainError):
+    code = "decision_not_found"
+    message = "Decision not found in this run"
+
+
+class OptionNotFound(DomainError):
+    code = "option_not_found"
+    message = "Option not found for this decision"

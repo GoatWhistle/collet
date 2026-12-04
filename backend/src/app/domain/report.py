@@ -1,9 +1,13 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.domain.audit import CheckResult, RepairEvent
+from app.domain.decision import Decision
+from app.domain.directive import DirectiveOutcome
 from app.domain.extras import ExtraFace
 from app.domain.machining import TransitionPlan
 from app.domain.part import PartTask, Requirement
+from app.domain.question import Question
 from app.domain.recognition import ElementMatch
 from app.domain.route import BlockedOperation, RouteStep
 
@@ -74,13 +78,6 @@ class OperationCard:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Question:
-    topic: str
-    operation_id: str | None
-    text: str
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
 class AgentStep:
     agent: str
     iteration: int
@@ -102,6 +99,8 @@ class RunReport:
     run_id: str
     parent_run_id: str | None
     created_at: datetime
+    status: str
+    mode: str
     task: PartTask
     requirements: tuple[Requirement, ...]
     availability: tuple[tuple[str, bool, bool], ...]
@@ -115,3 +114,7 @@ class RunReport:
     control: OperationCard | None
     questions: tuple[Question, ...]
     trace: tuple[TraceLink, ...]
+    checks: tuple[CheckResult, ...]
+    repairs: tuple[RepairEvent, ...]
+    directives: tuple[DirectiveOutcome, ...]
+    decisions: tuple[Decision, ...]

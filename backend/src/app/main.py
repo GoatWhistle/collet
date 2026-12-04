@@ -22,6 +22,7 @@ from app.domain.inference import Tier
 from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
 from app.settings import LanguageProvider, Settings, load_settings
 from app.usecase.briefing import RouteBriefing
+from app.usecase.dialog import PlanDialog
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import LanguageModel, UnitOfWork
 from app.usecase.pipeline import RunPipeline
@@ -43,6 +44,7 @@ class Services:
     runs: RunQueries
     geometry: PartGeometry
     briefing: RouteBriefing
+    dialog: PlanDialog
 
     async def aclose(self) -> None:
         await self.pool.close()
@@ -50,6 +52,10 @@ class Services:
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+def new_message_id() -> str:
+    return f"msg-{datetime.now(UTC):%Y%m%d%H%M%S%f}-{uuid.uuid4().hex[:6]}"
 
 
 def new_run_id() -> str:
@@ -92,6 +98,7 @@ async def build_services(settings: Settings) -> Services:
         ids=new_run_id,
         logger=logger,
     )
+    language_model = build_language_model(settings)
     return Services(
         pool=pool,
         files=files,
@@ -104,7 +111,8 @@ async def build_services(settings: Settings) -> Services:
         demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline),
         runs=RunQueries(uow),
         geometry=PartGeometry(uow, step_reader),
-        briefing=RouteBriefing(uow, build_language_model(settings), utc_now, logger),
+        briefing=RouteBriefing(uow, language_model, utc_now, logger),
+        dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
     )
 
 
@@ -126,6 +134,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "runs",
             "geometry",
             "briefing",
+            "dialog",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

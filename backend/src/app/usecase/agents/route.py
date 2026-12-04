@@ -1,32 +1,22 @@
 from collections.abc import Mapping
 from itertools import pairwise
 
-from app.domain.forecast import HIGH_FROM
-from app.domain.needs import operation_needs
+from app.domain.assignment import Constraints
+from app.domain.needs import ElementPlan, element_plans
 from app.domain.part import Element, PartTask
-from app.domain.reference import Catalog, Operation
-from app.domain.report import Question
-from app.domain.route import (
-    CONTROL_OPERATION,
-    TRANSPORT_OPERATION,
-    BlockedOperation,
-    Candidate,
-    OperationNeed,
-    Route,
-    RouteStep,
-    assign_machines,
-    candidates_for,
-    explain_choice,
-)
+from app.domain.question import Question
+from app.domain.reference import Catalog
+from app.domain.route import TRANSPORT_OPERATION, BlockedOperation, OperationNeed, Route, RouteStep
+from app.domain.routing import build_route
 
 
 class RouteAgent:
     name = "route"
 
-    def needs(
+    def plans(
         self, elements: tuple[Element, ...], catalog: Catalog
-    ) -> tuple[tuple[OperationNeed, ...], tuple[Question, ...]]:
-        return operation_needs(elements, catalog)
+    ) -> tuple[tuple[ElementPlan, ...], tuple[Question, ...]]:
+        return element_plans(elements, catalog)
 
     def plan(
         self,
@@ -34,104 +24,16 @@ class RouteAgent:
         catalog: Catalog,
         task: PartTask,
         risks: Mapping[str, float],
-        excluded: Mapping[tuple[str, str], str],
-    ) -> tuple[Route, tuple[Question, ...]]:
-        options: list[tuple[Operation, tuple[Candidate, ...], OperationNeed]] = []
-        blocked: list[BlockedOperation] = []
-        for need in needs:
-            operation = catalog.operation(need.operation_id)
-            if operation is None:
-                continue
-            candidates = candidates_for(
-                operation, catalog, task.blank_mm, risks, excluded, need.tolerance_mm
-            )
-            if not any(c.eligible for c in candidates):
-                reasons = "; ".join(f"{c.machine_id}: {c.rejected_because}" for c in candidates)
-                blocked.append(
-                    BlockedOperation(
-                        operation_id=operation.operation_id,
-                        name=operation.name,
-                        element_ids=need.element_ids,
-                        reason=reasons or "no_machines_listed",
-                    )
-                )
-                continue
-            options.append((operation, candidates, need))
-        chosen = assign_machines([(o, c) for o, c, _ in options])
-        steps = _with_transport(options, chosen, catalog)
-        return Route(steps=steps, blocked=tuple(blocked)), _questions(steps, blocked)
+        constraints: Constraints,
+    ) -> Route:
+        return build_route(needs, catalog, task, risks, constraints)
+
+    def questions(self, route: Route) -> tuple[Question, ...]:
+        return (*_blocked(route.blocked), *_transport(route.steps))
 
 
-def _with_transport(
-    options: list[tuple[Operation, tuple[Candidate, ...], OperationNeed]],
-    chosen: list[str],
-    catalog: Catalog,
-) -> tuple[RouteStep, ...]:
-    transport = catalog.operation(TRANSPORT_OPERATION)
-    mover = next(
-        (
-            m.machine_id
-            for m in catalog.machines
-            if transport and m.available and TRANSPORT_OPERATION in m.operation_ids
-        ),
-        None,
-    )
-    steps: list[RouteStep] = []
-    previous: str | None = None
-    for (operation, candidates, need), machine_id in zip(options, chosen, strict=True):
-        if previous is not None and previous != machine_id and transport and mover:
-            steps.append(_step(len(steps), transport, mover, (), (), "workplace_change", catalog))
-        steps.append(
-            _step(
-                len(steps),
-                operation,
-                machine_id,
-                need.element_ids,
-                candidates,
-                explain_choice(machine_id, candidates),
-                catalog,
-            )
-        )
-        previous = machine_id
-    return tuple(steps)
-
-
-def _step(
-    index: int,
-    operation: Operation,
-    machine_id: str,
-    elements: tuple[str, ...],
-    candidates: tuple[Candidate, ...],
-    reason: str,
-    catalog: Catalog,
-) -> RouteStep:
-    machine = catalog.machine(machine_id)
-    kind = (
-        "transport"
-        if operation.operation_id == TRANSPORT_OPERATION
-        else "control"
-        if operation.operation_id == CONTROL_OPERATION
-        else "machining"
-    )
-    return RouteStep(
-        number=f"{(index + 1) * 10:03d}",
-        operation_id=operation.operation_id,
-        name=operation.name,
-        kind=kind,
-        machine_id=machine_id,
-        workplace=machine.equipment_type if machine else machine_id,
-        element_ids=elements,
-        setup_min=operation.setup_min,
-        piece_min=operation.piece_min,
-        candidates=candidates,
-        reason=reason,
-    )
-
-
-def _questions(
-    steps: tuple[RouteStep, ...], blocked: list[BlockedOperation]
-) -> tuple[Question, ...]:
-    result = [
+def _blocked(blocked: tuple[BlockedOperation, ...]) -> list[Question]:
+    return [
         Question(
             topic="blocked_operation",
             operation_id=b.operation_id,
@@ -140,6 +42,10 @@ def _questions(
         )
         for b in blocked
     ]
+
+
+def _transport(steps: tuple[RouteStep, ...]) -> list[Question]:
+    result: list[Question] = []
     for before, after in pairwise(steps):
         moved = before.machine_id != after.machine_id
         if moved and "transport" not in (before.kind, after.kind):
@@ -152,15 +58,4 @@ def _questions(
                     "Нужно решение о передаче деталей между рабочими местами.",
                 )
             )
-    for step in steps:
-        chosen = next((c for c in step.candidates if c.machine_id == step.machine_id), None)
-        if chosen and chosen.risk is not None and chosen.risk >= HIGH_FROM:
-            result.append(
-                Question(
-                    topic="high_risk_no_alternative",
-                    operation_id=step.operation_id,
-                    text=f"{step.number} {step.operation_id}: назначен {step.machine_id} с "
-                    f"высоким риском отказа {chosen.risk:.2f}, менее рискованной замены нет.",
-                )
-            )
-    return tuple(result)
+    return result
