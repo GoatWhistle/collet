@@ -13,9 +13,9 @@ import {
   ShapeUtils,
   Vector2,
 } from "three"
-import type { Schemas } from "@/lib/api"
+import type { usePartGeometry } from "@/lib/api"
 
-export type PartGeometry = Schemas["PartGeometryResponse"]
+export type PartGeometry = NonNullable<ReturnType<typeof usePartGeometry>["data"]>
 
 type Loop = readonly (readonly number[])[]
 type Triple = readonly [number, number, number]

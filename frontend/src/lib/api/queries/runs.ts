@@ -76,3 +76,5 @@ export function useRerun(id: string) {
     onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
   })
 }
+
+export type RunReport = NonNullable<ReturnType<typeof useRun>["data"]>
