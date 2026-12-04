@@ -8,13 +8,14 @@
   "files": {
     "includes": [
       "**",
-      "!dist",
+      "!.next",
       "!node_modules",
-      "!src/shared/api/schema.gen.ts",
+      "!src/lib/api/schema.gen.ts",
+      "!src/components/ui",
       "!screenshots",
       "!public",
-      "!.claude",
-      "!**/.impeccable"
+      "!next-env.d.ts",
+      "!**/*.md"
     ]
   },
   "formatter": {
@@ -33,7 +34,7 @@
   },
   "css": {
     "parser": {
-      "cssModules": true
+      "tailwindDirectives": true
     },
     "formatter": {
       "enabled": true,
@@ -61,10 +62,14 @@
       },
       "suspicious": {
         "noExplicitAny": "error",
+        "noUnknownAtRules": "off",
         "noConsole": {
           "level": "error",
           "options": {
-            "allow": ["error", "warn"]
+            "allow": [
+              "error",
+              "warn"
+            ]
           }
         }
       },
@@ -80,7 +85,14 @@
   },
   "overrides": [
     {
-      "includes": ["vite.config.ts"],
+      "includes": [
+        "next.config.ts",
+        "src/app/**/page.tsx",
+        "src/app/**/layout.tsx",
+        "src/app/**/not-found.tsx",
+        "src/app/**/error.tsx",
+        "src/app/**/loading.tsx"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -90,7 +102,9 @@
       }
     },
     {
-      "includes": ["scripts/**"],
+      "includes": [
+        "scripts/**"
+      ],
       "linter": {
         "rules": {
           "suspicious": {

@@ -1,299 +1,94 @@
 # Frontend rules
 
-These rules override any skill's recommendations. If a skill says otherwise, this file wins.
-The repo-wide rules in the [root `AGENTS.md`](../AGENTS.md) apply here too.
-
-At kickoff, specify the visual system around the P0 task in `PRODUCT.md` and `DESIGN.md`. Start
-from one or two real products the user picks as references, or from an inherited identity, and
-record in `DESIGN.md` what is taken from each. That record and the accepted tokens are the only
-source of visual taste: skills check work against them and never propose another palette, type
-or layout style. Show candidate tokens, components and interactions as a local browsable page
-under the ignored `.local/`. After the user accepts the revision, update
-`src/shared/styles/tokens/`, its consumers and the affected submission materials. Keep the accepted
-system available while reviewing revisions.
-
-## Skills
-
-Follow [frontend-delivery](../skills/frontend-delivery/SKILL.md) for every screen and journey:
-it is the one delivery process, described in section 10.
-
-The skills below live in the shared root [`skills/`](../skills/) directory. Both agents discover
-that same source through their root skill symlinks; catalog: [`skills/README.md`](../skills/README.md).
-
-- Any UI work (screens, components, layout, UX, a11y) goes through `impeccable`, with
-  `DESIGN.md` as its context, except where an own skill below owns the task. `frontend-design` is
-  manual: invoke it only when the user asks for a new direction.
-- Where skills overlap, one runs: motion through `animate` and `review-animations` (not
-  `impeccable animate`); phone layout through `mobile-first` and `mobile-adapt` (not
-  `impeccable adapt`); the pre-polish audit through `frontend-audit` (not `impeccable audit`).
-- `impeccable` runs its launcher `scripts/impeccable context` once per session and downloads
-  the pinned engine on first use. Check the current project's detector with
-  `/impeccable hooks status`. The project-level setup is described in its hooks reference.
-- Motion:
-  - `animate` — builds a new animation, deciding in the right order: whether, purpose, tool,
-    properties, curve, interruption, exit;
-  - `review-animations` with its `STANDARDS.md` — required before shipping any feature with motion;
-  - `fixing-motion-performance` — stutter, layout thrash, expensive effects.
-- `frontend-audit` — the five audits before final polish.
-- `PRODUCT.md` and `DESIGN.md` are the context `impeccable` loads: a short product brief and the
-  meaning of the tokens. Write them by hand or with `impeccable init`; keep values only in tokens.
-- Motion for the pitch belongs to `presentation/`, not to the app.
+These rules override any skill's recommendations. The repo-wide rules in the
+[root `AGENTS.md`](../AGENTS.md) apply too. On 5 December 2026 the user replaced the Vite app with
+Next.js and shadcn/ui, a dark theme, Three.js scenes with own GLSL shaders and motion everywhere;
+this file records that decision.
 
 ## 1. Hard limits
 
-- A `.ts/.tsx/.css/.html` file is at most 250 lines. Split long files by responsibility, not
-  mechanically.
-- No comments in code at all: no line, block, JSDoc, nor in CSS, HTML or configs. Exceptions:
-  `// biome-ignore <rule>: <reason>`, `@ts-expect-error <reason>` and a shebang. Explain the
-  non-obvious in the PR description, never in code.
-- Generated files (`schema.gen.ts` from OpenAPI) are exempt from line and comment limits.
-- At most 20 source files per folder. Folder names and import placement follow the root
-  `AGENTS.md`.
-- No import cycles. Named exports only; default export only where a tool requires it.
-- Identifiers, file names, dictionary keys, logs and errors are in English. Cyrillic lives only in
-  `src/shared/i18n/locales/ru/`.
+- A `.ts/.tsx/.css` file is at most 250 lines; split by responsibility. At most 20 source files
+  per folder. Generated `src/lib/api/schema.gen.ts` and vendored `src/components/ui/` are exempt.
+- No comments in code, CSS or config. Exceptions: `// biome-ignore <rule>: <reason>` and
+  `@ts-expect-error <reason>`.
+- Named exports only. Default exports only where Next.js requires them (`page.tsx`, `layout.tsx`,
+  `not-found.tsx`, `error.tsx`, `loading.tsx`, `next.config.ts`).
+- Identifiers, file names, dictionary keys and logs are English. Cyrillic lives only in
+  `src/lib/i18n/locales/ru/`.
 
 ## 2. Stack
 
-- React 19, Vite, TypeScript, react-router 7. API client is `openapi-fetch`; types are generated from
-  the backend OpenAPI (`npm run api:types`) and never written by hand.
-- Every API request goes through TanStack Query: cache, retry, invalidation after mutations. `fetch`
-  inside `useEffect` in features is forbidden.
-- No mocks. Every screen shows only data the running backend returned through `shared/api`. No mock
-  files, `__mocks__`, fixtures or hardcoded domain arrays in `src/`, no MSW, json-server or faker,
-  no `VITE_USE_MOCKS` switches, no `queryFn` or `initialData` with literal data. A missing endpoint
-  means the screen shows its error state and the endpoint is requested from the backend stream.
-  No test doubles anywhere. Check `no-mocks`.
-- Texts — `i18next` and `react-i18next`; classes — `clsx`; icons — `lucide-react` plus our own set.
-- Linter — Biome: indent 2, width 100, double quotes, no semicolons, LF. Enabled: `noDefaultExport`,
-  `noExplicitAny`, `noNonNullAssertion`, `useImportType`, `noConsole` (except error/warn), cognitive
-  complexity at most 15.
-- TS strict with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`.
-  Alias `@/`.
-- Tests and browser use follow «Submission and verification» in the root `AGENTS.md`: no Vitest,
-  Playwright tests or journeys, Testing Library or axe runs. Playwright is only a renderer for
-  `npm run shots`, `npm run brand:assets` and `skills/mobile-adapt/phone-audit.mjs`. `npm run shots
-  -- --states loading,error` simulates those states by intercepting requests in the renderer; it is
-  the one allowed interception and never ships.
-- No UI kits (shadcn, Radix, MUI, Tailwind) and no animation libraries. Our primitives are built on
-  CSS, WAAPI and View Transitions.
-- `npm run verify` runs `rules && typecheck && lint && build`. A feature is done when it is
-  green.
+- Next.js 16 App Router (read `node_modules/next/dist/docs/` before using an API you have not
+  used here), React 19, TypeScript strict with `noUncheckedIndexedAccess`.
+- UI: shadcn/ui (`radix-nova` style, Radix primitives) in `src/components/ui/`, added with
+  `npx shadcn@latest add <name>`; Tailwind CSS 4; icons `lucide-react`; motion `motion/react`.
+- 3D: `three`, `@react-three/fiber`, `@react-three/drei` helpers only for controls and layout.
+  Every surface uses our own GLSL ES 3.00 shaders from `src/components/three/shaders/` through the
+  factories in `src/components/three/materials/`; no `MeshStandardMaterial` or HDR files. Scenes
+  render inside `SceneCanvas`, which checks WebGL2 and shows its fallback without it.
+- Data: TanStack Query hooks in `src/lib/api/queries/` over `openapi-fetch` and the generated
+  schema (`npm run api:types` with the backend running). Components never call `fetch` directly.
+  The browser talks to `/api/v1/*`; the route `src/app/api/[...path]/route.ts` proxies it to
+  `API_UPSTREAM` (default `http://localhost:8000`).
+- No mocks: screens show only data the backend returned. A missing endpoint shows `ErrorState`
+  with retry. No fixtures, fake arrays or `initialData` literals.
+- Lint and format: Biome (`npm run lint`). No frontend tests and no scripted browser journeys;
+  `npm run shots` only renders PNGs for visual review.
 
-## 3. Structure (FSD)
+## 3. Structure
 
 ```text
 src/
-  app/        providers, router with lazy routes, root layout (header, skip link, route focus), route fallback, root error
-  pages/      a screen = composition of features and slots, no own logic
-  features/   user scenarios
-  entities/   data and its display, *.queries.ts
-  shared/
-    api/      openapi-fetch client, schema.gen.ts, ApiError (status, code, kind), query client
-    ui/       primitives grouped: data-display, forms, layout, primitives, states; overlays when added
-    motion/   motion primitives
-    i18n/     locales/{ru,en}/<ns>.json, resources.ts, LocaleProvider, useTranslation, formatters, error keys
-    theme/    ThemeProvider, useTheme; light or dark, the system theme until the user picks one
-    hooks/    use-media-query (use-stored-flag, use-online when a screen needs them)
-    styles/   global.css, reset.css, compose.module.css, tokens/*
+  app/            routes; a page composes features, no own logic; api/[...path] proxy
+  features/<name> one user scenario per folder with its components and hooks
+  components/ui   shadcn components (vendored)
+  components/three  shaders, materials, stage, machine models, part model
+  components/layout  header, providers
+  components/states  ErrorState, ConfirmDelete, NoWebgl
+  lib/api         client, schema.gen.ts, queries
+  lib/i18n        locales/{ru,en}/<ns>.json, resources.ts, translate, provider, formatters
 ```
 
-- Imports go only downward: `app → pages → features → entities → shared`. Siblings within a layer do
-  not import each other; features are wired through props and slots on the page.
-- A component lives in a `kebab-case/` folder with `name.tsx` and `name.module.css`. Every feature and
-  entity has an `index.ts` with named exports. Hooks are named `use-xxx.ts`.
-- Props are a `readonly XxxProps` interface; variants are a `Record<Variant, string>` map.
-- A repeated block becomes a component in `shared/ui` or `entities`; never copy markup. A new screen is
-  built from the same primitives as its neighbours. A home-made analogue of an existing primitive is
-  forbidden.
-- The backend owns logic and permissions. Hidden data simply never reaches the frontend; the frontend
-  does not decide what to hide.
+Features do not import each other; pages wire them. Shared pieces move to `components/`.
 
-## 4. Texts and languages
+## 4. Texts
 
-- Tab titles: `Page | Product` on every page, `Product | tagline` on the home page, built only by
-  `documentTitle` in `src/shared/i18n/document-title.ts` (the one place `|` is allowed). Every page
-  in `src/pages/` calls `useDocumentTitle`; check `page-titles`. Favicons, app icons, the manifest
-  and the social cards are generated by `npm run brand:assets` from the mark and the tokens and are
-  never edited by hand.
-- Two languages, RU by default and EN. Every UI string comes only from
-  `shared/i18n/locales/{ru,en}/<ns>.json`, namespaced per feature plus `common`/`errors`.
-- Keys are always full `ns:path`, in English. `resources.ts` uses `satisfies`, key types are inferred
-  from `en`, so a typo in a key breaks typecheck. ru and en keep the same key set.
-- Import `useTranslation` from `@/shared/i18n`, never from `react-i18next`: the wrapper loads every
-  namespace so full keys typecheck.
-- `LocaleProvider` takes the saved choice from `localStorage` (inside try/catch), then
-  `navigator.languages`, otherwise ru. It sets `<html lang>` and the document title.
-- Literal text is forbidden in JSX, `aria-label`, `title` and `placeholder`. 
-- Numbers, percentages, dates and money are formatted with `Intl` per locale; in messages use
-  `{{x, number}}`. Never concatenate strings out of numbers.
-- The data model stores no phrases. Statuses render through `Record<Status, MessageKey>`.
-- Errors render by key `errors:api.<code>`, falling back to `errors:kind.<kind>`. The backend
-  `message` field never reaches the UI.
-- Copy follows [anti-references](PRODUCT.md#anti-references) 7, 9 and 15: no dashes, dots or
-  pipes as separators, no characters imitating icons.
-- The EN version is fully English. Assets with text exist in two versions, `.ru.svg` and `.en.svg`.
-- Backend data (LLM output, user content) is not translated and is rendered with its own `lang`.
+- RU by default and EN. Every UI string comes from `src/lib/i18n/locales/{ru,en}/<ns>.json`
+  through `useT().t("ns.path", vars)`; keys are typed, so a typo fails typecheck. Plurals are
+  objects with `one`, `few`, `many`, `other` and a numeric `count` var.
+- No literal text in JSX, `aria-label` or `placeholder`. Numbers, dates and sizes go through
+  `formatNumber`, `formatDate`, `formatSize` from `@/lib/i18n`.
+- Errors render through `errorKey(error)`: `errors.api.<code>`, else `errors.kind.<kind>`; the
+  backend `message` never reaches the UI. Backend text (LLM output, case data) renders as is.
+- Copy is minimal: a title, one short line where needed, labels. No separators made of dashes,
+  dots or pipes.
+- Every page sets its title with `useDocumentTitle`.
 
-## 5. Motion
+## 5. Visual system
 
-Use [motion-spec](../skills/motion-spec/SKILL.md) at design review. Record each supported
-interaction's frames, durations, commit point, interruption and reduced-motion behavior in
-`DESIGN.md`. Apply the accepted revision through the owning component or provider.
+See `DESIGN.md`. Dark only, shadcn neutral tokens with one signal accent (`--signal`) for
+selection and live state, `--success`, `--warning`, `--danger` for status. Colours only through
+CSS variables and Tailwind theme classes; 3D colours come from `--scene-*` tokens via
+`scenePalette()`. Status is never colour alone: icon plus word.
 
-- Animate only `transform`, `opacity`, `clip-path` and `filter: blur` up to 2px. Forbidden: animating
-  `width`/`height`, `transition: all`, `ease-in`, `scale(0)`. Overlays enter from `scale(0.95)` with
-  `opacity: 0`; other entrances use the fade, rise and swap keyframes from the tokens.
-- UI animations are shorter than 300ms, exit is faster than enter, no bounce or springs. Loading
-  loops (`--dur-spin`, `--dur-breathe`) and deck chart drawing (`--dur-draw`) are not UI transitions.
-- Milliseconds, curves and their names live only in `tokens/motion.css`, keyframes only in
-  `tokens/keyframes.css`; read them there or with `npm run tokens:export -- --print`. Components use
-  them through `--motion-*`. No millisecond numbers in TS: use `motionMs("--dur-base")`.
-- Hover works only inside `@media (hover: hover) and (pointer: fine)`. Focus is not animated; one
-  shared `:focus-visible` for everything. Keyboard-initiated actions are not animated.
-- Pagination, scroll-to-element and cached data update immediately. Palette changes apply
-  immediately by default. A product can use a theme transition specified in its accepted design.
-- Frequency decides: values that change every tick are not animated (`tabular-nums`); only rare events
-  get expressive motion.
-- FLIP is interruptible: a new move starts from the visible position.
-- A skeleton appears after 200ms and stays at least 300ms. A spinner appears after 400ms. When data is
-  already present, use the `stale` dimming.
-- Behaviour of common elements:
-  - buttons: `:active` scale 0.97 (surfaces 0.99); a pending button does not shrink, keeps its width
-    and sets `aria-busy`;
-  - screen change goes through the router's `viewTransition` (`ButtonLink`, `Link viewTransition`);
-    in-page layout changes go through `withViewTransition`;
-  - first load of a collection (list, card grid, table rows) staggers its items once with
-    `calc(var(--i) * var(--stagger))`; page sections, headers and panels render without an
-    entrance;
-  - content swap goes through `Swap`;
-  - `Disclosure` animates clip-path and opacity; a second click reverses from the current frame;
-  - `Select`, `Menu`, `Popover`, `Combobox`: fade, scale 0.95→1 and a 4px shift from the anchor,
-    `transform-origin` at the anchor, transitions via `@starting-style`, closing faster than opening;
-  - `Dialog`: backdrop fades, panel scales, focus goes to the title, body has
-    `overscroll-behavior: contain`;
-  - `Checkbox` draws the tick via `stroke-dashoffset`, `Switch` moves the thumb via transform, `Radio`
-    dot uses opacity and scale;
-  - `Tooltip`: fade and scale 0.95; the next tooltip within the delay shows without animation;
-  - toasts enter from the side and leave faster; errors stay 10s, others 5s; hover pauses; toasts
-    live in `aria-live`.
-- Reduced motion softens motion instead of removing it: `--dur-*` become 1ms, `--stagger` 0, shifts and
-  scale are neutralised. Elements with `data-motion="fade"` get a short fade.
-- Animate only through the `shared/motion/` primitives: `usePresence`, `useLatched`,
-  `<Swap swapKey>`, `useSlidingIndicator`, `withViewTransition`, `motionMs`, `readEasing`,
-  `useReducedMotion`, `useLoadingIndicator`.
-- Motion rules: no literal ms, `cubic-bezier` or `!important` in CSS outside `tokens/`; every
-  `--motion-*` points to an existing keyframe; every `*-exit` is shorter than its enter; reduced motion
-  compresses every `--dur-*`.
+## 6. Motion
 
-## 6. Own controls
+- UI transitions with `motion/react`: under 300 ms, ease-out, exits faster than entries, no
+  springs with overshoot on UI chrome. Layout changes use `layout`/`AnimatePresence`.
+- 3D motion is continuous and purposeful: machines move their real axes, parts travel the route.
+  Values ease with exponential smoothing in `useFrame`; never allocate objects every frame.
+- `prefers-reduced-motion`: `MotionConfig reducedMotion="user"` softens UI motion; scenes slow
+  idle motion and keep state changes.
 
-All controls are ours, one component per role:
+## 7. Accessibility
 
-- `Button` — a styled `<button>` inside features is forbidden;
-- `Select` — native `<select>` is forbidden;
-- `Combobox` and `TagInput` on top of `Popover` — home-made absolute layers are forbidden;
-- `Menu` and `Popover` inside a shared `LayerHost`;
-- `Checkbox`, `RadioGroup`, `Switch` — bare checkbox and radio are forbidden;
-- `NumberField` — `type=number` with spinners is forbidden;
-- `ScrollArea` plus global token-based scrollbars;
-- `Disclosure` — bare `<details>` is forbidden;
-- `Dialog` and `CloseButton`; an X icon anywhere else is forbidden;
-- `Segmented`, `Tabs`, `Stepper`;
-- `StatusBadge` (icon plus text) — status by colour alone is forbidden;
-- `Stat` (`tabular-nums`), `Card` (`title`, `eyebrow`, `actions`);
-- `EmptyState`, `ErrorState`, `Skeleton`, `Spinner`, `Banner`, `Toast`;
-- `NoValue` instead of hand-written `—`, `-`, `n/a`;
-- `Icon` — raw SVG and emoji inside features are forbidden.
+- Contrast at least 4.5:1 for text and 3:1 for UI parts. Touch targets at least 44 px on phones.
+- Visible `:focus-visible` everywhere. Every 3D interaction has a DOM equivalent (a button list
+  or tabs) reachable by keyboard; canvases are decorative (`aria-hidden`) or labelled images.
+- Layout works from 375 px; the run page stacks the chat under the scene on phones.
 
-Icons are required where text alone cannot carry the meaning: statuses (state is never colour
-alone), icon-only buttons and empty states (48px). On navigation items, action buttons and field
-prefixes, add an icon only when it is recognised faster than the word; otherwise the label stands
-alone. Objects and actions specific to the product use its own icon set; `lucide-react` covers
-generic actions (close, search, chevrons, check). No icons above section titles or inside prose.
-An icon button has `aria-label` and a tooltip; a decorative icon has `aria-hidden`.
-One concept, one icon, one canonical name.
+## 8. Verify
 
-Country flags come only from `flag-icons` through a `Flag` component; logos of companies, partners and
-technologies only from theSVG, downloaded into `src/shared/ui/brand-logos/`. Never emoji flags, CDN
-links or hand-drawn logos.
-
-Primitives are added when needed, but immediately by these rules: the second screen never writes its
-own version of what the first one already has.
-
-## 7. Styles
-
-- Global styles live only in `shared/styles/`. `global.css` pulls `reset.css` and
-  `tokens/{palette,semantic,radius,space,typography,elevation,motion,keyframes,chat}.css` and the
-  KaTeX stylesheet, and is imported
-  once in `main.tsx`.
-- Everything else is a CSS Module next to its component. A module is imported only by its component,
-  selectors start with the component class, no unused classes.
-- A block of 3+ identical declarations in two places is forbidden: make a component or a token.
-- Literal colours, durations, curves, shadows, radii and line widths live only in `tokens/`. Components
-  use the semantic layer (`--surface-*`, `--text-*`, `--action-*`, `--border-*`, `--focus-ring`),
-  never the palette directly.
-- Two themes, light and dark. The semantic layer is defined twice, in `:root[data-theme="light"]` and
-  `:root[data-theme="dark"]`. Components know nothing about the theme. The switch has exactly two
-  options, light and dark; there is no "system" option. Until the user picks one, the theme follows
-  the system setting (and its changes); the pick is kept in `localStorage` and wins from then on. The
-  theme is applied before first paint with no flash. Every token exists in both themes
-  (check `theme-parity`).
-- The site uses the full screen width ([anti-reference](PRODUCT.md#anti-references) 30):
-  - pages and work areas have no `max-width`;
-  - gutters 24px, from 75rem — 32px;
-  - width is filled by the task's own structure: list with detail where users compare, filters
-    with results where they narrow, a sidebar only when the product has navigation for it;
-  - grids use `minmax()` and `fr`;
-  - width limits only for prose (≤ 70ch) and a single field (≤ 480px).
-- Breakpoints only `30/48/64/75/90/120rem`; the same values in `matchMedia`.
-- Radius, shadow, text size and spacing scales are fixed by tokens.
-- Fonts are local (`@fontsource-variable/*` or `public/fonts`) with `font-display: swap`. No external
-  assets or CDNs: the demo must work offline.
-
-## 8. Accessibility
-
-This section owns the accessibility values; `PRODUCT.md` links here.
-
-- Contrast in both themes: text at least 4.5:1, UI parts and the focus ring at least 3:1.
-- Touch targets at least 44px, no exceptions; `phone-audit.mjs` blocks anything smaller.
-- `:focus-visible` is always visible.
-- State is never conveyed by colour alone.
-- `Select`, `Menu` and `Combobox` work from the keyboard: arrows, Home/End, Esc and focus return.
-- Before a feature ships, a person walks it by hand in a real browser: geometry, focus order and
-  alignment. The agent gives that person the hand-check list and does not drive the browser.
-
-## 9. Checks in `scripts/checks/`
-
-- Every rule is pinned by a script: an agreement without a check comes back. A guard counts only if it
-  was deliberately broken and the check failed under its own name.
-- `npm run rules` runs all checks in a single process; `npm run rules -- --only <id>[,<id>]` runs a
-  subset.
-- A new rule is a new file in `scripts/checks/rules/<code|text|css|motion>/` exporting a `Check`, plus
-  a line in `scripts/checks/registry.ts`. Register every rule file.
-- When rules are introduced into existing code, record a ratchet baseline with
-  `npm run rules -- --record-missing` (`scripts/baselines/<id>.txt`). Recorded violations may only
-  shrink; `--prune` lowers the baseline after fixes.
-- Checks: file-length, no-comments, package-size, package-subject, import-cycles, layers,
-  raw-requests, no-mocks, page-titles, motion-libraries, ui-kits, remote-assets, icon-alias,
-  consistency, cyrillic, jsx-text, text-separators, symbol-glyphs, no-emoji, css-literals, css-token-refs, css-modules,
-  global-styles, css-duplicates, css-transitions, scale-tokens, token-layers, theme-parity, contrast,
-  no-side-stripe, no-gradients, page-width, touch-targets, hover-gate, motion-tokens, ts-timings.
-- `npm run api:types` regenerates `schema.gen.ts` from `API_SCHEMA_URL` (needs network once for
-  `openapi-typescript`). The home page polls `GET /api/v1/health` and shows an honest error with retry
-  until the backend exists.
-
-## 10. The cycle for every screen
-
-[frontend-delivery](../skills/frontend-delivery/SKILL.md) is the cycle: specify, build, motion,
-verify on the running stand, report. Critique, audit and polish start only after the P0 route
-works end to end.
-
-### A screen is not done if
-
-- it matches an applicable [anti-reference](PRODUCT.md#anti-references), including in local
-  prototypes; the starter icon package and type tokens do not set the visual direction;
-- text is below 4.5:1 contrast in either theme;
-- an element behaves differently from the same element on a neighbouring screen;
-- it shows `null` or a "Loading…" text instead of a skeleton, or an error without "Retry";
-- anything breaks at 375px width or in a theme in scope.
+`npm run verify` runs the rule script, typecheck, lint and the production build. Then, with the
+stand running, `npm run shots -- --base http://localhost:5173 --routes "/,/runs/new"` and look at
+every PNG. Report the routes captured and give the person a hand-check list.

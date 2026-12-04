@@ -1,0 +1,30 @@
+{
+  "title": "Could not load",
+  "api": {
+    "reference_not_seeded": "Reference data is not loaded yet. Run the seed and retry.",
+    "forecast_not_trained": "The failure model is not trained. Retry after the seed.",
+    "run_not_found": "This run does not exist.",
+    "part_not_found": "This part is not in the database.",
+    "invalid_case_file": "The file cannot be read. Check the format: STEP, requirements CSV or task DOCX.",
+    "missing_case_file": "A file is missing.",
+    "task_required": "Upload the task: this part has none.",
+    "machine_exists": "A machine with this code exists.",
+    "machine_not_found": "This machine is not in the database.",
+    "resource_exists": "A tool with this code exists.",
+    "resource_not_found": "This tool is not in the database.",
+    "resource_in_use": "The tool is used by transitions and cannot be deleted.",
+    "operation_not_found": "An unknown operation is selected.",
+    "language_model_unavailable": "The chat agent is not connected on the server.",
+    "model_failure": "The language model did not answer. Retry later.",
+    "decision_not_found": "This question is already closed.",
+    "option_not_found": "This answer option does not exist.",
+    "server_unavailable": "The server is unavailable.",
+    "network": "No connection to the server."
+  },
+  "kind": {
+    "network": "No connection to the server.",
+    "server": "The server answered with an error.",
+    "client": "The request was not accepted.",
+    "not_found": "Not found."
+  }
+}
