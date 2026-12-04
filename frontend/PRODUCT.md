@@ -6,21 +6,24 @@ product
 
 ## Users
 
-{{Who uses {{PRODUCT}}: role, organisation, where they sit and on what device, how often. Name the
-job to be done in their words and the moment they open the product. Two to four concrete
-sentences, no personas with invented names.}}
+Process engineers in a machining shop and the hackathon jury acting as them. They sit at a desktop
+next to the CAD workstation, open the tool when a new part arrives with a STEP model, requirements
+and a task, and need a defensible machining route before the batch is planned. They also reopen a
+run when a machine goes down and the route has to change.
 
 ## Product Purpose
 
-{{What {{PRODUCT}} does in one sentence, why it exists for these users, and what success looks
-like as an observable outcome: "the user does X in under Y minutes and can explain Z". Mention what
-the product deliberately leaves to the human.}}
+The product turns a STEP model, a requirements table and a task into a route card: which CNC
+machine does which operation in which order, with transitions, tools, cutting modes, control and a
+failure forecast for each machine. Success: the engineer starts a run, reads the route in under a
+minute, opens any operation to see the source rows behind it, switches a machine off and sees what
+changed. Final approval and the answers to the generated questions stay with the engineer.
 
 ## Brand Personality
 
-{{Three words for the character, then one sentence each on voice and tone. Example shape: "Quiet,
-exact, helpful. Copy is plain and short, names things the way users do and never shouts." State
-which colour carries action and which carries attention once the palette is chosen.}}
+Exact, traceable, calm. Copy is short and names objects the way the shop does (operation, machine,
+transition, setup). The accent carries action and the current selection; warning colour marks only
+what needs a human decision (high risk, blocked operation, open question).
 
 ## Anti-references
 
@@ -69,14 +72,16 @@ where the user can actually drag a boundary.
 
 ### Project anti-references
 
-- {{Domain-specific anti-reference: the legacy system or competitor screen users already dislike,
-  and what exactly is wrong with it.}}
+- A spreadsheet dump of the route card with no link to the model or the source rows: the engineer
+  cannot check why a machine was chosen.
+- An agent "chat log" instead of results: the handoffs must be visible as structured data.
 
 ## Design Principles
 
-1. **{{Principle name}}.** {{One sentence on what it means for a screen and what it rules out.}}
-2. **{{Principle name}}.** {{Same shape. Strategic, not visual: "show the evidence next to the
-   claim", not "use blue".}}
+1. **Every value has a source.** A mode, a tool or a machine choice links to its row in A02, A05,
+   A06 or the forecast; no unexplained numbers.
+2. **Change is the story.** After a condition change the screen shows what moved and why, not a
+   fresh route to compare by eye.
 3. **No dead ends.** Every empty, error and long-running state explains itself and offers the next
    step.
 4. **Data is the main visual.** A dedicated data component beats a paragraph of explanation.
@@ -87,4 +92,4 @@ WCAG 2.2 AA: text contrast at least 4.5:1 and UI parts 3:1 in both themes, full 
 always visible focus, touch targets of 44px. State is never conveyed by colour alone: an icon, text
 or shape goes with it. `prefers-reduced-motion` softens motion instead of removing feedback. The
 interface is Russian by default and fully English on switch; numbers, dates and money follow the
-locale. {{Known needs of this audience: field use, low vision, slow networks, shared devices.}}
+locale. The stand works offline on a laptop with a local backend.

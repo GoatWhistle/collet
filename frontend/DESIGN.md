@@ -1,17 +1,16 @@
 ---
-name: "{{PRODUCT}}"
-description: "{{One-line visual direction, e.g. calm workspace where data is the main visual}}"
+name: "Route planner"
+description: "Calm engineering workspace where the route and the part geometry are the main visuals"
 ---
 
-# Design System: {{PRODUCT}}
+# Design System: Route planner
 
-{{Two sentences: the visual idea and the one thing every screen must make obvious.}}
+A quiet drafting table: neutral surfaces, the part drawn from its STEP faces and the route laid out as lanes per machine. Every screen makes obvious which machine does what and where each value came from.
 
-Design source: {{team identity, or one or two real products the user picked as references}}.
-Taken from each reference: {{per reference: what is borrowed (density, type, colour roles,
-layout of the main task) and what is deliberately not}}.
-Review revision: {{identifier shared with the catalog}}. Catalog: {{local entry and P0 deep link}}.
-Status and scope: {{proposed, or accepted by the user for specific surfaces and decisions}}.
+Design source: starter tokens, provisional. The user has not picked product references yet.
+Taken from each reference: nothing yet; palette and type are the starter values until a reference is chosen.
+Review revision: r0 (starter). Catalog: none yet.
+Status and scope: proposed; tokens unchanged from the starter.
 
 The catalog reads candidate values from its review stylesheet. Once accepted, implemented values
 live in `src/shared/styles/tokens/`. Use `npm run tokens:export -- --print` to inspect them.
@@ -19,7 +18,7 @@ This document explains when to use each role and what the user should see or be 
 
 ## 1. Overview
 
-- **Register:** product UI. {{Density: calm, standard or dense, and why for these users.}}
+- **Register:** product UI. Standard to dense: engineers compare tables of operations, tools and modes.
 - **Layout:** the site uses the full screen width. Pages have no `max-width`; padding is
   `--space-page` and `--space-page-wide` from 75rem. Width is filled by the task's own
   structure: list with detail where users compare, filters with results where they narrow, a
@@ -44,22 +43,22 @@ inside `tokens/`. Every semantic token exists in both themes.
 | Sunken | `--surface-sunken` | recessed track | segmented track, wells |
 | Selected | `--surface-selected` | current choice inside a track | segment indicator |
 | Text | `--text-primary`, `--text-secondary`, `--text-muted` | body, supporting, quiet | headings and body, hints, placeholders |
-| Accent | `--action-primary`, `--action-primary-text` | {{what the accent means: action, selection, link}} | primary button, links, focus |
+| Accent | `--action-primary`, `--action-primary-text` | action and current selection | primary button, links, focus |
 | Lines | `--border-subtle`, `--border-strong` | separation, control outline | dividers, card edge, secondary button |
 | Focus | `--focus-ring` | keyboard position | the shared `:focus-visible` |
-| Status | `--status-success`, `--status-warning`, `--status-danger` | {{confirmed, needs a human, failed}} | status icons with text |
+| Status | `--status-success`, `--status-warning`, `--status-danger` | matched or low risk, needs a human decision, blocked or failed | status icons with text |
 
 Rules:
 
-- The accent means one thing: {{action and selection}}. It never decorates.
+- The accent means one thing: action and selection. It never decorates.
 - Status is an icon plus text, colour only reinforces it.
 - Contrast is checked by `npm run rules` (`contrast`): text 4.5:1 and the focus ring 3:1 on every
   surface, in both themes.
-- {{Brand rule, e.g. "warm colour only for what needs a human decision".}}
+- Warning colour only for what needs the engineer: medium or high risk, open questions.
 
 ## 3. Typography
 
-- **Sans:** `--font-sans`, {{brand font, loaded locally from `@fontsource-variable/*`}}.
+- **Sans:** `--font-sans`, starter Inter Variable, provisional.
 - **Mono:** `--font-mono` for codes, identifiers and paths, never for prose.
 - **Scale:** `--font-size-caption`, `-label`, `-body-sm`, `-body`, `-subheading`, `-heading`,
   `-heading-lg` (fluid page title). Each has a matching `--line-height-*`. No other sizes.
@@ -90,8 +89,10 @@ primitive.
 - **States:** `Skeleton`, `Spinner` and `stale` dimming follow the timings in
   [frontend/AGENTS.md](AGENTS.md) §5; `EmptyState` with an icon, `ErrorState` with retry. `NoValue`
   replaces manual dashes.
-- **Data components:** {{the product's signature data component: what it shows, which tokens it
-  uses, how it reads at 375px. Add it to `shared/ui/data-display` or `entities/`.}}
+- **Data components:** the route lanes (`entities/run/route-lanes`): one column per
+  workplace, one row per operation, the part path as a line; at 375px it becomes a vertical list
+  of operations with the machine as a badge. The part view (`entities/run/part-view`) draws
+  outlines and holes from the STEP geometry in the semantic text and accent colours.
 - **Motion per element:** the behavior of shared elements is fixed in [frontend/AGENTS.md](AGENTS.md)
   §5; values live in `src/shared/styles/tokens/motion.css` and `keyframes.css`. Record here only
   what this product adds or changes.
@@ -106,7 +107,8 @@ examples are in [motion-spec](../skills/motion-spec/SKILL.md).
 
 | Action, input and design status | Surface and start → end | Timing, easing and phase order | State, interruption and reduced motion | Catalog action / test |
 | --- | --- | --- | --- | --- |
-| {{P0 action, direction, pointer or keyboard, proposed/accepted/implemented}} | {{element, property, distance, origin}} | {{token = ms, curve, delay and overlap, total ms}} | {{commit, focus/scroll/draft, repeat or cancel, fallback}} | {{link to specimen and regression}} |
+| Open an operation, pointer or keyboard, implemented | Detail panel content swap | `--dur-base`, `--ease-out` through `Swap` | Selection in URL; instant with reduced motion | `/runs/:id` |
+| Switch run tab, pointer or keyboard, implemented | Tabs indicator, transform | `useSlidingIndicator` | Tab in URL query; instant from keyboard | `/runs/:id` |
 
 For a first review, the [working reference](../skills/motion-spec/starter.md) demonstrates
 page entry at 200 ms (`--dur-base`), theme reveal at 260 ms (`--dur-panel`) and language
@@ -126,27 +128,24 @@ instantly with reduced motion. Replace the example with decisions for this produ
 ### Don't:
 
 - Anything in [PRODUCT.md anti-references](PRODUCT.md#anti-references).
-- {{Product-specific don't that follows from this visual system.}}
+- Colour a machine or an operation without a text label or icon next to it.
 
 ## 7. Identity in use
 
-{{Link the master symbol and wordmark. Identify which belongs in the header, browser tab,
-app icon and share card. Show the smallest legible version and the treatment on each background.}}
+The wordmark is the product name in the header. No custom mark yet.
 
 ## 8. The jury's working scenario
 
-{{Name the person, object and decision. Link the catalog entry that lets a reviewer make that
-decision. Explain how the layout helps them see the relevant evidence first.}}
+A process engineer receives NP-01 and decides whether the proposed route can go to the shop.
 
 | Screen or domain object | Trigger and visible result | Evidence, units or source | Failure, retained context and recovery | Catalog example |
 | --- | --- | --- | --- | --- |
-| {{P0 step}} | {{what changes}} | {{what the person can verify}} | {{how to resume}} | {{section or route}} |
+| Start a run | Pick a part or upload three files, the agent graph fills step by step | Agent metrics and handoffs | Error with retry, files kept | `/` |
+| Read the route | Lanes per machine, operation details on click | A05, A06 rows, risk per machine | Reload keeps the run id | `/runs/:id` |
+| Change a condition | Switch a machine off and rerun | Diff of assignments and blocked operations | Parent run stays available | `/runs/:id/compare/:other` |
 
-{{Describe how controls, overlays, navigation and feedback participate in this flow. Include the
-relevant data, conversation, capture or live-input states. Mark concept-only surfaces explicitly.}}
+Tabs inside the run keep the URL query so a reload reopens the same tab.
 
 ## 9. Review and adoption
 
-{{Link the keyboard path, narrow layout when supported, reduced-motion example and browser
-evidence. Record open decisions, the approved revision and its scope. Link verified consumers
-as the product, README and submission materials adopt that revision.}}
+Open decision: product references and palette. Until then the starter tokens apply everywhere.
