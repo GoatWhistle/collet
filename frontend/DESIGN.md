@@ -5,7 +5,7 @@ description: "Calm engineering workspace where the route and the part geometry a
 
 # Design System: Route planner
 
-A quiet drafting table: neutral surfaces, the part drawn from its STEP faces and the route laid out as lanes per machine. Every screen makes obvious which machine does what and where each value came from.
+A quiet drafting table: neutral surfaces, the part built from its STEP faces and the route laid out as a line of stations, one per machine. Every screen makes obvious which machine does what and where each value came from.
 
 Design source: starter tokens, provisional. The user has not picked product references yet.
 Taken from each reference: nothing yet; palette and type are the starter values until a reference is chosen.
@@ -89,7 +89,20 @@ primitive.
 - **States:** `Skeleton`, `Spinner` and `stale` dimming follow the timings in
   [frontend/AGENTS.md](AGENTS.md) §5; `EmptyState` with an icon, `ErrorState` with retry. `NoValue`
   replaces manual dashes.
-- **Data components:** the route flow (`entities/run/route-flow`), a low-code style diagram:
+- **Data components:** the route map (`entities/run/route-map`), a WebGL2 scene drawn with
+  Three.js and the product's own GLSL shaders: the blank, one station per consecutive machine
+  and the finished part stand on pads in route order, joined by a chevron ribbon. Machines are
+  schematic (milling centre, transport cart, inspection desk); the workpiece is extruded from
+  the horizontal STEP faces. Surfaces are paper with ink edges and hatching on shaded sides;
+  every colour is read from the semantic tokens (`--surface-sunken`, `--surface-raised`,
+  `--text-primary`, `--action-primary`, `--status-danger`), so both themes apply. The accent
+  marks only the selected station: its pad outline, the ribbon up to it and the faces its
+  operations machine, narrowed to one operation when one is open. Operations without a machine
+  stand on a dashed danger pad off the ribbon. Each station has a `Tile` label under it, which
+  is the keyboard and screen-reader path; the canvas is hidden from assistive technology. The
+  camera is fixed, the scene renders on demand and has no idle motion. At 48rem and below the
+  line runs top to bottom with labels beside the stations. Without WebGL2 the screen shows the
+  route flow instead. The route flow (`entities/run/route-flow`) is a low-code style diagram:
   blank, then one block per consecutive machine with its stages in order, then the finished part,
   joined by arrows. A stage is a pressable `Tile`; operations without a machine sit in a dashed
   block under the flow with the reason per machine. At 375px the flow stacks vertically and the
@@ -110,6 +123,9 @@ examples are in [motion-spec](../skills/motion-spec/SKILL.md).
 | Action, input and design status | Surface and start → end | Timing, easing and phase order | State, interruption and reduced motion | Catalog action / test |
 | --- | --- | --- | --- | --- |
 | Open an operation, pointer or keyboard, implemented | Detail panel content swap | `--dur-base`, `--ease-out` through `Swap` | Selection in URL; instant with reduced motion | `/runs/:id` |
+| Select a station, pointer or keyboard, implemented | Pad outline, ribbon up to the station and machined faces, neutral → accent | `--dur-panel`, ease-out, uniforms tweened in one frame loop | Station in URL query `st`; a new pick starts from the current value; instant with reduced motion | `/runs/:id` |
+| First paint of the route map, implemented | Canvas opacity 0 → 1 once the scene is built | `--motion-fade-in` | Labels are positioned before the canvas shows; short fade with reduced motion | `/runs/:id` |
+| Request the route briefing, pointer or keyboard, implemented | Pending button, then summary text | Button pending state; no entrance on the text | Stored on the server; the button keeps its width, an error offers retry | `/runs/:id` |
 | Switch run tab, pointer or keyboard, implemented | Tabs indicator, transform | `useSlidingIndicator` | Tab in URL query; instant from keyboard | `/runs/:id` |
 
 For a first review, the [working reference](../skills/motion-spec/starter.md) demonstrates
@@ -143,7 +159,8 @@ A process engineer receives NP-01 and decides whether the proposed route can go 
 | Screen or domain object | Trigger and visible result | Evidence, units or source | Failure, retained context and recovery | Catalog example |
 | --- | --- | --- | --- | --- |
 | Start a run | Pick a part or upload three files, the agent graph fills step by step | Agent metrics and handoffs | Error with retry, files kept | `/` |
-| Read the route | Lanes per machine, operation details on click | A05, A06 rows, risk per machine | Reload keeps the run id | `/runs/:id` |
+| Read the route | 3D line of stations; a station shows its operations, an operation shows its faces on the part and its source rows | A05, A06 rows, risk level per machine, STEP faces | Reload keeps the run id, station and operation; without WebGL2 the flat flow | `/runs/:id` |
+| Ask for a briefing | Button, then a short explanation of the route and of each station | Model name and time under the text | 503 without a language model, with retry | `/runs/:id` |
 | Change a condition | Switch a machine off and rerun | Diff of assignments and blocked operations | Parent run stays available | `/runs/:id/compare/:other` |
 
 Tabs inside the run keep the URL query so a reload reopens the same tab.
