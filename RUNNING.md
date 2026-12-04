@@ -125,6 +125,14 @@ The API tests in `backend/tests/api/` call `/api/v1` through the app against the
 `DATABASE_URL`: demo runs of NP-01, rerun without M01, blocked milling with M01 and M02 off,
 upload, invalid STEP (422), unknown run (404), documents, reference, forecast and the briefing
 without a language model (empty, then 503 `language_model_unavailable`).
+`test_unfamiliar.py` runs parts the stand has not seen and changed machine parameters: the
+defense part NP-K, a plate with chamfered holes (`tests/api/parts/fz-lplate`: the part
+`Mechanical Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step` of the
+[FreeCAD library](https://github.com/FreeCAD/FreeCAD-library), CC BY 3.0, turned so that the
+thickness is along Z and moved to the origin) and a block with a narrow pocket
+(`tests/api/parts/mf-07`, model `4-8-11-12-14-23` of the
+[MFCAD dataset](https://github.com/hducg/MFCAD), MIT). It reseeds A05_01 with slow spindles,
+coarse positioning, an extra machine and untidy numbers, and restores the reference afterwards.
 
 In `presentation/` run `npm ci` and `npm run build`.
 
