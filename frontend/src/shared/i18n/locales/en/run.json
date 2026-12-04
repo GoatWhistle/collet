@@ -15,7 +15,8 @@
     "documents": "Documents",
     "forecast": "Forecast",
     "questions": "Questions",
-    "trace": "Trace"
+    "trace": "Trace",
+    "checks": "Checks"
   },
   "start": {
     "title": "New run",
@@ -33,7 +34,10 @@
     "taskHint": "DOCX with the task",
     "readings": "New readings A10_01",
     "availabilityFile": "Availability A10_03",
-    "optional": "Optional"
+    "optional": "Optional",
+    "ask": "Ask when the agent is unsure",
+    "askOn": "The route stops before the cards and offers options to choose from",
+    "askOff": "When unsure, the agent takes the recommended option and lists it in the questions"
   },
   "availability": {
     "legend": "Machine availability",
@@ -116,12 +120,12 @@
   },
   "agents": {
     "title": "Agent pipeline",
-    "description": "Six agents pass results along the arrows. Route and transitions check each other until the transitions accept the route.",
+    "description": "Six agents and the verifier pass results along the arrows. Route, transitions and verifier repeat until every check passes.",
     "duration": "{{value}} ms",
     "iterations_one": "{{count}} iteration",
     "iterations_other": "{{count}} iterations",
     "iteration": "Iteration {{number}}",
-    "loop": "Feedback: a transition that cannot run goes back to the route",
+    "loop": "Feedback: an error returns to the route with an alternative",
     "consumed": "Consumed",
     "handoff": "Handed off",
     "requirements": {
@@ -147,6 +151,10 @@
     "documents": {
       "name": "Documents",
       "role": "Builds route, operation, control and sketch cards, summaries and questions"
+    },
+    "verifier": {
+      "name": "Verifier",
+      "role": "Checks the route and cards independently, finds errors and picks an alternative"
     }
   },
   "metric": {
@@ -162,7 +170,12 @@
     "returned_to_route": "Returned",
     "documents": "Documents",
     "questions": "Questions",
-    "risk": "Risk {{machine}}"
+    "risk": "Risk {{machine}}",
+    "findings": "Findings",
+    "errors": "Errors",
+    "repairs": "Repairs",
+    "excluded_assignments": "Excluded assignments",
+    "pending_decisions": "Waiting for a decision"
   },
   "artifact": {
     "norms": "Norms",
@@ -176,7 +189,11 @@
     "summary": "Summary, forecast and questions",
     "workbook": "XLSX workbook",
     "sketch": "Sketch card",
-    "package": "ZIP package"
+    "package": "ZIP package",
+    "directives": "Engineer directives",
+    "repair_actions": "Repairs",
+    "verified_route": "Verified route",
+    "waiting_for_engineer": "Waiting for the engineer"
   },
   "part": {
     "title": "Part from the model",
@@ -295,5 +312,88 @@
     "pending": "The model is reading the route. This usually takes up to a minute.",
     "attention": "Needs the engineer's decision",
     "source": "Model {{model}}, {{date}}"
+  },
+  "decisions": {
+    "title": "Route decisions",
+    "hint": "Forks where the agent chose an option itself. Change the choice and the route is rebuilt",
+    "waitingTitle": "Your decision is needed",
+    "waitingHint": "The agent is unsure and holds the cards until you pick an option",
+    "state": {
+      "pending": "Waiting",
+      "engineer": "Chosen by engineer",
+      "default": "Default"
+    },
+    "chosen": "Chosen",
+    "recommended": "Recommended",
+    "applying": "Rebuilding the route"
+  },
+  "dialog": {
+    "title": "Talk to the agent",
+    "description": "Write what is wrong with the route. The agent turns the request into directives, checks them against shop rules and rebuilds the route as a new revision",
+    "label": "Message to the agent",
+    "placeholder": "For example: OP40 to M03",
+    "send": "Send",
+    "emptyTitle": "No messages yet",
+    "emptyHint": "Try an example or write in your own words",
+    "examples": {
+      "pin": "OP40 to M03",
+      "forbid": "don't use M02",
+      "why": "why is OP30 on M01?",
+      "setups": "fewer setups"
+    },
+    "outcome": {
+      "applied": "Applied",
+      "rejected": "Rejected",
+      "unused": "No effect"
+    },
+    "metaEngineer": "Engineer, {{time}}",
+    "metaAgent": "Agent, {{time}}, parsed by {{name}}",
+    "openRevision": "Open the new revision"
+  },
+  "checks": {
+    "title": "Route checks",
+    "description": "The verifier rechecks every route and card draft independently of the route agent",
+    "repairs": "Errors found and alternatives",
+    "repairsHint": "What the verifier found in the drafts and which alternative it chose",
+    "noRepairs": "The first draft passed every check",
+    "iteration": "Iteration",
+    "problem": "Error",
+    "action": "Alternative",
+    "names": {
+      "assignment": "Machine fits the operation",
+      "transitions": "Transitions, tools and modes are feasible",
+      "magazine": "Tools fit the machine magazine",
+      "modes": "Modes within A06_02 and the machine",
+      "precedence": "Operation order",
+      "prerequisites": "Prerequisite operations present",
+      "access": "Surface access and resetup",
+      "control": "Final inspection comes last",
+      "transport": "Transport between workplaces",
+      "coverage": "Every A02 element is routed"
+    },
+    "status": {
+      "passed": "Passed",
+      "repaired": "Repaired",
+      "warning": "Attention",
+      "failed": "Failed"
+    }
+  },
+  "directives": {
+    "title": "Engineer directives",
+    "description": "What the agent took from the dialog and the chosen options, and how it changed the route",
+    "none": "No directives yet",
+    "any": "every operation",
+    "kinds": {
+      "forbid_machine": "Do not use {{machine}} for {{operation}}",
+      "pin_machine": "Run {{operation}} on {{machine}}",
+      "skip_operation": "Skip {{operation}}",
+      "restore_operation": "Restore {{operation}}",
+      "exclude_element": "Do not machine {{element}}",
+      "order": "{{operation}} before {{other}}",
+      "accept_risk": "Accept the risk of {{machine}}",
+      "objective": "Machine choice goal: {{value}}",
+      "clear": "Clear directives",
+      "answer": "Answer to a fork"
+    }
   }
 }

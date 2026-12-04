@@ -23,7 +23,9 @@
     "run_not_found": "Прогон не найден.",
     "document_not_found": "Документ не найден.",
     "demo_part_not_found": "Деталь не найдена в данных кейса.",
-    "language_model_unavailable": "Языковая модель не подключена. Задайте LANGUAGE_MODEL на бэкенде и повторите."
+    "language_model_unavailable": "Языковая модель не подключена. Задайте LANGUAGE_MODEL на бэкенде и повторите.",
+    "decision_not_found": "Развилка не найдена в этом прогоне.",
+    "option_not_found": "Такого варианта у развилки нет."
   },
   "boundary": {
     "title": "Страница не открылась",

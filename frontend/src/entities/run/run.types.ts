@@ -1,3 +1,4 @@
+import type { useRunMessages } from "./dialog.queries"
 import type {
   useRun,
   useRunBriefing,
@@ -26,6 +27,13 @@ export type RunDocument = DataOf<typeof useRunDocuments>["documents"][number]
 export type RouteBriefing = NonNullable<DataOf<typeof useRunBriefing>["briefing"]>
 export type RunComparison = DataOf<typeof useRunComparison>
 export type Availability = Record<string, boolean>
+export type RunMode = "auto" | "interactive"
+export type Decision = RunReport["decisions"][number]
+export type DecisionOption = Decision["options"][number]
+export type CheckResult = RunReport["checks"][number]
+export type RepairEvent = RunReport["repairs"][number]
+export type DirectiveOutcome = RunReport["directives"][number]
+export type PlanMessage = DataOf<typeof useRunMessages>["messages"][number]
 
 export interface UploadFiles {
   readonly step: File
@@ -33,6 +41,7 @@ export interface UploadFiles {
   readonly task: File
   readonly readings: File | null
   readonly availability: File | null
+  readonly mode: RunMode
 }
 
 export function documentUrl(runId: string, kind: string): string {

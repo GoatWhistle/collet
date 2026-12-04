@@ -11,6 +11,7 @@ import {
   useRunGeometry,
 } from "@/entities/run"
 import { ConditionChange } from "@/features/condition-change"
+import { PlanDialog } from "@/features/plan-dialog"
 import { RouteBriefing } from "@/features/route-briefing"
 import { useTranslation } from "@/shared/i18n"
 import { Card } from "@/shared/ui"
@@ -19,6 +20,7 @@ import styles from "./run-page.module.css"
 export interface RouteSectionProps {
   readonly report: RunReport
   readonly onRerun: (runId: string) => void
+  readonly onRevision: (runId: string) => void
 }
 
 function useStationTitle(): (station: Station) => string {
@@ -30,7 +32,7 @@ function useStationTitle(): (station: Station) => string {
   }
 }
 
-export function RouteSection({ report, onRerun }: RouteSectionProps) {
+export function RouteSection({ report, onRerun, onRevision }: RouteSectionProps) {
   const geometry = useRunGeometry(report.run_id)
   const briefing = useRunBriefing(report.run_id)
   const titleOf = useStationTitle()
@@ -99,6 +101,7 @@ export function RouteSection({ report, onRerun }: RouteSectionProps) {
           )}
         </div>
         <div className={styles.panel}>
+          <PlanDialog runId={report.run_id} onRevision={onRevision} />
           <RouteBriefing runId={report.run_id} />
           <ConditionChange
             key={report.run_id}

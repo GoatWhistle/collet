@@ -14,12 +14,15 @@ import {
   Inbox,
   LoaderCircle,
   type LucideProps,
+  MessagesSquare,
   Moon,
   PackageCheck,
   Play,
   RefreshCw,
   RotateCcw,
   Ruler,
+  SendHorizontal,
+  ShieldCheck,
   Sun,
   TriangleAlert,
   Truck,
@@ -54,6 +57,9 @@ export const ICONS = {
   part: PackageCheck,
   transport: Truck,
   control: Ruler,
+  send: SendHorizontal,
+  chat: MessagesSquare,
+  verified: ShieldCheck,
 } as const satisfies Record<string, ComponentType<LucideProps>>
 
 export type IconName = keyof typeof ICONS

@@ -12,6 +12,7 @@ from app.controller.runs.schemas import (
     BriefingResponse,
     ComparisonResponse,
     DemoPartsResponse,
+    DemoRunRequest,
     DocumentInfoSchema,
     DocumentListResponse,
     PartGeometryResponse,
@@ -91,7 +92,7 @@ async def demo_parts(demo: Annotated[StartDemoRun, Depends(state.demo)]) -> Demo
 @router.post("/runs/demo/{part}", response_model=RunCreated, status_code=201, responses=ERRORS)
 async def create_demo_run(
     part: str,
-    body: AvailabilityRequest,
+    body: DemoRunRequest,
     demo: Annotated[StartDemoRun, Depends(state.demo)],
 ) -> RunCreated:
     return RunCreated(run_id=await demo.execute(part, body.availability, body.mode))

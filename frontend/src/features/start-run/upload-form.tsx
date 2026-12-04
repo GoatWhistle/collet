@@ -6,7 +6,7 @@ import styles from "./start-run.module.css"
 
 export interface UploadFormProps {
   readonly pending: boolean
-  readonly onSubmit: (files: UploadFiles) => void
+  readonly onSubmit: (files: Omit<UploadFiles, "mode">) => void
 }
 
 export function UploadForm({ pending, onSubmit }: UploadFormProps) {

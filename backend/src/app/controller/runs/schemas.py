@@ -10,6 +10,9 @@ from app.usecase.runs import RunComparison
 
 class AvailabilityRequest(BaseModel):
     availability: dict[str, bool] = Field(default_factory=dict)
+
+
+class DemoRunRequest(AvailabilityRequest):
     mode: Literal["auto", "interactive"] = "auto"
 
 

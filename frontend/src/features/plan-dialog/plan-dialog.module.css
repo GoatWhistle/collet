@@ -1,0 +1,108 @@
+.transcript {
+  max-block-size: 28rem;
+}
+
+.messages {
+  composes: plainList from "../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-12);
+  padding-block: var(--space-4);
+}
+
+.incoming,
+.outgoing {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.outgoing {
+  justify-items: end;
+}
+
+.incoming {
+  justify-items: start;
+}
+
+.bubble {
+  max-inline-size: var(--prose-measure);
+  padding: var(--chat-pad-block) var(--chat-pad-inline);
+  border-radius: var(--radius-chat-bubble);
+  font-size: var(--font-size-chat-sm);
+  line-height: var(--line-height-chat-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.outgoing .bubble {
+  border-end-end-radius: var(--radius-chat-tail);
+  background-color: var(--chat-outgoing);
+  color: var(--chat-outgoing-text);
+}
+
+.incoming .bubble {
+  border-start-start-radius: var(--radius-chat-tail);
+  background-color: var(--chat-incoming);
+  color: var(--chat-incoming-text);
+  box-shadow: var(--shadow-chat-incoming);
+}
+
+.outcomes {
+  composes: plainList from "../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--font-size-body-sm);
+}
+
+.outcome {
+  composes: wrapRow from "../../shared/styles/compose.module.css";
+  gap: var(--space-8);
+}
+
+.reason {
+  composes: codeText from "../../shared/styles/compose.module.css";
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  composes: secondaryText from "../../shared/styles/compose.module.css";
+  font-size: var(--font-size-caption);
+}
+
+.suggestions {
+  composes: wrapRow from "../../shared/styles/compose.module.css";
+  gap: var(--space-8);
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--chat-pad-inline);
+  border-radius: var(--radius-chat-field);
+  background-color: var(--chat-field);
+  box-shadow: var(--shadow-chat-field);
+  transition: var(--transition-control);
+}
+
+.composer:focus-within {
+  box-shadow: var(--shadow-chat-field-focus);
+}
+
+.input {
+  field-sizing: content;
+  min-block-size: var(--target-min);
+  max-block-size: 40vh;
+  padding-block: var(--space-12);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: var(--line-height-chat);
+  resize: none;
+}
+
+.input:focus-visible {
+  outline: none;
+}

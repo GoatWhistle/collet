@@ -12,7 +12,7 @@ export interface AgentGraphProps {
 
 const COLUMNS: readonly (readonly AgentName[])[] = [
   ["requirements", "geometry", "forecast"],
-  ["route", "transitions"],
+  ["route", "transitions", "verifier"],
   ["documents"],
 ]
 
@@ -57,7 +57,7 @@ export function AgentGraph({ steps, selected, onSelect }: AgentGraphProps) {
   return (
     <div className={styles.graph}>
       {COLUMNS.map((column, index) => (
-        <div key={column.join()} className={styles.column} data-loop={column.length === 2}>
+        <div key={column.join()} className={styles.column} data-loop={column.includes("route")}>
           {index > 0 ? <Icon name="next" size="lg" className={styles.arrow} /> : null}
           <div className={styles.stack}>
             {column.map((agent) => (
@@ -69,7 +69,7 @@ export function AgentGraph({ steps, selected, onSelect }: AgentGraphProps) {
                 onSelect={onSelect}
               />
             ))}
-            {column.length === 2 ? (
+            {column.includes("route") ? (
               <span className={styles.loop}>
                 <Icon name="retry" size="sm" />
                 {t("run:agents.loop")}

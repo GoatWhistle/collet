@@ -8,6 +8,7 @@ export const AGENTS = [
   "forecast",
   "route",
   "transitions",
+  "verifier",
   "documents",
 ] as const
 
@@ -30,6 +31,11 @@ const METRICS = new Set([
   "returned_to_route",
   "documents",
   "questions",
+  "findings",
+  "errors",
+  "repairs",
+  "excluded_assignments",
+  "pending_decisions",
 ])
 
 export function metricLabel(t: TFunction, key: string): string {
@@ -50,6 +56,10 @@ const ARTIFACTS = new Set([
   "workbook",
   "sketch",
   "package",
+  "directives",
+  "repair_actions",
+  "verified_route",
+  "waiting_for_engineer",
 ])
 
 export function artifactLabel(t: TFunction, key: string): string {

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api, unwrap } from "@/shared/api"
-import type { Availability, UploadFiles } from "./run.types"
+import type { Availability, RunMode, UploadFiles } from "./run.types"
 
 export const runKeys = {
   all: ["runs"] as const,
@@ -108,11 +108,15 @@ function useRunCreated() {
 export function useStartDemoRun() {
   const onSuccess = useRunCreated()
   return useMutation({
-    mutationFn: (input: { readonly part: string; readonly availability: Availability }) =>
+    mutationFn: (input: {
+      readonly part: string
+      readonly availability: Availability
+      readonly mode: RunMode
+    }) =>
       unwrap(
         api.POST("/api/v1/runs/demo/{part}", {
           params: { path: { part: input.part } },
-          body: { availability: input.availability },
+          body: { availability: input.availability, mode: input.mode },
         }),
       ),
     onSuccess,
@@ -140,6 +144,7 @@ function formOf(files: UploadFiles): FormData {
   form.append("task", files.task)
   if (files.readings !== null) form.append("readings", files.readings)
   if (files.availability !== null) form.append("availability", files.availability)
+  form.append("mode", files.mode)
   return form
 }
 
@@ -149,7 +154,7 @@ export function useUploadRun() {
     mutationFn: (files: UploadFiles) =>
       unwrap(
         api.POST("/api/v1/runs", {
-          body: { step: "", requirements: "", task: "" },
+          body: { step: "", requirements: "", task: "", mode: files.mode },
           bodySerializer: () => formOf(files),
         }),
       ),

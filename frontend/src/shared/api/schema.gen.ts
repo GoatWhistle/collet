@@ -295,6 +295,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Messages */
+        get: operations["list_messages_api_v1_runs__run_id__messages_get"];
+        put?: never;
+        /** Send Message */
+        post: operations["send_message_api_v1_runs__run_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Decision */
+        post: operations["answer_decision_api_v1_runs__run_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -354,6 +389,12 @@ export interface components {
             readings?: string | null;
             /** Availability */
             availability?: string | null;
+            /**
+             * Mode
+             * @default auto
+             * @enum {string}
+             */
+            mode: "auto" | "interactive";
         };
         /** Body_parse_availability_api_v1_runs_availability_post */
         Body_parse_availability_api_v1_runs_availability_post: {
@@ -405,6 +446,8 @@ export interface components {
             risk: number | null;
             /** Rejected Because */
             rejected_because: string | null;
+            /** Cost Delta */
+            cost_delta?: number | null;
         };
         /** CatalogResponse */
         CatalogResponse: {
@@ -422,6 +465,29 @@ export interface components {
             norms: components["schemas"]["NormSchema"][];
             /** Rules */
             rules: components["schemas"]["FeatureRuleSchema"][];
+        };
+        /** ChangeSchema */
+        ChangeSchema: {
+            /** Operation Id */
+            operation_id: string;
+            /** Before */
+            before: string | null;
+            /** After */
+            after: string | null;
+            /** Change */
+            change: string;
+        };
+        /** CheckResultSchema */
+        CheckResultSchema: {
+            /** Check */
+            check: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "repaired" | "warning" | "failed";
+            /** Detail */
+            detail: string;
         };
         /** ColumnLinkSchema */
         ColumnLinkSchema: {
@@ -522,10 +588,100 @@ export interface components {
             axis: string;
             box: components["schemas"]["BoxSchema"];
         };
+        /** DecisionAnswerRequest */
+        DecisionAnswerRequest: {
+            /** Decision Id */
+            decision_id: string;
+            /** Option Id */
+            option_id: string;
+        };
+        /** DecisionOptionSchema */
+        DecisionOptionSchema: {
+            /** Option Id */
+            option_id: string;
+            /** Label */
+            label: string;
+            /** Directives */
+            directives: components["schemas"]["DirectiveSchema"][];
+            /** Recommended */
+            recommended: boolean;
+        };
+        /** DecisionSchema */
+        DecisionSchema: {
+            /** Decision Id */
+            decision_id: string;
+            /** Topic */
+            topic: string;
+            /** Stage */
+            stage: string;
+            /** Question */
+            question: string;
+            /** Options */
+            options: components["schemas"]["DecisionOptionSchema"][];
+            /**
+             * Blocking
+             * @default true
+             */
+            blocking: boolean;
+            /** Chosen */
+            chosen: string | null;
+            /** Chosen By */
+            chosen_by: ("engineer" | "default") | null;
+        };
         /** DemoPartsResponse */
         DemoPartsResponse: {
             /** Parts */
             parts: string[];
+        };
+        /** DemoRunRequest */
+        DemoRunRequest: {
+            /** Availability */
+            availability?: {
+                [key: string]: boolean;
+            };
+            /**
+             * Mode
+             * @default auto
+             * @enum {string}
+             */
+            mode: "auto" | "interactive";
+        };
+        /** DialogTurnResponse */
+        DialogTurnResponse: {
+            /** Run Id */
+            run_id: string;
+            /** Messages */
+            messages: components["schemas"]["MessageSchema"][];
+        };
+        /** DirectiveOutcomeSchema */
+        DirectiveOutcomeSchema: {
+            directive: components["schemas"]["DirectiveSchema"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "rejected" | "unused";
+            /** Reason */
+            reason: string;
+        };
+        /** DirectiveSchema */
+        DirectiveSchema: {
+            /** Kind */
+            kind: string;
+            /** Operation Id */
+            operation_id: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Element Id */
+            element_id: string | null;
+            /** Other Operation Id */
+            other_operation_id: string | null;
+            /** Value */
+            value: string | null;
+            /** Origin */
+            origin: string;
+            /** Note */
+            note: string;
         };
         /** DocumentInfoSchema */
         DocumentInfoSchema: {
@@ -729,6 +885,72 @@ export interface components {
             /** Constraints */
             constraints: string;
         };
+        /** MessageListResponse */
+        MessageListResponse: {
+            /** Messages */
+            messages: components["schemas"]["MessageSchema"][];
+        };
+        /** MessagePayloadSchema */
+        MessagePayloadSchema: {
+            /** Interpreter */
+            interpreter?: string | null;
+            /**
+             * Directives
+             * @default []
+             */
+            directives: components["schemas"]["DirectiveSchema"][];
+            /**
+             * Outcomes
+             * @default []
+             */
+            outcomes: components["schemas"]["OutcomeTextSchema"][];
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["ChangeSchema"][];
+            /**
+             * Issues
+             * @default []
+             */
+            issues: string[];
+            /**
+             * Suggestions
+             * @default []
+             */
+            suggestions: string[];
+            /** Result Run Id */
+            result_run_id?: string | null;
+            /** Decision Id */
+            decision_id?: string | null;
+            /** Option Id */
+            option_id?: string | null;
+        };
+        /** MessageRequest */
+        MessageRequest: {
+            /** Text */
+            text: string;
+        };
+        /** MessageSchema */
+        MessageSchema: {
+            /** Message Id */
+            message_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "engineer" | "agent";
+            /** Body */
+            body: string;
+            payload: components["schemas"]["MessagePayloadSchema"];
+        };
         /** MetricsSchema */
         MetricsSchema: {
             /** Metric Name */
@@ -867,6 +1089,18 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** OutcomeTextSchema */
+        OutcomeTextSchema: {
+            /** Text */
+            text: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "rejected" | "unused";
+            /** Reason */
+            reason: string;
+        };
         /** OutlineSchema */
         OutlineSchema: {
             /** Face Id */
@@ -938,6 +1172,23 @@ export interface components {
             readings: components["schemas"]["ReadingSchema"][];
             /** Events */
             events: components["schemas"]["EventSchema"][];
+        };
+        /** RepairEventSchema */
+        RepairEventSchema: {
+            /** Iteration */
+            iteration: number;
+            /** Check */
+            check: string;
+            /** Problem */
+            problem: string;
+            /** Action */
+            action: string;
+            /** Operation Id */
+            operation_id: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Element Id */
+            element_id: string | null;
         };
         /** RequirementSchema */
         RequirementSchema: {
@@ -1039,6 +1290,18 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Status
+             * @default completed
+             * @enum {string}
+             */
+            status: "completed" | "awaiting_decision";
+            /**
+             * Mode
+             * @default auto
+             * @enum {string}
+             */
+            mode: "auto" | "interactive";
             task: components["schemas"]["TaskSchema"];
             /** Requirements */
             requirements: components["schemas"]["RequirementSchema"][];
@@ -1065,6 +1328,26 @@ export interface components {
             questions: components["schemas"]["QuestionSchema"][];
             /** Trace */
             trace: components["schemas"]["TraceLinkSchema"][];
+            /**
+             * Checks
+             * @default []
+             */
+            checks: components["schemas"]["CheckResultSchema"][];
+            /**
+             * Repairs
+             * @default []
+             */
+            repairs: components["schemas"]["RepairEventSchema"][];
+            /**
+             * Directives
+             * @default []
+             */
+            directives: components["schemas"]["DirectiveOutcomeSchema"][];
+            /**
+             * Decisions
+             * @default []
+             */
+            decisions: components["schemas"]["DecisionSchema"][];
         };
         /** RunSummarySchema */
         RunSummarySchema: {
@@ -1087,6 +1370,11 @@ export interface components {
             blocked_count: number;
             /** Question Count */
             question_count: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "completed" | "awaiting_decision";
         };
         /** StationNoteSchema */
         StationNoteSchema: {
@@ -1581,7 +1869,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AvailabilityRequest"];
+                "application/json": components["schemas"]["DemoRunRequest"];
             };
         };
         responses: {
@@ -1990,6 +2278,161 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_messages_api_v1_runs__run_id__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageListResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_message_api_v1_runs__run_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DialogTurnResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_decision_api_v1_runs__run_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DialogTurnResponse"];
                 };
             };
             /** @description Not Found */

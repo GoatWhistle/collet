@@ -2,12 +2,13 @@ import { useState } from "react"
 import {
   type Availability,
   AvailabilitySwitches,
+  type RunMode,
   useDemoParts,
   useStartDemoRun,
   useUploadRun,
 } from "@/entities/run"
 import { useErrorText, useTranslation } from "@/shared/i18n"
-import { Button, Card, ErrorState, Segmented, Skeleton } from "@/shared/ui"
+import { Button, Card, ErrorState, Segmented, Skeleton, Switch } from "@/shared/ui"
 import styles from "./start-run.module.css"
 import { UploadForm } from "./upload-form"
 import { useMachineOptions } from "./use-machine-options"
@@ -32,11 +33,17 @@ export function StartRun({ onStarted }: StartRunProps) {
   const [mode, setMode] = useState<Mode>("demo")
   const [part, setPart] = useState<string | null>(null)
   const [availability, setAvailability] = useState<Availability>({})
+  const [ask, setAsk] = useState(true)
+  const runMode: RunMode = ask ? "interactive" : "auto"
   const chosen = part ?? parts.data?.parts[0] ?? null
   const startDemo = () => {
     if (chosen === null) return
     demo.mutate(
-      { part: chosen, availability: changedOnly({ ...defaults, ...availability }, defaults) },
+      {
+        part: chosen,
+        availability: changedOnly({ ...defaults, ...availability }, defaults),
+        mode: runMode,
+      },
       { onSuccess: (created) => onStarted(created.run_id) },
     )
   }
@@ -51,6 +58,12 @@ export function StartRun({ onStarted }: StartRunProps) {
           { value: "demo", label: t("run:start.demo") },
           { value: "upload", label: t("run:start.upload") },
         ]}
+      />
+      <Switch
+        checked={ask}
+        onChange={setAsk}
+        label={t("run:start.ask")}
+        hint={t(ask ? "run:start.askOn" : "run:start.askOff")}
       />
       {mode === "demo" ? (
         <div className={styles.form}>
@@ -84,7 +97,10 @@ export function StartRun({ onStarted }: StartRunProps) {
         <UploadForm
           pending={upload.isPending}
           onSubmit={(files) =>
-            upload.mutate(files, { onSuccess: (created) => onStarted(created.run_id) })
+            upload.mutate(
+              { ...files, mode: runMode },
+              { onSuccess: (created) => onStarted(created.run_id) },
+            )
           }
         />
       )}

@@ -23,7 +23,9 @@
     "run_not_found": "Run not found.",
     "document_not_found": "Document not found.",
     "demo_part_not_found": "Part not found in the case data.",
-    "language_model_unavailable": "No language model is connected. Set LANGUAGE_MODEL on the backend and retry."
+    "language_model_unavailable": "No language model is connected. Set LANGUAGE_MODEL on the backend and retry.",
+    "decision_not_found": "The decision is not part of this run.",
+    "option_not_found": "The decision has no such option."
   },
   "boundary": {
     "title": "The page failed to open",

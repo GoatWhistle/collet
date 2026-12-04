@@ -7,7 +7,14 @@ export {
   type SwitchMachine,
 } from "./availability-switches/availability-switches"
 export { BlockedList, type BlockedListProps } from "./blocked-list/blocked-list"
+export { CheckList, type CheckListProps } from "./check-list/check-list"
 export { ControlTable, type ControlTableProps } from "./control-table/control-table"
+export {
+  dialogKeys,
+  useAnswerDecision,
+  useRunMessages,
+  useSendMessage,
+} from "./dialog.queries"
 export {
   OperationDetail,
   type OperationDetailProps,
