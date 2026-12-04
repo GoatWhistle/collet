@@ -62,12 +62,14 @@ Ports in `usecase/interface.py` and their implementations:
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
 Use cases: `usecase/pipeline.py` (`RunPipeline` runs the six agents in `usecase/agents/` with the
-route and transitions loop of up to three iterations), `usecase/runs.py` (`RunQueries`,
+route and transitions loop that repeats until every assignment passes), `usecase/runs.py`
+(`RunQueries`,
 `RerunPipeline`, `StartDemoRun`, `PartGeometry`), `usecase/reference.py` (`ReferenceQueries`,
 `SeedReference`), `usecase/forecast.py` (`TrainForecast`, `ForecastQueries`) and
 `usecase/briefing.py` (`RouteBriefing` sends a digest of a stored report to the `LanguageModel`
 and stores the validated answer; without a model it raises `LanguageModelUnavailable`). Pure
-calculations live in `domain/` (`recognition.py`, `route.py`, `machining.py`, `forecast.py`).
+calculations live in `domain/` (`recognition.py`, `extras.py`, `needs.py`, `route.py`,
+`machining.py`, `forecast.py`).
 Domain errors live in `domain/errors.py`. Modules outside `adapter/log/`, `main.py` included, do
 not import `logging`.
 

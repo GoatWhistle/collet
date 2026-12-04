@@ -43,6 +43,7 @@ class Geometry:
     depth_mm: float | None
     diameter_mm: float | None
     corner_radius_mm: float | None
+    opening_mm: float | None = None
 
 
 def plan_transition(
@@ -121,6 +122,13 @@ def _tool_issue(
         if tool.diameter_mm / 2 > geometry.corner_radius_mm + 1e-6:
             return f"tool_radius_{tool.diameter_mm / 2:g}>corner_{geometry.corner_radius_mm:g}"
         checks.append(f"corner_ok:R{tool.diameter_mm / 2:g}<=R{geometry.corner_radius_mm:g}")
+    if geometry.opening_mm is not None and tool.diameter_mm is not None:
+        if tool.diameter_mm > geometry.opening_mm + 1e-6:
+            return (
+                f"tool_{tool.resource_id}_diameter_{tool.diameter_mm:g}"
+                f"_wider_than_pocket_{geometry.opening_mm:g}"
+            )
+        checks.append(f"opening_ok:{tool.diameter_mm:g}<={geometry.opening_mm:g}")
     return None
 
 

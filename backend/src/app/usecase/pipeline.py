@@ -23,8 +23,6 @@ from app.usecase.interface import (
 )
 from app.usecase.report_json import report_to_json
 
-MAX_ROUTE_ITERATIONS = 3
-
 
 @dataclass(slots=True)
 class StepLog:
@@ -93,7 +91,17 @@ class RunPipeline:
         requirements = self._files.requirements(inputs.requirements)
         extra = self._files.readings(inputs.readings) if inputs.readings else ()
         log = StepLog()
-        questions: list[Question] = []
+        known = {m.machine_id for m in base_catalog.machines}
+        questions: list[Question] = [
+            Question(
+                topic="availability_unknown_machine",
+                operation_id=None,
+                text=f"В данных о доступности указан {machine_id}, которого нет в A05_01. "
+                "Изменение не применено.",
+            )
+            for machine_id in inputs.availability
+            if machine_id not in known
+        ]
 
         norms, ms = log.timed(lambda: RequirementsAgent().run(catalog.norms))
         log.add("requirements", ms, {"norms": len(norms)}, ("A04",), ("norms",))
@@ -135,7 +143,8 @@ class RunPipeline:
         needs, need_questions = route_agent.needs(elements, catalog)
         questions.extend(need_questions)
         excluded: dict[tuple[str, str], str] = {}
-        for iteration in range(1, MAX_ROUTE_ITERATIONS + 1):
+        assignments = sum(len(o.machine_ids) for o in catalog.operations)
+        for iteration in range(1, assignments + 2):
             planned, ms = log.timed(lambda: route_agent.plan(needs, catalog, task, risks, excluded))
             route, route_questions = planned
             log.add(

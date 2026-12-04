@@ -57,6 +57,12 @@ class TransitionAgent:
             if isinstance(plan, Infeasible):
                 return plan
             plans.append(plan)
+        tools = {p.tool.resource_id for p in plans if p.tool is not None and p.mode is not None}
+        if machine.tool_slots and len(tools) > machine.tool_slots:
+            return Infeasible(
+                transition_id="-",
+                reason=f"tools_{len(tools)}_exceed_magazine_{machine.tool_slots}",
+            )
         selected = elements if step.kind == "control" else _elements_of(step, elements)
         return OperationCard(
             number=step.number,
@@ -86,6 +92,12 @@ def _geometry(
     depths = [m.depth_mm for m in own_matches if m.depth_mm is not None]
     diameters = [d for e in own if (d := e.value("Диаметр")) is not None]
     corners = [r for e in own if (r := e.value("Радиус_скруглений")) is not None]
+    openings = [
+        min(sizes)
+        for m in own_matches
+        if "карман" in m.feature_type.lower()
+        and (sizes := [v for name, v in m.measured if name in ("Ширина_X", "Длина_Y")])
+    ]
     if step.operation_id == "OP20":
         depths = [task.part_mm[2]]
     if step.operation_id == "OP10":
@@ -95,6 +107,7 @@ def _geometry(
         depth_mm=max(depths) if depths else None,
         diameter_mm=min(diameters) if diameters else None,
         corner_radius_mm=min(corners) if corners else None,
+        opening_mm=min(openings) if openings else None,
     )
 
 

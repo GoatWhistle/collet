@@ -16,6 +16,7 @@ class OperationNeed:
     element_ids: tuple[str, ...]
     rule_ids: tuple[str, ...]
     reason: str
+    tolerance_mm: float | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -66,12 +67,17 @@ def candidates_for(
     blank_mm: tuple[float, float, float],
     risks: Mapping[str, float],
     excluded: Mapping[tuple[str, str], str],
+    tolerance_mm: float | None = None,
 ) -> tuple[Candidate, ...]:
     result: list[Candidate] = []
     for machine_id in operation.machine_ids:
         machine = catalog.machine(machine_id)
         reason = _rejection(
-            operation, machine, blank_mm, excluded.get((operation.operation_id, machine_id))
+            operation,
+            machine,
+            blank_mm,
+            tolerance_mm,
+            excluded.get((operation.operation_id, machine_id)),
         )
         result.append(
             Candidate(
@@ -81,6 +87,17 @@ def candidates_for(
                 rejected_because=reason,
             )
         )
+    for machine in catalog.machines:
+        declared = operation.operation_id in machine.operation_ids
+        if declared and machine.machine_id not in operation.machine_ids:
+            result.append(
+                Candidate(
+                    machine_id=machine.machine_id,
+                    eligible=False,
+                    risk=risks.get(machine.machine_id),
+                    rejected_because="machine_not_listed_for_operation_in_A05_02",
+                )
+            )
     return tuple(result)
 
 
@@ -88,6 +105,7 @@ def _rejection(
     operation: Operation,
     machine: Machine | None,
     blank_mm: tuple[float, float, float],
+    tolerance_mm: float | None,
     feedback: str | None,
 ) -> str | None:
     if machine is None:
@@ -99,6 +117,9 @@ def _rejection(
     capacity = machine.capacity_mm
     if any(c and size > c for size, c in zip(blank_mm, capacity, strict=True)):
         return "blank_exceeds_work_envelope"
+    limit = machine.positioning_limit_mm
+    if limit and tolerance_mm is not None and limit > tolerance_mm:
+        return f"positioning_limit_{limit:g}_coarser_than_tolerance_{tolerance_mm:g}"
     if feedback is not None:
         return f"transition_check_failed: {feedback}"
     return None
@@ -107,6 +128,8 @@ def _rejection(
 def assign_machines(
     options: Sequence[tuple[Operation, tuple[Candidate, ...]]],
 ) -> list[str]:
+    if not options:
+        return []
     costs: list[dict[str, tuple[float, list[str]]]] = []
     for index, (_, candidates) in enumerate(options):
         layer: dict[str, tuple[float, list[str]]] = {}
