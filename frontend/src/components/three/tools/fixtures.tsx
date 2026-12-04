@@ -3,8 +3,8 @@
 import { useFrame } from "@react-three/fiber"
 import { useRef } from "react"
 import type { Group } from "three"
-import type { MaterialKit } from "../../materials/kit"
-import { Block, Rod } from "../primitives"
+import type { MaterialKit } from "../materials/kit"
+import { Block, Rod } from "../models/primitives"
 
 export interface FixtureProps {
   readonly kit: MaterialKit

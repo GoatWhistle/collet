@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
-import type { MaterialKit } from "../../materials/kit"
-import { Rod } from "../primitives"
+import type { MaterialKit } from "../materials/kit"
+import { Rod } from "../models/primitives"
 import { type Twist, twistGeometry } from "./twist"
 
 export const TOOL_MM = 1 / 28

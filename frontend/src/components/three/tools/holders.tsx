@@ -1,7 +1,7 @@
 "use client"
 
-import type { MaterialKit } from "../../materials/kit"
-import { Rod } from "../primitives"
+import type { MaterialKit } from "../materials/kit"
+import { Rod } from "../models/primitives"
 
 const KNURLS = 18
 
