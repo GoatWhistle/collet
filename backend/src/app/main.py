@@ -23,6 +23,7 @@ from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
 from app.settings import LanguageProvider, Settings, load_settings
 from app.usecase.briefing import RouteBriefing
 from app.usecase.dialog import PlanDialog
+from app.usecase.equipment import EquipmentEditor
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import LanguageModel, UnitOfWork
 from app.usecase.parts import PartLibrary, StartPartRun
@@ -48,6 +49,7 @@ class Services:
     dialog: PlanDialog
     parts: PartLibrary
     part_run: StartPartRun
+    equipment: EquipmentEditor
 
     async def aclose(self) -> None:
         await self.pool.close()
@@ -122,6 +124,7 @@ async def build_services(settings: Settings) -> Services:
         dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
         parts=PartLibrary(uow, step_reader, files, utc_now, new_part_id),
         part_run=StartPartRun(uow, pipeline),
+        equipment=EquipmentEditor(uow),
     )
 
 
@@ -146,6 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "dialog",
             "parts",
             "part_run",
+            "equipment",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

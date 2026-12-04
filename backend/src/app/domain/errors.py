@@ -91,3 +91,28 @@ class MachineNotFound(DomainError):
 class UnknownMachine(MachineNotFound):
     code = "machine_not_found"
     message = "A referenced machine is not in the catalog"
+
+
+class MachineExists(DomainError):
+    code = "machine_exists"
+    message = "A machine with this id already exists"
+
+
+class OperationNotFound(DomainError):
+    code = "operation_not_found"
+    message = "Operation not found"
+
+
+class ResourceNotFound(DomainError):
+    code = "resource_not_found"
+    message = "Resource not found"
+
+
+class ResourceExists(DomainError):
+    code = "resource_exists"
+    message = "A resource with this id already exists"
+
+
+class InvalidEquipmentId(DomainError):
+    code = "invalid_equipment_id"
+    message = "Equipment id must be 1 to 16 letters, digits, '_' or '-'"
