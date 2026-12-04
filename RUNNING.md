@@ -54,6 +54,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `POST /runs/availability` | Parse an A10_03 file into machine availability |
 | `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/geometry` | Run list, full report, STEP geometry for the part view |
 | `POST /runs/{id}/rerun`, `GET /runs/{id}/compare/{other}` | Rerun with changed availability; diff of two runs |
+| `GET /runs/{id}/briefing`, `POST /runs/{id}/briefing` | Stored plain-language briefing of the route (`briefing: null` until generated); generate it with the configured language model |
 | `GET /runs/{id}/documents`, `GET /runs/{id}/documents/{kind}` | Stored documents: `route_card`, `operation_cards`, `summary`, `workbook`, `sketch`, `package` |
 
 Errors use the envelope `{code, message}`; the frontend renders `errors:api.<code>`.
@@ -70,7 +71,25 @@ uv run uvicorn app.main:create_app --factory --reload
 ```
 
 In `frontend/`: `npm ci` and `npm run dev`. Vite proxies `/api` to `API_URL`. After a backend
-schema change run `npm run api:types` with the backend running.
+schema change run `npm run api:types` with the backend running. The route map needs a browser
+with WebGL2; without it the run page shows the flat flow diagram.
+
+### Route briefing with Codex
+
+The briefing is optional: the route, the cards and the forecast never call a language model.
+To generate briefings locally, sign in once with the Codex CLI (`codex login`) and start the
+backend from `backend/` with the provider set:
+
+```sh
+LANGUAGE_MODEL=codex uv run uvicorn app.main:create_app --factory --port 8001
+```
+
+The `openai-codex` SDK from the `llm` dependency group starts its bundled Codex binary, which
+reads the login stored in `~/.codex`; no key goes into `.env` or the repository. Point the
+frontend at that backend with `API_URL=http://localhost:8001 npm run dev`. Each briefing is one
+request on the signed-in Codex account and is stored in `run_briefing`, so reopening a run does
+not call the model again. The Compose backend image is built without the SDK unless
+`LLM=true`, and it has no Codex login; keep `LANGUAGE_MODEL=none` there.
 
 ## Verify the frontend
 
@@ -104,7 +123,8 @@ uv run pytest
 
 The API tests in `backend/tests/api/` call `/api/v1` through the app against the database on
 `DATABASE_URL`: demo runs of NP-01, rerun without M01, blocked milling with M01 and M02 off,
-upload, invalid STEP (422), unknown run (404), documents, reference and forecast.
+upload, invalid STEP (422), unknown run (404), documents, reference, forecast and the briefing
+without a language model (empty, then 503 `language_model_unavailable`).
 
 In `presentation/` run `npm ci` and `npm run build`.
 
@@ -115,7 +135,8 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `DATABASE_URL` | `postgresql://app:app@localhost:5432/app` | PostgreSQL for reference data, runs and documents |
 | `DATA_DIR` | `data/` of the repository | Case folder for demo parts and the seed |
 | `DOCUMENT_FONT` | empty | TTF used in the PDF sketch card; Compose installs DejaVu Sans |
-| `LANGUAGE_MODEL` | `none` | Reserved language provider setting; no agent calls it yet |
+| `LANGUAGE_MODEL` | `none` | Provider of the route briefing: `none`, `codex` or `claude`; `none` answers 503 `language_model_unavailable` |
+| `LANGUAGE_MODEL_NAME` | empty | Model for the briefing; default `gpt-6.2-sol` with `codex`, `sonnet` with `claude` |
 | `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT` | `8000`, `8080`, `5432` | Compose host ports |
 | `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
 | `COMPOSE_PROJECT_NAME` | `app` | Compose project and image name prefix |
@@ -125,7 +146,8 @@ In `presentation/` run `npm ci` and `npm run build`.
 
 A run answers 503 `reference_not_seeded` until the seed has loaded the reference tables, and the
 forecast agent needs a trained model (`forecast_not_trained`; the seed trains one, `POST
-/forecast/train` retrains). If a Compose port is occupied, set its host port in `.env`. If the
+/forecast/train` retrains). If a briefing answers 503 `model_failure`, the backend log names the
+provider error: a model the signed-in account cannot use, or a missing `codex login`. If a Compose port is occupied, set its host port in `.env`. If the
 API card on the home page reports an error, check `docker compose ps` and `docker compose logs
 backend seed`. If `docker compose up` reports `No such image: app-backend:latest` after a
 successful Bake, the active buildx builder uses the `docker-container` driver and did not load the

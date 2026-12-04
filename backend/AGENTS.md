@@ -57,14 +57,16 @@ Ports in `usecase/interface.py` and their implementations:
 | `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
-| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
-| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Reserved; no agent calls it yet |
+| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
+| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Route briefing on request; the six pipeline agents never call it |
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
 Use cases: `usecase/pipeline.py` (`RunPipeline` runs the six agents in `usecase/agents/` with the
 route and transitions loop of up to three iterations), `usecase/runs.py` (`RunQueries`,
 `RerunPipeline`, `StartDemoRun`, `PartGeometry`), `usecase/reference.py` (`ReferenceQueries`,
-`SeedReference`) and `usecase/forecast.py` (`TrainForecast`, `ForecastQueries`). Pure
+`SeedReference`), `usecase/forecast.py` (`TrainForecast`, `ForecastQueries`) and
+`usecase/briefing.py` (`RouteBriefing` sends a digest of a stored report to the `LanguageModel`
+and stores the validated answer; without a model it raises `LanguageModelUnavailable`). Pure
 calculations live in `domain/` (`recognition.py`, `route.py`, `machining.py`, `forecast.py`).
 Domain errors live in `domain/errors.py`. Modules outside `adapter/log/`, `main.py` included, do
 not import `logging`.
@@ -77,7 +79,7 @@ Entry points besides the API: `python -m app.seed` and `python -m app.cli run`.
 `main.py` exposes `create_app()` (run as `uvicorn app.main:create_app --factory`). It reads
 `Settings`, builds a `StdlibLogger` for `ErrorHandlers` and, in the lifespan, `Services` through
 `build_services`, which opens the PostgreSQL pool and closes it at shutdown. Each use case is
-stored on `app.state` (`pipeline`, `runs`, `reference`, `forecast` and others); its router reads
+stored on `app.state` (`pipeline`, `runs`, `reference`, `forecast`, `briefing` and others); its router reads
 it through a `Depends` function in `controller/state.py`. The seed and the CLI call the same
 `build_services`.
 
