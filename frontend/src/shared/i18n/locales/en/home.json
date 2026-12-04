@@ -14,7 +14,8 @@
     "blocked": "Without machine",
     "questions": "Questions",
     "noQuestions": "None",
-    "parent": "Kind",
-    "rerun": "Condition change"
+    "parent": "Status",
+    "rerun": "Revision",
+    "waiting": "Waiting for a decision"
   }
 }

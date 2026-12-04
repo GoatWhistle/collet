@@ -348,7 +348,7 @@
     },
     "metaEngineer": "Engineer, {{time}}",
     "metaAgent": "Agent, {{time}}, parsed by {{name}}",
-    "openRevision": "Open the new revision"
+    "openRevision": "Open the revision"
   },
   "checks": {
     "title": "Route checks",

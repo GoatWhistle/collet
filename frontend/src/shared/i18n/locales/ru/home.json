@@ -14,7 +14,8 @@
     "blocked": "Без станка",
     "questions": "Вопросы",
     "noQuestions": "Нет",
-    "parent": "Тип",
-    "rerun": "Смена условий"
+    "parent": "Статус",
+    "rerun": "Ревизия",
+    "waiting": "Ждёт решения"
   }
 }

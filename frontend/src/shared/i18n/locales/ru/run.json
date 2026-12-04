@@ -352,7 +352,7 @@
     },
     "metaEngineer": "Технолог, {{time}}",
     "metaAgent": "Агент, {{time}}, разбор: {{name}}",
-    "openRevision": "Открыть новую ревизию"
+    "openRevision": "Открыть ревизию"
   },
   "checks": {
     "title": "Проверки маршрута",

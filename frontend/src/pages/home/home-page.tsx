@@ -72,7 +72,14 @@ function RecentRuns() {
         {
           key: "parent",
           header: t("home:runs.parent"),
-          render: (r) => (r.parent_run_id === null ? <NoValue /> : t("home:runs.rerun")),
+          render: (r) =>
+            r.status === "awaiting_decision" ? (
+              <StatusBadge tone="warning" label={t("home:runs.waiting")} />
+            ) : r.parent_run_id === null ? (
+              <NoValue />
+            ) : (
+              t("home:runs.rerun")
+            ),
         },
       ]}
     />
