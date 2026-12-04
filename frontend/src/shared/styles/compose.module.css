@@ -62,15 +62,15 @@
   border-radius: var(--radius-pill);
 }
 
-.readingColumn {
-  inline-size: 100%;
-  max-inline-size: var(--prose-measure);
-  margin-inline: auto;
-}
-
 .figureFrame {
   margin: 0;
   padding: var(--space-12);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-chat-figure);
+}
+
+.codeText {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-caption);
 }

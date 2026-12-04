@@ -5,23 +5,26 @@ export {
   type ChartType,
   parseChartSpec,
 } from "./data-display/chart/chart-spec"
-export { CodeBlock, type CodeBlockProps } from "./data-display/markdown/code-block"
 export {
-  type BlockRenderer,
-  type BlockRendererProps,
-  type BlockRenderers,
-  DEFAULT_BLOCKS,
-  Markdown,
-  type MarkdownProps,
-} from "./data-display/markdown/markdown"
-export { parseSvg, SvgFigure, type SvgFigureProps } from "./data-display/markdown/svg-figure"
-export { VoiceWave, type VoiceWaveProps } from "./data-display/voice-wave/voice-wave"
+  type DataColumn,
+  DataTable,
+  type DataTableProps,
+} from "./data-display/data-table/data-table"
+export { Stat, type StatProps } from "./data-display/stat/stat"
+export {
+  StatusBadge,
+  type StatusBadgeProps,
+  type StatusTone,
+} from "./data-display/status-badge/status-badge"
+export { FileDrop, type FileDropProps } from "./forms/file-drop/file-drop"
 export {
   Segmented,
   type SegmentedDisplay,
   type SegmentedOption,
   type SegmentedProps,
 } from "./forms/segmented/segmented"
+export { Switch, type SwitchProps } from "./forms/switch/switch"
+export { type TabItem, Tabs, type TabsProps, tabPanelId } from "./forms/tabs/tabs"
 export { Card, type CardProps } from "./layout/card/card"
 export { PageHeader, type PageHeaderProps } from "./layout/page-header/page-header"
 export {
@@ -36,6 +39,7 @@ export {
   type ButtonVariant,
 } from "./primitives/button/button"
 export { ButtonLink, type ButtonLinkProps } from "./primitives/button/button-link"
+export { DownloadLink, type DownloadLinkProps } from "./primitives/button/download-link"
 export { Icon, type IconName, type IconProps, type IconSize } from "./primitives/icon/icon"
 export {
   IconButton,
@@ -43,6 +47,7 @@ export {
   type IconButtonTone,
 } from "./primitives/icon-button/icon-button"
 export { NoValue, type NoValueProps } from "./primitives/no-value/no-value"
+export { Tile, type TileProps, type TileTone } from "./primitives/tile/tile"
 export { EmptyState, type EmptyStateProps } from "./states/empty-state/empty-state"
 export { ErrorState, type ErrorStateProps } from "./states/error-state/error-state"
 export { Skeleton, type SkeletonProps, type SkeletonShape } from "./states/skeleton/skeleton"

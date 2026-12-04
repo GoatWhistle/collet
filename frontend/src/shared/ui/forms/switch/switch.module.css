@@ -1,0 +1,55 @@
+.switch {
+  composes: pressable from "../../../styles/compose.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-block-size: var(--target-min);
+  text-align: start;
+}
+
+.switch:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  inline-size: var(--space-40);
+  block-size: var(--space-24);
+  border-radius: var(--radius-pill);
+  background-color: var(--border-strong);
+  transition: var(--transition-control);
+}
+
+.track[data-checked="true"] {
+  background-color: var(--action-primary);
+}
+
+.thumb {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+  inline-size: var(--space-16);
+  block-size: var(--space-16);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  transition: var(--transition-control);
+}
+
+.track[data-checked="true"] .thumb {
+  translate: var(--space-16) 0;
+}
+
+.text {
+  display: grid;
+}
+
+.label {
+  composes: controlText from "../../../styles/compose.module.css";
+}
+
+.hint {
+  composes: secondaryText from "../../../styles/compose.module.css";
+}
