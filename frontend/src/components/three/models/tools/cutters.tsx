@@ -24,7 +24,7 @@ function Flutes({
 }) {
   const geometry = useMemo(() => twistGeometry(spec), [spec])
   useEffect(() => () => geometry.dispose(), [geometry])
-  return <mesh geometry={geometry} material={kit.steel} position-y={at} />
+  return <mesh geometry={geometry} material={kit.aluminum} position-y={at} />
 }
 
 function useSpec(spec: Twist): Twist {
@@ -121,7 +121,7 @@ export function FaceMill({ kit, diameter, length }: CutterProps) {
         length={body}
         top={radius * 0.98}
         at={[0, hub + body / 2, 0]}
-        material={kit.steel}
+        material={kit.paint}
         segments={48}
       />
       <Rod

@@ -100,7 +100,7 @@ export function BoreGauge({ kit }: GaugeProps) {
     if (needle.current !== null) needle.current.rotation.z = Math.sin(clock.elapsedTime * 1.3) * 0.6
   })
   return (
-    <group position-y={-1}>
+    <group position-y={-1.25}>
       <Rod radius={0.09} length={0.25} at={[0, 0.12, 0]} material={kit.steel} />
       <Rod
         radius={0.03}
