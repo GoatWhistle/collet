@@ -19,7 +19,7 @@ dependencies = [
 [dependency-groups]
 llm = [
     "claude-agent-sdk>=0.2.166",
-    "openai-codex>=0.162.1",
+    "openai-codex>=0.174.0",
 ]
 dev = [
     "mypy>=1.18",

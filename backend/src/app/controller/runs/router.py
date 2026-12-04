@@ -9,6 +9,7 @@ from app.controller.runs.report_schema import RunReportSchema
 from app.controller.runs.schemas import (
     AvailabilityRequest,
     AvailabilityResponse,
+    BriefingResponse,
     ComparisonResponse,
     DemoPartsResponse,
     DocumentInfoSchema,
@@ -19,6 +20,7 @@ from app.controller.runs.schemas import (
     RunSummarySchema,
 )
 from app.domain.errors import InvalidCaseFile
+from app.usecase.briefing import RouteBriefing
 from app.usecase.dto import RunInputs
 from app.usecase.interface import CaseFileReader
 from app.usecase.pipeline import RunPipeline
@@ -129,6 +131,20 @@ async def compare(
     run_id: str, other_id: str, runs: Annotated[RunQueries, Depends(state.runs)]
 ) -> ComparisonResponse:
     return ComparisonResponse.of(await runs.compare(run_id, other_id))
+
+
+@router.get("/runs/{run_id}/briefing", response_model=BriefingResponse, responses=ERRORS)
+async def get_briefing(
+    run_id: str, briefing: Annotated[RouteBriefing, Depends(state.briefing)]
+) -> BriefingResponse:
+    return BriefingResponse.of(await briefing.get(run_id))
+
+
+@router.post("/runs/{run_id}/briefing", response_model=BriefingResponse, responses=ERRORS)
+async def create_briefing(
+    run_id: str, briefing: Annotated[RouteBriefing, Depends(state.briefing)]
+) -> BriefingResponse:
+    return BriefingResponse.of(await briefing.generate(run_id))
 
 
 @router.get("/runs/{run_id}/documents", response_model=DocumentListResponse, responses=ERRORS)

@@ -113,3 +113,17 @@ def test_unknown_run_is_404(client: TestClient) -> None:
 
 def _file(folder: Path, pattern: str) -> bytes:
     return next(folder.glob(pattern)).read_bytes()
+
+
+def test_briefing_is_empty_until_generated(client: TestClient, demo_runs: dict[str, str]) -> None:
+    response = client.get(f"/api/v1/runs/{demo_runs['np-02']}/briefing")
+    assert response.status_code == 200
+    assert response.json() == {"briefing": None}
+    assert client.get("/api/v1/runs/run-missing/briefing").status_code == 404
+
+
+def test_briefing_needs_a_language_model(client: TestClient, demo_runs: dict[str, str]) -> None:
+    response = client.post(f"/api/v1/runs/{demo_runs['np-02']}/briefing")
+    assert response.status_code == 503
+    assert response.json()["code"] == "language_model_unavailable"
+    assert client.post("/api/v1/runs/run-missing/briefing").status_code == 404

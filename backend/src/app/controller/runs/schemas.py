@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from app.domain.geometry import Shape
-from app.usecase.dto import DocumentInfo, RunSummary
+from app.usecase.dto import DocumentInfo, RunSummary, StoredBriefing
 from app.usecase.runs import RunComparison
 
 
@@ -172,4 +172,39 @@ class PartGeometryResponse(BaseModel):
                 for p in shape.planes
             ],
             entity_count=shape.entity_count,
+        )
+
+
+class StationNoteSchema(BaseModel):
+    machine_id: str
+    note: str
+
+
+class BriefingSchema(BaseModel):
+    created_at: datetime
+    model: str
+    summary: str
+    stations: list[StationNoteSchema]
+    attention: list[str]
+
+
+class BriefingResponse(BaseModel):
+    briefing: BriefingSchema | None
+
+    @classmethod
+    def of(cls, stored: StoredBriefing | None) -> "BriefingResponse":
+        if stored is None:
+            return cls(briefing=None)
+        content = stored.briefing
+        return cls(
+            briefing=BriefingSchema(
+                created_at=stored.created_at,
+                model=stored.model,
+                summary=content.summary,
+                stations=[
+                    StationNoteSchema(machine_id=s.machine_id, note=s.note)
+                    for s in content.stations
+                ],
+                attention=list(content.attention),
+            )
         )

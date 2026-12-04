@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.domain.briefing import Briefing
 from app.domain.forecast import LogisticModel
 from app.domain.reference import MachineEvent, Reading
 
@@ -107,3 +108,11 @@ class DocumentInfo:
     filename: str
     media_type: str
     size_bytes: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StoredBriefing:
+    run_id: str
+    created_at: datetime
+    model: str
+    briefing: Briefing

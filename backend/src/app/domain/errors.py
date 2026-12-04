@@ -13,6 +13,11 @@ class ModelFailure(DomainError):
     message = "Language model failed"
 
 
+class LanguageModelUnavailable(DomainError):
+    code = "language_model_unavailable"
+    message = "Language model is not configured"
+
+
 class EmbeddingsFailure(ModelFailure):
     code = "embeddings_failure"
     message = "Embeddings service unavailable"

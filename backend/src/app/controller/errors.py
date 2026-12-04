@@ -13,6 +13,7 @@ from app.domain.errors import (
     ForecastNotTrained,
     InvalidCaseFile,
     InvalidStepModel,
+    LanguageModelUnavailable,
     MissingCaseFile,
     ModelFailure,
     ReferenceNotSeeded,
@@ -22,6 +23,7 @@ from app.usecase.interface import Logger
 
 STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     ModelFailure: HTTPStatus.SERVICE_UNAVAILABLE,
+    LanguageModelUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,
     InvalidStepModel: HTTPStatus.UNPROCESSABLE_ENTITY,
     InvalidCaseFile: HTTPStatus.UNPROCESSABLE_ENTITY,
     MissingCaseFile: HTTPStatus.UNPROCESSABLE_ENTITY,

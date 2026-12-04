@@ -27,6 +27,7 @@ from app.usecase.dto import (
     RunInputs,
     RunRecord,
     RunSummary,
+    StoredBriefing,
     StoredModel,
     TrainedModel,
 )
@@ -126,6 +127,12 @@ class RunRepository(Protocol):
     async def document(self, run_id: str, kind: str) -> DocumentFile | None: ...
 
 
+class BriefingRepository(Protocol):
+    async def save(self, briefing: StoredBriefing) -> None: ...
+
+    async def get(self, run_id: str) -> StoredBriefing | None: ...
+
+
 class UnitOfWork(Protocol):
     @property
     def reference(self) -> ReferenceRepository: ...
@@ -138,6 +145,9 @@ class UnitOfWork(Protocol):
 
     @property
     def runs(self) -> RunRepository: ...
+
+    @property
+    def briefings(self) -> BriefingRepository: ...
 
     async def __aenter__(self) -> Self: ...
 

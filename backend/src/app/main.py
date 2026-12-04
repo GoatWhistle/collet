@@ -18,10 +18,12 @@ from app.adapter.office.renderer import OfficeRenderer
 from app.adapter.step.reader import StepReader
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
+from app.domain.inference import Tier
 from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
-from app.settings import Settings, load_settings
+from app.settings import LanguageProvider, Settings, load_settings
+from app.usecase.briefing import RouteBriefing
 from app.usecase.forecast import ForecastQueries, TrainForecast
-from app.usecase.interface import UnitOfWork
+from app.usecase.interface import LanguageModel, UnitOfWork
 from app.usecase.pipeline import RunPipeline
 from app.usecase.reference import ReferenceQueries, SeedReference
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
@@ -40,6 +42,7 @@ class Services:
     demo: StartDemoRun
     runs: RunQueries
     geometry: PartGeometry
+    briefing: RouteBriefing
 
     async def aclose(self) -> None:
         await self.pool.close()
@@ -51,6 +54,21 @@ def utc_now() -> datetime:
 
 def new_run_id() -> str:
     return f"run-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
+
+
+def build_language_model(settings: Settings) -> LanguageModel | None:
+    name = settings.language_model_name
+    if settings.language_provider is LanguageProvider.CODEX:
+        from app.adapter.llm import codex_agent
+
+        models = codex_agent.DEFAULT_MODELS | ({Tier.SMART: name} if name else {})
+        return codex_agent.CodexAgentModel(models)
+    if settings.language_provider is LanguageProvider.CLAUDE:
+        from app.adapter.llm import claude_agent
+
+        models = claude_agent.DEFAULT_MODELS | ({Tier.SMART: name} if name else {})
+        return claude_agent.ClaudeAgentModel(models)
+    return None
 
 
 async def build_services(settings: Settings) -> Services:
@@ -86,6 +104,7 @@ async def build_services(settings: Settings) -> Services:
         demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline),
         runs=RunQueries(uow),
         geometry=PartGeometry(uow, step_reader),
+        briefing=RouteBriefing(uow, build_language_model(settings), utc_now, logger),
     )
 
 
@@ -106,6 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "demo",
             "runs",
             "geometry",
+            "briefing",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

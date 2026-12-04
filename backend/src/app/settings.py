@@ -23,6 +23,7 @@ class Settings:
     data_dir: str = DEFAULT_DATA_DIR
     document_font: str | None = None
     language_provider: LanguageProvider = LanguageProvider.NONE
+    language_model_name: str | None = None
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -31,6 +32,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         data_dir=env.get("DATA_DIR") or DEFAULT_DATA_DIR,
         document_font=env.get("DOCUMENT_FONT") or None,
         language_provider=_choice(env, "LANGUAGE_MODEL", LanguageProvider, LanguageProvider.NONE),
+        language_model_name=env.get("LANGUAGE_MODEL_NAME") or None,
     )
 
 
