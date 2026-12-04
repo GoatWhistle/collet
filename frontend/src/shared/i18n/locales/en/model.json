@@ -1,0 +1,80 @@
+{
+  "title": "Failure model",
+  "description": "Forecast of a machine failure in the next 24 hours from the reading history and the event log.",
+  "version": "Version {{version}}, trained {{trained}}",
+  "retrain": "Retrain",
+  "error": "Model data did not load",
+  "trainError": "The model was not retrained",
+  "metrics": {
+    "title": "Quality on the held-out period",
+    "description": "Training before 19 Nov 2026, testing after. Label: a failure starts within the next 24 hours.",
+    "period": "from {{start}} to {{end}}",
+    "prAuc": "Model PR-AUC",
+    "prAucHint": "Main metric, {{lift}} above the baseline",
+    "baseline": "Baseline PR-AUC",
+    "baselineHint": "Threshold on vibration only",
+    "rocAuc": "ROC-AUC",
+    "rocAucHint": "How well the model separates failure windows from the rest",
+    "precision": "Precision at {{threshold}}",
+    "precisionHint": "Share of alarms followed by a real failure",
+    "recall": "Recall at {{threshold}}",
+    "recallHint": "Share of failures the model warned about",
+    "train": "Training set",
+    "test": "Test set",
+    "windows": "{{size}} windows, {{positive}} with a failure"
+  },
+  "weights": {
+    "title": "Feature weights",
+    "description": "Logistic regression coefficients on standardised features, sorted by magnitude.",
+    "feature": "Feature",
+    "code": "Code",
+    "weight": "Weight",
+    "effect": "Effect",
+    "raises": "raises risk",
+    "lowers": "lowers risk",
+    "mean": "Mean",
+    "scale": "Scale"
+  },
+  "feature": {
+    "spindle_temp_c": "Spindle temperature",
+    "vibration_rms_mm_s": "Vibration",
+    "warning_count": "Warnings",
+    "spindle_load_pct": "Spindle load",
+    "temp_mean_24h": "Mean temperature over 24 h",
+    "vibration_mean_24h": "Mean vibration over 24 h",
+    "warnings_mean_24h": "Warnings over 24 h",
+    "vibration_delta_24h": "Vibration rise over 24 h",
+    "temp_delta_24h": "Temperature rise over 24 h",
+    "days_since_failure": "Days since last failure",
+    "days_since_maintenance": "Days since last maintenance"
+  },
+  "points": {
+    "title": "Decisions on the test set",
+    "description": "How many test windows the model got right at the threshold.",
+    "truePositive": "True alarms",
+    "truePositiveHint": "Warned, and a failure followed",
+    "falsePositive": "False alarms",
+    "falsePositiveHint": "Warned, no failure",
+    "falseNegative": "Misses",
+    "falseNegativeHint": "Failure without a warning",
+    "trueNegative": "True calm",
+    "trueNegativeHint": "No alarm, no failure"
+  },
+  "readings": {
+    "title": "Machine readings",
+    "description": "A08 history and A09 events for the selected machine.",
+    "machine": "Machine",
+    "time": "Time",
+    "vibration": "Vibration",
+    "temperature": "Spindle temperature",
+    "vibrationUnit": "mm/s",
+    "temperatureUnit": "°C",
+    "events": "Events",
+    "interval": "from {{start}} to {{end}}"
+  },
+  "event": {
+    "FAILURE": "Failure",
+    "PLANNED_MAINT": "Planned maintenance",
+    "OTHER_STOP": "Idle stop"
+  }
+}

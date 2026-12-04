@@ -1,0 +1,15 @@
+.page {
+  display: grid;
+  gap: var(--space-section);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-12);
+  min-inline-size: 0;
+}
+
+.source {
+  composes: secondaryText from "../../shared/styles/compose.module.css";
+  margin: 0;
+}

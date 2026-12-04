@@ -1,0 +1,48 @@
+.readings {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(min(100%, var(--panel-min)), 1fr);
+  gap: var(--space-16);
+}
+
+.charts {
+  display: grid;
+  gap: var(--space-16);
+  min-inline-size: 0;
+}
+
+.events {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+
+.label {
+  composes: labelText from "../../../shared/styles/compose.module.css";
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.list {
+  composes: plainList from "../../../shared/styles/compose.module.css";
+  display: grid;
+  gap: var(--space-8);
+}
+
+.event {
+  composes: wrapRow from "../../../shared/styles/compose.module.css";
+  gap: var(--space-8);
+  font-size: var(--font-size-body-sm);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.cause {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-caption);
+}
+
+@media (max-width: 64rem) {
+  .readings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
