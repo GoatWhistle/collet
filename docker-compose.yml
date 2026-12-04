@@ -1,6 +1,52 @@
 name: ${COMPOSE_PROJECT_NAME:-app}
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.36.0
+    environment:
+      DATABASE_URL: postgres://app:app@postgres:5432/app?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /migrations
+      DBMATE_NO_DUMP_SCHEMA: "true"
+      DBMATE_STRICT: "true"
+      DBMATE_WAIT: "true"
+      DBMATE_MIGRATION_LOCK: "true"
+    volumes:
+      - ./backend/migrations/postgres:/migrations:ro
+    command: ["up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seed:
+    image: ${COMPOSE_PROJECT_NAME:-app}-backend:${TAG:-latest}
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql://app:app@postgres:5432/app
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data:ro
+    command: ["python", "-m", "app.seed", "--source", "/data"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   backend:
     image: ${COMPOSE_PROJECT_NAME:-app}-backend:${TAG:-latest}
     pull_policy: never
@@ -8,9 +54,15 @@ services:
       - path: .env
         required: false
     environment:
-      SPEECH_URL: ${SPEECH_URL:-http://speech:8003/v1}
+      DATABASE_URL: postgresql://app:app@postgres:5432/app
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data:ro
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
@@ -22,25 +74,6 @@ services:
       retries: 5
     restart: unless-stopped
 
-  speech:
-    image: ${COMPOSE_PROJECT_NAME:-app}-speech:${TAG:-latest}
-    pull_policy: never
-    environment:
-      SPEECH_MODEL: ${SPEECH_MODEL:-multilingual_v2_rnnt}
-      SPEECH_VOICES: ${SPEECH_VOICES:-}
-    volumes:
-      - speech-models:/models
-    ports:
-      - "127.0.0.1:${SPEECH_PORT:-8003}:8003"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=2)"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 30m
-      start_interval: 5s
-    restart: unless-stopped
-
   frontend:
     image: ${COMPOSE_PROJECT_NAME:-app}-frontend:${TAG:-latest}
     pull_policy: never
@@ -49,6 +82,9 @@ services:
         required: false
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 10s
@@ -57,4 +93,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  speech-models:
+  postgres-data:
