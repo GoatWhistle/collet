@@ -15,14 +15,14 @@ export interface MachineTileProps {
 const SCALE: Record<MachineKind, number> = {
   mill: 1,
   mill5: 1,
-  lathe: 1.05,
+  lathe: 0.9,
   drill: 1.05,
   inspection: 1.1,
   transport: 1.5,
 }
 
 function Scene({ kind, phase, hot, dim, running }: MachineTileProps) {
-  const kit = useKit(dim ? 0.45 : running ? 0 : 0.35, hot ? 0.7 : 0)
+  const kit = useKit(dim ? 0.45 : running ? 0 : 0.55, hot ? 0.7 : 0)
   const height = MACHINE_HEIGHT[kind] * SCALE[kind]
   return (
     <>
