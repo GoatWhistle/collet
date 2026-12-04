@@ -1,11 +1,14 @@
 import math
 from collections.abc import Sequence
+from datetime import datetime
 from statistics import fmean, pstdev
 
-from app.domain.forecast import FEATURE_NAMES, features_at
+from app.domain.forecast import FAILURE, FEATURE_NAMES, features_at
 from app.domain.reference import MachineEvent, Reading
 
 RUN = "RUN"
+MAINTENANCE = "PLANNED_MAINT"
+GAP_CAP_DAYS = 30.0
 LAGS = (1, 2, 3, 4, 5, 6, 7)
 STREAK_LEVELS = (2, 3, 4)
 
@@ -14,7 +17,8 @@ def wide_features(
     history: Sequence[Reading], index: int, events: Sequence[MachineEvent]
 ) -> dict[str, float]:
     current = history[index]
-    values = dict(zip(FEATURE_NAMES, features_at(history, index, events), strict=True))
+    values = dict(zip(FEATURE_NAMES, features_at(history, index), strict=True))
+    known = [e for e in events if e.machine_id == current.machine_id]
     day = history[max(0, index - 7) : index + 1]
     half = history[max(0, index - 3) : index + 1]
     run = float(current.state == RUN)
@@ -24,6 +28,8 @@ def wide_features(
     warn = [float(r.warning_count) for r in day]
     values.update(
         {
+            "days_since_failure": _days_since(current.taken_at, known, FAILURE),
+            "days_since_maintenance": _days_since(current.taken_at, known, MAINTENANCE),
             "is_run": run,
             "vibration_run": current.vibration_rms_mm_s * run,
             "vibration_idle": current.vibration_rms_mm_s * (1 - run),
@@ -71,6 +77,13 @@ def _slope(series: Sequence[float]) -> float:
     return sum((x - mean_x) * (y - mean_y) for x, y in enumerate(series)) / spread
 
 
+def _days_since(at: datetime, events: Sequence[MachineEvent], kind: str) -> float:
+    started = [e.started_at for e in events if e.event_type == kind and e.started_at <= at]
+    if not started:
+        return GAP_CAP_DAYS
+    return min((at - max(started)).total_seconds() / 86400, GAP_CAP_DAYS)
+
+
 def _streak(history: Sequence[Reading], index: int, level: int) -> int:
     length = 0
     while index - length >= 0 and history[index - length].warning_count >= level:
@@ -78,7 +91,8 @@ def _streak(history: Sequence[Reading], index: int, level: int) -> int:
     return length
 
 
-BASE = FEATURE_NAMES[:11]
+SCHEDULE = ("days_since_failure", "days_since_maintenance")
+BASE = (*FEATURE_NAMES[:9], *SCHEDULE)
 STATE = ("is_run", "vibration_run", "vibration_idle", "temp_run", "temp_idle")
 CLOCK = ("hour_sin", "hour_cos")
 SPREAD = (
@@ -109,7 +123,7 @@ INSTANT = BASE[:4]
 FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "instant": INSTANT,
     "base": BASE,
-    "base_no_gaps": BASE[:9],
+    "base_no_gaps": FEATURE_NAMES[:9],
     "base+state": BASE + STATE,
     "base+clock": BASE + CLOCK,
     "base+spread": BASE + SPREAD,
@@ -124,5 +138,6 @@ FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "lags_only": INSTANT + ("is_run",) + LAGGED,
     "all": BASE + STATE + CLOCK + SPREAD + HALF_DAY + SLOPES + LAGGED + STREAKS,
     "product": FEATURE_NAMES,
+    "product+schedule": FEATURE_NAMES + SCHEDULE,
     "all_no_clock": BASE + STATE + SPREAD + HALF_DAY + SLOPES + LAGGED + STREAKS,
 }

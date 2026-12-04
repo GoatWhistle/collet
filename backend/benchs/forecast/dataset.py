@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from app.adapter.casefiles.reader import CaseFiles
-from app.domain.forecast import by_machine, failure_active, label_at
+from app.domain.forecast import by_machine, label_at, operating
 from app.domain.reference import MachineEvent, Reading
 from benchs.forecast.features import wide_features
 
@@ -46,7 +46,7 @@ def labelled_rows(history: History) -> list[Row]:
     rows: list[Row] = []
     for machine in by_machine(history.readings).values():
         for index, reading in enumerate(machine):
-            if failure_active(reading.machine_id, reading.taken_at, history.events):
+            if not operating(reading, history.events):
                 continue
             if reading.taken_at + HORIZON > known_until:
                 continue

@@ -8,7 +8,7 @@ from app.domain.forecast import (
     features_at,
     level_of,
 )
-from app.domain.reference import MachineEvent, Reading
+from app.domain.reference import Reading
 from app.domain.report import MachineRisk
 from app.usecase.dto import StoredModel
 from app.usecase.interface import Clock, ForecastTrainer, Logger, UnitOfWorkFactory
@@ -73,7 +73,6 @@ class ForecastQueries:
 def predict_risks(
     stored: StoredModel,
     readings: Sequence[Reading],
-    events: Sequence[MachineEvent],
     at: datetime,
     horizon_h: int,
 ) -> tuple[MachineRisk, ...]:
@@ -83,7 +82,7 @@ def predict_risks(
         history = grouped.get(machine_id, [])
         if not history:
             continue
-        features = features_at(history, len(history) - 1, events)
+        features = features_at(history, len(history) - 1)
         probability = stored.model.probability(features)
         drivers = tuple(
             (name, round(value, 3))

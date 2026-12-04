@@ -7,10 +7,9 @@ from enum import StrEnum
 from app.domain.reference import MachineEvent, Reading
 
 FAILURE = "FAILURE"
-MAINTENANCE = "PLANNED_MAINT"
+OPERATING_STATES = ("RUN", "IDLE")
 WINDOW = 8
 HALF_WINDOW = 4
-GAP_CAP_DAYS = 30.0
 FEATURE_NAMES = (
     "spindle_temp_c",
     "vibration_rms_mm_s",
@@ -21,8 +20,6 @@ FEATURE_NAMES = (
     "warnings_mean_24h",
     "vibration_delta_24h",
     "temp_delta_24h",
-    "days_since_failure",
-    "days_since_maintenance",
     "temp_mean_12h",
     "vibration_mean_12h",
     "warnings_mean_12h",
@@ -90,6 +87,12 @@ def failure_active(machine_id: str, at: datetime, events: Sequence[MachineEvent]
     )
 
 
+def operating(reading: Reading, events: Sequence[MachineEvent]) -> bool:
+    return reading.state in OPERATING_STATES and not failure_active(
+        reading.machine_id, reading.taken_at, events
+    )
+
+
 def label_at(
     machine_id: str, at: datetime, horizon: timedelta, events: Sequence[MachineEvent]
 ) -> int:
@@ -103,15 +106,10 @@ def label_at(
     )
 
 
-def features_at(
-    history: Sequence[Reading], index: int, events: Sequence[MachineEvent]
-) -> tuple[float, ...]:
+def features_at(history: Sequence[Reading], index: int) -> tuple[float, ...]:
     current = history[index]
     window = history[max(0, index - WINDOW + 1) : index + 1]
     half = history[max(0, index - HALF_WINDOW + 1) : index + 1]
-    known = [
-        e for e in events if e.machine_id == current.machine_id and e.started_at <= current.taken_at
-    ]
     return (
         current.spindle_temp_c,
         current.vibration_rms_mm_s,
@@ -122,8 +120,6 @@ def features_at(
         _mean([float(r.warning_count) for r in window]),
         current.vibration_rms_mm_s - window[0].vibration_rms_mm_s,
         current.spindle_temp_c - window[0].spindle_temp_c,
-        _days_since(current.taken_at, [e for e in known if e.event_type == FAILURE]),
-        _days_since(current.taken_at, [e for e in known if e.event_type == MAINTENANCE]),
         _mean([r.spindle_temp_c for r in half]),
         _mean([r.vibration_rms_mm_s for r in half]),
         _mean([float(r.warning_count) for r in half]),
@@ -141,7 +137,7 @@ def build_samples(
     samples: list[Sample] = []
     for history in by_machine(readings).values():
         for index, reading in enumerate(history):
-            if failure_active(reading.machine_id, reading.taken_at, events):
+            if not operating(reading, events):
                 continue
             complete = reading.taken_at + horizon <= known_until
             label = label_at(reading.machine_id, reading.taken_at, horizon, events)
@@ -149,7 +145,7 @@ def build_samples(
                 Sample(
                     machine_id=reading.machine_id,
                     taken_at=reading.taken_at,
-                    features=features_at(history, index, events),
+                    features=features_at(history, index),
                     label=label if complete else None,
                 )
             )
@@ -175,10 +171,3 @@ def hour_gaps(readings: Sequence[Reading], joint_at: datetime) -> tuple[str, ...
 
 def _mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
-
-
-def _days_since(at: datetime, events: list[MachineEvent]) -> float:
-    if not events:
-        return GAP_CAP_DAYS
-    last = max(e.started_at for e in events)
-    return min((at - last).total_seconds() / 86400, GAP_CAP_DAYS)

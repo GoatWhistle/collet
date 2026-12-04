@@ -30,7 +30,7 @@ class ForecastAgent:
                     + ",".join(gaps)
                     + " (model does not use operating_hours; gap recorded, no correction needed)"
                 )
-        risks = predict_risks(stored, readings, history.events, task.forecast_at, task.horizon_h)
+        risks = predict_risks(stored, readings, task.forecast_at, task.horizon_h)
         missing = sorted({"M01", "M02", "M03"} - {r.machine_id for r in risks})
         questions = [
             Question(
