@@ -1,6 +1,7 @@
 .group {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--panel-min), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panel-min)), 1fr));
+  min-inline-size: 0;
   gap: var(--space-8) var(--space-16);
   margin: 0;
   padding: 0;
