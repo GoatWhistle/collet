@@ -1,0 +1,124 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
+
+from app.controller import state
+from app.controller.errors import ErrorResponse
+from app.controller.runs.report_schema import ResourceSchema
+from app.domain.links import LINKS, TABLES
+from app.domain.reference import Catalog
+from app.usecase.reference import ReferenceQueries
+
+router = APIRouter(tags=["reference"])
+
+
+class MachineSchema(BaseModel):
+    machine_id: str
+    model: str
+    equipment_type: str
+    cnc_type: str
+    available: bool
+    operation_ids: list[str]
+    capacity_mm: tuple[float, float, float]
+    tool_slots: int
+    max_spindle_rpm: float | None
+    max_feed_mm_min: float | None
+    positioning_limit_mm: float | None
+    constraints: str
+
+
+class OperationSchema(BaseModel):
+    operation_id: str
+    name: str
+    method: str
+    machine_ids: list[str]
+    transition_ids: list[str]
+    control: str
+    measurement_ids: list[str]
+    setup_min: float
+    piece_min: float
+    note: str
+
+
+class TransitionSchema(BaseModel):
+    transition_id: str
+    operation_id: str
+    action: str
+    tool_id: str | None
+    fixture_ids: list[str]
+    cutting_mode_id: str | None
+
+
+class CuttingModeSchema(BaseModel):
+    cutting_mode_id: str
+    material: str
+    tool_id: str
+    machine_ids: list[str]
+    rpm: tuple[float, float]
+    feed: tuple[float, float]
+    depth: tuple[float, float] | None
+    note: str
+
+
+class NormSchema(BaseModel):
+    norm_id: str
+    section: str
+    text: str
+
+
+class FeatureRuleSchema(BaseModel):
+    rule_id: str
+    feature_type: str
+    precision_only: bool
+    operation_ids: list[str]
+    rationale: str
+
+
+class CatalogResponse(BaseModel):
+    machines: list[MachineSchema]
+    operations: list[OperationSchema]
+    transitions: list[TransitionSchema]
+    resources: list[ResourceSchema]
+    modes: list[CuttingModeSchema]
+    norms: list[NormSchema]
+    rules: list[FeatureRuleSchema]
+
+    @classmethod
+    def of(cls, catalog: Catalog) -> "CatalogResponse":
+        return cls.model_validate(catalog, from_attributes=True)
+
+
+class TableSchema(BaseModel):
+    table_id: str
+    name: str
+
+
+class ColumnLinkSchema(BaseModel):
+    source_table: str
+    source_column: str
+    target_table: str
+    target_column: str
+    many: bool
+
+
+class LinksResponse(BaseModel):
+    tables: list[TableSchema]
+    links: list[ColumnLinkSchema]
+
+
+@router.get(
+    "/reference/catalog", response_model=CatalogResponse, responses={503: {"model": ErrorResponse}}
+)
+async def catalog(
+    reference: Annotated[ReferenceQueries, Depends(state.reference)],
+) -> CatalogResponse:
+    return CatalogResponse.of(await reference.catalog())
+
+
+@router.get("/reference/links", response_model=LinksResponse)
+async def links() -> LinksResponse:
+    return LinksResponse(
+        tables=[TableSchema(table_id=t, name=n) for t, n in TABLES],
+        links=[ColumnLinkSchema.model_validate(link, from_attributes=True) for link in LINKS],
+    )

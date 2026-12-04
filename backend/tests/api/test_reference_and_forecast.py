@@ -1,0 +1,39 @@
+from datetime import datetime
+
+from fastapi.testclient import TestClient
+
+
+def test_health(client: TestClient) -> None:
+    assert client.get("/api/v1/health").json() == {"status": "ok"}
+
+
+def test_catalog_comes_from_seeded_reference(client: TestClient) -> None:
+    body = client.get("/api/v1/reference/catalog").json()
+    assert {m["machine_id"] for m in body["machines"]} >= {"M01", "M02", "M03", "LOG01", "Q01"}
+    assert any(o["operation_id"] == "OP60" for o in body["operations"])
+    assert {n["norm_id"] for n in body["norms"]} >= {"N01", "U02", "U08", "U09", "U10"}
+    assert any(r["precision_only"] for r in body["rules"])
+
+
+def test_links_connect_known_tables(client: TestClient) -> None:
+    body = client.get("/api/v1/reference/links").json()
+    tables = {t["table_id"] for t in body["tables"]}
+    assert all(link["source_table"] in tables for link in body["links"])
+    assert all(link["target_table"] in tables for link in body["links"])
+
+
+def test_model_is_evaluated_after_split(client: TestClient) -> None:
+    body = client.get("/api/v1/forecast/model").json()
+    metrics = body["metrics"]
+    start = datetime.fromisoformat(metrics["test_period"].split("/")[0])
+    assert start >= datetime.fromisoformat("2026-11-19T00:00:00+03:00")
+    assert metrics["metric_name"] == "pr_auc"
+    assert metrics["test_positive"] > 0 and metrics["train_positive"] > 0
+    assert 0 <= metrics["metric_value"] <= 1
+    assert len(body["weights"]) == 11
+
+
+def test_readings_filter_by_machine(client: TestClient) -> None:
+    body = client.get("/api/v1/forecast/readings", params={"machine": "M02"}).json()
+    assert body["readings"]
+    assert {r["machine_id"] for r in body["readings"]} == {"M02"}

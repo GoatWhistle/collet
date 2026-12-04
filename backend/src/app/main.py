@@ -1,145 +1,119 @@
 import os
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow
+from psycopg_pool import AsyncConnectionPool
 
-from app.adapter.chat.openai_chat import OpenAIChatModel
-from app.adapter.decision.lexical import LexicalDecisionModel
-from app.adapter.decision.system_one import SystemOneModel
+from app.adapter.casefiles.library import FolderCaseLibrary
+from app.adapter.casefiles.reader import CaseFiles
 from app.adapter.log.stdlib import StdlibLogger
-from app.adapter.speech.openai_transcriber import OpenAITranscriber
+from app.adapter.ml.sklearn_forecast import SklearnForecastTrainer
+from app.adapter.office.renderer import OfficeRenderer
+from app.adapter.step.reader import StepReader
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
-from app.settings import (
-    ChatProvider,
-    ConfigError,
-    DecisionProvider,
-    LanguageProvider,
-    Settings,
-    load_settings,
-)
-from app.usecase.chat import StreamReply
-from app.usecase.interface import (
-    ChatModel,
-    DecisionModel,
-    LanguageModel,
-    Logger,
-    SpeechRecognizer,
-)
-from app.usecase.speech import SpeechPolicy, SpeechRecognition
+from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
+from app.settings import Settings, load_settings
+from app.usecase.forecast import ForecastQueries, TrainForecast
+from app.usecase.interface import UnitOfWork
+from app.usecase.pipeline import RunPipeline
+from app.usecase.reference import ReferenceQueries, SeedReference
+from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
 
 
 @dataclass(frozen=True, slots=True)
-class Providers:
-    decision: DecisionModel
-    language: LanguageModel | None
-    logger: Logger
-    chat: ChatModel | None
-    speech: SpeechRecognizer | None
+class Services:
+    pool: AsyncConnectionPool[AsyncConnection[DictRow]]
+    files: CaseFiles
+    seed: SeedReference
+    reference: ReferenceQueries
+    train: TrainForecast
+    forecast: ForecastQueries
+    pipeline: RunPipeline
+    rerun: RerunPipeline
+    demo: StartDemoRun
+    runs: RunQueries
+    geometry: PartGeometry
 
     async def aclose(self) -> None:
-        await self.decision.aclose()
-        if self.chat is not None:
-            await self.chat.aclose()
-        if self.speech is not None:
-            await self.speech.aclose()
+        await self.pool.close()
 
 
-def build_decision_model(settings: Settings) -> DecisionModel:
-    match settings.decision_provider:
-        case DecisionProvider.LEXICAL:
-            return LexicalDecisionModel()
-        case DecisionProvider.SYSTEM_ONE:
-            return SystemOneModel(
-                base_url=settings.decision_url,
-                api_key=settings.decision_api_key,
-                timeout_s=settings.decision_timeout_s,
-            )
+def utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
-def build_chat_model(settings: Settings) -> ChatModel | None:
-    match settings.chat_provider:
-        case ChatProvider.NONE:
-            return None
-        case ChatProvider.OPENAI:
-            return OpenAIChatModel(
-                base_url=settings.chat_url,
-                api_key=settings.chat_api_key,
-                model=settings.chat_model_name,
-                timeout_s=settings.chat_timeout_s,
-            )
+def new_run_id() -> str:
+    return f"run-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
 
 
-def build_speech_recognizer(settings: Settings) -> SpeechRecognizer | None:
-    if not settings.speech_url:
-        return None
-    return OpenAITranscriber(
-        base_url=settings.speech_url,
-        model=settings.speech_model,
-        api_key=settings.speech_api_key,
-        health_url=settings.speech_health_url,
+async def build_services(settings: Settings) -> Services:
+    pool = open_pool(settings.database_url)
+    await pool.open(wait=True, timeout=30)
+
+    def uow() -> UnitOfWork:
+        return PostgresUnitOfWork(pool)
+
+    logger = StdlibLogger("app")
+    files = CaseFiles()
+    step_reader = StepReader()
+    train = TrainForecast(uow, SklearnForecastTrainer(), utc_now, logger)
+    pipeline = RunPipeline(
+        uow=uow,
+        step_reader=step_reader,
+        files=files,
+        renderer=OfficeRenderer(settings.document_font),
+        train=train,
+        clock=utc_now,
+        ids=new_run_id,
+        logger=logger,
     )
-
-
-def build_speech_recognition(settings: Settings, providers: Providers) -> SpeechRecognition:
-    policy = SpeechPolicy(
-        model=settings.speech_model,
-        languages=settings.speech_languages,
-        max_bytes=settings.speech_max_bytes,
-    )
-    return SpeechRecognition(providers.speech, policy)
-
-
-def build_language_model(settings: Settings) -> LanguageModel | None:
-    match settings.language_provider:
-        case LanguageProvider.NONE:
-            return None
-        case LanguageProvider.CLAUDE:
-            try:
-                from app.adapter.llm.claude_agent import ClaudeAgentModel
-            except ModuleNotFoundError as exc:
-                raise _missing_llm_group(settings, exc) from exc
-            return ClaudeAgentModel()
-        case LanguageProvider.CODEX:
-            try:
-                from app.adapter.llm.codex_agent import CodexAgentModel
-            except ModuleNotFoundError as exc:
-                raise _missing_llm_group(settings, exc) from exc
-            return CodexAgentModel()
-
-
-def _missing_llm_group(settings: Settings, exc: ModuleNotFoundError) -> ConfigError:
-    return ConfigError(
-        f"LANGUAGE_MODEL={settings.language_provider.value} needs package {exc.name!r}; "
-        "install the llm dependency group (uv sync --group llm) or build the image with LLM=true"
+    return Services(
+        pool=pool,
+        files=files,
+        seed=SeedReference(uow, files, logger),
+        reference=ReferenceQueries(uow),
+        train=train,
+        forecast=ForecastQueries(uow),
+        pipeline=pipeline,
+        rerun=RerunPipeline(uow, pipeline),
+        demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline),
+        runs=RunQueries(uow),
+        geometry=PartGeometry(uow, step_reader),
     )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or load_settings(os.environ)
-    language = build_language_model(config)
     logger = StdlibLogger("app")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        providers = Providers(
-            decision=build_decision_model(config),
-            language=language,
-            logger=logger,
-            chat=build_chat_model(config),
-            speech=build_speech_recognizer(config),
-        )
-        app.state.providers = providers
-        app.state.stream_reply = StreamReply(providers.chat, logger)
-        app.state.speech_recognition = build_speech_recognition(config, providers)
+        services = await build_services(config)
+        for name in (
+            "files",
+            "reference",
+            "train",
+            "forecast",
+            "pipeline",
+            "rerun",
+            "demo",
+            "runs",
+            "geometry",
+        ):
+            setattr(app.state, name, getattr(services, name))
         try:
             yield
         finally:
-            await providers.aclose()
+            await services.aclose()
 
-    app = FastAPI(title="app", lifespan=lifespan)
+    app = FastAPI(title="Route planner", lifespan=lifespan)
     ErrorHandlers(logger).register(app)
     app.include_router(api_router_v1)
     return app

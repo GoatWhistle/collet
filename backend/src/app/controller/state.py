@@ -1,0 +1,45 @@
+from typing import cast
+
+from fastapi import Request
+
+from app.usecase.forecast import ForecastQueries, TrainForecast
+from app.usecase.interface import CaseFileReader
+from app.usecase.pipeline import RunPipeline
+from app.usecase.reference import ReferenceQueries
+from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
+
+
+def pipeline(request: Request) -> RunPipeline:
+    return cast(RunPipeline, request.app.state.pipeline)
+
+
+def rerun(request: Request) -> RerunPipeline:
+    return cast(RerunPipeline, request.app.state.rerun)
+
+
+def demo(request: Request) -> StartDemoRun:
+    return cast(StartDemoRun, request.app.state.demo)
+
+
+def runs(request: Request) -> RunQueries:
+    return cast(RunQueries, request.app.state.runs)
+
+
+def geometry(request: Request) -> PartGeometry:
+    return cast(PartGeometry, request.app.state.geometry)
+
+
+def reference(request: Request) -> ReferenceQueries:
+    return cast(ReferenceQueries, request.app.state.reference)
+
+
+def train(request: Request) -> TrainForecast:
+    return cast(TrainForecast, request.app.state.train)
+
+
+def forecast(request: Request) -> ForecastQueries:
+    return cast(ForecastQueries, request.app.state.forecast)
+
+
+def files(request: Request) -> CaseFileReader:
+    return cast(CaseFileReader, request.app.state.files)

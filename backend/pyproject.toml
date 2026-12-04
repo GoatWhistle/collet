@@ -5,7 +5,14 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.143.1",
     "httpx>=0.28.1",
+    "numpy>=2.1",
+    "openpyxl>=3.1",
+    "psycopg-pool>=3.2",
+    "psycopg[binary]>=3.2",
+    "python-docx>=1.1",
     "python-multipart>=0.0.32",
+    "reportlab>=4.2",
+    "scikit-learn>=1.6",
     "uvicorn>=0.54.0",
 ]
 
@@ -16,6 +23,8 @@ llm = [
 ]
 dev = [
     "mypy>=1.18",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "ruff>=0.14",
 ]
 
@@ -37,3 +46,12 @@ src = ["src"]
 strict = true
 mypy_path = "src"
 files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "reportlab.*", "docx.*", "openpyxl.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

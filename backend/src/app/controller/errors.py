@@ -7,27 +7,29 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from app.domain.errors import (
-    AudioTooLarge,
-    ChatUnavailable,
+    DemoPartNotFound,
+    DocumentNotFound,
     DomainError,
-    InvalidAudio,
-    InvalidConversation,
-    InvalidQuestion,
+    ForecastNotTrained,
+    InvalidCaseFile,
+    InvalidStepModel,
+    MissingCaseFile,
     ModelFailure,
-    SpeechNotDetected,
-    SpeechUnavailable,
+    ReferenceNotSeeded,
+    RunNotFound,
 )
 from app.usecase.interface import Logger
 
 STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
-    InvalidQuestion: HTTPStatus.UNPROCESSABLE_ENTITY,
     ModelFailure: HTTPStatus.SERVICE_UNAVAILABLE,
-    InvalidConversation: HTTPStatus.UNPROCESSABLE_ENTITY,
-    AudioTooLarge: HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-    InvalidAudio: HTTPStatus.UNPROCESSABLE_ENTITY,
-    SpeechNotDetected: HTTPStatus.UNPROCESSABLE_ENTITY,
-    SpeechUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,
-    ChatUnavailable: HTTPStatus.SERVICE_UNAVAILABLE,
+    InvalidStepModel: HTTPStatus.UNPROCESSABLE_ENTITY,
+    InvalidCaseFile: HTTPStatus.UNPROCESSABLE_ENTITY,
+    MissingCaseFile: HTTPStatus.UNPROCESSABLE_ENTITY,
+    ReferenceNotSeeded: HTTPStatus.SERVICE_UNAVAILABLE,
+    ForecastNotTrained: HTTPStatus.UNPROCESSABLE_ENTITY,
+    RunNotFound: HTTPStatus.NOT_FOUND,
+    DocumentNotFound: HTTPStatus.NOT_FOUND,
+    DemoPartNotFound: HTTPStatus.NOT_FOUND,
 }
 
 
