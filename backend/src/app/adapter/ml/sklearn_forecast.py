@@ -11,6 +11,7 @@ from app.domain.forecast import FEATURE_NAMES, LogisticModel, Sample
 from app.usecase.dto import ModelMetrics, TrainedModel
 
 THRESHOLD = 0.5
+INVERSE_REGULARIZATION = 10.0
 VIBRATION_FEATURE = FEATURE_NAMES.index("vibration_rms_mm_s")
 
 
@@ -27,7 +28,9 @@ def _fit(train: list[Sample], test: list[Sample]) -> TrainedModel:
     train_x = np.array([s.features for s in train], dtype=float)
     test_x = np.array([s.features for s in test], dtype=float)
     scaler = StandardScaler().fit(train_x)
-    classifier = LogisticRegression(class_weight="balanced", max_iter=2000)
+    classifier = LogisticRegression(
+        C=INVERSE_REGULARIZATION, class_weight="balanced", max_iter=20000
+    )
     classifier.fit(scaler.transform(train_x), train_y)
     probabilities = classifier.predict_proba(scaler.transform(test_x))[:, 1]
     predicted = probabilities >= THRESHOLD

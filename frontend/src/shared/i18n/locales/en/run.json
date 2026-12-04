@@ -237,7 +237,12 @@
     "vibration_delta_24h": "vibration rise over 24 h",
     "temp_delta_24h": "temperature rise over 24 h",
     "days_since_failure": "time since last failure",
-    "days_since_maintenance": "time since maintenance"
+    "days_since_maintenance": "time since maintenance",
+    "temp_mean_12h": "mean temperature over 12 h",
+    "vibration_mean_12h": "mean vibration over 12 h",
+    "warnings_mean_12h": "warnings over 12 h",
+    "vibration_min_12h": "vibration stayed high for 12 h",
+    "warnings_min_12h": "warnings persisted for 12 h"
   },
   "questions": {
     "title": "Questions for the engineer",

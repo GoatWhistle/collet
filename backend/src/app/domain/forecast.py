@@ -9,6 +9,7 @@ from app.domain.reference import MachineEvent, Reading
 FAILURE = "FAILURE"
 MAINTENANCE = "PLANNED_MAINT"
 WINDOW = 8
+HALF_WINDOW = 4
 GAP_CAP_DAYS = 30.0
 FEATURE_NAMES = (
     "spindle_temp_c",
@@ -22,6 +23,11 @@ FEATURE_NAMES = (
     "temp_delta_24h",
     "days_since_failure",
     "days_since_maintenance",
+    "temp_mean_12h",
+    "vibration_mean_12h",
+    "warnings_mean_12h",
+    "vibration_min_12h",
+    "warnings_min_12h",
 )
 
 
@@ -102,6 +108,7 @@ def features_at(
 ) -> tuple[float, ...]:
     current = history[index]
     window = history[max(0, index - WINDOW + 1) : index + 1]
+    half = history[max(0, index - HALF_WINDOW + 1) : index + 1]
     known = [
         e for e in events if e.machine_id == current.machine_id and e.started_at <= current.taken_at
     ]
@@ -117,6 +124,11 @@ def features_at(
         current.spindle_temp_c - window[0].spindle_temp_c,
         _days_since(current.taken_at, [e for e in known if e.event_type == FAILURE]),
         _days_since(current.taken_at, [e for e in known if e.event_type == MAINTENANCE]),
+        _mean([r.spindle_temp_c for r in half]),
+        _mean([r.vibration_rms_mm_s for r in half]),
+        _mean([float(r.warning_count) for r in half]),
+        min(r.vibration_rms_mm_s for r in half),
+        float(min(r.warning_count for r in half)),
     )
 
 

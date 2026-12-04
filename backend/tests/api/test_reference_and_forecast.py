@@ -30,7 +30,7 @@ def test_model_is_evaluated_after_split(client: TestClient) -> None:
     assert metrics["metric_name"] == "pr_auc"
     assert metrics["test_positive"] > 0 and metrics["train_positive"] > 0
     assert 0 <= metrics["metric_value"] <= 1
-    assert len(body["weights"]) == 11
+    assert len(body["weights"]) == 16
 
 
 def test_readings_filter_by_machine(client: TestClient) -> None:

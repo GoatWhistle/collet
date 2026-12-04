@@ -46,7 +46,12 @@
     "vibration_delta_24h": "Vibration rise over 24 h",
     "temp_delta_24h": "Temperature rise over 24 h",
     "days_since_failure": "Days since last failure",
-    "days_since_maintenance": "Days since last maintenance"
+    "days_since_maintenance": "Days since last maintenance",
+    "temp_mean_12h": "Mean temperature over 12 h",
+    "vibration_mean_12h": "Mean vibration over 12 h",
+    "warnings_mean_12h": "Warnings over 12 h",
+    "vibration_min_12h": "Minimum vibration over 12 h",
+    "warnings_min_12h": "Minimum warnings over 12 h"
   },
   "points": {
     "title": "Decisions on the test set",

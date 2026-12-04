@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app.adapter.casefiles.library import read_reference_folder
 from app.domain.errors import DomainError, ForecastNotTrained
+from app.domain.forecast import FEATURE_NAMES
 from app.main import build_services
 from app.settings import load_settings
 
@@ -23,6 +24,8 @@ async def seed(source: Path) -> None:
         )
         try:
             model = await services.forecast.latest()
+            if model.model.feature_names != FEATURE_NAMES:
+                model = await services.train.execute()
         except ForecastNotTrained:
             model = await services.train.execute()
         print(

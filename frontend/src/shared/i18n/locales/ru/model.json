@@ -46,7 +46,12 @@
     "vibration_delta_24h": "Рост вибрации за 24 ч",
     "temp_delta_24h": "Рост температуры за 24 ч",
     "days_since_failure": "Дней с последнего отказа",
-    "days_since_maintenance": "Дней с последнего ТО"
+    "days_since_maintenance": "Дней с последнего ТО",
+    "temp_mean_12h": "Средняя температура за 12 ч",
+    "vibration_mean_12h": "Средняя вибрация за 12 ч",
+    "warnings_mean_12h": "Предупреждения за 12 ч",
+    "vibration_min_12h": "Минимум вибрации за 12 ч",
+    "warnings_min_12h": "Минимум предупреждений за 12 ч"
   },
   "points": {
     "title": "Решения на проверке",

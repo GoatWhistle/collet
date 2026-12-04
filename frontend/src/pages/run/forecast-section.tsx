@@ -19,6 +19,11 @@ const FEATURES = new Set([
   "temp_delta_24h",
   "days_since_failure",
   "days_since_maintenance",
+  "temp_mean_12h",
+  "vibration_mean_12h",
+  "warnings_mean_12h",
+  "vibration_min_12h",
+  "warnings_min_12h",
 ])
 
 export function ForecastSection({ report }: ForecastSectionProps) {

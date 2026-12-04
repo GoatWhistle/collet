@@ -241,7 +241,12 @@
     "vibration_delta_24h": "рост вибрации за 24 ч",
     "temp_delta_24h": "рост температуры за 24 ч",
     "days_since_failure": "время с последнего отказа",
-    "days_since_maintenance": "время с последнего ТО"
+    "days_since_maintenance": "время с последнего ТО",
+    "temp_mean_12h": "средняя температура за 12 ч",
+    "vibration_mean_12h": "средняя вибрация за 12 ч",
+    "warnings_mean_12h": "предупреждения за 12 ч",
+    "vibration_min_12h": "вибрация не опускалась 12 ч",
+    "warnings_min_12h": "предупреждения не прекращались 12 ч"
   },
   "questions": {
     "title": "Вопросы технологу",
