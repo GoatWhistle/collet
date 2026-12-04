@@ -7,11 +7,20 @@ const REJECTIONS = new Set([
   "machine_unavailable",
   "operation_not_in_machine_list",
   "blank_exceeds_work_envelope",
+  "machine_not_listed_for_operation_in_A05_02",
 ])
+
+const POSITIONING = /^positioning_limit_(.+)_coarser_than_tolerance_(.+)$/
 
 export function rejectionText(t: TFunction, reason: string): string {
   if (REJECTIONS.has(reason))
     return t(`run:rejection.${reason}` as "run:rejection.machine_unavailable")
+  const positioning = POSITIONING.exec(reason)
+  if (positioning)
+    return t("run:rejection.positioning", {
+      limit: positioning[1],
+      tolerance: positioning[2],
+    })
   if (reason.startsWith("transition_check_failed"))
     return t("run:rejection.transition_check_failed", {
       detail: reason.slice(reason.indexOf(":") + 1).trim(),

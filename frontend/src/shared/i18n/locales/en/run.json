@@ -96,6 +96,8 @@
     "machine_unavailable": "machine unavailable",
     "operation_not_in_machine_list": "operation not in the machine list",
     "blank_exceeds_work_envelope": "blank exceeds the work envelope",
+    "machine_not_listed_for_operation_in_A05_02": "the machine declares the operation in A05_01 but A05_02 does not list it",
+    "positioning": "positioning accuracy {{limit}} mm is coarser than the ±{{tolerance}} mm tolerance",
     "transition_check_failed": "transition cannot run: {{detail}}"
   },
   "choice": {
@@ -114,7 +116,7 @@
   },
   "agents": {
     "title": "Agent pipeline",
-    "description": "Six agents pass results along the arrows. Route and transitions check each other up to three times.",
+    "description": "Six agents pass results along the arrows. Route and transitions check each other until the transitions accept the route.",
     "duration": "{{value}} ms",
     "iterations_one": "{{count}} iteration",
     "iterations_other": "{{count}} iterations",
