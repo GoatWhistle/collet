@@ -5,6 +5,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import fmean
+from typing import Any
 
 from sklearn.exceptions import ConvergenceWarning
 
@@ -53,7 +54,7 @@ def main() -> None:
         print(_line(result))
 
 
-def _line(result: dict) -> str:
+def _line(result: dict[str, Any]) -> str:
     pooled, final = result["cv_pooled"], result["holdout"]
     return (
         f"{result['features']:<26}{result['model']:<24}"

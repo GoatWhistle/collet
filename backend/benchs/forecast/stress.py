@@ -72,13 +72,13 @@ def main() -> None:
     }
     grid = json.loads(args.grid.read_text())["results"]
     chosen = [r for r in grid if r["cv_pooled"]["pr_auc"] >= PERFECT or r["features"] == "base"]
-    results = []
+    results: list[tuple[str, str, dict[str, float]]] = []
     for entry in chosen:
         names = FEATURE_SETS[entry["features"]]
         estimator = MODELS[entry["model"]]
         fitted = [clone(estimator).fit(matrix(t, names), labels(t)) for t, _ in folds(dev)]
         final = clone(estimator).fit(matrix(dev, names), labels(dev))
-        row = {"model": entry["model"], "features": entry["features"]}
+        row: dict[str, float] = {}
         for level in LEVELS:
             cv, held = [], []
             for seed in SEEDS:
@@ -97,24 +97,31 @@ def main() -> None:
             row[f"holdout_pr_{level}"] = fmean(s.pr_auc for s in held)
             row[f"holdout_errors_{level}"] = fmean(s.false_alarms + s.missed for s in held)
         row["cv_pr_mean"] = fmean(row[f"cv_pr_{level}"] for level in LEVELS)
-        results.append(row)
-        print(_line(row), flush=True)
-    results.sort(key=lambda r: -r["cv_pr_mean"])
+        results.append((entry["model"], entry["features"], row))
+        print(_line(*results[-1]), flush=True)
+    results.sort(key=lambda r: -r[2]["cv_pr_mean"])
     args.out.write_text(
-        json.dumps({"levels": LEVELS, "seeds": SEEDS, "results": results}, indent=1)
+        json.dumps(
+            {
+                "levels": LEVELS,
+                "seeds": SEEDS,
+                "results": [{"model": m, "features": f, **row} for m, f, row in results],
+            },
+            indent=1,
+        )
     )
     print("\nTop 30 by mean noisy CV PR-AUC")
-    for row in results[:30]:
-        print(_line(row))
+    for result in results[:30]:
+        print(_line(*result))
 
 
-def _line(row: dict) -> str:
+def _line(model: str, features: str, row: dict[str, float]) -> str:
     cells = " ".join(
         f"x{level}: pr {row[f'cv_pr_{level}']:.4f} err {row[f'cv_errors_{level}']:5.1f}"
         f" hold {row[f'holdout_pr_{level}']:.4f}/{row[f'holdout_errors_{level}']:4.1f} |"
         for level in LEVELS
     )
-    return f"{row['features']:<25}{row['model']:<22}{cells} mean {row['cv_pr_mean']:.4f}"
+    return f"{features:<25}{model:<22}{cells} mean {row['cv_pr_mean']:.4f}"
 
 
 if __name__ == "__main__":
