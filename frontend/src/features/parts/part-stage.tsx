@@ -18,7 +18,7 @@ function Scene({ geometry }: { readonly geometry: PartGeometry }) {
   const camera = useThree((state) => state.camera)
   const narrow = useThree((state) => state.size.width < state.size.height * 1.1)
   useLayoutEffect(() => {
-    const reach = narrow ? 1.45 : 1
+    const reach = narrow ? 1.15 : 1
     camera.position.set(3.6 * reach, 3.1 * reach, 4.8 * reach)
   }, [camera, narrow])
   return (
