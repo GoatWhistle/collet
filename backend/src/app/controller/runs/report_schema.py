@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class TaskSchema(BaseModel):
@@ -155,7 +155,7 @@ class TransitionPlanSchema(BaseModel):
     action: str
     tool: ResourceSchema | None
     holder: ResourceSchema | None
-    fixtures: list[ResourceSchema]
+    workholding: list[ResourceSchema] = Field(validation_alias="fixtures")
     mode: ModeSchema | None
     checks: list[str]
 

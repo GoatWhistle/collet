@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.controller import state
 from app.controller.errors import ErrorResponse
@@ -46,7 +46,7 @@ class TransitionSchema(BaseModel):
     operation_id: str
     action: str
     tool_id: str | None
-    fixture_ids: list[str]
+    workholding_ids: list[str] = Field(validation_alias="fixture_ids")
     cutting_mode_id: str | None
 
 
