@@ -42,6 +42,24 @@ def verification_questions(planned: PlanResult) -> list[Question]:
                     "Автоматической альтернативы нет, нужно решение технолога.",
                 )
             )
+    blocked_bases = [
+        f for f in planned.findings if f.check == "prerequisites" and f.severity is Severity.WARNING
+    ]
+    for producer in dict.fromkeys(f.other_operation_id for f in blocked_bases):
+        dependent = ", ".join(
+            dict.fromkeys(
+                f.operation_id or "" for f in blocked_bases if f.other_operation_id == producer
+            )
+        )
+        questions.append(
+            Question(
+                topic="base_operation_blocked",
+                operation_id=producer,
+                text=f"{producer} без станка, а {dependent} базируются на поверхностях, которые "
+                f"она даёт. Эти операции можно выполнить только после {producer}: маршрут "
+                "неполный, нужна замена оборудования для базовой операции.",
+            )
+        )
     return questions
 
 

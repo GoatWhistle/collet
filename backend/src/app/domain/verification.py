@@ -10,6 +10,7 @@ from app.domain.reference import Catalog
 from app.domain.route import CONTROL_OPERATION
 
 RESETUP = "ереустан"
+BASE_SOURCES = ("N06 base", "base ")
 CHECKS = (
     "assignment",
     "transitions",
@@ -135,6 +136,17 @@ def _prerequisites(draft: Draft, catalog: Catalog) -> Iterable[Finding]:
                 repair=Repair.RESTORE if skipped else Repair.BLOCK,
                 detail=f"{step.operation_id}_requires_{edge.before} ({edge.source})",
                 operation_id=step.operation_id,
+                other_operation_id=edge.before,
+            )
+    for edge in draft.ordering.edges:
+        on_base = edge.source.startswith(BASE_SOURCES)
+        if on_base and edge.before in needed - placed and edge.after in placed:
+            yield Finding(
+                check="prerequisites",
+                severity=Severity.WARNING,
+                repair=Repair.NONE,
+                detail=f"{edge.after}_needs_base_from_blocked_{edge.before} ({edge.source})",
+                operation_id=edge.after,
                 other_operation_id=edge.before,
             )
 

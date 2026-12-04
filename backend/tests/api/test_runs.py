@@ -77,7 +77,9 @@ def test_milling_blocked_without_m01_and_m02(client: TestClient, demo_runs: dict
     assert MILLING <= set(blocked)
     assert all(reason for reason in blocked.values())
     assert all(s["machine_id"] not in {"M01", "M02"} for s in report["steps"])
-    assert report["questions"]
+    assert "base_operation_blocked" in {q["topic"] for q in report["questions"]}
+    checks = {c["check"]: c["status"] for c in report["checks"]}
+    assert checks["prerequisites"] == "warning"
 
 
 def test_upload_run_matches_demo(client: TestClient) -> None:
