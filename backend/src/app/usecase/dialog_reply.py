@@ -98,14 +98,7 @@ def compose(
     if rejected:
         parts.append(f"Отклонено проверками цеха указаний: {len(rejected)}.")
     if moved:
-        parts.append(
-            "Изменения: "
-            + ", ".join(
-                f"{c.get('operation_id')} {c.get('before') or '—'} → {c.get('after') or '—'}"
-                for c in moved
-            )
-            + "."
-        )
+        parts.append("Изменения: " + ", ".join(_change_text(c) for c in moved) + ".")
     elif after is not None:
         parts.append("Назначения станков не изменились.")
     if after is not None:
@@ -113,6 +106,19 @@ def compose(
     parts.extend(explanations)
     parts.extend(issues)
     return " ".join(parts) or "Не понял запрос. Пример: «OP40 на M03», «не используй M01»."
+
+
+def _change_text(change: JsonObject) -> str:
+    operation_id, before, after = (
+        change.get("operation_id"),
+        change.get("before"),
+        change.get("after"),
+    )
+    if before is None:
+        return f"{operation_id} добавлена на {after}"
+    if after is None:
+        return f"{operation_id} убрана из маршрута"
+    return f"{operation_id} {before} → {after}"
 
 
 def _after_notes(report: JsonObject) -> list[str]:
