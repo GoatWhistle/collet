@@ -1,30 +1,17 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { BoxGeometry, type BufferGeometry, CylinderGeometry, type Material } from "three"
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
-
-type Vec3 = readonly [number, number, number]
-
-const cache = new Map<string, BufferGeometry>()
-
-function shared(key: string, build: () => BufferGeometry): BufferGeometry {
-  const found = cache.get(key)
-  if (found !== undefined) return found
-  const geometry = build()
-  cache.set(key, geometry)
-  return geometry
-}
-
-function boxGeometry(size: Vec3, radius: number | undefined): BufferGeometry {
-  const least = Math.min(size[0], size[1], size[2])
-  const bevel = Math.min(radius ?? 0.012, least * 0.18)
-  return shared(`box:${size.join(":")}:${bevel}`, () =>
-    bevel < 0.0015
-      ? new BoxGeometry(size[0], size[1], size[2])
-      : new RoundedBoxGeometry(size[0], size[1], size[2], 2, bevel),
-  )
-}
+import { BoxGeometry, type Material } from "three"
+import {
+  boxGeometry,
+  mergedGeometry,
+  type Piece,
+  type Profile,
+  rodGeometry,
+  shared,
+  turnedGeometry,
+  type Vec3,
+} from "./shapes"
 
 export interface BlockProps {
   readonly size: Vec3
@@ -60,6 +47,7 @@ export interface RodProps {
   readonly material: Material
   readonly top?: number
   readonly segments?: number
+  readonly bevel?: number
 }
 
 export function Rod({
@@ -70,17 +58,68 @@ export function Rod({
   material,
   top,
   segments = 32,
+  bevel,
 }: RodProps) {
-  const geometry = shared(
-    `rod:${radius}:${top ?? radius}:${length}:${segments}`,
-    () => new CylinderGeometry(top ?? radius, radius, length, segments),
-  )
   return (
     <mesh
       position={[...at]}
       rotation={[...rotation]}
       material={material}
-      geometry={geometry}
+      geometry={rodGeometry(radius, length, top ?? radius, segments, bevel)}
+      dispose={null}
+    />
+  )
+}
+
+export interface TurnedProps {
+  readonly profile: Profile
+  readonly at?: Vec3
+  readonly rotation?: Vec3
+  readonly material: Material
+  readonly segments?: number
+  readonly round?: number
+}
+
+export function Turned({
+  profile,
+  at = [0, 0, 0],
+  rotation = [0, 0, 0],
+  material,
+  segments = 48,
+  round,
+}: TurnedProps) {
+  return (
+    <mesh
+      position={[...at]}
+      rotation={[...rotation]}
+      material={material}
+      geometry={turnedGeometry(profile, segments, round)}
+      dispose={null}
+    />
+  )
+}
+
+export interface ClusterProps {
+  readonly id: string
+  readonly material: Material
+  readonly build: () => readonly Piece[]
+  readonly at?: Vec3
+  readonly rotation?: Vec3
+}
+
+export function Cluster({
+  id,
+  material,
+  build,
+  at = [0, 0, 0],
+  rotation = [0, 0, 0],
+}: ClusterProps) {
+  return (
+    <mesh
+      position={[...at]}
+      rotation={[...rotation]}
+      material={material}
+      geometry={mergedGeometry(id, build)}
       dispose={null}
     />
   )

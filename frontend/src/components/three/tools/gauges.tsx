@@ -4,10 +4,68 @@ import { useFrame } from "@react-three/fiber"
 import { useRef } from "react"
 import type { Group } from "three"
 import type { MaterialKit } from "../materials/kit"
+import { Assembly, type Bag, bag } from "../models/assembly"
+import { circle, screws } from "../models/detail"
 import { Block, Rod } from "../models/primitives"
+import { box, rod, turn, type Vec3 } from "../models/shapes"
 
 export interface GaugeProps {
   readonly kit: MaterialKit
+}
+
+const FACE: Vec3 = [Math.PI / 2, 0, 0]
+const ALONG_X: Vec3 = [0, 0, -Math.PI / 2]
+
+function dialTicks(radius: number, count: number, depth: number, at: Vec3): Bag {
+  return {
+    graphite: circle(count, radius, 0, "xy").map(([x, y]) =>
+      box([0.008, radius * 0.16, 0.004], [at[0] + x, at[1] + y, at[2] + depth], 0, [
+        0,
+        0,
+        Math.atan2(y, x) - Math.PI / 2,
+      ]),
+    ),
+  }
+}
+
+function caliperFrame(): Bag {
+  return {
+    graphite: [box([2.2, 0.01, 0.04], [0.3, 0.04, 0.003], 0)],
+    steel: [
+      box([0.16, 0.62, 0.035], [-1.02, -0.36, 0], 0.012),
+      box([0.08, 0.12, 0.03], [-1.0, -0.72, 0], 0.01),
+      box([0.1, 0.3, 0.035], [-1.02, 0.2, 0], 0.012),
+    ],
+    chrome: [box([0.04, 0.17, 0.04], [1.49, 0, 0], 0.008)],
+  }
+}
+
+function caliperSlider(): Bag {
+  return bag(
+    {
+      steel: [
+        box([0.5, 0.32, 0.08], [-0.9, 0.02, 0.02], 0.022),
+        box([0.14, 0.52, 0.035], [-1.1, -0.34, 0], 0.012),
+        box([0.07, 0.12, 0.03], [-1.08, -0.66, 0], 0.01),
+        box([0.08, 0.26, 0.035], [-1.1, 0.24, 0], 0.01),
+      ],
+      chrome: [
+        rod(0.125, 0.04, [-0.9, 0.04, 0.077], FACE, 40),
+        rod(0.024, 0.06, [-0.78, 0.2, 0.02], [0, 0, 0], 16),
+      ],
+      aluminum: [rod(0.104, 0.034, [-0.9, 0.04, 0.074], FACE, 40)],
+      oxide: [rod(0.016, 0.012, [-0.9, 0.04, 0.094], FACE, 16)],
+    },
+    dialTicks(0.085, 20, 0.092, [-0.9, 0.04, 0]),
+    screws(
+      [
+        [-1.1, 0.12, 0.062],
+        [-0.7, 0.12, 0.062],
+      ],
+      0.014,
+      "z",
+    ),
+  )
 }
 
 export function Caliper({ kit }: GaugeProps) {
@@ -18,25 +76,74 @@ export function Caliper({ kit }: GaugeProps) {
   })
   return (
     <group rotation-x={-0.25}>
-      <Block size={[2.6, 0.16, 0.035]} at={[0.2, 0, 0]} material={kit.scale} />
-      <Block size={[2.2, 0.01, 0.04]} at={[0.3, 0.04, 0.003]} material={kit.graphite} />
-      <Block size={[0.16, 0.7, 0.035]} at={[-1.02, -0.4, 0]} material={kit.steel} />
-      <Block size={[0.1, 0.3, 0.035]} at={[-1.02, 0.2, 0]} material={kit.steel} />
+      <Block size={[2.6, 0.16, 0.035]} at={[0.2, 0, 0]} material={kit.scale} radius={0.006} />
+      <Assembly id="tool-caliper" kit={kit} build={caliperFrame} />
       <group ref={slider}>
-        <Block size={[0.5, 0.32, 0.08]} at={[-0.9, 0.02, 0.02]} material={kit.steel} />
+        <Assembly id="tool-caliper-slider" kit={kit} build={caliperSlider} />
+        <Block size={[0.12, 0.012, 0.005]} at={[-0.9, 0.08, 0.098]} material={kit.lamp} />
         <Rod
-          radius={0.11}
-          length={0.04}
-          at={[-0.9, 0.04, 0.08]}
-          rotation={[Math.PI / 2, 0, 0]}
-          material={kit.graphite}
+          radius={0.045}
+          length={0.03}
+          at={[-0.64, -0.13, 0.02]}
+          rotation={[...FACE]}
+          material={kit.knurl}
+          segments={32}
         />
-        <Block size={[0.12, 0.012, 0.005]} at={[-0.9, 0.06, 0.103]} material={kit.lamp} />
-        <Block size={[0.14, 0.6, 0.035]} at={[-1.1, -0.38, 0]} material={kit.steel} />
-        <Block size={[0.08, 0.26, 0.035]} at={[-1.1, 0.24, 0]} material={kit.steel} />
       </group>
     </group>
   )
+}
+
+const THIMBLE = [
+  [0, 0.375],
+  [0.1, 0.375],
+  [0.13, 0.42],
+  [0.13, 0.82],
+  [0.11, 0.83],
+  [0, 0.83],
+] as const
+
+function micrometerFrame(): Bag {
+  return bag(
+    {
+      paint: [
+        box([0.16, 0.9, 0.12], [-0.7, -0.05, 0], 0.04),
+        box([0.9, 0.16, 0.12], [-0.33, -0.43, 0], 0.04),
+        box([0.2, 0.5, 0.12], [0.05, -0.2, 0], 0.04),
+      ],
+      rubber: [box([0.17, 0.5, 0.126], [-0.7, -0.08, 0], 0.03)],
+      ground: [
+        rod(0.04, 0.14, [-0.55, 0.32, 0], ALONG_X, 20),
+        rod(0.04, 0.5, [-0.15, 0.32, 0], ALONG_X, 20),
+      ],
+      coated: [rod(0.041, 0.012, [-0.485, 0.32, 0], ALONG_X, 20)],
+      aluminum: [rod(0.09, 0.55, [0.4, 0.32, 0], ALONG_X, 32)],
+      graphite: [
+        box([0.52, 0.004, 0.008], [0.4, 0.41, 0], 0),
+        ...Array.from({ length: 11 }, (_, index) =>
+          box([0.004, index % 5 === 0 ? 0.03 : 0.018, 0.008], [0.16 + index * 0.045, 0.405, 0], 0),
+        ),
+      ],
+      oxide: [box([0.08, 0.05, 0.06], [0.05, 0.08, 0.04], 0.012)],
+    },
+    screws([[0.05, 0.08, 0.072]], 0.014, "z"),
+  )
+}
+
+function micrometerThimble(): Bag {
+  return {
+    ground: [turn(THIMBLE, [0, 0, 0], ALONG_X, 40)],
+    graphite: Array.from({ length: 25 }, (_, index) => {
+      const angle = (index / 25) * Math.PI * 2
+      return box(
+        [index % 5 === 0 ? 0.05 : 0.03, 0.004, 0.004],
+        [0.445, Math.cos(angle) * 0.13, Math.sin(angle) * 0.13],
+        0,
+        [angle, 0, 0],
+      )
+    }),
+    chrome: [rod(0.06, 0.03, [1.035, 0, 0], ALONG_X, 24)],
+  }
 }
 
 export function Micrometer({ kit }: GaugeProps) {
@@ -49,48 +156,44 @@ export function Micrometer({ kit }: GaugeProps) {
   })
   return (
     <group position-x={-0.3}>
-      <Block size={[0.16, 0.9, 0.12]} at={[-0.7, -0.05, 0]} material={kit.paint} />
-      <Block size={[0.9, 0.16, 0.12]} at={[-0.33, -0.43, 0]} material={kit.paint} />
-      <Block size={[0.2, 0.5, 0.12]} at={[0.05, -0.2, 0]} material={kit.paint} />
-      <Rod
-        radius={0.04}
-        length={0.14}
-        at={[-0.55, 0.32, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        material={kit.steel}
-      />
-      <Rod
-        radius={0.04}
-        length={0.5}
-        at={[-0.15, 0.32, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        material={kit.steel}
-      />
-      <Rod
-        radius={0.09}
-        length={0.55}
-        at={[0.4, 0.32, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        material={kit.aluminum}
-      />
+      <Assembly id="tool-micrometer" kit={kit} build={micrometerFrame} />
       <group ref={thimble} position-y={0.32}>
-        <Rod
-          radius={0.13}
-          length={0.45}
-          at={[0.6, 0, 0]}
-          rotation={[0, 0, Math.PI / 2]}
-          material={kit.steel}
-        />
+        <Assembly id="tool-micrometer-thimble" kit={kit} build={micrometerThimble} />
         <Rod
           radius={0.1}
           length={0.2}
           at={[0.92, 0, 0]}
-          rotation={[0, 0, Math.PI / 2]}
-          material={kit.graphite}
-          segments={12}
+          rotation={[...ALONG_X]}
+          material={kit.knurl}
+          segments={24}
         />
       </group>
     </group>
+  )
+}
+
+function boreParts(): Bag {
+  return bag(
+    {
+      ground: [
+        rod(0.09, 0.25, [0, 0.12, 0], [0, 0, 0], 32),
+        rod(0.07, 0.3, [0, 1.85, 0], [0, 0, 0], 32),
+      ],
+      coated: [rod(0.03, 0.24, [0, 0.12, 0], ALONG_X, 16)],
+      rubber: [rod(0.06, 1.5, [0, 1.0, 0], [0, 0, 0], 24)],
+      graphite: Array.from({ length: 8 }, (_, index) =>
+        rod(0.064, 0.025, [0, 0.4 + index * 0.16, 0], [0, 0, 0], 24),
+      ),
+      chrome: [
+        rod(0.3, 0.12, [0, 2.2, 0], FACE, 48),
+        rod(0.03, 0.16, [0, 2.56, 0], [0, 0, 0], 16),
+        rod(0.05, 0.05, [0, 2.65, 0], [0, 0, 0], 20),
+      ],
+      aluminum: [rod(0.26, 0.1, [0, 2.2, 0], FACE, 48)],
+      oxide: [rod(0.025, 0.02, [0, 2.2, 0.065], FACE, 16)],
+    },
+    dialTicks(0.21, 40, 0.056, [0, 2.2, 0]),
+    screws([[0.07, 1.9, 0]], 0.02, "x"),
   )
 }
 
@@ -101,107 +204,10 @@ export function BoreGauge({ kit }: GaugeProps) {
   })
   return (
     <group position-y={-1.25}>
-      <Rod radius={0.09} length={0.25} at={[0, 0.12, 0]} material={kit.steel} />
-      <Rod
-        radius={0.03}
-        length={0.18}
-        at={[0, 0.12, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        material={kit.aluminum}
-      />
-      <Rod radius={0.06} length={1.5} at={[0, 1.0, 0]} material={kit.rubber} />
-      <Rod radius={0.07} length={0.3} at={[0, 1.85, 0]} material={kit.steel} />
-      <group position={[0, 2.2, 0]}>
-        <Rod
-          radius={0.3}
-          length={0.1}
-          rotation={[Math.PI / 2, 0, 0]}
-          material={kit.steel}
-          segments={48}
-        />
-        <Rod
-          radius={0.26}
-          length={0.11}
-          rotation={[Math.PI / 2, 0, 0]}
-          material={kit.aluminum}
-          segments={48}
-        />
-        <group ref={needle} position-z={0.06}>
-          <Block size={[0.02, 0.22, 0.01]} at={[0, 0.09, 0]} material={kit.lamp} />
-        </group>
+      <Assembly id="tool-bore-gauge" kit={kit} build={boreParts} />
+      <group ref={needle} position={[0, 2.2, 0.062]}>
+        <Block size={[0.02, 0.22, 0.01]} at={[0, 0.09, 0]} material={kit.lamp} />
       </group>
-    </group>
-  )
-}
-
-export function Profilometer({ kit }: GaugeProps) {
-  const arm = useRef<Group>(null)
-  useFrame(({ clock }) => {
-    if (arm.current !== null) arm.current.position.x = Math.sin(clock.elapsedTime * 0.6) * 0.25
-  })
-  return (
-    <group position-y={-0.5}>
-      <Block size={[1.8, 0.14, 0.9]} at={[0, 0.07, 0]} material={kit.graphite} />
-      <Block size={[0.9, 0.1, 0.5]} at={[0.1, 0.19, 0]} material={kit.aluminum} />
-      <Rod radius={0.07} length={1.1} at={[-0.7, 0.69, -0.2]} material={kit.steel} />
-      <Block size={[0.5, 0.24, 0.3]} at={[-0.5, 1.0, -0.1]} material={kit.paint} />
-      <group ref={arm}>
-        <Rod
-          radius={0.025}
-          length={0.8}
-          at={[0.1, 0.98, -0.05]}
-          rotation={[0, 0, Math.PI / 2]}
-          material={kit.steel}
-        />
-        <Rod radius={0.008} length={0.7} at={[0.48, 0.62, -0.05]} material={kit.steel} />
-        <mesh position={[0.48, 0.26, -0.05]} material={kit.lamp}>
-          <sphereGeometry args={[0.02, 12, 12]} />
-        </mesh>
-      </group>
-    </group>
-  )
-}
-
-export function Lens({ kit }: GaugeProps) {
-  return (
-    <group position-y={-0.9} rotation-y={0.4}>
-      <Rod radius={0.4} length={0.1} at={[0, 0.05, 0]} material={kit.graphite} segments={48} />
-      <Rod
-        radius={0.03}
-        length={1.0}
-        at={[0, 0.6, 0]}
-        rotation={[0, 0, 0.25]}
-        material={kit.steel}
-      />
-      <Rod
-        radius={0.03}
-        length={0.8}
-        at={[-0.35, 1.3, 0]}
-        rotation={[0, 0, -1.0]}
-        material={kit.steel}
-      />
-      <group position={[0.05, 1.55, 0]} rotation={[0, 0, -0.35]}>
-        <mesh rotation-x={Math.PI / 2} material={kit.paint}>
-          <torusGeometry args={[0.36, 0.06, 16, 48]} />
-        </mesh>
-        <mesh rotation-x={Math.PI / 2} position-y={-0.03} material={kit.lamp}>
-          <torusGeometry args={[0.36, 0.02, 8, 48]} />
-        </mesh>
-        <Rod radius={0.32} length={0.015} material={kit.glass} segments={48} />
-      </group>
-    </group>
-  )
-}
-
-export function Scraper({ kit }: GaugeProps) {
-  return (
-    <group rotation-z={0.5} position-y={-0.2}>
-      <Rod radius={0.11} length={1.0} top={0.13} at={[0, -0.6, 0]} material={kit.rubber} />
-      <Rod radius={0.12} length={0.06} at={[0, -0.08, 0]} material={kit.aluminum} />
-      <Rod radius={0.03} length={1.1} at={[0, 0.5, 0]} material={kit.steel} />
-      <mesh position={[0.12, 1.05, 0]} rotation={[Math.PI / 2, 0, 0]} material={kit.steel}>
-        <torusGeometry args={[0.12, 0.022, 10, 24, Math.PI * 1.1]} />
-      </mesh>
     </group>
   )
 }

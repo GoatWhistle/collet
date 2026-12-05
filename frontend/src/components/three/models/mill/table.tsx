@@ -3,108 +3,50 @@
 import type { ReactNode, RefObject } from "react"
 import type { Group } from "three"
 import type { MaterialKit } from "../../materials/kit"
-import { Block, Rod } from "../primitives"
-import { MILL_TABLE_TOP, VISE_OPENING } from "./constants"
+import { Assembly, type Bag, bag, place } from "../assembly"
+import { bolts, circle, line, rail, screws, shifted } from "../detail"
+import { box, rod, turn, type Vec3 } from "../shapes"
+import { MILL_TABLE_TOP } from "./constants"
+import { MillVise } from "./vise"
 
-const JAW = 0.05
-const VISE_DEPTH = 0.3
+const DRUM = [
+  [0, -0.08],
+  [0.115, -0.08],
+  [0.115, 0.06],
+  [0.09, 0.08],
+  [0, 0.08],
+] as const
 
-function Vise({ kit }: { readonly kit: MaterialKit }) {
-  const reach = VISE_OPENING / 2 + JAW / 2
-  return (
-    <group position={[0, MILL_TABLE_TOP, 0]}>
-      <Block
-        size={[0.78, 0.05, VISE_DEPTH]}
-        at={[0.06, 0.025, 0]}
-        material={kit.cast}
-        radius={0.01}
-      />
-      {[-0.1, 0.1].map((z) => (
-        <Block
-          key={z}
-          size={[VISE_OPENING, 0.022, 0.014]}
-          at={[0, 0.039, z]}
-          material={kit.ground}
-          radius={0.002}
-        />
-      ))}
-      <Block
-        size={[JAW, 0.13, VISE_DEPTH]}
-        at={[-reach, 0.085, 0]}
-        material={kit.cast}
-        radius={0.008}
-      />
-      <Block
-        size={[0.012, 0.075, VISE_DEPTH - 0.02]}
-        at={[-reach + JAW / 2 + 0.004, 0.1, 0]}
-        material={kit.ground}
-        radius={0.002}
-      />
-      <Block
-        size={[JAW * 1.5, 0.12, VISE_DEPTH]}
-        at={[reach + 0.012, 0.08, 0]}
-        material={kit.cast}
-        radius={0.008}
-      />
-      <Block
-        size={[0.012, 0.075, VISE_DEPTH - 0.02]}
-        at={[reach - JAW / 2 - 0.004, 0.1, 0]}
-        material={kit.ground}
-        radius={0.002}
-      />
-      <Block size={[0.07, 0.09, 0.12]} at={[0.42, 0.07, 0]} material={kit.cast} radius={0.008} />
-      <Rod
-        radius={0.014}
-        length={0.2}
-        at={[0.36, 0.07, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        material={kit.ground}
-      />
-      <Rod
-        radius={0.02}
-        length={0.05}
-        at={[0.475, 0.07, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        material={kit.oxide}
-        segments={6}
-      />
-      {[-0.2, 0.2].map((x) => (
-        <Rod
-          key={x}
-          radius={0.016}
-          length={0.014}
-          at={[x + 0.06, 0.057, 0.12]}
-          material={kit.oxide}
-          segments={6}
-        />
-      ))}
-    </group>
+const TOP = MILL_TABLE_TOP
+
+function trunnionParts(): Bag {
+  return bag(
+    ...[-1, 1].map((side) =>
+      place(
+        bag(
+          {
+            cast: [box([0.12, 0.26, 0.32], [0, 0.13, 0], 0.03)],
+            trim: [turn(DRUM, [0.01, 0.2, 0], [0, 0, -Math.PI / 2], 48)],
+            ground: [rod(0.05, 0.18, [0, 0.2, 0], [0, 0, Math.PI / 2], 32)],
+          },
+          bolts(shifted(circle(6, 0.07, 0, "yz"), [0.09, 0.2, 0]), 0.01, "x"),
+        ),
+        [side * 0.5, TOP, 0],
+        [0, 0, 0],
+        [side, 1, 1],
+      ),
+    ),
   )
 }
 
-function Trunnion({ kit }: { readonly kit: MaterialKit }) {
-  return (
-    <group>
-      {[-0.5, 0.5].map((x) => (
-        <group key={x} position={[x, MILL_TABLE_TOP, 0]}>
-          <Block size={[0.12, 0.26, 0.32]} at={[0, 0.13, 0]} material={kit.cast} radius={0.02} />
-          <Rod
-            radius={0.11}
-            length={0.14}
-            at={[0, 0.2, 0]}
-            rotation={[0, 0, Math.PI / 2]}
-            material={kit.trim}
-          />
-          <Rod
-            radius={0.05}
-            length={0.16}
-            at={[0, 0.2, 0]}
-            rotation={[0, 0, Math.PI / 2]}
-            material={kit.ground}
-          />
-        </group>
-      ))}
-    </group>
+function cradleParts(): Bag {
+  return bag(
+    {
+      cast: [box([0.88, 0.06, 0.3], [0, 0, 0], 0.02)],
+      oxide: [rod(0.14, 0.012, [0, 0.028, 0], [0, 0, 0], 48)],
+      table: [rod(0.13, 0.03, [0, 0.04, 0], [0, 0, 0], 48)],
+    },
+    bolts(shifted(circle(8, 0.115, Math.PI / 8), [0, 0.055, 0]), 0.008, "y", "oxide"),
   )
 }
 
@@ -118,12 +60,38 @@ export function Cradle({
   readonly children: ReactNode
 }) {
   return (
-    <group ref={cradle} position={[0, MILL_TABLE_TOP + 0.2, 0]}>
-      <Block size={[0.88, 0.06, 0.3]} material={kit.cast} radius={0.015} />
-      <Rod radius={0.13} length={0.03} at={[0, 0.04, 0]} material={kit.table} segments={48} />
-      <Rod radius={0.14} length={0.012} at={[0, 0.028, 0]} material={kit.oxide} segments={48} />
-      <group position={[0, 0.055 - MILL_TABLE_TOP, 0]}>{children}</group>
+    <group ref={cradle} position={[0, TOP + 0.2, 0]}>
+      <Assembly id="mill-cradle" kit={kit} build={cradleParts} />
+      <group position={[0, 0.055 - TOP, 0]}>{children}</group>
     </group>
+  )
+}
+
+function saddleParts(): Bag {
+  return bag(
+    {
+      cast: [box([1.0, 0.07, 0.62], [0, 0.955, 0], 0.02)],
+      rubber: [-0.315, 0.315].map((z) => box([0.98, 0.02, 0.012], [0, 0.93, z], 0.004)),
+      bellows: [
+        ...[-0.78, 0.78].map((x) => box([0.56, 0.05, 0.5], [x, 0.955, 0], 0.006)),
+        ...[-0.5, 0.5].map((z) => box([0.4, 0.045, 0.9], [0, 0.94, z], 0.006, [0, Math.PI / 2, 0])),
+      ],
+    },
+    ...[-0.2, 0.2].map((z) => place(rail(1.0, 0.045), [0, 0.988, z])),
+  )
+}
+
+const END_SCREWS = (x: number): Vec3[] => line([x, TOP - 0.036, -0.2], [x, TOP - 0.036, 0.2], 3)
+
+function tableParts(): Bag {
+  return bag(
+    {
+      table: [box([1.34, 0.06, 0.52], [0, TOP - 0.03, 0], 0.008)],
+      cast: [-0.682, 0.682].map((x) => box([0.026, 0.075, 0.54], [x, TOP - 0.036, 0], 0.008)),
+      oxide: [box([1.3, 0.02, 0.014], [0, TOP - 0.04, 0.266], 0.003)],
+    },
+    screws(END_SCREWS(-0.698), 0.009, "-x"),
+    screws(END_SCREWS(0.698), 0.009, "x"),
   )
 }
 
@@ -138,58 +106,14 @@ export interface MillTableProps {
 export function MillTable({ kit, trunnion, table, saddle, children }: MillTableProps) {
   return (
     <group ref={saddle}>
-      <Block size={[1.0, 0.07, 0.62]} at={[0, 0.955, 0]} material={kit.cast} radius={0.012} />
-      {[-0.2, 0.2].map((z) => (
-        <Block
-          key={z}
-          size={[1.0, 0.018, 0.045]}
-          at={[0, 0.992, z]}
-          material={kit.ground}
-          radius={0.003}
-        />
-      ))}
-      {[-0.78, 0.78].map((x) => (
-        <Block
-          key={x}
-          size={[0.56, 0.05, 0.5]}
-          at={[x, 0.955, 0]}
-          material={kit.bellows}
-          radius={0.004}
-        />
-      ))}
-      {[-0.5, 0.5].map((z) => (
-        <Block
-          key={z}
-          size={[0.4, 0.045, 0.9]}
-          at={[0, 0.94, z]}
-          rotation={[0, Math.PI / 2, 0]}
-          material={kit.bellows}
-          radius={0.004}
-        />
-      ))}
+      <Assembly id="mill-saddle" kit={kit} build={saddleParts} />
       <group ref={table}>
-        <Block
-          size={[1.34, 0.06, 0.52]}
-          at={[0, MILL_TABLE_TOP - 0.03, 0]}
-          material={kit.table}
-          radius={0.006}
-        />
-        {[-0.682, 0.682].map((x) => (
-          <Block
-            key={x}
-            size={[0.026, 0.075, 0.54]}
-            at={[x, MILL_TABLE_TOP - 0.036, 0]}
-            material={kit.cast}
-            radius={0.006}
-          />
-        ))}
-        <Block
-          size={[1.3, 0.02, 0.012]}
-          at={[0, MILL_TABLE_TOP - 0.04, 0.266]}
-          material={kit.oxide}
-          radius={0.002}
-        />
-        {trunnion ? <Trunnion kit={kit} /> : <Vise kit={kit} />}
+        <Assembly id="mill-table" kit={kit} build={tableParts} />
+        {trunnion ? (
+          <Assembly id="mill-trunnion" kit={kit} build={trunnionParts} />
+        ) : (
+          <MillVise kit={kit} />
+        )}
         {children}
       </group>
     </group>
