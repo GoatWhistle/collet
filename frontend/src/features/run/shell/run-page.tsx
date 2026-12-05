@@ -8,7 +8,6 @@ import { useDocumentTitle, useT } from "@/lib/i18n"
 import { Pipeline } from "../pipeline/pipeline"
 import { AgentsSheet } from "./agents-sheet"
 import { AttentionBar } from "./attention-bar"
-import { ChatFloat } from "./chat-float"
 import { DocumentsSheet } from "./documents-sheet"
 import { RunHeader } from "./run-header"
 import { readLocation } from "./run-route"
@@ -59,7 +58,6 @@ export function RunPage({ runId }: { readonly runId: string }) {
           initialMachine={location.machine}
         />
       </div>
-      <ChatFloat report={report} />
     </div>
   )
 }

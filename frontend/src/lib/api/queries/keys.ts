@@ -3,8 +3,6 @@ export const keys = {
   run: (id: string) => ["runs", id] as const,
   runGeometry: (id: string) => ["runs", id, "geometry"] as const,
   runDocuments: (id: string) => ["runs", id, "documents"] as const,
-  runMessages: (id: string) => ["runs", id, "messages"] as const,
-  runBriefing: (id: string) => ["runs", id, "briefing"] as const,
   runComparison: (base: string, other: string) => ["runs", other, "compare", base] as const,
   parts: ["parts"] as const,
   part: (id: string) => ["parts", id] as const,
