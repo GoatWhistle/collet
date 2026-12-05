@@ -3,6 +3,7 @@
 import { motion } from "motion/react"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { CncStage } from "./cnc-stage"
+import { NewRunSlot } from "./new-run-slot"
 import { RunHistory } from "./run-history"
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -29,6 +30,7 @@ export function Landing() {
       </section>
       <aside className="flex min-h-0 flex-col border-line bg-sunken/55 px-4 py-4 md:px-5 lg:border-l lg:py-5">
         <nav aria-label={t("home.history")} className="flex min-h-0 flex-1 flex-col gap-2">
+          <NewRunSlot />
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [--fade:1rem] lg:-mx-2 lg:mask-fade-y lg:px-2 lg:py-3">
             <RunHistory />
           </div>

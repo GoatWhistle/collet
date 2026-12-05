@@ -11,7 +11,7 @@ export function NewRunButton() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button asChild size="icon" className="size-9 rounded-full">
+        <Button asChild size="icon" className="size-9">
           <Link href="/runs/new" aria-label={t("common.nav.newRun")}>
             <PlusIcon className="size-5" strokeWidth={2.25} />
           </Link>
