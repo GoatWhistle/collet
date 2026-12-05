@@ -49,8 +49,6 @@
     "profilometer": "профилометр шероховат",
     "lens": "лупа освещ"
   },
-  "diameterShort": "Ø{{diameter}}",
-  "length": "{{length}} мм",
   "search": "Код, название или Ø",
   "nothing": "Ничего не найдено"
 }

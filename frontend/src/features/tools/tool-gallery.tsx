@@ -12,7 +12,7 @@ import { type CatalogResource, useCatalog, useDeleteResource } from "@/lib/api"
 import { errorKey, useDocumentTitle, useT } from "@/lib/i18n"
 import { ToolDialog } from "./tool-dialog"
 import { FAMILIES, type Family, groupTools } from "./tool-family"
-import { ToolList } from "./tool-list"
+import { ToolGrid } from "./tool-grid"
 import { ToolPreview } from "./tool-preview"
 import { matchesTool } from "./tool-search"
 import { useFresh } from "./use-fresh"
@@ -26,9 +26,9 @@ function ToolSkeleton() {
   if (!shown) return null
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]" aria-hidden="true">
-      <div className="grid content-start gap-2">
+      <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 xl:grid-cols-4">
         {SLOTS.map((slot) => (
-          <Skeleton key={slot} className="h-12 rounded-md" />
+          <Skeleton key={slot} className="aspect-[4/5] rounded-lg" />
         ))}
       </div>
       <Skeleton className="aspect-square rounded-xl" />
@@ -119,11 +119,14 @@ export function ToolGallery() {
     tools.length === 0 ? (
       <p className="px-1 py-6 text-muted-foreground">{t("tools.nothing")}</p>
     ) : (
-      <ToolList
+      <ToolGrid
         tools={tools}
+        families={families}
         selected={selected?.resource_id ?? null}
         fresh={fresh}
         label={label}
+        webgl={webgl === true}
+        flat={webgl === false}
         onSelect={select}
       />
     )
