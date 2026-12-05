@@ -48,5 +48,9 @@
     "boreGauge": "bore",
     "profilometer": "profilometer roughness",
     "lens": "magnifier lens light"
-  }
+  },
+  "diameterShort": "Ø{{diameter}}",
+  "length": "{{length}} mm",
+  "search": "Code, name or Ø",
+  "nothing": "Nothing found"
 }

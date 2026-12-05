@@ -1,29 +1,78 @@
 "use client"
 
-import { WrenchIcon } from "lucide-react"
+import { SearchIcon, WrenchIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ErrorState } from "@/components/states/error-state"
 import { GalleryPort } from "@/components/three"
+import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useCatalog, useDeleteResource } from "@/lib/api"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { type CatalogResource, useCatalog, useDeleteResource } from "@/lib/api"
 import { errorKey, useDocumentTitle, useT } from "@/lib/i18n"
 import { ToolDialog } from "./tool-dialog"
-import { FAMILIES, groupTools } from "./tool-family"
-import { ToolSection } from "./tool-section"
-import { useFresh, useStagger } from "./use-fresh"
+import { FAMILIES, type Family, groupTools } from "./tool-family"
+import { ToolList } from "./tool-list"
+import { ToolPreview } from "./tool-preview"
+import { matchesTool } from "./tool-search"
+import { useFresh } from "./use-fresh"
+import { useToolSelection } from "./use-tool-selection"
 import { useDelayed, useWebgl } from "./use-webgl"
 
-const SLOTS = ["one", "two", "three", "four", "five"]
+const SLOTS = ["one", "two", "three", "four", "five", "six"]
 
 function ToolSkeleton() {
   const shown = useDelayed(true)
   if (!shown) return null
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-hidden="true">
-      {SLOTS.map((slot) => (
-        <Skeleton key={slot} className="aspect-[3/4] rounded-xl" />
-      ))}
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]" aria-hidden="true">
+      <div className="grid content-start gap-2">
+        {SLOTS.map((slot) => (
+          <Skeleton key={slot} className="h-12 rounded-md" />
+        ))}
+      </div>
+      <Skeleton className="aspect-square rounded-xl" />
+    </div>
+  )
+}
+
+function familyIndex(groups: Record<Family, CatalogResource[]> | null): Map<string, Family> {
+  const index = new Map<string, Family>()
+  if (groups !== null)
+    for (const family of FAMILIES)
+      for (const tool of groups[family]) index.set(tool.resource_id, family)
+  return index
+}
+
+function viewOf(
+  groups: Record<Family, CatalogResource[]> | null,
+  families: ReadonlyMap<string, Family>,
+  tab: Family | null,
+  chosen: string | null,
+  query: string,
+) {
+  const present = FAMILIES.filter((family) => (groups?.[family].length ?? 0) > 0)
+  const remembered = chosen === null ? undefined : families.get(chosen)
+  const family = tab ?? remembered ?? present[0] ?? "cutting"
+  const searching = query.trim() !== ""
+  const found =
+    groups === null
+      ? []
+      : FAMILIES.flatMap((item) => groups[item].filter((tool) => matchesTool(tool, query)))
+  const visible = searching ? found : (groups?.[family] ?? [])
+  const selected = visible.find((tool) => tool.resource_id === chosen) ?? visible[0]
+  return { present, family, searching, found, selected }
+}
+
+function EmptyTools() {
+  const { t } = useT()
+  return (
+    <div className="grid min-h-72 place-items-center rounded-lg border border-dashed border-line-strong bg-sunken/40 p-10 text-center">
+      <div className="grid justify-items-center gap-3">
+        <WrenchIcon className="size-8 text-muted-foreground" aria-hidden="true" />
+        <p className="font-medium">{t("tools.empty.title")}</p>
+        <p className="max-w-xs text-sm text-muted-foreground">{t("tools.empty.body")}</p>
+      </div>
     </div>
   )
 }
@@ -34,7 +83,9 @@ export function ToolGallery() {
   const catalog = useCatalog()
   const remove = useDeleteResource()
   const webgl = useWebgl()
-  const [hovered, setHovered] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
+  const [tab, setTab] = useState<Family | null>(null)
+  const [chosen, select] = useToolSelection()
   const groups = useMemo(
     () => (catalog.data === undefined ? null : groupTools(catalog.data)),
     [catalog.data],
@@ -43,47 +94,102 @@ export function ToolGallery() {
     () => catalog.data?.resources.map((tool) => tool.resource_id) ?? [],
     [catalog.data],
   )
+  const families = useMemo(() => familyIndex(groups), [groups])
   const [fresh, setFresh] = useFresh("tool", ids)
-  const delay = useStagger(ids, catalog.isSuccess)
+  const { present, family, searching, found, selected } = viewOf(
+    groups,
+    families,
+    tab,
+    chosen,
+    query,
+  )
 
   const onDelete = (id: string) =>
     remove.mutate(id, {
       onSuccess: () => toast.success(t("tools.deleted", { id })),
       onError: (error) => toast.error(t(errorKey(error))),
     })
+  const onCreated = (id: string) => {
+    setFresh(id)
+    setQuery("")
+    setTab(null)
+    select(id)
+  }
+  const list = (tools: readonly CatalogResource[], label: string) =>
+    tools.length === 0 ? (
+      <p className="px-1 py-6 text-muted-foreground">{t("tools.nothing")}</p>
+    ) : (
+      <ToolList
+        tools={tools}
+        selected={selected?.resource_id ?? null}
+        fresh={fresh}
+        label={label}
+        onSelect={select}
+      />
+    )
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-10 pb-16 md:px-8 md:pt-14">
+    <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-16 md:px-8 md:pt-14">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-headline">{t("tools.title")}</h1>
-        {catalog.data !== undefined && <ToolDialog catalog={catalog.data} onCreated={setFresh} />}
+        {catalog.data !== undefined && <ToolDialog catalog={catalog.data} onCreated={onCreated} />}
       </header>
       {catalog.isPending && <ToolSkeleton />}
       {catalog.isError && <ErrorState error={catalog.error} onRetry={() => catalog.refetch()} />}
-      {catalog.isSuccess && ids.length === 0 && (
-        <div className="grid min-h-72 place-items-center rounded-lg border border-dashed border-line-strong bg-sunken/40 p-10 text-center">
-          <div className="grid justify-items-center gap-3">
-            <WrenchIcon className="size-8 text-muted-foreground" aria-hidden="true" />
-            <p className="font-medium">{t("tools.empty.title")}</p>
-            <p className="max-w-xs text-sm text-muted-foreground">{t("tools.empty.body")}</p>
-          </div>
+      {catalog.isSuccess && ids.length === 0 && <EmptyTools />}
+      {groups !== null && ids.length > 0 && (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+          <Tabs
+            value={family}
+            onValueChange={(value) => setTab(value as Family)}
+            className="grid min-w-0 content-start gap-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {!searching && (
+                <TabsList>
+                  {present.map((item) => (
+                    <TabsTrigger key={item} value={item}>
+                      {t(`tools.family.${item}`)}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              )}
+              <div className="relative w-full sm:ml-auto sm:w-72">
+                <SearchIcon
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t("tools.search")}
+                  aria-label={t("tools.search")}
+                  className="pl-9"
+                />
+              </div>
+            </div>
+            {searching
+              ? list(found, t("tools.title"))
+              : present.map((item) => (
+                  <TabsContent key={item} value={item}>
+                    {list(groups[item], t(`tools.family.${item}`))}
+                  </TabsContent>
+                ))}
+          </Tabs>
+          {selected !== undefined && (
+            <div className="order-first lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:order-none">
+              <ToolPreview
+                tool={selected}
+                family={families.get(selected.resource_id) ?? family}
+                webgl={webgl === true}
+                flat={webgl === false}
+                onDelete={() => onDelete(selected.resource_id)}
+              />
+            </div>
+          )}
         </div>
       )}
-      {groups !== null &&
-        FAMILIES.map((family) => (
-          <ToolSection
-            key={family}
-            family={family}
-            tools={groups[family]}
-            webgl={webgl === true}
-            flat={webgl === false}
-            hovered={hovered}
-            fresh={fresh}
-            delay={delay}
-            onHover={setHovered}
-            onDelete={onDelete}
-          />
-        ))}
       {webgl === true && ids.length > 0 && <GalleryPort />}
     </div>
   )

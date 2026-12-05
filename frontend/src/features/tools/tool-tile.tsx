@@ -18,7 +18,7 @@ export interface ToolTileProps {
 
 const FIT: Partial<Record<ToolShape, number>> = {
   caliper: 0.78,
-  vise: 0.86,
+  vise: 0.74,
   boreGauge: 0.84,
   scraper: 1.25,
   tray: 0.9,
