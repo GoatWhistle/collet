@@ -1,22 +1,37 @@
 import io
-from collections.abc import Callable
+import re
 from pathlib import Path
 
-from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from app.domain.geometry import Orientation, Shape
+from app.adapter.office.sketch_marks import (
+    HIGHLIGHT,
+    HIGHLIGHT_FILL,
+    INK,
+    datum,
+    diameter,
+    horizontal,
+    leader,
+    parameter,
+    plain,
+    toleranced,
+    vertical,
+)
+from app.adapter.office.sketch_part import Project, draw_part, edge_middle
+from app.domain.geometry import Shape
 from app.domain.report import OperationCard, RunReport
 
 FONT = "SketchFont"
-HIGHLIGHT = colors.HexColor("#d9480f")
-INK = colors.HexColor("#1d1d1b")
-MUTED = colors.HexColor("#8a8780")
-
-type Project = Callable[[float, float], tuple[float, float]]
+WIDTH, HEIGHT = landscape(A4)
+FRAME = (28.0, 14.0, WIDTH - 14.0, HEIGHT - 14.0)
+SIDE = 270.0
+BAND = 96.0
+AREA = (FRAME[0] + 60.0, FRAME[1] + BAND + 44.0, FRAME[2] - 70.0, FRAME[3] - 40.0)
+LETTERS = {"A": "А", "B": "Б", "C": "В"}
 
 
 def register_font(candidates: tuple[str, ...]) -> str:
@@ -27,110 +42,125 @@ def register_font(candidates: tuple[str, ...]) -> str:
     return "Helvetica"
 
 
+def _scale(size_x: float, size_y: float) -> float:
+    return float(min((AREA[2] - AREA[0]) / max(size_x, 1), (AREA[3] - AREA[1]) / max(size_y, 1)))
+
+
+def _fit(pdf: Canvas, text: str, font: str, size: float, room: float) -> None:
+    while size > 6 and pdf.stringWidth(text, font, size) > room:
+        size -= 0.5
+    pdf.setFont(font, size)
+
+
+def _title(pdf: Canvas, report: RunReport, card: OperationCard, font: str) -> None:
+    left, bottom, right = FRAME[2] - SIDE, FRAME[1], FRAME[2]
+    split, row = left + 92, 22.0
+    pdf.setStrokeColor(INK)
+    pdf.setLineWidth(0.8)
+    pdf.rect(left, bottom, SIDE, row * 3)
+    pdf.setLineWidth(0.4)
+    pdf.line(left, bottom + row, right, bottom + row)
+    pdf.line(left, bottom + row * 2, right, bottom + row * 2)
+    pdf.line(split, bottom, split, bottom + row * 3)
+    cells = (
+        (card.sketch or "", f"{report.task.part_id} {report.task.name}"),
+        (f"Операция {card.number}", card.name),
+        (f"Станок {card.machine_id}", report.task.material),
+    )
+    pdf.setFillColor(INK)
+    for index, (first, second) in enumerate(cells):
+        y = bottom + row * (2 - index) + 7
+        _fit(pdf, first, font, 12 if index == 0 else 9, split - left - 12)
+        pdf.drawString(left + 6, y, first)
+        _fit(pdf, second, font, 9, right - split - 12)
+        pdf.drawString(split + 6, y, second)
+
+
+def _lines(pdf: Canvas, texts: list[str], left: float, room: float, font: str) -> float:
+    y = FRAME[1] + BAND - 14
+    for text in texts:
+        for part in simpleSplit(text, font, 9, room):
+            pdf.drawString(left, y, part)
+            y -= 12
+    return y
+
+
+def _notes(pdf: Canvas, card: OperationCard, font: str) -> None:
+    room = (FRAME[2] - SIDE - FRAME[0] - 36) / 2
+    first, second = FRAME[0] + 12, FRAME[0] + 24 + room
+    pdf.setFillColor(INK)
+    pdf.setFont(font, 9)
+    texts = [
+        f"{row.element_id}  {parameter(row.parameter)} {plain(row.criterion)}"
+        for row in card.controls
+    ]
+    _lines(pdf, texts, first, room, font)
+    setup = re.sub(r"\b[ABC]\b", lambda found: LETTERS[found[0]], card.setup)
+    setup = re.sub(r"\bP\d+([A-Z])\b", lambda found: f"перехода {ord(found[1]) - 64}", setup)
+    y = _lines(pdf, [f"Установ: {setup}", "А: опорная плоскость снизу"], second, room, font)
+    y -= 6
+    left = second
+    pdf.setFillColor(HIGHLIGHT_FILL)
+    pdf.setStrokeColor(HIGHLIGHT)
+    pdf.setLineWidth(1.4)
+    pdf.rect(left, y - 2, 14, 9, fill=1, stroke=1)
+    pdf.setFillColor(INK)
+    pdf.drawString(left + 22, y, "обрабатываемая поверхность")
+
+
+def _controls(card: OperationCard, element: str | None) -> dict[str, str]:
+    found: dict[str, str] = {}
+    for row in card.controls:
+        if row.element_id != element:
+            continue
+        key = parameter(row.parameter).lower()
+        if key.startswith("x"):
+            found["x"] = row.criterion
+        elif key.startswith("y"):
+            found["y"] = row.criterion
+        elif "диаметр" in key:
+            found["d"] = row.criterion
+    return found
+
+
 def sketch(report: RunReport, shape: Shape, card: OperationCard, font: str) -> bytes:
     buffer = io.BytesIO()
-    width, height = landscape(A4)
-    pdf = Canvas(buffer, pagesize=(width, height))
+    pdf = Canvas(buffer, pagesize=(WIDTH, HEIGHT))
     pdf.setTitle(f"{card.sketch} {report.task.part_id}")
+    low = shape.box.low
     size_x, size_y, _ = shape.box.size
-    scale = min((width * 0.55) / size_x, (height * 0.6) / size_y)
-    origin = (60.0, height - 110 - size_y * scale)
-
-    def at(x: float, y: float) -> tuple[float, float]:
-        return origin[0] + x * scale, origin[1] + y * scale
-
+    scale = _scale(size_x, size_y)
+    origin = ((AREA[0] + AREA[2] - size_x * scale) / 2, (AREA[1] + AREA[3] - size_y * scale) / 2)
+    at = Project(origin, (low[0], low[1]), scale)
     step = next(s for s in report.steps if s.number == card.number)
-    faces = {
-        f for m in report.geometry.matches if m.element_id in step.element_ids for f in m.face_ids
+    owner = {
+        face: match.element_id
+        for match in report.geometry.matches
+        if match.element_id in step.element_ids
+        for face in match.face_ids
     }
-    pdf.setFont(font, 14)
-    pdf.drawString(40, height - 40, f"Карта эскизов {card.sketch}")
-    pdf.setFont(font, 9)
-    pdf.drawString(
-        40,
-        height - 58,
-        f"Деталь {report.task.part_id}   Операция {card.number} {card.operation_id} {card.name}   "
-        f"Станок {card.machine_id}   Связанная ОК: ОК-{card.number}   Масштаб ~1:{1 / scale * 2.835:.1f}",
-    )
-    for outline in sorted(shape.outlines, key=lambda o: o.level):
-        shade = 0.95 - 0.35 * (outline.level / max(shape.box.size[2], 1))
-        pdf.setFillColor(colors.Color(shade, shade, shade))
-        pdf.setStrokeColor(HIGHLIGHT if outline.face_id in faces else INK)
-        pdf.setLineWidth(1.6 if outline.face_id in faces else 0.6)
-        for loop in outline.loops[:1]:
-            path = pdf.beginPath()
-            first = at(*loop[0])
-            path.moveTo(*first)
-            for point in loop[1:]:
-                path.lineTo(*at(*point))
-            path.close()
-            pdf.drawPath(path, fill=1, stroke=1)
-    for cylinder in shape.cylinders_along(Orientation.Z):
-        if cylinder.box.size[2] < shape.box.size[2] - 1e-6:
-            continue
-        selected = cylinder.face_id in faces
-        pdf.setStrokeColor(HIGHLIGHT if selected else INK)
-        pdf.setFillColor(colors.white)
-        pdf.setLineWidth(1.8 if selected else 0.6)
-        cx, cy = at(cylinder.axis_point[0], cylinder.axis_point[1])
-        pdf.circle(cx, cy, cylinder.radius * scale, fill=1, stroke=1)
-        if selected:
-            _axis_dims(pdf, at, cylinder.axis_point[0], cylinder.axis_point[1], font)
-    _bases(pdf, at, size_x, size_y, font)
-    _table(pdf, card, width, height, font)
+    pdf.setStrokeColor(INK)
+    pdf.setLineWidth(0.8)
+    pdf.rect(FRAME[0], FRAME[1], FRAME[2] - FRAME[0], FRAME[3] - FRAME[1])
+    marked = draw_part(pdf, shape, owner, at)
+    left, bottom = at(low[0], low[1])
+    right, top = at(low[0] + size_x, low[1] + size_y)
+    for index, hole in enumerate(marked[:3]):
+        found = _controls(card, owner.get(hole.face_id))
+        cx, cy = at(hole.axis_point[0], hole.axis_point[1])
+        x_text = toleranced(hole.axis_point[0] - low[0], found.get("x"))
+        y_text = toleranced(hole.axis_point[1] - low[1], found.get("y"))
+        horizontal(pdf, (left, cx), (top, cy), top + 18 + index * 16, x_text, font)
+        vertical(pdf, (bottom, cy), (right, cx), right + 18 + index * 16, y_text, font)
+        middle = ((left + right) / 2, (bottom + top) / 2)
+        label = diameter(hole.diameter, found.get("d"))
+        leader(pdf, (cx, cy), hole.radius * scale, middle, label, font)
+    side_y = edge_middle(shape, 0, 1)
+    side_x = edge_middle(shape, 1, 0)
+    datum(pdf, at(low[0], side_y), (-1.0, 0.0), "Б", font)
+    datum(pdf, at(side_x, low[1]), (0.0, -1.0), "В", font)
+    _notes(pdf, card, font)
+    _title(pdf, report, card, font)
     pdf.showPage()
     pdf.save()
     return buffer.getvalue()
-
-
-def _axis_dims(pdf: Canvas, at: Project, x: float, y: float, font: str) -> None:
-    pdf.setStrokeColor(MUTED)
-    pdf.setLineWidth(0.4)
-    pdf.setDash(2, 2)
-    x0, y0 = at(0, y)
-    x1, y1 = at(x, y)
-    pdf.line(x0, y0, x1, y1)
-    x2, y2 = at(x, 0)
-    pdf.line(x1, y1, x2, y2)
-    pdf.setDash()
-    pdf.setFillColor(HIGHLIGHT)
-    pdf.setFont(font, 8)
-    pdf.drawString((x0 + x1) / 2, y0 + 3, f"{x:g}")
-    pdf.drawString(x2 + 3, (y2 + y1) / 2, f"{y:g}")
-
-
-def _bases(pdf: Canvas, at: Project, size_x: float, size_y: float, font: str) -> None:
-    pdf.setFillColor(INK)
-    pdf.setFont(font, 9)
-    bx, by = at(0, size_y / 2)
-    pdf.drawString(bx - 22, by, "Б (B)")
-    for fraction in (0.25, 0.75):
-        tx, ty = at(0, size_y * fraction)
-        pdf.line(tx - 10, ty - 5, tx, ty)
-        pdf.line(tx - 10, ty + 5, tx, ty)
-    cx, cy = at(size_x / 2, 0)
-    pdf.drawString(cx, cy - 22, "В (C)")
-    tx, ty = at(size_x * 0.5, 0)
-    pdf.line(tx - 5, ty - 10, tx, ty)
-    pdf.line(tx + 5, ty - 10, tx, ty)
-    ox, oy = at(size_x, size_y)
-    pdf.drawString(ox - 140, oy + 10, "Опора: плоскость А (A, z = 0)")
-
-
-def _table(pdf: Canvas, card: OperationCard, width: float, height: float, font: str) -> None:
-    left = width * 0.66
-    top = height - 110
-    pdf.setFont(font, 10)
-    pdf.setFillColor(INK)
-    pdf.drawString(left, top, "Размеры операции")
-    pdf.setFont(font, 8)
-    line = top - 16
-    for row in card.controls:
-        pdf.drawString(left, line, f"{row.element_id} {row.parameter}: {row.criterion}")
-        pdf.setFillColor(MUTED)
-        pdf.drawString(left + 8, line - 10, f"{row.requirement_id}, {row.instrument_id or '—'}")
-        pdf.setFillColor(INK)
-        line -= 24
-    pdf.drawString(left, line - 6, f"Установ: {card.setup[:70]}")
-    pdf.setFillColor(HIGHLIGHT)
-    pdf.drawString(left, line - 20, "Обрабатываемая поверхность выделена цветом")
