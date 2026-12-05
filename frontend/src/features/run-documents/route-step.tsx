@@ -37,25 +37,18 @@ export function RouteStep({ step, index }: RouteStepProps) {
       </span>
       <div className="min-w-0 space-y-1.5 pt-1">
         <p className="flex items-baseline gap-3">
-          <span className="font-mono text-xs text-muted-foreground">{step.number}</span>
+          <span className="font-mono text-sm text-muted-foreground">{step.number}</span>
           <span className="font-medium text-pretty">{step.name}</span>
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
           <Code>{step.machine_id}</Code>
           <span className="min-w-0">{step.workplace}</span>
           {whole ? (
-            <span className="text-xs">{t("documents.route.allElements")}</span>
+            <span>{t("documents.route.allElements")}</span>
           ) : (
             step.element_ids.length > 0 && (
-              <span className="flex flex-wrap gap-1" title={t("documents.route.elements")}>
-                {step.element_ids.map((id) => (
-                  <span
-                    key={id}
-                    className="rounded-xs border border-line-strong bg-surface-1 px-1 font-mono text-[0.7rem]"
-                  >
-                    {id}
-                  </span>
-                ))}
+              <span className="font-mono" title={t("documents.route.elements")}>
+                {step.element_ids.join(" ")}
               </span>
             )
           )}

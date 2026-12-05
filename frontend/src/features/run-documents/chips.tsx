@@ -11,7 +11,7 @@ export function Code({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-xs border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-xs text-foreground/90 inset-shadow-bevel",
+        "inline-flex items-center rounded-xs bg-surface-3 px-1.5 py-px font-mono text-sm text-foreground",
         className,
       )}
     >
@@ -24,7 +24,7 @@ export function Minutes({ value, unit }: { readonly value: string; readonly unit
   return (
     <span className="whitespace-nowrap tabular-nums">
       {value}
-      <span className="ml-1 text-xs text-muted-foreground">{unit}</span>
+      <span className="ml-1 text-muted-foreground">{unit}</span>
     </span>
   )
 }

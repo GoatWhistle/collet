@@ -4,7 +4,7 @@ import { TriangleAlertIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import type { CatalogMachine, RunReport } from "@/lib/api"
-import { formatNumber, formatSize, useT } from "@/lib/i18n"
+import { formatNumber, formatSize, useReasonText, useT } from "@/lib/i18n"
 import { RiskBadge } from "./risk-badge"
 import { alternatives, blockedReasons, machineRisk, type Rejection } from "./step-facts"
 
@@ -14,7 +14,7 @@ type Step = Report["steps"][number]
 function Section({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
     <section className="grid gap-2">
-      <h3 className="eyebrow">{label}</h3>
+      <h3 className="text-sm text-muted-foreground">{label}</h3>
       {children}
     </section>
   )
@@ -30,13 +30,13 @@ function Fact({ label, children }: { readonly label: string; readonly children: 
 }
 
 function Rejections({ items }: { readonly items: readonly Rejection[] }) {
-  const { t } = useT()
+  const why = useReasonText()
   return (
     <ul className="grid gap-1.5 text-sm">
       {items.map((item) => (
         <li key={item.machineId} className="flex gap-3">
           <span className="w-12 shrink-0 font-mono text-muted-foreground">{item.machineId}</span>
-          <span>{t(item.reason)}</span>
+          <span>{why(item.code)}</span>
         </li>
       ))}
     </ul>
@@ -88,7 +88,7 @@ function Transitions({ report, step }: { readonly report: Report; readonly step:
                 <span className="text-muted-foreground">{transition.tool.description}</span>
               )}
               {transition.mode?.rpm != null && transition.mode.feed != null && (
-                <span className="flex flex-wrap gap-x-3 font-mono text-xs text-muted-foreground">
+                <span className="flex flex-wrap gap-x-3 text-muted-foreground tabular-nums">
                   <span>
                     {t("run.step.rpm", { value: formatNumber(locale, transition.mode.rpm) })}
                   </span>
@@ -114,6 +114,7 @@ export interface RoutedBodyProps {
 
 export function RoutedBody({ report, step, machines, changed }: RoutedBodyProps) {
   const { t, locale } = useT()
+  const why = useReasonText()
   const machine = machines.find((item) => item.machine_id === step.machine_id)
   const rejected = alternatives(step)
   const minutes = (value: number) =>
@@ -127,6 +128,11 @@ export function RoutedBody({ report, step, machines, changed }: RoutedBodyProps)
         </div>
         <RiskBadge risk={machineRisk(report, step.machine_id)} />
       </Section>
+      {step.reason !== "" && (
+        <Section label={t("run.step.why")}>
+          <p className="text-pretty">{why(step.reason)}</p>
+        </Section>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <Fact label={t("run.step.setup")}>{minutes(step.setup_min)}</Fact>
         <Fact label={t("run.step.piece")}>{minutes(step.piece_min)}</Fact>

@@ -1,61 +1,68 @@
 "use client"
 
-import { useT } from "@/lib/i18n"
-import { Code } from "./chips"
+import { CheckIcon } from "lucide-react"
+import { checkText, useT } from "@/lib/i18n"
 import { ModeStats } from "./mode-stats"
 import type { Resource, TransitionPlan } from "./report"
 
-function ResourceLine({ label, items }: { readonly label: string; readonly items: Resource[] }) {
+function ResourceRow({ label, items }: { readonly label: string; readonly items: Resource[] }) {
   if (items.length === 0) return null
   return (
-    <div className="grid gap-1 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
-      <dt className="eyebrow sm:pt-1">{label}</dt>
-      <dd className="space-y-1">
+    <>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="space-y-0.5">
         {items.map((item) => (
-          <p key={item.resource_id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-            <Code>{item.resource_id}</Code>
-            <span>{item.description}</span>
+          <p key={item.resource_id}>
+            <span className="mr-2 font-mono text-muted-foreground">{item.resource_id}</span>
+            {item.description}
           </p>
         ))}
       </dd>
-    </div>
+    </>
   )
 }
 
 export function TransitionItem({ transition }: { readonly transition: TransitionPlan }) {
   const { t } = useT()
+  const checks = transition.checks
+    .map(checkText)
+    .filter((check) => check !== null)
+    .map((check) => t(check.key, check.vars))
   return (
     <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
-      <span className="pt-0.5 font-mono text-xs text-muted-foreground">{transition.number}</span>
-      <div className="min-w-0 space-y-4">
-        <p className="text-pretty">{transition.action}</p>
-        <dl className="space-y-2.5">
-          {transition.tool === null ? (
-            <div className="text-xs text-muted-foreground">{t("documents.operations.noTool")}</div>
-          ) : (
-            <ResourceLine label={t("documents.operations.tool")} items={[transition.tool]} />
-          )}
-          <ResourceLine
+      <span className="pt-0.5 font-mono text-sm text-muted-foreground">{transition.number}</span>
+      <div className="min-w-0 space-y-3">
+        <p className="font-medium text-pretty">{transition.action}</p>
+        <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+          <ResourceRow
+            label={t("documents.operations.tool")}
+            items={transition.tool === null ? [] : [transition.tool]}
+          />
+          <ResourceRow
             label={t("documents.operations.holder")}
             items={transition.holder === null ? [] : [transition.holder]}
           />
-          <ResourceLine
+          <ResourceRow
             label={t("documents.operations.workholding")}
             items={transition.workholding}
           />
+          {transition.mode !== null && (
+            <>
+              <dt className="text-muted-foreground">{t("documents.operations.mode")}</dt>
+              <dd>
+                <ModeStats mode={transition.mode} />
+              </dd>
+            </>
+          )}
         </dl>
-        {transition.mode !== null && <ModeStats mode={transition.mode} />}
-        {transition.checks.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label={t("documents.operations.checks")}>
-            {transition.checks.map((check) => (
-              <li
-                key={check}
-                className="max-w-full rounded-xs border border-line-strong bg-sunken px-2 py-0.5 font-mono text-[0.7rem] break-all text-muted-foreground"
-              >
-                {check}
-              </li>
-            ))}
-          </ul>
+        {checks.length > 0 && (
+          <p className="flex gap-2 text-sm text-muted-foreground">
+            <CheckIcon
+              className="mt-0.5 size-4 shrink-0 text-success"
+              aria-label={t("documents.operations.checks")}
+            />
+            <span>{checks.join(" · ")}</span>
+          </p>
         )}
       </div>
     </li>

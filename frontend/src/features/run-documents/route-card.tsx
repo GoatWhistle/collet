@@ -18,7 +18,7 @@ export function RouteCard({ report }: { readonly report: RunReport }) {
         <QuietEmpty text={t("documents.route.empty")} />
       ) : (
         <div>
-          <div className="hidden grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem] gap-x-4 border-b border-line-strong pb-3 eyebrow sm:grid">
+          <div className="hidden grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem] gap-x-4 border-b border-line pb-3 text-sm text-muted-foreground sm:grid">
             <span />
             <span>{t("documents.route.operations", { count: report.steps.length })}</span>
             <span className="text-right">{t("documents.route.setup")}</span>

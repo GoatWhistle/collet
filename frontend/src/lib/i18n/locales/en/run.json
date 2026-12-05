@@ -49,15 +49,6 @@
     "partSize": "Part",
     "millimetres": "{{value}} mm"
   },
-  "reason": {
-    "machine_unavailable": "machine unavailable",
-    "not_listed": "does not perform this operation",
-    "envelope": "the blank does not fit",
-    "forbidden": "forbidden by the engineer",
-    "pinned": "the engineer pinned another machine",
-    "missing": "not in the catalog",
-    "other": "rejected by the verifier"
-  },
   "level": {
     "low": "Low",
     "medium": "Medium",
@@ -99,5 +90,26 @@
       "attention": "Pay attention"
     },
     "suggestions": "Try"
+  },
+  "why": {
+    "minRisk": "lower failure risk and fewer workplace changes (risk {{risks}})",
+    "noRisk": "no forecast",
+    "onlyEligible": "the only suitable machine",
+    "pinnedTo": "the engineer pinned the operation to {{machine}}",
+    "pinned": "pinned by the engineer",
+    "forbidden": "forbidden by the engineer",
+    "notListed": "not listed for this operation in A05",
+    "unavailable": "machine unavailable",
+    "missing": "machine not in the catalog",
+    "noMachines": "no machines listed for the operation",
+    "noTool": "no tool for the element",
+    "checkFailed": "a transition failed its check",
+    "envelope": "the blank does not fit the work envelope",
+    "workplace": "workplace change",
+    "toolNotFor": "tool {{tool}} does not fit {{machine}}",
+    "fixtureNotFor": "fixture {{fixture}} does not fit {{machine}}",
+    "magazine": "needs {{tools}} tools, the magazine holds {{slots}}",
+    "toolMissing": "tool not in the catalog",
+    "modeMissing": "cutting mode not in the catalog"
   }
 }

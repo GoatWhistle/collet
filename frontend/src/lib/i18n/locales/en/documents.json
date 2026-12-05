@@ -1,10 +1,22 @@
 {
   "title": "Documents",
   "tabs": {
-    "route": { "short": "Card", "full": "Route card" },
-    "operations": { "short": "Ops", "full": "Operation cards" },
-    "control": { "short": "QC", "full": "Inspection card" },
-    "sketch": { "short": "Sketches", "full": "Sketch card" }
+    "route": {
+      "short": "Card",
+      "full": "Route card"
+    },
+    "operations": {
+      "short": "Ops",
+      "full": "Operation cards"
+    },
+    "control": {
+      "short": "QC",
+      "full": "Inspection card"
+    },
+    "sketch": {
+      "short": "Sketches",
+      "full": "Sketch card"
+    }
   },
   "files": {
     "title": "Run files",
@@ -47,16 +59,7 @@
   },
   "blocked": {
     "title": "No machine",
-    "hint": "These operations are not in the route",
-    "reasons": {
-      "machine_unavailable": "machine unavailable",
-      "machine_not_listed_for_operation_in_A05_02": "machine not listed for the operation in A05",
-      "machine_missing_in_catalog": "machine missing from the catalog",
-      "machine_not_found": "machine not found",
-      "no_machines_listed": "no machines listed for the operation",
-      "no_tool_for_element": "no tool for the element",
-      "transition_check_failed": "a transition failed its check"
-    }
+    "hint": "These operations are not in the route"
   },
   "operations": {
     "transitions": {
@@ -69,16 +72,20 @@
     "tool": "Tool",
     "holder": "Holder",
     "workholding": "Workholding",
-    "mode": "Cutting mode",
+    "mode": "Mode",
     "rpm": "n",
     "feed": "F",
     "depth": "ap",
-    "passes": "Passes",
+    "passes": {
+      "one": "{{count}} pass",
+      "few": "{{count}} passes",
+      "many": "{{count}} passes",
+      "other": "{{count}} passes"
+    },
     "range": "range {{from}}–{{to}}",
     "limited": "Limited by the machine",
-    "checks": "Transition checks",
+    "checks": "Verified",
     "controls": "Inspection after the operation",
-    "noTool": "No cutting tool",
     "sketch": "Sketch {{code}}",
     "empty": "No operation cards: the route has no machining operations"
   },
@@ -104,5 +111,12 @@
     "references": "Sketches in operations",
     "empty": "No sketches were generated for this run",
     "noViewer": "The browser cannot show the PDF inside the page. Download the file."
+  },
+  "checks": {
+    "reach": "reach {{tool}} mm for depth {{need}} mm",
+    "diameter": "diameter {{tool}} mm for a {{hole}} mm hole",
+    "corner": "cutter radius {{tool}} mm fits the {{corner}} mm corner",
+    "opening": "cutter {{tool}} mm fits the {{opening}} mm opening",
+    "mode": "mode within the reference and machine limits"
   }
 }
