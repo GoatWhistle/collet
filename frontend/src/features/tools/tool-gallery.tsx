@@ -55,12 +55,7 @@ export function ToolGallery() {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-10 pb-16 md:px-8 md:pt-14">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-1.5">
-          <h1 className="text-headline">{t("tools.title")}</h1>
-          <p className="text-muted-foreground">
-            {catalog.data === undefined ? t("tools.lead") : t("tools.count", { count: ids.length })}
-          </p>
-        </div>
+        <h1 className="text-headline">{t("tools.title")}</h1>
         {catalog.data !== undefined && <ToolDialog catalog={catalog.data} onCreated={setFresh} />}
       </header>
       {catalog.isPending && <ToolSkeleton />}

@@ -4,7 +4,8 @@ import { CircleHelpIcon, InfoIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { type RunReport, useAnswerDecision } from "@/lib/api"
-import { errorKey, type MessageKey, useReasonText, useT } from "@/lib/i18n"
+import { errorKey, formatPercent, type MessageKey, useReasonText, useT } from "@/lib/i18n"
+import { numberedText, operationsIn } from "./operation-numbers"
 
 type Decision = RunReport["decisions"][number]
 type Option = Decision["options"][number]
@@ -32,17 +33,35 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+function useQuestion(report: RunReport): (decision: Decision) => string {
+  const { t, locale } = useT()
+  const why = useReasonText()
+  return (decision) => {
+    const machine = decision.options.flatMap((option) => option.directives)[0]?.machine_id
+    const risk = report.forecast.risks.find((item) => item.machine_id === machine)
+    if (decision.topic !== "high_risk_no_alternative" || machine == null || risk === undefined)
+      return why(numberedText(report, decision.question))
+    return t("run.attention.riskOnly", {
+      operations: operationsIn(report, decision.question).join(", "),
+      machine,
+      value: formatPercent(locale, risk.probability),
+      hours: String(risk.horizon_h),
+    })
+  }
+}
+
 export function DecisionRow({
-  runId,
+  report,
   decision,
 }: {
-  readonly runId: string
+  readonly report: RunReport
   readonly decision: Decision
 }) {
   const { t } = useT()
   const why = useReasonText()
   const labelOf = useOptionLabel()
-  const answer = useAnswerDecision(runId)
+  const question = useQuestion(report)
+  const answer = useAnswerDecision(report.run_id)
   const chosen = decision.options.find((option) => option.option_id === decision.chosen)
   const pending = answer.isPending ? answer.variables?.option_id : undefined
   const options =
@@ -66,10 +85,7 @@ export function DecisionRow({
               : t("run.attention.defaulted", { choice: labelOf(chosen) })}
           </span>
           {chosen === undefined && (
-            <span lang="ru" className="text-muted-foreground">
-              {" "}
-              {why(decision.question)}
-            </span>
+            <span className="text-muted-foreground"> {question(decision)}</span>
           )}
         </p>
       </div>
@@ -79,7 +95,7 @@ export function DecisionRow({
             key={option.option_id}
             variant={chosen === undefined && option.recommended ? "default" : "outline"}
             className="h-auto min-h-9 max-w-full shrink py-2 text-left whitespace-normal"
-            title={why(option.label)}
+            title={why(numberedText(report, option.label))}
             disabled={answer.isPending}
             aria-busy={pending === option.option_id}
             onClick={() =>

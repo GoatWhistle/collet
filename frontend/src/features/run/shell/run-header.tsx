@@ -2,7 +2,6 @@
 
 import { ArrowLeftIcon, CircleCheckIcon, CircleHelpIcon, TriangleAlertIcon } from "lucide-react"
 import Link from "next/link"
-import type { ReactNode } from "react"
 import type { RunReport } from "@/lib/api"
 import { formatDateTime, type MessageKey, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -22,13 +21,7 @@ function toneOf(report: Report): Tone {
   return report.blocked.length > 0 ? "blocked" : "completed"
 }
 
-export function RunHeader({
-  report,
-  actions,
-}: {
-  readonly report: Report
-  readonly actions?: ReactNode
-}) {
+export function RunHeader({ report }: { readonly report: Report }) {
   const { t, locale } = useT()
   const tone = toneOf(report)
   const style = TONE[tone]
@@ -44,22 +37,23 @@ export function RunHeader({
       </Link>
       <div className="grid min-w-0 gap-0.5">
         <h1 className="flex items-baseline gap-3">
-          <span className="text-data text-lg font-medium">{report.task.part_id}</span>
-          <span lang="ru" className="truncate text-sm text-muted-foreground">
+          <span className="text-title">{report.task.part_id}</span>
+          <span lang="ru" className="truncate text-muted-foreground">
             {report.task.name}
           </span>
         </h1>
         <span className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className={cn("inline-flex items-center gap-1.5", style.color)}>
-            <Icon className="size-3.5" aria-hidden="true" />
-            {t(`run.status.${tone}` as MessageKey)}
-          </span>
+          {tone !== "completed" && (
+            <span className={cn("inline-flex items-center gap-1.5", style.color)}>
+              <Icon className="size-3.5" aria-hidden="true" />
+              {t(`run.status.${tone}` as MessageKey)}
+            </span>
+          )}
           <span className="tabular-nums">{formatDateTime(locale, report.created_at)}</span>
         </span>
       </div>
       <div className="ml-auto flex gap-2">
         <ConditionsDialog report={report} />
-        {actions}
       </div>
     </div>
   )

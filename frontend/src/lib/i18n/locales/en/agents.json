@@ -1,0 +1,64 @@
+{
+  "roles": {
+    "requirements": "Requirements",
+    "geometry": "Geometry",
+    "forecast": "Failure forecast",
+    "route": "Route",
+    "transitions": "Transitions",
+    "verifier": "Verifier",
+    "documents": "Documents"
+  },
+  "items": {
+    "norms": "rules",
+    "part_card": "part card",
+    "element_matches": "elements",
+    "machine_risks": "machine risks",
+    "route": "route",
+    "operation_cards": "operation cards",
+    "verified_route": "verified route",
+    "route_card": "route card",
+    "summary": "summary",
+    "workbook": "workbook",
+    "sketch": "sketch card",
+    "package": "archive",
+    "directives": "engineer directives"
+  },
+  "metrics": {
+    "norms": {
+      "one": "{{count}} rule",
+      "other": "{{count}} rules"
+    },
+    "matched": "{{found}} of {{total}} elements found",
+    "size": "{{value}} mm",
+    "operations": {
+      "one": "{{count}} operation",
+      "other": "{{count}} operations"
+    },
+    "blocked": "{{count}} without a machine",
+    "cards": {
+      "one": "{{count}} card",
+      "other": "{{count}} cards"
+    },
+    "returned": "{{count}} returned to the route",
+    "clean": "no findings",
+    "findings": {
+      "one": "{{count}} finding",
+      "other": "{{count}} findings"
+    },
+    "repairs": "{{count}} repaired",
+    "documents": {
+      "one": "{{count}} file",
+      "other": "{{count}} files"
+    },
+    "questions": {
+      "one": "{{count}} question for the engineer",
+      "other": "{{count}} questions for the engineer"
+    }
+  },
+  "iterations": "{{count}} rounds",
+  "trace": {
+    "title": "Value {{element}} from model to card",
+    "cylinder": "Cylinder {{face}} Ø{{diameter}}, axis ({{x}}; {{y}}), z {{from}}–{{to}}",
+    "risk": "{{machine}}: risk {{value}} at {{date}}, horizon {{hours}} h"
+  }
+}

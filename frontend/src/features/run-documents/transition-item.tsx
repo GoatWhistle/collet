@@ -13,7 +13,7 @@ function ResourceRow({ label, items }: { readonly label: string; readonly items:
       <dd className="space-y-0.5">
         {items.map((item) => (
           <p key={item.resource_id}>
-            <span className="mr-2 font-mono text-muted-foreground">{item.resource_id}</span>
+            <span className="mr-2 text-muted-foreground">{item.resource_id}</span>
             {item.description}
           </p>
         ))}
@@ -30,9 +30,9 @@ export function TransitionItem({ transition }: { readonly transition: Transition
     .map((check) => t(check.key, check.vars))
   return (
     <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
-      <span className="pt-0.5 font-mono text-sm text-muted-foreground">{transition.number}</span>
-      <div className="min-w-0 space-y-3">
-        <p className="font-medium text-pretty">{transition.action}</p>
+      <span className="text-muted-foreground tabular-nums">{transition.number}</span>
+      <div className="min-w-0 space-y-2">
+        <p className="text-pretty">{transition.action}</p>
         <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[6.5rem_minmax(0,1fr)]">
           <ResourceRow
             label={t("documents.operations.tool")}
@@ -41,10 +41,6 @@ export function TransitionItem({ transition }: { readonly transition: Transition
           <ResourceRow
             label={t("documents.operations.holder")}
             items={transition.holder === null ? [] : [transition.holder]}
-          />
-          <ResourceRow
-            label={t("documents.operations.workholding")}
-            items={transition.workholding}
           />
           {transition.mode !== null && (
             <>

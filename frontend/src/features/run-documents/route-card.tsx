@@ -7,7 +7,13 @@ import { QuietEmpty } from "./pending-documents"
 import type { RunReport } from "./report"
 import { RouteStep } from "./route-step"
 
-export function RouteCard({ report }: { readonly report: RunReport }) {
+export function RouteCard({
+  report,
+  onOpen,
+}: {
+  readonly report: RunReport
+  readonly onOpen: (operationId: string) => void
+}) {
   const { t, locale } = useT()
   const unit = t("common.units.min")
   const setup = report.steps.reduce((sum, step) => sum + step.setup_min, 0)
@@ -20,7 +26,7 @@ export function RouteCard({ report }: { readonly report: RunReport }) {
         <div>
           <div className="hidden grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem] gap-x-4 border-b border-line pb-3 text-sm text-muted-foreground sm:grid">
             <span />
-            <span>{t("documents.route.operations", { count: report.steps.length })}</span>
+            <span />
             <span className="text-right">{t("documents.route.setup")}</span>
             <span className="text-right">{t("documents.route.piece")}</span>
           </div>
@@ -30,7 +36,12 @@ export function RouteCard({ report }: { readonly report: RunReport }) {
               className="absolute top-8 bottom-8 left-[1.125rem] w-px bg-linear-to-b from-line-loud via-line-strong to-transparent"
             />
             {report.steps.map((step, index) => (
-              <RouteStep key={`${step.number}-${step.operation_id}`} step={step} index={index} />
+              <RouteStep
+                key={`${step.number}-${step.operation_id}`}
+                step={step}
+                index={index}
+                onOpen={onOpen}
+              />
             ))}
           </ol>
           <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 border-t border-line-strong pt-4 text-sm sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem]">

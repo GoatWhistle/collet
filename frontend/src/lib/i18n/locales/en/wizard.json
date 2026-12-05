@@ -31,7 +31,6 @@
   },
   "upload": {
     "title": "New part",
-    "hint": "It goes to the database and stays available for runs.",
     "step": "STEP model",
     "stepHint": ".step or .stp",
     "requirements": "A02 requirements",
@@ -44,9 +43,7 @@
   },
   "task": {
     "title": "Technical task",
-    "hint": "Form A03, DOCX.",
     "stored": "Use the task from the database",
-    "storedHint": "Uploaded with the part",
     "file": "Task file",
     "fileHint": ".docx"
   },

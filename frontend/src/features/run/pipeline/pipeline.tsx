@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { NoWebgl } from "@/components/states/no-webgl"
 import { SceneCanvas } from "@/components/three"
 import { Button } from "@/components/ui/button"
+import { useChanges } from "@/features/run-changes"
 import { type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { EvolutionScene } from "./evolution-scene"
@@ -83,9 +84,10 @@ export function Pipeline({ report, initialStep = null }: PipelineProps) {
   useArrowKeys(stages.length, focus, setFocus)
   const stage = focus === null ? undefined : stages[focus]
   const risks = useMemo(
-    () => Object.fromEntries(report.forecast.risks.map((risk) => [risk.machine_id, risk.level])),
+    () => new Map(report.forecast.risks.map((risk) => [risk.machine_id, risk])),
     [report],
   )
+  const changes = useChanges(report)
 
   return (
     <div className="@container relative flex min-h-0 flex-1 flex-col">
@@ -120,7 +122,6 @@ export function Pipeline({ report, initialStep = null }: PipelineProps) {
                   report={report}
                   stage={stage}
                   total={stages.length}
-                  changed={solids?.states[stage.shape]?.changed ?? true}
                   machines={machines}
                   onStep={setFocus}
                   onClose={() => setFocus(null)}
@@ -136,7 +137,6 @@ export function Pipeline({ report, initialStep = null }: PipelineProps) {
                 report={report}
                 stage={stage}
                 total={stages.length}
-                changed={solids?.states[stage.shape]?.changed ?? true}
                 machines={machines}
                 onStep={setFocus}
                 onClose={() => setFocus(null)}
@@ -146,6 +146,7 @@ export function Pipeline({ report, initialStep = null }: PipelineProps) {
           <StepList
             stages={stages}
             risks={risks}
+            changes={changes}
             focus={focus}
             hovered={hovered}
             onSelect={toggle}

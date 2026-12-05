@@ -11,7 +11,6 @@ import { TaskStep } from "./steps/task-step"
 import { STEPS, type Wizard } from "./use-wizard"
 
 const HINTS: Partial<Record<number, MessageKey>> = {
-  1: "wizard.task.hint",
   2: "wizard.machines.hint",
 }
 

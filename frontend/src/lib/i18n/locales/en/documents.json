@@ -1,5 +1,4 @@
 {
-  "title": "Documents",
   "tabs": {
     "route": {
       "short": "Card",
@@ -26,30 +25,17 @@
     "summary": "Summary, forecast and questions",
     "workbook": "Route and operation workbook",
     "sketch": "Sketch card",
-    "package": "Full package",
-    "missing": "The file for this document was not generated",
-    "loading": "Loading the file list"
-  },
-  "meta": {
-    "batch": "Batch of {{count}}",
-    "blank": "Blank {{size}} mm"
+    "package": "Full package"
   },
   "pending": {
     "title": "Documents appear after your answers",
     "body": "The planner is waiting for decisions on open questions. Answer them in the chat and the cards will be assembled."
   },
   "route": {
-    "operations": {
-      "one": "{{count}} operation",
-      "few": "{{count}} operations",
-      "many": "{{count}} operations",
-      "other": "{{count}} operations"
-    },
     "setup": "Setup",
     "piece": "Per piece",
     "total": "Total",
     "elements": "Elements",
-    "allElements": "Whole part",
     "empty": "No operation could be assigned to a machine",
     "kind": {
       "machining": "Machining",
@@ -58,20 +44,12 @@
     }
   },
   "blocked": {
-    "title": "No machine",
-    "hint": "These operations are not in the route"
+    "title": "No machine"
   },
   "operations": {
-    "transitions": {
-      "one": "{{count}} transition",
-      "few": "{{count}} transitions",
-      "many": "{{count}} transitions",
-      "other": "{{count}} transitions"
-    },
     "setup": "Setup",
     "tool": "Tool",
     "holder": "Holder",
-    "workholding": "Workholding",
     "mode": "Mode",
     "rpm": "n",
     "feed": "F",

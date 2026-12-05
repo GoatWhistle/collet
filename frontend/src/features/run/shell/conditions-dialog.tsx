@@ -48,7 +48,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
       onSuccess: (created) => {
         setOpen(false)
         toast.success(t("run.conditions.done"))
-        router.push(`/runs/${created.run_id}?tab=changes`)
+        router.push(`/runs/${created.run_id}`)
       },
     })
   return (
@@ -77,7 +77,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
                 htmlFor={`available-${id}`}
                 className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-3 transition-colors duration-(--duration-fast) hover:bg-surface-3/70"
               >
-                <span className="font-mono text-sm">{id}</span>
+                <span className="text-sm">{id}</span>
                 <span className="truncate text-sm text-muted-foreground">{models.get(id)}</span>
                 <Switch
                   id={`available-${id}`}

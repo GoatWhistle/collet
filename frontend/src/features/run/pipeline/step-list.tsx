@@ -1,56 +1,83 @@
 "use client"
 
-import { TriangleAlertIcon } from "lucide-react"
+import { ArrowRightIcon, TriangleAlertIcon } from "lucide-react"
 import { useEffect, useRef } from "react"
-import { type MessageKey, useT } from "@/lib/i18n"
+import { ChangesSummary, type RunChanges } from "@/features/run-changes"
+import type { RunReport } from "@/lib/api"
+import { formatPercent, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { StageData } from "./stages"
 
-const RISK: Record<string, { readonly color: string; readonly key: MessageKey }> = {
-  medium: { color: "text-warning", key: "run.level.medium" },
-  high: { color: "text-danger", key: "run.level.high" },
-}
+const RISK_COLOR: Record<string, string> = { medium: "text-warning", high: "text-danger" }
+
+type Risk = RunReport["forecast"]["risks"][number]
 
 export interface StepListProps {
   readonly stages: readonly StageData[]
-  readonly risks: Readonly<Record<string, string>>
+  readonly risks: ReadonlyMap<string, Risk>
+  readonly changes: RunChanges | null
   readonly focus: number | null
   readonly hovered: number | null
   readonly onSelect: (index: number) => void
   readonly onHover: (index: number | null) => void
 }
 
+function Before({ machine }: { readonly machine: string | null | undefined }) {
+  if (machine === undefined) return null
+  return (
+    <span className="inline-flex items-center gap-1">
+      <span className="line-through decoration-1">{machine ?? "—"}</span>
+      <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+    </span>
+  )
+}
+
 function Meta({
   stage,
   risks,
+  changes,
 }: {
   readonly stage: StageData
   readonly risks: StepListProps["risks"]
+  readonly changes: RunChanges | null
 }) {
-  const { t } = useT()
+  const { t, locale } = useT()
+  const before = changes?.before.get(stage.operationId)
   if (stage.kind === "blocked")
     return (
-      <span className="inline-flex items-center gap-1.5 text-warning">
-        <TriangleAlertIcon className="size-3.5" aria-hidden="true" />
-        {t("run.pipeline.blocked")}
+      <span className="flex items-center gap-2">
+        <Before machine={before} />
+        <span className="inline-flex items-center gap-1.5 text-warning">
+          <TriangleAlertIcon className="size-3.5" aria-hidden="true" />
+          {t("run.pipeline.blocked")}
+        </span>
       </span>
     )
-  if (stage.kind === "blank") return <span>{t("run.pipeline.start")}</span>
-  const risk = stage.machineId === null ? undefined : RISK[risks[stage.machineId] ?? ""]
+  const risk = stage.machineId === null ? undefined : risks.get(stage.machineId)
+  const color = risk === undefined ? undefined : RISK_COLOR[risk.level]
   return (
     <span className="flex items-center gap-2">
-      <span className="font-mono">{stage.machineId}</span>
-      {risk !== undefined && (
-        <span className={cn("inline-flex items-center gap-1", risk.color)}>
+      <Before machine={before} />
+      <span className={cn(before !== undefined && "text-foreground")}>{stage.machineId}</span>
+      {risk !== undefined && color !== undefined && (
+        <span className={cn("inline-flex items-center gap-1 tabular-nums", color)}>
           <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-          {t("run.pipeline.risk", { level: t(risk.key).toLowerCase() })}
+          {formatPercent(locale, risk.probability)}
         </span>
       )}
     </span>
   )
 }
 
-export function StepList({ stages, risks, focus, hovered, onSelect, onHover }: StepListProps) {
+export function StepList({
+  stages,
+  risks,
+  changes,
+  focus,
+  hovered,
+  onSelect,
+  onHover,
+}: StepListProps) {
   const { t } = useT()
   const list = useRef<HTMLOListElement>(null)
   useEffect(() => {
@@ -59,6 +86,7 @@ export function StepList({ stages, risks, focus, hovered, onSelect, onHover }: S
   }, [focus])
   return (
     <nav aria-label={t("run.pipeline.steps")} className="min-h-0">
+      {changes !== null && <ChangesSummary changes={changes} />}
       <ol ref={list} className="grid gap-0.5 p-2">
         {stages.map((stage) => {
           const active = focus === stage.index
@@ -79,16 +107,18 @@ export function StepList({ stages, risks, focus, hovered, onSelect, onHover }: S
                   active && "bg-signal/12 ring-1 ring-signal/40",
                 )}
               >
-                <span className="pt-px font-mono text-sm text-muted-foreground">
+                <span className="pt-px text-sm text-muted-foreground tabular-nums">
                   {stage.kind === "blank" ? "" : stage.number}
                 </span>
                 <span className="grid gap-0.5">
                   <span className="text-pretty">
                     {stage.kind === "blank" ? t("run.pipeline.blank") : stage.name}
                   </span>
-                  <span className="text-sm text-muted-foreground">
-                    <Meta stage={stage} risks={risks} />
-                  </span>
+                  {stage.kind !== "blank" && (
+                    <span className="text-sm text-muted-foreground">
+                      <Meta stage={stage} risks={risks} changes={changes} />
+                    </span>
+                  )}
                 </span>
               </button>
             </li>

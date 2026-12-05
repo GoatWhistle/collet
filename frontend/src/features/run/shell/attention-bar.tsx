@@ -5,6 +5,7 @@ import { groupReasons } from "@/features/run-documents"
 import type { RunReport } from "@/lib/api"
 import { useReasonText, useT } from "@/lib/i18n"
 import { DecisionRow } from "./decision-row"
+import { operationNumber } from "./operation-numbers"
 
 type Report = RunReport
 
@@ -17,23 +18,24 @@ function waiting(report: Report): string[] {
 function BlockedRow({ report }: { readonly report: Report }) {
   const { t } = useT()
   const why = useReasonText()
-  const ids = report.blocked.map((operation) => operation.operation_id)
   const reasons = [
     ...new Set(
       report.blocked.flatMap((operation) =>
         groupReasons(operation.reason).map((reason) =>
-          [reason.machines.join(", "), why(reason.detail)].filter((part) => part !== "").join(": "),
+          [reason.machines.join(", "), why(reason.detail)]
+            .filter((part) => part !== "")
+            .join(" — "),
         ),
       ),
     ),
   ]
-  const dependents = waiting(report)
+  const dependents = waiting(report).map((id) => operationNumber(report, id))
   return (
     <div className="flex gap-3">
       <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
       <p className="text-pretty">
         <span className="font-medium">
-          {t("run.attention.blocked", { count: ids.length, ids: ids.join(", ") })}
+          {t("run.attention.blocked", { count: report.blocked.length })}
         </span>{" "}
         <span className="text-muted-foreground">
           {reasons.join("; ")}.
@@ -58,7 +60,7 @@ export function AttentionBar({ report }: { readonly report: Report }) {
       className="mx-4 mt-3 grid gap-3 rounded-xl border border-line-strong bg-surface-1 px-4 py-3 md:mx-6"
     >
       {decisions.map((decision) => (
-        <DecisionRow key={decision.decision_id} runId={report.run_id} decision={decision} />
+        <DecisionRow key={decision.decision_id} report={report} decision={decision} />
       ))}
       {report.blocked.length > 0 && <BlockedRow report={report} />}
     </section>

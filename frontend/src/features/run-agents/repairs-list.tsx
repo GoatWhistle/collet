@@ -26,7 +26,7 @@ export function RepairsList({ repairs }: { readonly repairs: Repair[] }) {
               {[repair.operation_id, repair.machine_id, repair.element_id]
                 .filter((code): code is string => code !== null)
                 .map((code) => (
-                  <span key={code} className="font-mono text-muted-foreground">
+                  <span key={code} className="text-muted-foreground">
                     {code}
                   </span>
                 ))}

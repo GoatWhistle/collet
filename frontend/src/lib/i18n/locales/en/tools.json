@@ -1,12 +1,5 @@
 {
   "title": "Tools",
-  "lead": "Cutting tools, tooling and inspection instruments",
-  "count": {
-    "one": "{{count}} item",
-    "few": "{{count}} items",
-    "many": "{{count}} items",
-    "other": "{{count}} items"
-  },
   "family": {
     "cutting": "Cutting",
     "holders": "Holders",

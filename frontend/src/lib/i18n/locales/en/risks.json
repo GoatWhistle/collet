@@ -1,5 +1,4 @@
 {
-  "title": "Risks",
   "scene": "Route machines, the glow under each shows its failure risk",
   "machines": "Route machines",
   "noMachines": "The route has no machines",
@@ -13,7 +12,6 @@
   "below": "below {{value}}",
   "noForecast": "The model does not forecast this machine: it has no sensor readings.",
   "unavailable": "Machine unavailable",
-  "lastReading": "Last reading {{date}}",
   "drivers": {
     "title": "What raises the risk",
     "empty": "No feature raises the risk",
@@ -50,9 +48,8 @@
     }
   },
   "checks": {
-    "title": "Route reliability",
+    "title": "Route checks",
     "summary": "{{passed}} of {{total}}",
-    "summaryHint": "checks without remarks",
     "empty": "Route checks did not run",
     "noDetail": "No remarks",
     "status": {
@@ -76,5 +73,13 @@
   },
   "repairs": {
     "title": "What the verifier repaired"
+  },
+  "avoided": "Because of the risk, operations {{operations}} went to another machine.",
+  "moment": "Forecast for {{date}}, horizon {{hours}} h",
+  "model": {
+    "logreg": "Logistic regression",
+    "baseline": "Vibration threshold",
+    "data": "A08 features, 24 h failure labels from A09",
+    "check": "test {{from}} – {{to}}: {{metric}} {{value}}, baseline {{baseline}}"
   }
 }

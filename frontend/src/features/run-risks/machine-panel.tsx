@@ -2,61 +2,59 @@
 
 import { BanIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
-import { formatDateTime, useT } from "@/lib/i18n"
+import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { DriverBars } from "./driver-bars"
 import { Level, TONE_TEXT } from "./level"
-import type { RiskMachine } from "./machines"
+import { avoidedSteps, type RiskMachine } from "./machines"
 import { probabilityText } from "./percent"
 import { ReadingsPanel } from "./readings-panel"
+import type { RunReport } from "./report"
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 export interface MachinePanelProps {
   readonly machine: RiskMachine
+  readonly report: RunReport
 }
 
-function Forecast({ machine }: MachinePanelProps) {
+function Forecast({ machine, report }: MachinePanelProps) {
   const { t, locale } = useT()
   const risk = machine.risk
   if (risk === null)
     return (
       <div className="space-y-3">
-        <p className="text-5xl font-light tracking-tight text-muted-foreground">–</p>
+        <p className="text-headline text-muted-foreground">–</p>
         <Level tone="none" className="text-sm" />
         <p className="max-w-sm text-sm text-muted-foreground">{t("risks.noForecast")}</p>
       </div>
     )
   const percent = probabilityText(locale, risk.probability)
+  const avoided = avoidedSteps(report, machine.id)
   return (
     <div className="space-y-10">
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
           {t("risks.probability", { hours: risk.horizon_h })}
         </p>
-        <p
-          className={cn(
-            "font-heading text-5xl font-light tracking-[-0.03em] tabular-nums",
-            TONE_TEXT[machine.tone],
-          )}
-        >
-          {percent.below && <span className="mr-2 align-middle text-3xl">&lt;</span>}
+        <p className={cn("text-headline tabular-nums", TONE_TEXT[machine.tone])}>
+          {percent.below && <span className="mr-1">&lt;</span>}
           {percent.value}
         </p>
         <Level tone={machine.tone} className="text-sm" />
+        {avoided.length > 0 && (
+          <p className="max-w-md text-pretty">
+            {t("risks.avoided", { operations: avoided.join(", ") })}
+          </p>
+        )}
       </div>
       <DriverBars drivers={risk.drivers} tone={machine.tone} />
       <ReadingsPanel machineId={machine.id} until={risk.last_reading_at ?? risk.computed_at} />
-      {risk.last_reading_at !== null && (
-        <p className="text-sm text-muted-foreground">
-          {t("risks.lastReading", { date: formatDateTime(locale, risk.last_reading_at) })}
-        </p>
-      )}
     </div>
   )
 }
 
-export function MachinePanel({ machine }: MachinePanelProps) {
+export function MachinePanel({ machine, report }: MachinePanelProps) {
   const { t } = useT()
   return (
     <section aria-live="polite" className="min-w-0">
@@ -69,7 +67,7 @@ export function MachinePanel({ machine }: MachinePanelProps) {
           className="space-y-8"
         >
           <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h3 className="font-mono text-2xl font-medium">{machine.id}</h3>
+            <h3 className="text-title">{machine.id}</h3>
             {machine.model !== null && (
               <span className="text-sm text-muted-foreground">{machine.model}</span>
             )}
@@ -80,7 +78,7 @@ export function MachinePanel({ machine }: MachinePanelProps) {
               </span>
             )}
           </header>
-          <Forecast machine={machine} />
+          <Forecast machine={machine} report={report} />
         </motion.div>
       </AnimatePresence>
     </section>

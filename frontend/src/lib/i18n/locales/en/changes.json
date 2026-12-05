@@ -1,5 +1,4 @@
 {
-  "tab": "What changed",
   "machineOn": "{{machine}} on",
   "machineOff": "{{machine}} off",
   "sameConditions": "Same conditions",
@@ -22,6 +21,5 @@
     "other": "{{count}} got a machine"
   },
   "none": "The route did not change",
-  "noMachine": "no machine",
   "previous": "Previous run"
 }

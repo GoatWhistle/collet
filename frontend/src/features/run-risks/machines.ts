@@ -26,8 +26,9 @@ export function routeMachines(
   report: RunReport,
   catalog: readonly CatalogMachine[] | undefined,
 ): RiskMachine[] {
-  const ids = [...new Set(report.steps.map((step) => step.machine_id))]
-  const source = ids.length > 0 ? ids : report.forecast.risks.map((risk) => risk.machine_id)
+  const forecast = report.forecast.risks.map((risk) => risk.machine_id)
+  const source =
+    forecast.length > 0 ? forecast : [...new Set(report.steps.map((step) => step.machine_id))]
   return source.map((id) => {
     const machine = catalog?.find((item) => item.machine_id === id)
     const risk = report.forecast.risks.find((item) => item.machine_id === id) ?? null
@@ -51,4 +52,15 @@ export function defaultFocus(machines: readonly RiskMachine[]): string | null {
     )
       best = machine
   return best?.id ?? machines[0]?.id ?? null
+}
+
+export function avoidedSteps(report: RunReport, machineId: string): string[] {
+  return report.steps
+    .filter(
+      (step) =>
+        step.machine_id !== machineId &&
+        step.reason.startsWith("min_risk") &&
+        step.candidates.some((item) => item.machine_id === machineId && item.eligible),
+    )
+    .map((step) => step.number)
 }

@@ -1,17 +1,32 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useT } from "@/lib/i18n"
 import { OperationCard } from "./operation-card"
 import { QuietEmpty } from "./pending-documents"
 import type { RunReport } from "./report"
 
-export function OperationCards({ report }: { readonly report: RunReport }) {
+export function OperationCards({
+  report,
+  focus,
+}: {
+  readonly report: RunReport
+  readonly focus: string | null
+}) {
   const { t } = useT()
-  const first = report.cards[0]?.operation_id
+  const first = focus ?? report.cards[0]?.operation_id
   const [open, setOpen] = useState<ReadonlySet<string>>(
     () => new Set(first === undefined ? [] : [first]),
   )
+  useEffect(() => {
+    if (focus === null) return
+    setOpen((current) => new Set([...current, focus]))
+    const timer = window.setTimeout(
+      () => document.getElementById(`op-${focus}`)?.scrollIntoView({ block: "start" }),
+      60,
+    )
+    return () => window.clearTimeout(timer)
+  }, [focus])
   if (report.cards.length === 0) return <QuietEmpty text={t("documents.operations.empty")} />
   const toggle = (id: string) =>
     setOpen((current) => {

@@ -1,5 +1,4 @@
 {
-  "tab": "Что изменилось",
   "machineOn": "{{machine}} включён",
   "machineOff": "{{machine}} выключен",
   "sameConditions": "Условия те же",
@@ -22,6 +21,5 @@
     "other": "{{count}} получили станок"
   },
   "none": "Маршрут не изменился",
-  "noMachine": "без станка",
   "previous": "Прошлый прогон"
 }

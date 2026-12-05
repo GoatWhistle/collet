@@ -12,20 +12,18 @@ export interface StepPanelProps {
   readonly report: RunReport
   readonly stage: StageData
   readonly total: number
-  readonly changed: boolean
   readonly machines: readonly CatalogMachine[]
   readonly onStep: (index: number) => void
   readonly onClose: () => void
 }
 
-function Body({ report, stage, machines, changed }: Omit<StepPanelProps, "onStep" | "onClose">) {
+function Body({ report, stage, machines }: Omit<StepPanelProps, "onStep" | "onClose">) {
   const step = report.steps[stage.index - 1]
   const blocked = report.blocked[stage.index - 1 - report.steps.length]
   if (stage.kind === "blank") return <BlankBody report={report} />
-  if (stage.kind === "blocked" && blocked !== undefined)
-    return <BlockedBody report={report} operation={blocked} />
+  if (stage.kind === "blocked" && blocked !== undefined) return <BlockedBody operation={blocked} />
   if (step === undefined) return null
-  return <RoutedBody report={report} step={step} machines={machines} changed={changed} />
+  return <RoutedBody report={report} step={step} machines={machines} />
 }
 
 export function StepPanel(props: StepPanelProps) {
@@ -43,22 +41,13 @@ export function StepPanel(props: StepPanelProps) {
     >
       <header className="flex items-start gap-2 border-b border-line px-5 pt-4 pb-4">
         <div className="grid min-w-0 flex-1 gap-1.5">
-          <span className="eyebrow flex gap-2">
-            {blank ? (
-              t("run.pipeline.start")
-            ) : (
-              <>
-                <span>{stage.number}</span>
-                <span>{stage.operationId}</span>
-              </>
-            )}
-          </span>
+          {!blank && <span className="eyebrow tabular-nums">{stage.number}</span>}
           <motion.h2
             key={stage.key}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
-            className="font-heading text-lg leading-snug font-medium text-balance"
+            className="text-title text-balance"
           >
             {blank ? t("run.pipeline.blank") : stage.name}
           </motion.h2>
@@ -97,7 +86,7 @@ export function StepPanel(props: StepPanelProps) {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-5 py-5"
+        className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-5 py-4"
       >
         <Body {...props} />
       </motion.div>

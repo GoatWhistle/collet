@@ -13,8 +13,11 @@ export function formatDateTime(locale: Locale, value: string): string {
   }).format(new Date(value))
 }
 
-export function formatNumber(locale: Locale, value: number, digits = 0): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
+export function formatNumber(locale: Locale, value: number, digits = 0, fixed = false): string {
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: fixed ? digits : 0,
+  }).format(value)
 }
 
 export function formatPercent(locale: Locale, value: number): string {

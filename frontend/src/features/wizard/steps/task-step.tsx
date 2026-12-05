@@ -37,7 +37,6 @@ export function TaskStep({ hasStored, useStored, file, onStored, onFile }: TaskS
           </span>
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="text-sm font-medium">{t("wizard.task.stored")}</span>
-            <span className="text-xs text-muted-foreground">{t("wizard.task.storedHint")}</span>
           </span>
           <Switch id="wizard-stored-task" checked={useStored} onCheckedChange={onStored} />
         </label>

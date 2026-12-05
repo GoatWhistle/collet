@@ -3,7 +3,7 @@
 import { CogIcon, ScanSearchIcon, TruckIcon } from "lucide-react"
 import { motion } from "motion/react"
 import { formatNumber, type MessageKey, useT } from "@/lib/i18n"
-import { Code, Minutes } from "./chips"
+import { Minutes } from "./chips"
 import { rise } from "./motion"
 import type { RouteStepData } from "./report"
 
@@ -18,14 +18,15 @@ const KIND_LABELS: Record<string, MessageKey> = {
 export interface RouteStepProps {
   readonly step: RouteStepData
   readonly index: number
+  readonly onOpen: (operationId: string) => void
 }
 
-export function RouteStep({ step, index }: RouteStepProps) {
+export function RouteStep({ step, index, onOpen }: RouteStepProps) {
   const { t, locale } = useT()
   const Icon = KIND_ICONS[step.kind as keyof typeof KIND_ICONS] ?? CogIcon
   const kind = KIND_LABELS[step.kind]
   const unit = t("common.units.min")
-  const whole = step.element_ids.includes("*")
+  const elements = step.element_ids.filter((id) => id !== "*")
   return (
     <motion.li
       {...rise(index)}
@@ -36,21 +37,19 @@ export function RouteStep({ step, index }: RouteStepProps) {
         {kind !== undefined && <span className="sr-only">{t(kind)}</span>}
       </span>
       <div className="min-w-0 space-y-1.5 pt-1">
-        <p className="flex items-baseline gap-3">
-          <span className="font-mono text-sm text-muted-foreground">{step.number}</span>
+        <button
+          type="button"
+          onClick={() => onOpen(step.operation_id)}
+          className="flex items-baseline gap-3 text-left underline-offset-4 hover:underline"
+        >
+          <span className="text-muted-foreground tabular-nums">{step.number}</span>
           <span className="font-medium text-pretty">{step.name}</span>
-        </p>
+        </button>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
-          <Code>{step.machine_id}</Code>
+          <span className="text-foreground">{step.machine_id}</span>
           <span className="min-w-0">{step.workplace}</span>
-          {whole ? (
-            <span>{t("documents.route.allElements")}</span>
-          ) : (
-            step.element_ids.length > 0 && (
-              <span className="font-mono" title={t("documents.route.elements")}>
-                {step.element_ids.join(" ")}
-              </span>
-            )
+          {elements.length > 0 && (
+            <span title={t("documents.route.elements")}>{elements.join(" ")}</span>
           )}
         </div>
         <p className="flex gap-5 pt-1 text-sm sm:hidden">

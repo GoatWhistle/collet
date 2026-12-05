@@ -1,6 +1,6 @@
 "use client"
 
-import { PanelRightCloseIcon } from "lucide-react"
+import { XIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
@@ -81,7 +81,7 @@ export function ChatPanel({ report, onClose }: ChatPanelProps) {
             aria-label={t("run.chat.close")}
             onClick={onClose}
           >
-            <PanelRightCloseIcon />
+            <XIcon />
           </Button>
         )}
       </header>

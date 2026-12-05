@@ -1,12 +1,5 @@
 {
   "title": "Parts",
-  "lead": "The models the agents build routes for",
-  "count": {
-    "one": "{{count}} part",
-    "few": "{{count}} parts",
-    "many": "{{count}} parts",
-    "other": "{{count}} parts"
-  },
   "upload": {
     "open": "Upload part",
     "title": "New part",

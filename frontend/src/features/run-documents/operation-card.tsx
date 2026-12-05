@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "motion/react"
 import { useId } from "react"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import { Code } from "./chips"
 import { ControlTable } from "./control-table"
 import { EASE_OUT, rise } from "./motion"
 import type { OperationCardData } from "./report"
@@ -24,8 +23,9 @@ export function OperationCard({ card, index, open, onToggle }: OperationCardProp
   return (
     <motion.li
       {...rise(index)}
+      id={`op-${card.operation_id}`}
       className={cn(
-        "rounded-xl border transition-[background-color,border-color,box-shadow] duration-200",
+        "scroll-mt-4 rounded-xl border transition-[background-color,border-color,box-shadow] duration-200",
         open
           ? "border-line bg-surface-1 inset-shadow-bevel shadow-e2"
           : "border-transparent hover:bg-surface-2/50",
@@ -38,12 +38,11 @@ export function OperationCard({ card, index, open, onToggle }: OperationCardProp
         aria-controls={bodyId}
         className="flex min-h-14 w-full items-center gap-4 rounded-xl px-4 py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-5"
       >
-        <span className="w-8 shrink-0 font-mono text-xs text-muted-foreground">{card.number}</span>
+        <span className="w-9 shrink-0 text-muted-foreground tabular-nums">{card.number}</span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium text-pretty">{card.name}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <Code>{card.machine_id}</Code>
-            <span>{t("documents.operations.transitions", { count: card.transitions.length })}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>{card.machine_id}</span>
             {card.sketch !== null && (
               <span className="inline-flex items-center gap-1">
                 <ImageIcon className="size-3.5" aria-hidden="true" />

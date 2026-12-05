@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils"
 export interface RunTab {
   readonly id: string
   readonly label: string
-  readonly short?: string
 }
 
 export interface RunTabsProps {
@@ -21,7 +20,7 @@ export function RunTabs({ tabs, active, label, onChange }: RunTabsProps) {
     <div
       role="tablist"
       aria-label={label}
-      className="flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:px-6"
+      className="flex overflow-x-auto px-3 [scrollbar-width:none] sm:gap-1 md:px-6"
     >
       {tabs.map((tab) => {
         const selected = tab.id === active
@@ -35,7 +34,7 @@ export function RunTabs({ tabs, active, label, onChange }: RunTabsProps) {
             aria-controls={`panel-${tab.id}`}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "relative h-11 shrink-0 rounded-lg px-3.5 text-sm transition-colors",
+              "relative h-11 shrink-0 rounded-lg px-2 text-sm transition-colors sm:px-3.5 sm:text-base",
               selected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -46,14 +45,7 @@ export function RunTabs({ tabs, active, label, onChange }: RunTabsProps) {
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               />
             )}
-            {tab.short === undefined ? (
-              tab.label
-            ) : (
-              <>
-                <span className="xl:hidden">{tab.short}</span>
-                <span className="hidden xl:inline">{tab.label}</span>
-              </>
-            )}
+            {tab.label}
           </button>
         )
       })}

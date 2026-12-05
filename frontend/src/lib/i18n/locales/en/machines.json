@@ -1,13 +1,6 @@
 {
   "title": "Machines",
-  "lead": "The equipment the agents build the route from",
   "add": "Add machine",
-  "count": {
-    "one": "{{count}} machine",
-    "few": "{{count}} machines",
-    "many": "{{count}} machines",
-    "other": "{{count}} machines"
-  },
   "status": {
     "available": "Available",
     "unavailable": "Unavailable"

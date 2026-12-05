@@ -72,11 +72,8 @@ export function ChecksRing({ checks, active, onHover, onPin }: ChecksRingProps) 
       <div className="pointer-events-none absolute inset-10 flex flex-col items-center justify-center text-center">
         {current === null || current === undefined ? (
           <>
-            <span className="text-2xl font-light whitespace-nowrap tabular-nums">
+            <span className="text-title whitespace-nowrap tabular-nums">
               {t("risks.checks.summary", { passed, total: checks.length })}
-            </span>
-            <span className="mt-1 text-xs text-balance text-muted-foreground">
-              {t("risks.checks.summaryHint")}
             </span>
           </>
         ) : (

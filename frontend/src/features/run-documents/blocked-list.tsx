@@ -44,18 +44,13 @@ export function BlockedList({ blocked }: { readonly blocked: BlockedOperation[] 
     <section className="space-y-4 rounded-xl border border-warning/25 bg-warning/5 p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <TriangleAlertIcon className="mt-0.5 size-5 text-warning" aria-hidden="true" />
-        <div>
-          <h3 className="text-subtitle">{t("documents.blocked.title")}</h3>
-          <p className="text-sm text-muted-foreground">{t("documents.blocked.hint")}</p>
-        </div>
+        <h3 className="text-subtitle">{t("documents.blocked.title")}</h3>
       </div>
       <ul className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
         {blocked.map((operation, index) => (
           <motion.li key={operation.operation_id} {...rise(index)} className="space-y-2 sm:pl-8">
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-mono text-sm text-muted-foreground">
-                {operation.operation_id}
-              </span>
+              <span className="text-sm text-muted-foreground">{operation.operation_id}</span>
               <span className="font-medium">{operation.name}</span>
             </p>
             <ul className="space-y-1.5 text-sm">
