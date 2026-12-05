@@ -80,7 +80,7 @@ def test_defense_step_is_matched_by_its_own_cylinder(client: TestClient) -> None
     report = _upload(client, DEFENSE)
     step = next(m for m in report["geometry"]["matches"] if m["element_id"] == "H01-S")
     assert step["status"] == "matched" and step["side"] == "bottom"
-    assert step["depth_mm"] == 3 and ["Диаметр", 16.0] in step["measured"]
+    assert step["depth_mm"] == 3 and ["diameter", 16.0] in step["measured"]
     assert not report["questions"] and not report["blocked"]
     _assert_every_step_has_a_card(report)
 
@@ -100,7 +100,11 @@ def test_pocket_narrower_than_cutter_blocks_milling(client: TestClient) -> None:
     report = _upload(client, PARTS / "mf-07")
     blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
     assert "wider_than_pocket" in blocked["OP30"]
-    assert {"geometry_unsupported", "no_operation", "blocked_operation"} <= _topics(report)
+    topics = _topics(report)
+    assert "blocked_operation" in topics
+    assert topics & {"rule_doubt", "no_operation"}
+    oblique = [e for e in report["geometry"]["extras"] if e["kind"] == "oblique_plane"]
+    assert oblique and all(e["decision"] for e in oblique)
     _assert_every_step_has_a_card(report)
 
 

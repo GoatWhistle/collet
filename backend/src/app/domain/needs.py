@@ -2,6 +2,7 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 
 from app.domain.part import Element, Measure, Strategy
+from app.domain.policy import ToolKind
 from app.domain.question import Question
 from app.domain.reference import Catalog
 from app.domain.route import (
@@ -11,6 +12,7 @@ from app.domain.route import (
 DIAMETER_MATCH_MM = 0.01
 TOOL_DEFINED = (Measure.DIAMETER, Measure.CORNER_RADIUS, Measure.ROUGHNESS)
 AGENT_RULE = "llm"
+SIZED_TOOLS = (ToolKind.DRILL, ToolKind.REAMER)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -108,7 +110,8 @@ def _hole_tool_gap(
         operation = catalog.operation(operation_id)
         for transition in catalog.transitions_of(operation) if operation else ():
             tool = catalog.resource(transition.tool_id) if transition.tool_id else None
-            if tool is not None and tool.diameter_mm is not None:
+            sized = tool is not None and catalog.policy.tool_kind(tool.resource_id) in SIZED_TOOLS
+            if tool is not None and sized and tool.diameter_mm is not None:
                 available.append(tool.diameter_mm)
     if not available or any(abs(d - diameter) <= DIAMETER_MATCH_MM for d in available):
         return None
