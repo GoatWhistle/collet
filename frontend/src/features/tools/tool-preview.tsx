@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import type { CatalogResource } from "@/lib/api"
 import { formatNumber, useT } from "@/lib/i18n"
 import { type Family, shapeOf } from "./tool-family"
-import { ToolTile } from "./tool-tile"
+import { ToolStage } from "./tool-stage"
 
 export interface ToolPreviewProps {
   readonly tool: CatalogResource
@@ -37,18 +37,14 @@ export function ToolPreview({ tool, family, webgl, flat, onDelete }: ToolPreview
   return (
     <section aria-label={t("tools.scene", { id })} className="panel overflow-hidden rounded-xl">
       <div className="relative aspect-[4/3] bg-[radial-gradient(ellipse_at_50%_60%,var(--color-muted),transparent_68%)] lg:aspect-square">
-        {webgl ? (
-          <ToolTile
-            key={id}
+        {(webgl || flat) && (
+          <ToolStage
             shape={shape}
             diameter={tool.diameter_mm}
             length={tool.work_length_mm}
-            hot={false}
-            dim={false}
-            phase={0}
+            label={t("tools.scene", { id })}
+            fallback={<ModelImage name={`tool-${shape}`} className="p-10" />}
           />
-        ) : (
-          flat && <ModelImage name={`tool-${shape}`} className="p-10" />
         )}
       </div>
       <div className="flex items-start justify-between gap-3 border-t border-line px-5 py-4">
