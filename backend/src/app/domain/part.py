@@ -1,9 +1,18 @@
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
 PRECISION_TOLERANCE_MM = 0.03
 PRECISION_ROUGHNESS_UM = 1.6
-BASE_ELEMENTS = ("A", "B", "C")
+
+
+class Strategy(StrEnum):
+    BASE = "base"
+    ENVELOPE = "envelope"
+    HOLE = "hole"
+    POCKET = "pocket"
+    STEP = "step"
+    ABSENT = "absent"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -66,6 +75,7 @@ class Element:
     element_id: str
     feature_type: str
     requirements: tuple[Requirement, ...]
+    strategy: Strategy = Strategy.ABSENT
 
     @property
     def anchor(self) -> tuple[float | None, float | None, float | None]:
@@ -93,7 +103,7 @@ class Element:
 
     @property
     def is_base(self) -> bool:
-        return self.element_id in BASE_ELEMENTS
+        return self.strategy == Strategy.BASE
 
 
 def group_elements(requirements: tuple[Requirement, ...]) -> tuple[Element, ...]:

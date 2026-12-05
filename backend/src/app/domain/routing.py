@@ -4,8 +4,6 @@ from app.domain.assignment import Constraints, assign_machines, candidates_for, 
 from app.domain.part import PartTask
 from app.domain.reference import Catalog, Operation
 from app.domain.route import (
-    CONTROL_OPERATION,
-    TRANSPORT_OPERATION,
     BlockedOperation,
     Candidate,
     OperationNeed,
@@ -48,14 +46,11 @@ def build_route(
 
 
 def mover(catalog: Catalog) -> str | None:
-    if catalog.operation(TRANSPORT_OPERATION) is None:
+    transport = catalog.roles.transport
+    if transport is None or catalog.operation(transport) is None:
         return None
     return next(
-        (
-            m.machine_id
-            for m in catalog.machines
-            if m.available and TRANSPORT_OPERATION in m.operation_ids
-        ),
+        (m.machine_id for m in catalog.machines if m.available and transport in m.operation_ids),
         None,
     )
 
@@ -65,7 +60,7 @@ def _with_transport(
     chosen: list[str],
     catalog: Catalog,
 ) -> tuple[RouteStep, ...]:
-    transport = catalog.operation(TRANSPORT_OPERATION)
+    transport = catalog.operation(catalog.roles.transport or "")
     carrier = mover(catalog)
     steps: list[RouteStep] = []
     previous: str | None = None
@@ -104,9 +99,9 @@ def _step(
     machine = catalog.machine(machine_id)
     kind = (
         "transport"
-        if operation.operation_id == TRANSPORT_OPERATION
+        if operation.operation_id == catalog.roles.transport
         else "control"
-        if operation.operation_id == CONTROL_OPERATION
+        if operation.operation_id == catalog.roles.control
         else "machining"
     )
     return RouteStep(

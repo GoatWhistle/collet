@@ -7,18 +7,11 @@ from itertools import pairwise
 
 from app.domain.part import Element
 from app.domain.reference import Catalog
-from app.domain.route import (
-    CONTROL_OPERATION,
-    DEBURR_OPERATION,
-    TRANSPORT_OPERATION,
-    OperationNeed,
-    operation_order,
-)
+from app.domain.route import OperationNeed, operation_order
 
 AFTER_NOTE = re.compile(r"после\s+(OP\d+)", re.IGNORECASE)
 BASE_WORDS = re.compile(r"(?:[Пп]оверхност|[Пп]лоскост)\w*\s+([ABCА](?:\s*(?:,|и)\s*[ABCА])*)\b")
 ELEMENT_ID = re.compile(r"\b([A-Z]\d{2})\b")
-FINISHING = (DEBURR_OPERATION, CONTROL_OPERATION, TRANSPORT_OPERATION)
 
 
 class PrecedenceKind(StrEnum):
@@ -81,7 +74,8 @@ def precedence(
     ordered_by_engineer: Iterable[tuple[str, str]],
 ) -> tuple[Precedence, ...]:
     present = {n.operation_id for n in needs}
-    machining = [n.operation_id for n in needs if n.operation_id not in FINISHING]
+    roles = catalog.roles
+    machining = [n.operation_id for n in needs if n.operation_id not in roles.finishing]
     owners = _owners(needs)
     edges: list[Precedence] = []
     for chain in prerequisites(catalog).values():
@@ -114,9 +108,12 @@ def precedence(
                             )
                         )
     for operation_id in machining:
-        edges.append(_order(operation_id, DEBURR_OPERATION, "deburr after machining"))
-        edges.append(_order(operation_id, CONTROL_OPERATION, "N04 control after machining"))
-    edges.append(_order(DEBURR_OPERATION, CONTROL_OPERATION, "N04 control is last"))
+        if roles.deburr:
+            edges.append(_order(operation_id, roles.deburr, "deburr after machining"))
+        if roles.control:
+            edges.append(_order(operation_id, roles.control, "N04 control after machining"))
+    if roles.deburr and roles.control:
+        edges.append(_order(roles.deburr, roles.control, "N04 control is last"))
     for before, after in ordered_by_engineer:
         edges.append(_order(before, after, "engineer"))
     return tuple(

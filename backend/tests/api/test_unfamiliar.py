@@ -15,6 +15,7 @@ from tests.api.conftest import DATA_DIR
 PARTS = Path(__file__).parent / "parts"
 DEFENSE = DATA_DIR / "defense" / "np-k" / "initial"
 MACHINES = "!A05_01_Оборудование.csv"
+BLEND_KINDS = {"hole_chamfer", "edge_fillet", "sphere"}
 
 type Row = dict[str, str]
 type Report = dict[str, Any]
@@ -100,6 +101,28 @@ def test_pocket_narrower_than_cutter_blocks_milling(client: TestClient) -> None:
     blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
     assert "wider_than_pocket" in blocked["OP30"]
     assert {"geometry_unsupported", "no_operation", "blocked_operation"} <= _topics(report)
+    _assert_every_step_has_a_card(report)
+
+
+def test_blended_part_names_chamfers_fillets_and_sphere(client: TestClient) -> None:
+    report = _upload(client, PARTS / "bl-01")
+    geometry = report["geometry"]
+    assert geometry["matcher"]
+    statuses = {m["element_id"]: (m["strategy"], m["status"]) for m in geometry["matches"]}
+    assert statuses["H01"] == ("hole", "matched")
+    assert statuses["H02"] == ("hole", "matched")
+    kinds = {e["kind"]: e for e in geometry["extras"]}
+    assert kinds["hole_chamfer"]["explained_by"] == "H01"
+    assert "1×45°" in kinds["hole_chamfer"]["detail"]
+    assert "R1.5" in " ".join(e["detail"] for e in geometry["extras"] if e["kind"] == "edge_fillet")
+    assert "R3" in " ".join(e["detail"] for e in geometry["extras"] if e["kind"] == "edge_fillet")
+    assert "sphere" in kinds
+    blends = [e for e in geometry["extras"] if e["kind"] in BLEND_KINDS]
+    assert blends and all(e["decision"] for e in blends)
+    texts = " ".join(q["text"] for q in report["questions"])
+    for extra in blends:
+        if extra["decision"].startswith("engineer"):
+            assert extra["face_id"] in texts
     _assert_every_step_has_a_card(report)
 
 

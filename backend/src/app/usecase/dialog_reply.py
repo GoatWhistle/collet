@@ -148,7 +148,7 @@ def _assignments(report: JsonObject) -> dict[str, str]:
     result = {
         str(s.get("operation_id")): str(s.get("machine_id"))
         for s in items(report, "steps")
-        if s.get("operation_id") != "OP15"
+        if s.get("kind") != "transport"
     }
     for blocked in items(report, "blocked"):
         result[str(blocked.get("operation_id"))] = "без станка"

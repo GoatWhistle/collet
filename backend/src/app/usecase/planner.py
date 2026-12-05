@@ -6,13 +6,13 @@ from app.domain.audit import CheckResult
 from app.domain.decision import Decision
 from app.domain.directive import Directive, DirectiveOutcome, DirectiveSet, directive_set
 from app.domain.doubts import geometry_decisions, route_decisions, tie_decisions
+from app.domain.element_match import ElementMatch
 from app.domain.finding import Draft, Finding
-from app.domain.needs import ElementPlan, build_needs
+from app.domain.needs import ElementChain, ElementPlan, build_needs
 from app.domain.outcome import directive_outcomes
 from app.domain.part import Element, PartTask
 from app.domain.precedence import Ordering, order_needs, precedence
 from app.domain.question import Question
-from app.domain.recognition import ElementMatch
 from app.domain.reference import Catalog
 from app.domain.repair import PlanState, check_summary
 from app.domain.report import OperationCard
@@ -31,6 +31,8 @@ class PlanningInput:
     matches: tuple[ElementMatch, ...]
     risks: Mapping[str, float]
     directives: tuple[Directive, ...]
+    chains: Mapping[str, tuple[ElementChain, ...]]
+    setups: Mapping[str, str]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -55,7 +57,7 @@ class RoutePlanner:
 
     def plan(self, data: PlanningInput, log: StepLog) -> PlanResult:
         wanted = directive_set(data.directives)
-        plans, plan_questions = self._route.plans(data.elements, data.catalog)
+        plans, plan_questions = self._route.plans(data.elements, data.catalog, data.chains)
         state = PlanState()
         limit = (
             2
@@ -80,7 +82,13 @@ class RoutePlanner:
                 iteration,
             )
             (cards, rejected), ms = log.timed(
-                self._transitions.run, route, data.catalog, data.task, kept, data.matches
+                self._transitions.run,
+                route,
+                data.catalog,
+                data.task,
+                kept,
+                data.matches,
+                data.setups,
             )
             draft = Draft(
                 ordering=ordering,
@@ -138,7 +146,7 @@ class RoutePlanner:
                 data.catalog,
                 {e.element_id for e in data.elements},
             ),
-            questions=(*plan_questions, *self._route.questions(draft.route)),
+            questions=(*plan_questions, *self._route.questions(draft.route, data.catalog)),
             answers=_answers(wanted, decisions),
         )
 

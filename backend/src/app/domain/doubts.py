@@ -1,8 +1,8 @@
 from app.domain.decision import Decision, Option, pin
 from app.domain.directive import Directive, DirectiveKind
+from app.domain.element_match import ElementMatch, MatchStatus
 from app.domain.forecast import HIGH_FROM, MEDIUM_FROM
 from app.domain.needs import ElementPlan
-from app.domain.recognition import ElementMatch, MatchStatus
 from app.domain.route import Candidate, Route, RouteStep
 
 ENGINEER_REASONS = ("pinned_by_engineer", "forbidden_by_engineer")
@@ -29,14 +29,14 @@ def geometry_decisions(
             )
         )
     for plan in plans:
-        if plan.by_keyword:
+        if plan.without_shop_rule:
             operations = "|".join(plan.chains[0].operation_ids)
             result.append(
                 _keep_or_exclude(
                     f"rule:{plan.element_id}",
                     "rule_doubt",
                     f"{plan.element_id} ({plan.feature_type}): нет правила в feature_rule, "
-                    f"операция {operations} найдена по названию в A05_02. Подтвердить?",
+                    f"операции {operations} выбрал агент ({plan.chains[0].reason}). Подтвердить?",
                     plan.element_id,
                     f"Подтвердить {operations}",
                 )

@@ -1,75 +1,32 @@
-from dataclasses import dataclass
-from enum import StrEnum
+from dataclasses import replace
 
+from app.domain.element_match import (
+    POSITION_TOLERANCE_MM,
+    SIZE_TOLERANCE_MM,
+    ElementMatch,
+    MatchStatus,
+    Side,
+    fits,
+    match_result,
+)
 from app.domain.geometry import CylinderFace, Orientation, PlaneFace, Shape, orientation_of
-from app.domain.part import Element
-
-POSITION_TOLERANCE_MM = 0.05
-SIZE_TOLERANCE_MM = 0.05
+from app.domain.part import Element, Strategy
 
 
-class MatchStatus(StrEnum):
-    MATCHED = "matched"
-    MISMATCH = "mismatch"
-    MISSING = "missing"
-
-
-class Side(StrEnum):
-    TOP = "top"
-    BOTTOM = "bottom"
-    PERIMETER = "perimeter"
-    BOTH = "both"
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ElementMatch:
-    element_id: str
-    feature_type: str
-    status: MatchStatus
-    face_ids: tuple[str, ...]
-    side: Side
-    depth_mm: float | None
-    measured: tuple[tuple[str, float], ...]
-    evidence: str
-
-
-def match_element(element: Element, shape: Shape) -> ElementMatch:
-    kind = element.feature_type.lower()
-    if element.is_base:
-        return _match_base(element, shape)
-    if "габарит" in kind:
-        return _match_envelope(element, shape)
-    if "отверст" in kind:
-        return _match_cylinder(element, shape)
-    if "карман" in kind:
-        return _match_floor(element, shape, centered=True)
-    if "уступ" in kind:
-        return _match_floor(element, shape, centered=False)
-    cylinder = _cylinder_at(element, shape)
-    if cylinder is not None:
-        return _match_cylinder(element, shape)
-    return _match_floor(element, shape, centered=False)
-
-
-def _result(
-    element: Element,
-    status: MatchStatus,
-    faces: tuple[str, ...],
-    side: Side,
-    evidence: str,
-    depth: float | None = None,
-    measured: tuple[tuple[str, float], ...] = (),
+def match_element(
+    element: Element, shape: Shape, strategy: Strategy, hint: tuple[str, ...], reason: str
 ) -> ElementMatch:
-    return ElementMatch(
-        element_id=element.element_id,
-        feature_type=element.feature_type,
-        status=status,
-        face_ids=faces,
-        side=side,
-        depth_mm=depth,
-        measured=measured,
-        evidence=evidence,
-    )
+    if strategy == Strategy.BASE:
+        match = _match_base(element, shape)
+    elif strategy == Strategy.ENVELOPE:
+        match = _match_envelope(element, shape)
+    elif strategy == Strategy.HOLE:
+        match = _match_cylinder(element, shape, hint)
+    elif strategy == Strategy.ABSENT:
+        match = match_result(element, MatchStatus.MISSING, (), Side.TOP, "not found in the model")
+    else:
+        match = _match_floor(element, shape, hint, centered=strategy == Strategy.POCKET)
+    return replace(match, strategy=strategy, reason=reason)
 
 
 def _match_base(element: Element, shape: Shape) -> ElementMatch:
@@ -88,7 +45,7 @@ def _match_base(element: Element, shape: Shape) -> ElementMatch:
     status = MatchStatus.MATCHED if faces else MatchStatus.MISSING
     side = Side.BOTTOM if axis == Orientation.Z else Side.PERIMETER
     evidence = f"plane normal {axis.value}, level {level:g} mm, faces {', '.join(faces) or '-'}"
-    return _result(element, status, faces, side, evidence)
+    return match_result(element, status, faces, side, evidence)
 
 
 def _match_envelope(element: Element, shape: Shape) -> ElementMatch:
@@ -102,7 +59,7 @@ def _match_envelope(element: Element, shape: Shape) -> ElementMatch:
     )
     status = MatchStatus.MATCHED if ok else MatchStatus.MISMATCH
     evidence = f"bounding box {size[0]:g} x {size[1]:g} x {size[2]:g} mm"
-    return _result(element, status, (), Side.PERIMETER, evidence, measured=measured)
+    return match_result(element, status, (), Side.PERIMETER, evidence, measured=measured)
 
 
 def _diameter(element: Element) -> float | None:
@@ -111,35 +68,44 @@ def _diameter(element: Element) -> float | None:
     )
 
 
-def _cylinder_at(element: Element, shape: Shape) -> CylinderFace | None:
-    x, y, _ = element.anchor
-    if x is None or y is None:
-        return None
+def _cylinder_at(element: Element, shape: Shape, hint: tuple[str, ...]) -> CylinderFace | None:
     diameter = _diameter(element)
-    candidates = [
-        c
-        for c in shape.cylinders_along(Orientation.Z)
-        if abs(c.axis_point[0] - x) <= POSITION_TOLERANCE_MM
-        and abs(c.axis_point[1] - y) <= POSITION_TOLERANCE_MM
-    ]
+    hinted = [c for c in shape.cylinders if c.face_id in hint]
+    x, y, _ = element.anchor
+    if hinted:
+        candidates = hinted
+    elif x is None or y is None:
+        return None
+    else:
+        candidates = [
+            c
+            for c in shape.cylinders_along(Orientation.Z)
+            if abs(c.axis_point[0] - x) <= POSITION_TOLERANCE_MM
+            and abs(c.axis_point[1] - y) <= POSITION_TOLERANCE_MM
+        ]
     if diameter is not None:
         exact = [c for c in candidates if abs(c.diameter - diameter) <= SIZE_TOLERANCE_MM]
         candidates = exact or candidates
     return max(candidates, key=lambda c: c.box.size[2], default=None)
 
 
-def _match_cylinder(element: Element, shape: Shape) -> ElementMatch:
-    cylinder = _cylinder_at(element, shape)
+def _match_cylinder(element: Element, shape: Shape, hint: tuple[str, ...]) -> ElementMatch:
+    cylinder = _cylinder_at(element, shape, hint)
     if cylinder is None:
-        return _result(element, MatchStatus.MISSING, (), Side.TOP, "no cylinder at the axis")
+        return match_result(element, MatchStatus.MISSING, (), Side.TOP, "no cylinder at the axis")
     thickness = shape.box.size[2]
     low, high = _with_chamfers(cylinder, shape)
     through = low <= shape.box.low[2] + 1e-6 and high >= shape.box.high[2] - 1e-6
     side = Side.TOP if through or high >= shape.box.high[2] - 1e-6 else Side.BOTTOM
     if through:
         side = Side.BOTH
+    measured = (
+        ("Диаметр", cylinder.diameter),
+        ("X_оси", cylinder.axis_point[0]),
+        ("Y_оси", cylinder.axis_point[1]),
+    )
+    status = MatchStatus.MATCHED if fits(element, measured) else MatchStatus.MISMATCH
     diameter = _diameter(element)
-    status = MatchStatus.MATCHED
     if diameter is not None and abs(cylinder.diameter - diameter) > SIZE_TOLERANCE_MM:
         status = MatchStatus.MISMATCH
     evidence = (
@@ -147,37 +113,30 @@ def _match_cylinder(element: Element, shape: Shape) -> ElementMatch:
         f"axis ({cylinder.axis_point[0]:g}; {cylinder.axis_point[1]:g}), "
         f"z {low:g}..{high:g}{', through' if through else ''}"
     )
-    return _result(
+    return match_result(
         element,
         status,
         (cylinder.face_id,),
         side,
         evidence,
         depth=thickness if through else round(high - low, 4),
-        measured=(
-            ("Диаметр", cylinder.diameter),
-            ("X_оси", cylinder.axis_point[0]),
-            ("Y_оси", cylinder.axis_point[1]),
-        ),
+        measured=measured,
     )
 
 
-def _match_floor(element: Element, shape: Shape, *, centered: bool) -> ElementMatch:
+def _match_floor(
+    element: Element, shape: Shape, hint: tuple[str, ...], *, centered: bool
+) -> ElementMatch:
     x, y, z = element.anchor
-    if z is None:
-        return _result(element, MatchStatus.MISSING, (), Side.TOP, "no z level in requirements")
-    floors = [p for p in shape.planes_facing(Orientation.Z) if abs(p.level - z) <= 1e-6]
-    if centered and x is not None and y is not None:
-        floors = [
-            p
-            for p in floors
-            if abs(p.box.center[0] - x) <= POSITION_TOLERANCE_MM
-            and abs(p.box.center[1] - y) <= POSITION_TOLERANCE_MM
-        ]
-    elif x is not None:
-        floors = [p for p in floors if p.box.low[0] - 1e-6 <= x <= p.box.high[0] + 1e-6]
+    floors = [p for p in shape.planes_facing(Orientation.Z) if p.face_id in hint]
     if not floors:
-        return _result(element, MatchStatus.MISSING, (), Side.TOP, f"no floor at z {z:g}")
+        if z is None:
+            return match_result(
+                element, MatchStatus.MISSING, (), Side.TOP, "no z level in requirements"
+            )
+        floors = _floors_at(shape, z, x, y, centered=centered)
+    if not floors:
+        return match_result(element, MatchStatus.MISSING, (), Side.TOP, f"no floor at z {z:g}")
     floor = floors[0]
     depth = round(shape.box.high[2] - floor.level, 4)
     measured = _floor_measures(floor, shape, depth)
@@ -185,9 +144,24 @@ def _match_floor(element: Element, shape: Shape, *, centered: bool) -> ElementMa
         f"plane {floor.face_id} at z {floor.level:g}, x {floor.box.low[0]:g}..{floor.box.high[0]:g}"
         f", y {floor.box.low[1]:g}..{floor.box.high[1]:g}, depth {depth:g} mm"
     )
-    return _result(
-        element, MatchStatus.MATCHED, (floor.face_id,), Side.TOP, evidence, depth, measured
-    )
+    status = MatchStatus.MATCHED if fits(element, measured) else MatchStatus.MISMATCH
+    return match_result(element, status, (floor.face_id,), Side.TOP, evidence, depth, measured)
+
+
+def _floors_at(
+    shape: Shape, z: float, x: float | None, y: float | None, *, centered: bool
+) -> list[PlaneFace]:
+    floors = [p for p in shape.planes_facing(Orientation.Z) if abs(p.level - z) <= 1e-6]
+    if centered and x is not None and y is not None:
+        return [
+            p
+            for p in floors
+            if abs(p.box.center[0] - x) <= POSITION_TOLERANCE_MM
+            and abs(p.box.center[1] - y) <= POSITION_TOLERANCE_MM
+        ]
+    if x is not None:
+        return [p for p in floors if p.box.low[0] - 1e-6 <= x <= p.box.high[0] + 1e-6]
+    return floors
 
 
 def _floor_measures(floor: PlaneFace, shape: Shape, depth: float) -> tuple[tuple[str, float], ...]:

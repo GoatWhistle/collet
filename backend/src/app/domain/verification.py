@@ -2,12 +2,11 @@ from collections.abc import Iterable
 from itertools import pairwise
 
 from app.domain.assignment import hard_rejection
+from app.domain.element_match import ElementMatch, Side
 from app.domain.finding import Draft, Finding, Repair, Severity
 from app.domain.part import PartTask
 from app.domain.precedence import PrecedenceKind, prerequisites, violations
-from app.domain.recognition import ElementMatch, Side
 from app.domain.reference import Catalog
-from app.domain.route import CONTROL_OPERATION
 
 RESETUP = "ереустан"
 BASE_SOURCES = ("N06 base", "base ")
@@ -36,7 +35,7 @@ def verify(
         *_precedence(draft),
         *_prerequisites(draft, catalog),
         *_access(draft, catalog, matches),
-        *_control(draft),
+        *_control(draft, catalog.roles.control),
         *_transport(draft),
         *_coverage(draft),
     )
@@ -173,23 +172,25 @@ def _access(draft: Draft, catalog: Catalog, matches: tuple[ElementMatch, ...]) -
             )
 
 
-def _control(draft: Draft) -> Iterable[Finding]:
+def _control(draft: Draft, control: str | None) -> Iterable[Finding]:
     steps = draft.route.steps
-    if CONTROL_OPERATION in draft.skipped:
+    if control is None:
+        return
+    if control in draft.skipped:
         yield Finding(
             check="control",
             severity=Severity.ERROR,
             repair=Repair.RESTORE,
             detail="N04_final_control_is_mandatory",
-            operation_id=CONTROL_OPERATION,
+            operation_id=control,
         )
-    elif steps and any(s.operation_id == CONTROL_OPERATION for s in steps[:-1]):
+    elif steps and any(s.operation_id == control for s in steps[:-1]):
         yield Finding(
             check="control",
             severity=Severity.ERROR,
             repair=Repair.NONE,
             detail="control_is_not_last",
-            operation_id=CONTROL_OPERATION,
+            operation_id=control,
         )
 
 

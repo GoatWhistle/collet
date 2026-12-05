@@ -68,6 +68,8 @@ class ElementMatchSchema(BaseModel):
     depth_mm: float | None
     measured: list[tuple[str, float]]
     evidence: str
+    strategy: str = ""
+    reason: str = ""
 
 
 class ExtraFaceSchema(BaseModel):
@@ -75,6 +77,7 @@ class ExtraFaceSchema(BaseModel):
     kind: str
     explained_by: str | None
     detail: str
+    decision: str = ""
 
 
 class GeometryReportSchema(BaseModel):
@@ -83,6 +86,7 @@ class GeometryReportSchema(BaseModel):
     size_mm: tuple[float, float, float]
     matches: list[ElementMatchSchema]
     extras: list[ExtraFaceSchema]
+    matcher: str = ""
 
 
 class MachineRiskSchema(BaseModel):

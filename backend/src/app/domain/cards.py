@@ -1,20 +1,14 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 
+from app.domain.element_match import ElementMatch
 from app.domain.machining import Geometry, Infeasible, TransitionPlan, plan_transition
-from app.domain.part import Element, PartTask
-from app.domain.recognition import ElementMatch
+from app.domain.part import Element, PartTask, Strategy
 from app.domain.reference import Catalog
 from app.domain.report import ControlRow, OperationCard
 from app.domain.route import Route, RouteStep
 
-SETUP_BY_OPERATION = {
-    "OP10": "Заготовка в тисках FX01 на параллельных подкладках; после P10A переустанов "
-    "на обработанную плоскость A",
-    "OP15": "Детали в межоперационном лотке FX03",
-    "OP70": "Переустанов: опора на верхнюю плоскость, доступ к A; привязка к оси H01",
-    "OP80": "Контрольный стол FX04: опора на A, упоры B и C",
-}
-DEFAULT_SETUP = "Плита FX02: опора на плоскость A, упоры по B и C, прижимы вне зоны обработки"
+NO_SETUP = "Установка не задана агентом: нужно решение технолога"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -30,11 +24,12 @@ def operation_cards(
     task: PartTask,
     elements: tuple[Element, ...],
     matches: tuple[ElementMatch, ...],
+    setups: Mapping[str, str],
 ) -> tuple[tuple[OperationCard, ...], tuple[RejectedStep, ...]]:
     cards: list[OperationCard] = []
     rejected: list[RejectedStep] = []
     for step in route.steps:
-        card = operation_card(step, catalog, task, elements, matches)
+        card = operation_card(step, catalog, task, elements, matches, setups)
         if isinstance(card, Infeasible):
             rejected.append(
                 RejectedStep(step=step, transition_id=card.transition_id, reason=card.reason)
@@ -50,6 +45,7 @@ def operation_card(
     task: PartTask,
     elements: tuple[Element, ...],
     matches: tuple[ElementMatch, ...],
+    setups: Mapping[str, str],
 ) -> OperationCard | Infeasible:
     operation = catalog.operation(step.operation_id)
     machine = catalog.machine(step.machine_id)
@@ -74,7 +70,7 @@ def operation_card(
         operation_id=step.operation_id,
         name=step.name,
         machine_id=step.machine_id,
-        setup=SETUP_BY_OPERATION.get(step.operation_id, DEFAULT_SETUP),
+        setup=setups.get(step.operation_id) or NO_SETUP,
         transitions=tuple(plans),
         controls=control_rows(selected, catalog),
         sketch=None,
@@ -100,13 +96,13 @@ def _geometry(
     openings = [
         min(sizes)
         for m in own_matches
-        if "карман" in m.feature_type.lower()
+        if m.strategy == Strategy.POCKET
         and (sizes := [v for name, v in m.measured if name in ("Ширина_X", "Длина_Y")])
     ]
-    if step.operation_id == "OP20":
-        depths = [task.part_mm[2]]
-    if step.operation_id == "OP10":
+    if any(e.is_base and e.anchor[2] is not None for e in own):
         depths = []
+    elif any(m.strategy == Strategy.ENVELOPE for m in own_matches):
+        depths = [task.part_mm[2]]
     return Geometry(
         stock_mm=stock,
         depth_mm=max(depths) if depths else None,

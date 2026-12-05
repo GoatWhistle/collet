@@ -1,7 +1,7 @@
 from dataclasses import replace
 
+from app.domain.element_match import ElementMatch
 from app.domain.part import Element
-from app.domain.recognition import ElementMatch
 from app.domain.report import ForecastReport, OperationCard, TraceLink
 from app.domain.route import Route
 

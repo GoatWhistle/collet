@@ -6,8 +6,6 @@ from app.domain.errors import ReferenceNotSeeded
 from app.domain.report import RunReport
 from app.usecase.agents.documents import DocumentAgent
 from app.usecase.agents.forecast import ForecastAgent
-from app.usecase.agents.geometry import GeometryAgent
-from app.usecase.agents.requirements import RequirementsAgent
 from app.usecase.dto import DocumentFile, RunInputs, RunRecord
 from app.usecase.forecast import TrainForecast
 from app.usecase.interface import (
@@ -16,9 +14,9 @@ from app.usecase.interface import (
     DocumentRenderer,
     IdFactory,
     Logger,
-    StepModelReader,
     UnitOfWorkFactory,
 )
+from app.usecase.part_analysis import PartAnalysis
 from app.usecase.planner import PlanningInput, RoutePlanner
 from app.usecase.report_json import report_to_json
 from app.usecase.run_questions import defaulted_questions, unknown_machines, verification_questions
@@ -39,7 +37,7 @@ class RunPipeline:
     def __init__(
         self,
         uow: UnitOfWorkFactory,
-        step_reader: StepModelReader,
+        analysis: PartAnalysis,
         files: CaseFileReader,
         renderer: DocumentRenderer,
         train: TrainForecast,
@@ -48,7 +46,7 @@ class RunPipeline:
         logger: Logger,
     ) -> None:
         self._uow = uow
-        self._step_reader = step_reader
+        self._analysis = analysis
         self._files = files
         self._renderer = renderer
         self._train = train
@@ -96,27 +94,10 @@ class RunPipeline:
         log = StepLog()
         questions = unknown_machines(base_catalog, inputs.availability)
 
-        norms, ms = log.timed(lambda: RequirementsAgent().run(catalog.norms))
-        log.add("requirements", ms, {"norms": len(norms)}, ("A04",), ("norms",))
-
-        shape, read_ms = log.timed(lambda: self._step_reader.read(inputs.step_text))
-        geo, ms = log.timed(
-            lambda: GeometryAgent().run(shape, requirements, task, inputs.step_name)
-        )
-        elements, geometry, geo_questions = geo
-        questions.extend(geo_questions)
-        log.add(
-            "geometry",
-            ms + read_ms,
-            {
-                "size": " x ".join(f"{v:g}" for v in geometry.size_mm),
-                "elements": len(elements),
-                "matched": sum(1 for m in geometry.matches if m.status == "matched"),
-                "extra_faces": len(geometry.extras),
-            },
-            ("A01", "A02", "A03"),
-            ("part_card", "element_matches"),
-        )
+        part = await self._analysis.run(inputs, catalog, task, requirements, log)
+        catalog, elements, norms, geometry = part.catalog, part.elements, part.norms, part.geometry
+        process = part.process
+        questions.extend(part.questions)
 
         fc, ms = log.timed(
             lambda: ForecastAgent().run(stored, history, extra, task, base_catalog.machines)
@@ -140,6 +121,8 @@ class RunPipeline:
                 matches=geometry.matches,
                 risks={r.machine_id: r.probability for r in forecast.risks},
                 directives=inputs.directives,
+                chains=process.chains,
+                setups=process.setups,
             ),
             log,
         )
@@ -158,7 +141,7 @@ class RunPipeline:
             )
         )
         cards = document_agent.assign_sketch(planned.cards, planned.elements, route)
-        control = next((c for c in cards if c.operation_id == "OP80"), None)
+        control = next((c for c in cards if c.operation_id == catalog.roles.control), None)
         report = RunReport(
             run_id=run_id or self._ids(),
             parent_run_id=parent_run_id,
@@ -177,7 +160,7 @@ class RunPipeline:
             forecast=forecast,
             steps=route.steps,
             blocked=route.blocked,
-            cards=tuple(c for c in cards if c.operation_id != "OP80"),
+            cards=tuple(c for c in cards if c.operation_id != catalog.roles.control),
             control=control,
             questions=tuple(questions),
             trace=trace,
@@ -189,7 +172,7 @@ class RunPipeline:
         documents: tuple[DocumentFile, ...] = ()
         if status == COMPLETED:
             started = time.perf_counter()
-            documents = tuple(await self._renderer.render(report, shape))
+            documents = tuple(await self._renderer.render(report, part.shape))
             ms += int((time.perf_counter() - started) * 1000)
         pending = sum(1 for d in decisions if d.pending)
         log.add(

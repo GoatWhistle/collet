@@ -1,10 +1,6 @@
 import re
 from dataclasses import dataclass
 
-TRANSPORT_OPERATION = "OP15"
-CONTROL_OPERATION = "OP80"
-DEBURR_OPERATION = "OP75"
-
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationNeed:

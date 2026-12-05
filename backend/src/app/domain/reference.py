@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 EQUIPMENT_ID = re.compile(r"[A-Za-z0-9_-]{1,16}")
@@ -111,6 +111,21 @@ class MachineEvent:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class OperationRoles:
+    transport: str | None = None
+    deburr: str | None = None
+    control: str | None = None
+
+    @property
+    def finishing(self) -> tuple[str, ...]:
+        return tuple(o for o in (self.deburr, self.control, self.transport) if o)
+
+    @property
+    def mandatory(self) -> tuple[str, ...]:
+        return tuple(o for o in (self.deburr, self.control) if o)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Catalog:
     machines: tuple[Machine, ...]
     operations: tuple[Operation, ...]
@@ -119,6 +134,7 @@ class Catalog:
     modes: tuple[CuttingMode, ...]
     norms: tuple[Norm, ...]
     rules: tuple[FeatureRule, ...]
+    roles: OperationRoles = OperationRoles()
 
     def machine(self, machine_id: str) -> Machine | None:
         return next((m for m in self.machines if m.machine_id == machine_id), None)
@@ -141,29 +157,8 @@ class Catalog:
             _with_available(m, overrides[m.machine_id]) if m.machine_id in overrides else m
             for m in self.machines
         )
-        return Catalog(
-            machines=machines,
-            operations=self.operations,
-            transitions=self.transitions,
-            resources=self.resources,
-            modes=self.modes,
-            norms=self.norms,
-            rules=self.rules,
-        )
+        return replace(self, machines=machines)
 
 
 def _with_available(machine: Machine, available: bool) -> Machine:
-    return Machine(
-        machine_id=machine.machine_id,
-        model=machine.model,
-        equipment_type=machine.equipment_type,
-        cnc_type=machine.cnc_type,
-        available=available,
-        operation_ids=machine.operation_ids,
-        capacity_mm=machine.capacity_mm,
-        tool_slots=machine.tool_slots,
-        max_spindle_rpm=machine.max_spindle_rpm,
-        max_feed_mm_min=machine.max_feed_mm_min,
-        positioning_limit_mm=machine.positioning_limit_mm,
-        constraints=machine.constraints,
-    )
+    return replace(machine, available=available)

@@ -101,8 +101,9 @@ def route_card(report: RunReport) -> bytes:
 
 def operation_cards(report: RunReport) -> bytes:
     document = new_document()
+    moving = {s.number for s in report.steps if s.kind == "transport"}
     for card in report.cards:
-        if card.operation_id == "OP15":
+        if card.number in moving:
             continue
         _operation_card(document, report, card)
         document.add_section(WD_SECTION.NEW_PAGE)

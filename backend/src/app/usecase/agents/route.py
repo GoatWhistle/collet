@@ -2,21 +2,22 @@ from collections.abc import Mapping
 from itertools import pairwise
 
 from app.domain.assignment import Constraints
-from app.domain.needs import ElementPlan, element_plans
+from app.domain.needs import ElementChain, ElementPlan, element_plans
 from app.domain.part import Element, PartTask
 from app.domain.question import Question
 from app.domain.reference import Catalog
-from app.domain.route import TRANSPORT_OPERATION, BlockedOperation, OperationNeed, Route, RouteStep
+from app.domain.route import BlockedOperation, OperationNeed, Route, RouteStep
 from app.domain.routing import build_route
 
 
 class RouteAgent:
-    name = "route"
-
     def plans(
-        self, elements: tuple[Element, ...], catalog: Catalog
+        self,
+        elements: tuple[Element, ...],
+        catalog: Catalog,
+        chains: Mapping[str, tuple[ElementChain, ...]],
     ) -> tuple[tuple[ElementPlan, ...], tuple[Question, ...]]:
-        return element_plans(elements, catalog)
+        return element_plans(elements, catalog, chains)
 
     def plan(
         self,
@@ -28,8 +29,8 @@ class RouteAgent:
     ) -> Route:
         return build_route(needs, catalog, task, risks, constraints)
 
-    def questions(self, route: Route) -> tuple[Question, ...]:
-        return (*_blocked(route.blocked), *_transport(route.steps))
+    def questions(self, route: Route, catalog: Catalog) -> tuple[Question, ...]:
+        return (*_blocked(route.blocked), *_transport(route.steps, catalog.roles.transport))
 
 
 def _blocked(blocked: tuple[BlockedOperation, ...]) -> list[Question]:
@@ -44,7 +45,7 @@ def _blocked(blocked: tuple[BlockedOperation, ...]) -> list[Question]:
     ]
 
 
-def _transport(steps: tuple[RouteStep, ...]) -> list[Question]:
+def _transport(steps: tuple[RouteStep, ...], transport: str | None) -> list[Question]:
     result: list[Question] = []
     for before, after in pairwise(steps):
         moved = before.machine_id != after.machine_id
@@ -52,9 +53,9 @@ def _transport(steps: tuple[RouteStep, ...]) -> list[Question]:
             result.append(
                 Question(
                     topic="transport_unavailable",
-                    operation_id=TRANSPORT_OPERATION,
+                    operation_id=transport,
                     text=f"Между {before.number} ({before.machine_id}) и {after.number} "
-                    f"({after.machine_id}) нет доступного перемещения {TRANSPORT_OPERATION}. "
+                    f"({after.machine_id}) нет доступного перемещения {transport or ''}. "
                     "Нужно решение о передаче деталей между рабочими местами.",
                 )
             )

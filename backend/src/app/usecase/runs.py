@@ -138,7 +138,7 @@ def _assignments(report: JsonObject) -> dict[str, str]:
     result: dict[str, str] = {}
     for step in _items(report, "steps"):
         operation_id = str(step.get("operation_id"))
-        if operation_id == "OP15":
+        if step.get("kind") == "transport":
             continue
         result[operation_id] = str(step.get("machine_id"))
     return result
