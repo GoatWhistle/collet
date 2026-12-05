@@ -55,6 +55,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `POST /reference/machines`, `PATCH /reference/machines/{id}`, `DELETE /reference/machines/{id}` | Add a machine (JSON `MachineInput`; `like_machine_id` copies the tooling and cutting modes of that machine; the new id is listed on its `operation_ids`), switch `{available}`, delete a machine and its id from operations, resources and modes (readings and events stay) |
 | `POST /reference/resources`, `DELETE /reference/resources/{id}` | Add a tool or other A06_01 resource; delete one |
 | `GET /parts`, `GET /parts/{id}`, `GET /parts/{id}/geometry` | Stored parts (case parts by id, then uploads newest first) with designation, name, material, size, A02 element and run counts; STEP geometry of a part |
+| `GET /parts/{id}/task` | Stored A03 task of a part parsed like a run reads it (material, blank and part size, batch, elements, forecast moment and horizon); 404 `task_not_found` when the part has none |
 | `POST /parts`, `DELETE /parts/{id}` | Store a part (multipart: `step`, `requirements`, optional `task`, `designation`); files are read before storing. Delete a part; its runs keep their own inputs |
 | `POST /parts/{id}/runs` | Run a stored part (multipart: optional `task`, else the stored one; repeated `machine_ids`: listed machines available, all others not; `mode`) |
 | `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09 |
