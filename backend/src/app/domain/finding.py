@@ -4,6 +4,7 @@ from enum import StrEnum
 from app.domain.cards import RejectedStep
 from app.domain.needs import ElementPlan
 from app.domain.precedence import Ordering
+from app.domain.reasons import Reason
 from app.domain.report import OperationCard
 from app.domain.route import Route
 
@@ -27,7 +28,7 @@ class Finding:
     check: str
     severity: Severity
     repair: Repair
-    detail: str
+    detail: Reason
     operation_id: str | None = None
     machine_id: str | None = None
     element_id: str | None = None

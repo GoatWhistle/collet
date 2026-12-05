@@ -136,6 +136,21 @@ marks rough and finishing transitions, re-setups and drilling before reaming, na
 that cut metal, gives the operation numbering order and the finishing allowance; the transition
 plans, cutting depths and the access check use these instead of words in the texts.
 
+Case files are recognised by the model too. A case or reference folder is listed with each file's
+name and the start of its content, and the model says which file is the STEP model, A02, A03,
+A05_01 and so on; file names do not have to follow the case pattern. Every CSV goes through the
+model's column mapping unless its header already names every required column: the model maps the
+user's headers to the expected ones and the yes/no words of the availability column, the code
+rewrites the table and parses it. Machines and resources are classified by the model at seed time
+and whenever one is added (machine kind, tool family and 3D shape); the catalog returns them as
+`kind`, `family` and `shape`.
+
+A few numbers stay fixed in code because no case document sets them and A07_02 asks the team to
+state its own risk bounds: risk levels medium from 0.3 and high from 0.6 (`domain/forecast.py`),
+the 0.05 mm tolerance for comparing model faces with A02 coordinates and sizes
+(`domain/element_match.py`), the machine change penalties 0.1, 0.01 and 1.0 per objective
+(`domain/assignment.py`) and a 24 h forecast horizon when A03 gives none.
+
 With `LANGUAGE_MODEL=claude` the Claude Agent SDK starts its bundled Claude CLI. Behind an HTTPS
 proxy with its own CA and an OAuth token in a file, set `CLAUDE_PROXY`, `CLAUDE_CA_FILE` and
 `CLAUDE_TOKEN_FILE`; in Compose the backend reaches a proxy on the host as

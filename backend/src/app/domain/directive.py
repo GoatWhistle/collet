@@ -2,6 +2,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
+from app.domain.reasons import Reason
+
 
 class DirectiveKind(StrEnum):
     FORBID_MACHINE = "forbid_machine"
@@ -48,7 +50,7 @@ class Directive:
 class DirectiveOutcome:
     directive: Directive
     status: DirectiveStatus
-    reason: str
+    reason: Reason
 
 
 def merge_directives(

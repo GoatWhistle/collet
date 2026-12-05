@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.controller.reason_schema import ReasonSchema
 from app.controller.runs.audit_schema import DirectiveSchema
 from app.usecase.dialog import DialogTurn
 from app.usecase.dto import StoredMessage
@@ -20,7 +21,7 @@ class DecisionAnswerRequest(BaseModel):
 class OutcomeTextSchema(BaseModel):
     text: str
     status: Literal["applied", "rejected", "unused"]
-    reason: str
+    reason: ReasonSchema
 
 
 class ChangeSchema(BaseModel):

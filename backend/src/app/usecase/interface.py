@@ -6,7 +6,7 @@ from app.domain.forecast import Sample
 from app.domain.geometry import Shape
 from app.domain.inference import Completion, StructuredRequest
 from app.domain.part import Requirement
-from app.domain.policy import PolicySources
+from app.domain.policy import PolicySources, ShopPolicy
 from app.domain.reference import (
     Catalog,
     CuttingMode,
@@ -19,6 +19,7 @@ from app.domain.reference import (
 )
 from app.domain.report import RunReport
 from app.usecase.dto import (
+    CaseFile,
     DocumentFile,
     DocumentInfo,
     JsonObject,
@@ -26,7 +27,6 @@ from app.usecase.dto import (
     NewPart,
     PartFiles,
     PartSummary,
-    RunInputs,
     RunRecord,
     RunSummary,
     StoredBriefing,
@@ -89,7 +89,9 @@ class DocumentRenderer(Protocol):
 class CaseLibrary(Protocol):
     def parts(self) -> tuple[str, ...]: ...
 
-    def part_inputs(self, part: str) -> RunInputs | None: ...
+    def part_files(self, part: str) -> tuple[CaseFile, ...] | None: ...
+
+    def reference_files(self) -> tuple[CaseFile, ...]: ...
 
 
 class ReferenceRepository(Protocol):
@@ -102,6 +104,8 @@ class ReferenceRepository(Protocol):
     ) -> None: ...
 
     async def policy_sources(self) -> PolicySources | None: ...
+
+    async def save_policy(self, policy: ShopPolicy) -> None: ...
 
     async def catalog(self) -> Catalog | None: ...
 

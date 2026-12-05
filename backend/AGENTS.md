@@ -54,7 +54,7 @@ Ports in `usecase/interface.py` and their implementations:
 | --- | --- | --- |
 | `StepModelReader` | `adapter/step/occt_reader.py` (OpenCascade through `cadquery-ocp-novtk`) | Planes, cylinders, cones, tori, spheres and freeform faces with parameters, neighbours, outlines and box; face ids `F<n>` follow OCCT face order |
 | `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 DOCX, plain text of A04 and of the feature rules for the model |
-| `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
+| `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Lists the files of demo parts in `DATA_DIR/parts` and of `reference/` and `knowledge/`; `usecase/case_folders.py` lets the model assign file roles (`case_roles.py`) and CSV columns (`table_headers.py`) |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
 | `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository`, `PartRepository`, `EquipmentRepository` | `repository/postgres/` | psycopg 3 with SQL constants |

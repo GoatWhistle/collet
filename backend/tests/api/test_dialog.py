@@ -73,7 +73,9 @@ def test_verifier_rejects_skipping_a_prerequisite(
 ) -> None:
     turn = _say(client, demo_runs["np-02"], "убери OP50")
     outcome = turn["messages"][1]["payload"]["outcomes"][0]
-    assert outcome["status"] == "rejected" and "OP60_requires_OP50" in outcome["reason"]
+    reason = outcome["reason"]
+    assert outcome["status"] == "rejected" and reason["code"] == "requires"
+    assert reason["params"]["operation"] == "OP60" and reason["params"]["before"] == "OP50"
     assert turn["messages"][1]["payload"]["result_run_id"] is None
 
 
@@ -90,7 +92,7 @@ def test_pin_to_unsuitable_machine_is_explained(
     turn = _say(client, demo_runs["np-03"], "OP30 на M03")
     outcome = turn["messages"][1]["payload"]["outcomes"][0]
     assert outcome["status"] == "rejected"
-    assert outcome["reason"] == "machine_not_listed_for_operation_in_A05_02"
+    assert outcome["reason"]["code"] == "machine_not_listed_for_operation_in_A05_02"
 
 
 def test_skipping_deburring_is_applied(client: TestClient, demo_runs: dict[str, str]) -> None:

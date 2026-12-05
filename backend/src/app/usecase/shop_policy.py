@@ -11,8 +11,6 @@ from app.domain.policy import (
     Precision,
     ShopPolicy,
     Stage,
-    ToolKind,
-    ToolRole,
     TransitionTraits,
 )
 from app.domain.reference import Catalog, FeatureRule, Norm
@@ -57,7 +55,6 @@ class ShopPolicyReader:
 
 def _parsed(output: dict[str, Any], catalog: Catalog, model: str) -> Catalog:
     operations = {o.operation_id for o in catalog.operations}
-    resources = {r.resource_id for r in catalog.resources}
     transitions = {t.transition_id for t in catalog.transitions}
 
     def known(value: object) -> str | None:
@@ -113,15 +110,6 @@ def _parsed(output: dict[str, Any], catalog: Catalog, model: str) -> Catalog:
             for n in _list(output, "norms")
             if n.get("norm_id") and n.get("topic")
         ),
-        tools=tuple(
-            ToolRole(
-                resource_id=str(t["resource_id"]),
-                kind=ToolKind(str(t["kind"])),
-                holds=tuple(str(h) for h in t.get("holds") or () if h in resources),
-            )
-            for t in _list(output, "tools")
-            if t.get("resource_id") in resources and t.get("kind") in {k.value for k in ToolKind}
-        ),
         transitions=tuple(
             TransitionTraits(
                 transition_id=str(t["transition_id"]),
@@ -131,9 +119,6 @@ def _parsed(output: dict[str, Any], catalog: Catalog, model: str) -> Catalog:
             )
             for t in _list(output, "transitions")
             if t.get("transition_id") in transitions and t.get("stage") in {s.value for s in Stage}
-        ),
-        machining_machines=tuple(
-            m for m in _strings(output, "machining_machines") if catalog.machine(m) is not None
         ),
         sequence=tuple(dict.fromkeys(o for o in _strings(output, "sequence") if o in operations)),
         finish_allowance_mm=_number(output.get("finish_allowance_mm")),

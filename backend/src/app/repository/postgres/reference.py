@@ -5,7 +5,7 @@ from psycopg.rows import DictRow
 
 from app.domain.policy import PolicySources, ShopPolicy
 from app.domain.reference import Catalog, Norm
-from app.repository.postgres.policy import read_policy, write_shop_rules
+from app.repository.postgres.policy import read_policy, write_policy, write_shop_rules
 from app.repository.postgres.reference_rows import (
     machine_row,
     mode_row,
@@ -200,6 +200,10 @@ class PostgresReferenceRepository:
     ) -> None:
         async with self._db.cursor() as cur:
             await write_shop_rules(cur, catalog, sources, at)
+
+    async def save_policy(self, policy: ShopPolicy) -> None:
+        async with self._db.cursor() as cur:
+            await write_policy(cur, policy)
 
     async def policy_sources(self) -> PolicySources | None:
         stored = await read_policy(self._db)

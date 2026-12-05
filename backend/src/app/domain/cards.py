@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from app.domain.element_match import ElementMatch
 from app.domain.machining import Geometry, Infeasible, TransitionPlan, plan_transition
 from app.domain.part import Element, Measure, PartTask, Strategy
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog
 from app.domain.report import ControlRow, OperationCard
 from app.domain.route import Route, RouteStep
@@ -15,7 +16,7 @@ NO_SETUP = "Установка не задана агентом: нужно ре
 class RejectedStep:
     step: RouteStep
     transition_id: str
-    reason: str
+    reason: Reason
 
 
 def operation_cards(
@@ -50,7 +51,7 @@ def operation_card(
     operation = catalog.operation(step.operation_id)
     machine = catalog.machine(step.machine_id)
     if operation is None or machine is None:
-        return Infeasible(transition_id="-", reason="operation_or_machine_missing")
+        return Infeasible(transition_id="-", reason=because("operation_or_machine_missing"))
     geometry = _geometry(step, task, elements, matches)
     plans: list[TransitionPlan] = []
     for index, transition in enumerate(catalog.transitions_of(operation), start=1):
@@ -62,7 +63,12 @@ def operation_card(
     if machine.tool_slots and len(tools) > machine.tool_slots:
         return Infeasible(
             transition_id="-",
-            reason=f"tools_{len(tools)}_exceed_magazine_{machine.tool_slots}",
+            reason=because(
+                "magazine_overflow",
+                text=f"tools_{len(tools)}_exceed_magazine_{machine.tool_slots}",
+                tools=len(tools),
+                slots=machine.tool_slots,
+            ),
         )
     selected = elements if step.kind == "control" else _elements_of(step, elements)
     return OperationCard(

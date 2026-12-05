@@ -14,6 +14,45 @@ class ToolKind(StrEnum):
     OTHER = "other"
 
 
+class MachineKind(StrEnum):
+    MILL = "mill"
+    MILL5 = "mill5"
+    LATHE = "lathe"
+    DRILL = "drill"
+    INSPECTION = "inspection"
+    TRANSPORT = "transport"
+
+
+class ToolFamily(StrEnum):
+    CUTTING = "cutting"
+    HOLDERS = "holders"
+    FIXTURES = "fixtures"
+    INSTRUMENTS = "instruments"
+
+
+class ToolShape(StrEnum):
+    END_MILL = "endMill"
+    FACE_MILL = "faceMill"
+    DRILL = "drill"
+    REAMER = "reamer"
+    SCRAPER = "scraper"
+    COLLET = "collet"
+    ARBOR = "arbor"
+    VISE = "vise"
+    CLAMPS = "clamps"
+    RESTS = "rests"
+    TRAY = "tray"
+    CALIPER = "caliper"
+    MICROMETER = "micrometer"
+    CMM = "cmm"
+    BORE_GAUGE = "boreGauge"
+    PROFILOMETER = "profilometer"
+    LENS = "lens"
+
+
+CUTTING_MACHINES = (MachineKind.MILL, MachineKind.MILL5, MachineKind.LATHE, MachineKind.DRILL)
+
+
 class Stage(StrEnum):
     ROUGH = "rough"
     FINISH = "finish"
@@ -61,6 +100,14 @@ class ToolRole:
     resource_id: str
     kind: ToolKind
     holds: tuple[str, ...] = ()
+    family: ToolFamily = ToolFamily.CUTTING
+    shape: ToolShape = ToolShape.END_MILL
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MachineRole:
+    machine_id: str
+    kind: MachineKind
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -79,10 +126,20 @@ class ShopPolicy:
     norm_topics: tuple[tuple[str, str], ...] = ()
     tools: tuple[ToolRole, ...] = ()
     transitions: tuple[TransitionTraits, ...] = ()
-    machining_machines: tuple[str, ...] = ()
+    machines: tuple[MachineRole, ...] = ()
     sequence: tuple[str, ...] = ()
     finish_allowance_mm: float | None = None
     model: str = ""
+
+    @property
+    def machining_machines(self) -> tuple[str, ...]:
+        return tuple(m.machine_id for m in self.machines if m.kind in CUTTING_MACHINES)
+
+    def machine_kind(self, machine_id: str) -> MachineKind | None:
+        return next((m.kind for m in self.machines if m.machine_id == machine_id), None)
+
+    def tool(self, resource_id: str) -> ToolRole | None:
+        return next((t for t in self.tools if t.resource_id == resource_id), None)
 
     def tool_kind(self, resource_id: str) -> ToolKind:
         return next((t.kind for t in self.tools if t.resource_id == resource_id), ToolKind.OTHER)

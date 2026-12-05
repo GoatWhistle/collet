@@ -9,12 +9,22 @@ from app.domain.errors import (
     UnknownMachine,
 )
 from app.domain.reference import Catalog, Machine, Resource, is_equipment_id
+from app.usecase.equipment_kinds import EquipmentClassifier
 from app.usecase.interface import UnitOfWork, UnitOfWorkFactory
 
 
 class EquipmentEditor:
-    def __init__(self, uow: UnitOfWorkFactory) -> None:
+    def __init__(self, uow: UnitOfWorkFactory, classifier: EquipmentClassifier) -> None:
         self._uow = uow
+        self._classifier = classifier
+
+    async def _classify(self) -> None:
+        async with self._uow() as uow:
+            catalog = await _catalog(uow)
+        policy = await self._classifier.classify(catalog)
+        async with self._uow() as uow:
+            await uow.reference.save_policy(policy)
+            await uow.commit()
 
     async def add_machine(self, machine: Machine, like_machine_id: str | None) -> Machine:
         if not is_equipment_id(machine.machine_id):
@@ -32,6 +42,7 @@ class EquipmentEditor:
             if not await uow.equipment.add_machine(machine, like_machine_id):
                 raise MachineExists()
             await uow.commit()
+        await self._classify()
         return machine
 
     async def set_available(self, machine_id: str, available: bool) -> Machine:
@@ -64,6 +75,7 @@ class EquipmentEditor:
             if not await uow.equipment.add_resource(resource):
                 raise ResourceExists()
             await uow.commit()
+        await self._classify()
         return resource
 
     async def delete_resource(self, resource_id: str) -> None:

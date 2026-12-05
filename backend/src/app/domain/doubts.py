@@ -5,7 +5,7 @@ from app.domain.forecast import HIGH_FROM, MEDIUM_FROM
 from app.domain.needs import ElementPlan
 from app.domain.route import Candidate, Route, RouteStep
 
-ENGINEER_REASONS = ("pinned_by_engineer", "forbidden_by_engineer")
+ENGINEER_REASONS = ("pinned_by_engineer_to", "forbidden_by_engineer")
 TIE = 1e-9
 
 
@@ -108,7 +108,10 @@ def _open(step: RouteStep) -> list[Candidate]:
         c
         for c in step.candidates
         if c.machine_id != step.machine_id
-        and (c.eligible or (c.rejected_because or "").startswith(ENGINEER_REASONS))
+        and (
+            c.eligible
+            or (c.rejected_because is not None and c.rejected_because.code in ENGINEER_REASONS)
+        )
     ]
 
 

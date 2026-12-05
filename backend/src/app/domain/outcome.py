@@ -1,6 +1,7 @@
 from collections.abc import Collection, Iterable
 
 from app.domain.directive import Directive, DirectiveKind, DirectiveOutcome, DirectiveStatus
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog
 from app.domain.repair import PlanState
 from app.domain.route import Route
@@ -44,10 +45,10 @@ def _outcome(
     state: PlanState,
     catalog: Catalog,
     element_ids: Collection[str],
-) -> tuple[DirectiveStatus, str]:
+) -> tuple[DirectiveStatus, Reason]:
     unknown = unknown_reference(directive, catalog, element_ids)
     if unknown is not None:
-        return REJECTED, unknown
+        return REJECTED, because("unknown_reference", text=unknown, reference=unknown)
     kind = directive.kind
     if kind is DirectiveKind.PIN_MACHINE:
         return _pin(directive, route)
@@ -59,8 +60,10 @@ def _outcome(
             and directive.operation_id in (None, s.operation_id)
         ]
         if used:
-            return REJECTED, "still_assigned:" + ",".join(used)
-        return APPLIED, "machine_not_used"
+            return REJECTED, because(
+                "still_assigned", text="still_assigned:" + ",".join(used), operations=",".join(used)
+            )
+        return APPLIED, because("machine_not_used")
     if kind is DirectiveKind.SKIP_OPERATION and directive.operation_id in state.restored:
         return REJECTED, state.restored[directive.operation_id or ""]
     if kind is DirectiveKind.ORDER:
@@ -70,21 +73,21 @@ def _outcome(
             return REJECTED, dropped
         sequence = [s.operation_id for s in route.steps]
         if key[0] not in sequence or key[1] not in sequence:
-            return UNUSED, "operation_not_in_route"
-    return APPLIED, ""
+            return UNUSED, because("operation_not_in_route")
+    return APPLIED, because("applied", text="")
 
 
-def _pin(directive: Directive, route: Route) -> tuple[DirectiveStatus, str]:
+def _pin(directive: Directive, route: Route) -> tuple[DirectiveStatus, Reason]:
     step = next((s for s in route.steps if s.operation_id == directive.operation_id), None)
     if step is not None and step.machine_id == directive.machine_id:
-        return APPLIED, ""
+        return APPLIED, because("applied", text="")
     blocked = next((b for b in route.blocked if b.operation_id == directive.operation_id), None)
     if step is None and blocked is None:
-        return UNUSED, "operation_not_in_route"
+        return UNUSED, because("operation_not_in_route")
     candidates = step.candidates if step is not None else ()
     candidate = next((c for c in candidates if c.machine_id == directive.machine_id), None)
     if candidate is not None and candidate.rejected_because:
         return REJECTED, candidate.rejected_because
     if candidate is None and step is not None:
-        return REJECTED, "machine_not_listed_for_operation_in_A05_02"
-    return REJECTED, blocked.reason if blocked else "not_assigned"
+        return REJECTED, because("machine_not_listed_for_operation_in_A05_02")
+    return REJECTED, blocked.reason if blocked else because("not_assigned")

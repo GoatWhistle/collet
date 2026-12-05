@@ -1,5 +1,6 @@
 from app.domain.directive import Directive, DirectiveKind
 from app.usecase.dto import JsonObject, JsonValue
+from app.usecase.report_json import reason_text
 
 OBJECTIVE_TEXT = {
     "balanced": "баланс риска и переустановов",
@@ -59,17 +60,17 @@ def explain_step(report: JsonObject, operation_id: str) -> str:
             (b for b in items(report, "blocked") if b.get("operation_id") == operation_id), None
         )
         if blocked is not None:
-            return f"{operation_id} без станка: {blocked.get('reason')}."
+            return f"{operation_id} без станка: {reason_text(blocked.get('reason'))}."
         return f"{operation_id} нет в маршруте."
     head = f"{step.get('number')} {operation_id} «{step.get('name')}»"
-    lines = [f"{head} на {step.get('machine_id')}: {step.get('reason')}."]
+    lines = [f"{head} на {step.get('machine_id')}: {reason_text(step.get('reason'))}."]
     for candidate in items(step, "candidates"):
         if candidate.get("machine_id") == step.get("machine_id"):
             continue
         rejected = candidate.get("rejected_because")
         delta = candidate.get("cost_delta")
         if rejected:
-            lines.append(f"{candidate.get('machine_id')}: {rejected}.")
+            lines.append(f"{candidate.get('machine_id')}: {reason_text(rejected)}.")
         elif isinstance(delta, (int, float)) and delta < 1e-9:
             lines.append(
                 f"{candidate.get('machine_id')}: равноценен (тот же риск и число смен), "

@@ -13,6 +13,7 @@ from app.domain.errors import (
 )
 from app.domain.geometry import Shape
 from app.domain.part import PartTask, group_elements
+from app.usecase.case_folders import CaseFolders
 from app.usecase.dto import NewPart, PartFiles, PartSummary, RunInputs
 from app.usecase.interface import (
     CaseFileReader,
@@ -50,6 +51,7 @@ class PartLibrary:
         step_reader: StepModelReader,
         files: CaseFileReader,
         tasks: TaskReader,
+        folders: CaseFolders,
         clock: Clock,
         ids: IdFactory,
     ) -> None:
@@ -57,6 +59,7 @@ class PartLibrary:
         self._step_reader = step_reader
         self._files = files
         self._tasks = tasks
+        self._folders = folders
         self._clock = clock
         self._ids = ids
 
@@ -113,7 +116,9 @@ class PartLibrary:
             shape = self._step_reader.read(upload.step_text)
         except InvalidStepModel as exc:
             raise InvalidCaseFile(exc.message) from exc
-        requirements = self._files.requirements(upload.requirements)
+        requirements = self._files.requirements(
+            await self._folders.table("requirements", upload.requirements)
+        )
         task = await self._tasks.read(upload.task) if upload.task is not None else None
         low, high = shape.box.low, shape.box.high
         designation = (upload.designation or "").strip() or PurePath(upload.step_name).stem

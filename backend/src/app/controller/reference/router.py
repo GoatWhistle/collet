@@ -27,6 +27,7 @@ class MachineSchema(BaseModel):
     max_feed_mm_min: float | None
     positioning_limit_mm: float | None
     constraints: str
+    kind: str | None = None
 
 
 class OperationSchema(BaseModel):
@@ -76,18 +77,32 @@ class FeatureRuleSchema(BaseModel):
     rationale: str
 
 
+class CatalogResourceSchema(ResourceSchema):
+    family: str | None = None
+    shape: str | None = None
+
+
 class CatalogResponse(BaseModel):
     machines: list[MachineSchema]
     operations: list[OperationSchema]
     transitions: list[TransitionSchema]
-    resources: list[ResourceSchema]
+    resources: list[CatalogResourceSchema]
     modes: list[CuttingModeSchema]
     norms: list[NormSchema]
     rules: list[FeatureRuleSchema]
 
     @classmethod
     def of(cls, catalog: Catalog) -> "CatalogResponse":
-        return cls.model_validate(catalog, from_attributes=True)
+        response = cls.model_validate(catalog, from_attributes=True)
+        policy = catalog.policy
+        for machine in response.machines:
+            kind = policy.machine_kind(machine.machine_id)
+            machine.kind = kind.value if kind else None
+        for resource in response.resources:
+            role = policy.tool(resource.resource_id)
+            resource.family = role.family.value if role else None
+            resource.shape = role.shape.value if role else None
+        return response
 
 
 class TableSchema(BaseModel):

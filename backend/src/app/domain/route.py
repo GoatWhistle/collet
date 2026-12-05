@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from app.domain.reasons import Reason
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationNeed:
@@ -15,7 +17,7 @@ class Candidate:
     machine_id: str
     eligible: bool
     risk: float | None
-    rejected_because: str | None
+    rejected_because: Reason | None
     cost_delta: float | None = None
 
 
@@ -31,7 +33,7 @@ class RouteStep:
     setup_min: float
     piece_min: float
     candidates: tuple[Candidate, ...]
-    reason: str
+    reason: Reason
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -39,7 +41,7 @@ class BlockedOperation:
     operation_id: str
     name: str
     element_ids: tuple[str, ...]
-    reason: str
+    reason: Reason
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

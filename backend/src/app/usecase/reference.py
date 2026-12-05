@@ -5,6 +5,7 @@ from app.domain.errors import ReferenceNotSeeded
 from app.domain.policy import PolicySources
 from app.domain.reference import Catalog, Reading
 from app.usecase.dto import MachineHistory, ReferenceFiles
+from app.usecase.equipment_kinds import EquipmentClassifier
 from app.usecase.interface import CaseFileReader, Clock, Logger, UnitOfWorkFactory
 from app.usecase.shop_policy import ShopPolicyReader
 
@@ -36,12 +37,14 @@ class SeedReference:
         uow: UnitOfWorkFactory,
         files: CaseFileReader,
         policy: ShopPolicyReader,
+        equipment: EquipmentClassifier,
         clock: Clock,
         logger: Logger,
     ) -> None:
         self._uow = uow
         self._files = files
         self._policy = policy
+        self._equipment = equipment
         self._clock = clock
         self._logger = logger
 
@@ -61,7 +64,8 @@ class SeedReference:
             rules_name=RULES_NAME,
             rules_text=self._files.document_text(source.feature_rules),
         )
-        catalog = (await self._policy.read(base, sources)).catalog
+        parsed = (await self._policy.read(base, sources)).catalog
+        catalog = replace(parsed, policy=await self._equipment.classify(parsed))
         readings = self._files.readings(source.readings)
         events = self._files.events(source.events)
         async with self._uow() as uow:
@@ -108,7 +112,13 @@ class ShopRulesEditor:
             if kind is RuleBook.NORMS
             else replace(current, rules_name=name, rules_text=text)
         )
-        parsed = (await self._policy.read(catalog, sources)).catalog
+        read = (await self._policy.read(catalog, sources)).catalog
+        parsed = replace(
+            read,
+            policy=replace(
+                read.policy, machines=catalog.policy.machines, tools=catalog.policy.tools
+            ),
+        )
         async with self._uow() as uow:
             await uow.reference.replace_shop_rules(parsed, sources, self._clock())
             await uow.commit()

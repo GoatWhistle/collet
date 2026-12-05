@@ -2,6 +2,7 @@ from dataclasses import dataclass, replace
 
 from app.domain.errors import DemoPartNotFound, DocumentNotFound, RunNotFound
 from app.domain.geometry import Shape
+from app.usecase.case_folders import CaseFolders
 from app.usecase.dto import DocumentFile, DocumentInfo, JsonObject, JsonValue, RunInputs, RunSummary
 from app.usecase.interface import CaseLibrary, StepModelReader, UnitOfWorkFactory
 from app.usecase.pipeline import RunPipeline
@@ -109,8 +110,15 @@ class PartGeometry:
 
 
 class StartDemoRun:
-    def __init__(self, library: CaseLibrary, pipeline: RunPipeline, uow: UnitOfWorkFactory) -> None:
+    def __init__(
+        self,
+        library: CaseLibrary,
+        folders: CaseFolders,
+        pipeline: RunPipeline,
+        uow: UnitOfWorkFactory,
+    ) -> None:
         self._library = library
+        self._folders = folders
         self._pipeline = pipeline
         self._uow = uow
 
@@ -118,9 +126,10 @@ class StartDemoRun:
         return self._library.parts()
 
     async def execute(self, part: str, availability: dict[str, bool], mode: str = "auto") -> str:
-        inputs = self._library.part_inputs(part)
-        if inputs is None:
+        found = self._library.part_files(part)
+        if found is None:
             raise DemoPartNotFound()
+        inputs = await self._folders.part_inputs(part, found)
         async with self._uow() as uow:
             stored = await uow.parts.get(part)
         stored_part_id = stored.part_id if stored is not None and stored.source == "case" else None

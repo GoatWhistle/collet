@@ -33,8 +33,10 @@ SYSTEM = (
     "rule fits when its feature_type or its rationale covers the element, so a datum named in a "
     'rationale takes that rule. Otherwise rule_id is "llm". A precise element (precise=true) '
     "needs the chain a rule marks as precision_only. Datum planes and the overall size are "
-    "produced by the operations that face and contour the blank. An element no operation can "
-    "produce gets an empty chain list. setups: for every operation, how the part is held: "
+    "produced by the operations that face and contour the blank. Choose chains by the kind of "
+    "feature and never drop one because a tool size, a tool length or a machine does not fit: "
+    "the planner checks tools and machines and reports the gap. Only an element no operation "
+    "of the shop is meant for gets an empty chain list. setups: for every operation, how the part is held: "
     "fixture_ids from the resources whose kind is fixture, and one Russian sentence "
     "naming the datums the part rests on and the clamps, as a shop setup card says it; a "
     "re-setup operation names the face it now rests on. order: the orderings this part adds to "

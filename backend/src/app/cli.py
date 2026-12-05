@@ -5,7 +5,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from app.adapter.casefiles.library import find, read_part_folder
+from app.adapter.casefiles.library import folder_files
 from app.domain.errors import DomainError
 from app.main import Services, build_services
 from app.settings import load_settings
@@ -43,13 +43,12 @@ async def _ask(services: Services, run_id: str) -> JsonObject:
 async def run(folder: Path, availability: Path | None, out: Path, interactive: bool) -> None:
     services = await build_services(load_settings(os.environ))
     try:
-        overrides: dict[str, bool] = {}
-        source = availability or find(folder, r"(a10_03|доступност|availability).*\.csv$")
-        if source is not None:
-            overrides = services.files.availability(source.read_bytes())
-        inputs = replace(
-            read_part_folder(folder, overrides), mode="interactive" if interactive else "auto"
-        )
+        inputs = await services.folders.part_inputs(folder.name, folder_files(folder))
+        if availability is not None:
+            inputs = replace(
+                inputs, availability=await services.folders.availability(availability.read_bytes())
+            )
+        inputs = replace(inputs, mode="interactive" if interactive else "auto")
         run_id = await services.pipeline.execute(inputs)
         report = await _ask(services, run_id)
         target = out / run_id
@@ -58,6 +57,7 @@ async def run(folder: Path, availability: Path | None, out: Path, interactive: b
             document = await services.runs.document(run_id, info.kind)
             (target / document.filename).write_bytes(document.content)
         print(f"run {run_id}: documents in {target}")
+        overrides = inputs.availability
         if overrides:
             print(
                 "availability: "
