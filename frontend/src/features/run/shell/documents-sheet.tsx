@@ -80,6 +80,10 @@ export function DocumentsSheet({
       </SheetTrigger>
       <SheetContent
         side="right"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+        }}
         className="@container gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-4xl"
       >
         <Tabs

@@ -6,9 +6,40 @@ import { useT } from "@/lib/i18n"
 import { EASE_OUT } from "../../motion"
 import { elementNames } from "../elements"
 import { QuietEmpty } from "../pending-documents"
-import type { RunReport } from "../report"
+import type { OperationCardData, RunReport } from "../report"
 import { OperationNav } from "./operation-nav"
 import { OperationSheet } from "./operation-sheet"
+
+function shiftOf(key: string): number {
+  if (key === "ArrowLeft" || key === "ArrowUp") return -1
+  if (key === "ArrowRight" || key === "ArrowDown") return 1
+  return 0
+}
+
+function ignored(event: KeyboardEvent): boolean {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return true
+  const target = event.target instanceof HTMLElement ? event.target : null
+  if (target?.closest("input, textarea, select, [role=menu]")) return true
+  const sideways = event.key === "ArrowLeft" || event.key === "ArrowRight"
+  return sideways && target?.closest("[role=tablist]") != null
+}
+
+function useOperationKeys(
+  cards: readonly OperationCardData[],
+  position: number,
+  onSelect: (number: string) => void,
+) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const card = cards[position + shiftOf(event.key)]
+      if (shiftOf(event.key) === 0 || card === undefined || ignored(event)) return
+      event.preventDefault()
+      onSelect(card.number)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [cards, position, onSelect])
+}
 
 export interface OperationCardsProps {
   readonly report: RunReport
@@ -34,8 +65,9 @@ export function OperationCards({ report, focus, onSelect, onSketch }: OperationC
     if (node.getBoundingClientRect().top < scroller.getBoundingClientRect().top)
       node.scrollIntoView({ block: "start", behavior: reduce === true ? "auto" : "smooth" })
   }, [key, reduce])
+  const position = selected === undefined ? -1 : cards.indexOf(selected)
+  useOperationKeys(cards, position, onSelect)
   if (selected === undefined) return <QuietEmpty text={t("documents.operations.empty")} />
-  const position = cards.indexOf(selected)
   return (
     <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[15rem_minmax(0,1fr)] @3xl:gap-6">
       <OperationNav cards={cards} selected={selected} onSelect={onSelect} />

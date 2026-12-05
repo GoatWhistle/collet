@@ -56,12 +56,32 @@ export function OperationSheet(props: OperationSheetProps) {
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">{card.machine_id}</p>
         </div>
-        {card.sketch !== null && (
-          <Button variant="outline" onClick={onSketch}>
-            <ImageIcon data-icon="inline-start" aria-hidden="true" />
-            {card.sketch}
+        <div className="flex items-center gap-1">
+          {card.sketch !== null && (
+            <Button variant="outline" className="mr-2" onClick={onSketch}>
+              <ImageIcon data-icon="inline-start" aria-hidden="true" />
+              {card.sketch}
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            disabled={previous === undefined}
+            aria-label={t("documents.operations.previous", { number: previous?.number ?? "" })}
+            onClick={() => previous !== undefined && onSelect(previous.number)}
+          >
+            <ChevronLeftIcon />
           </Button>
-        )}
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            disabled={next === undefined}
+            aria-label={t("documents.operations.next", { number: next?.number ?? "" })}
+            onClick={() => next !== undefined && onSelect(next.number)}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
       </header>
       <div className="grid gap-7 px-5 py-5">
         {card.setup !== "" && (
