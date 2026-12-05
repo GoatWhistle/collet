@@ -11,12 +11,14 @@ export function useVibrationRecordings() {
   })
 }
 
-export function useVibrationRecording(name: string | null) {
+export function useVibrationRecording(name: string | null, norm: string | null) {
   return useQuery({
-    queryKey: keys.vibrationRecording(name ?? ""),
+    queryKey: keys.vibrationRecording(name ?? "", norm),
     queryFn: () =>
       unwrap(
-        api.GET("/api/v1/vibration/recordings/{name}", { params: { path: { name: name ?? "" } } }),
+        api.GET("/api/v1/vibration/recordings/{name}", {
+          params: { path: { name: name ?? "" }, query: norm === null ? {} : { norm } },
+        }),
       ),
     enabled: name !== null,
     staleTime: Number.POSITIVE_INFINITY,
@@ -25,10 +27,11 @@ export function useVibrationRecording(name: string | null) {
 
 export function useAnalyzeVibration() {
   return useMutation({
-    mutationFn: (file: File) => {
+    mutationFn: ({ file, norm }: { readonly file: File; readonly norm: string | null }) => {
       const body = new FormData()
       body.append("file", file)
-      return send<Schemas["AnalysisResponse"]>("/api/v1/vibration/analyze", {
+      const query = norm === null ? "" : `?norm=${encodeURIComponent(norm)}`
+      return send<Schemas["VibrationAnalysisResponse"]>(`/api/v1/vibration/analyze${query}`, {
         method: "POST",
         body,
       })

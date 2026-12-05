@@ -1,5 +1,10 @@
+import { Suspense } from "react"
 import { VibrationScreen } from "@/features/vibration"
 
 export default function Page() {
-  return <VibrationScreen />
+  return (
+    <Suspense>
+      <VibrationScreen />
+    </Suspense>
+  )
 }

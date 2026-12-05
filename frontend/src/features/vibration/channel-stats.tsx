@@ -5,7 +5,7 @@ import type { Schemas } from "@/lib/api"
 import { formatNumber, type MessageKey, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-type Channel = Schemas["ChannelSchema"]
+type Channel = Schemas["VibrationChannelSchema"]
 
 const ZONES: Record<string, { key: MessageKey; tone: string; Icon: typeof CircleCheckIcon }> = {
   A: { key: "vibration.zones.A", tone: "text-success", Icon: CircleCheckIcon },

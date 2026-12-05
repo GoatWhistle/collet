@@ -44,6 +44,7 @@ export function SeriesChart({
   marks = [],
   duration,
   label,
+  fixedMax,
 }: {
   readonly title: string
   readonly unit: string
@@ -51,9 +52,10 @@ export function SeriesChart({
   readonly marks?: readonly Mark[]
   readonly duration: number
   readonly label: string
+  readonly fixedMax?: number
 }) {
   const { t, locale } = useT()
-  const max = useMemo(() => scale(lines, marks), [lines, marks])
+  const max = useMemo(() => fixedMax ?? scale(lines, marks), [fixedMax, lines, marks])
   const shown = marks.filter(
     (mark, index) => mark.value < max && mark.value - (marks[index - 1]?.value ?? 0) >= max * 0.08,
   )
@@ -128,7 +130,10 @@ export function SeriesChart({
           {shown.map((mark) => (
             <span
               key={mark.label}
-              className="absolute right-2 -translate-y-full text-xs text-muted-foreground tabular-nums"
+              className={cn(
+                "absolute right-2 rounded-xs bg-surface-1/85 px-1 text-xs text-muted-foreground tabular-nums",
+                mark.value / max > 0.85 ? "translate-y-1" : "-translate-y-full",
+              )}
               style={{ top: `${100 - (mark.value / max) * 100}%` }}
             >
               {mark.label}

@@ -26,6 +26,19 @@ class VelocityPoint:
     rms_mm_s: float
     peak_mm_s: float
     crest: float
+    anomaly: float | None
+    alarm: bool
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NormModel:
+    method: str
+    reference: str | None
+    train_until_s: float
+    calibration_until_s: float
+    alarm_level: float
+    expected_alarm_share: float
+    alarm_share: float
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -36,6 +49,7 @@ class VelocityChannel:
     crest: float
     zone: Zone
     points: tuple[VelocityPoint, ...]
+    norm: NormModel | None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -1,5 +1,6 @@
 "use client"
 
+import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { ErrorState } from "@/components/states/error-state"
@@ -12,10 +13,11 @@ import {
 } from "@/lib/api"
 import { errorKey, useDocumentTitle, useT } from "@/lib/i18n"
 import { AnalysisView } from "./analysis-view"
+import { NormPicker } from "./norm-picker"
 import { RecordingList } from "./recording-list"
 import { UploadButton } from "./upload-button"
 
-type Analysis = Omit<Schemas["AnalysisResponse"], "band_hz"> & {
+type Analysis = Omit<Schemas["VibrationAnalysisResponse"], "band_hz"> & {
   readonly band_hz: readonly number[]
 }
 
@@ -23,18 +25,23 @@ export function VibrationScreen() {
   const { t } = useT()
   useDocumentTitle("vibration.title")
   const recordings = useVibrationRecordings()
-  const [selected, setSelected] = useState<string | null>(null)
+  const params = useSearchParams()
+  const [selected, setSelected] = useState<string | null>(params.get("recording"))
   const [uploaded, setUploaded] = useState<Analysis | null>(null)
+  const [norm, setNorm] = useState<string | null>(params.get("norm"))
   const names = recordings.data?.names ?? []
   const active = uploaded === null ? (selected ?? names[0] ?? null) : null
-  const stored = useVibrationRecording(active)
+  const stored = useVibrationRecording(active, norm)
   const analyze = useAnalyzeVibration()
 
   const onUpload = (file: File) =>
-    analyze.mutate(file, {
-      onSuccess: (analysis) => setUploaded(analysis),
-      onError: (error) => toast.error(t(errorKey(error))),
-    })
+    analyze.mutate(
+      { file, norm },
+      {
+        onSuccess: (analysis) => setUploaded(analysis),
+        onError: (error) => toast.error(t(errorKey(error))),
+      },
+    )
   const onSelect = (name: string) => {
     setUploaded(null)
     setSelected(name)
@@ -53,7 +60,17 @@ export function VibrationScreen() {
         <UploadButton busy={analyze.isPending} onFile={onUpload} />
       </header>
       <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="min-w-0">
+        <aside className="grid min-w-0 content-start gap-6">
+          {recordings.isSuccess && names.length > 0 && (
+            <NormPicker
+              names={names}
+              value={norm}
+              onChange={(value) => {
+                setUploaded(null)
+                setNorm(value)
+              }}
+            />
+          )}
           {recordings.isPending && <Skeleton className="h-64 w-full rounded-xl" />}
           {recordings.isError && (
             <ErrorState error={recordings.error} onRetry={() => recordings.refetch()} compact />

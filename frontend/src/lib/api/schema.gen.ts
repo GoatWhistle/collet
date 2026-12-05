@@ -541,13 +541,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** RecordingsResponse */
-        RecordingsResponse: {
+        /** VibrationRecordingsResponse */
+        VibrationRecordingsResponse: {
             /** Names */
             names: string[];
         };
-        /** PointSchema */
-        PointSchema: {
+        /** VibrationPointSchema */
+        VibrationPointSchema: {
             /** Time S */
             time_s: number;
             /** Rms Mm S */
@@ -556,9 +556,30 @@ export interface components {
             peak_mm_s: number;
             /** Crest */
             crest: number;
+            /** Anomaly */
+            anomaly: number | null;
+            /** Alarm */
+            alarm: boolean;
         };
-        /** ChannelSchema */
-        ChannelSchema: {
+        /** VibrationNormSchema */
+        VibrationNormSchema: {
+            /** Method */
+            method: string;
+            /** Reference */
+            reference: string | null;
+            /** Train Until S */
+            train_until_s: number;
+            /** Calibration Until S */
+            calibration_until_s: number;
+            /** Alarm Level */
+            alarm_level: number;
+            /** Expected Alarm Share */
+            expected_alarm_share: number;
+            /** Alarm Share */
+            alarm_share: number;
+        };
+        /** VibrationChannelSchema */
+        VibrationChannelSchema: {
             /** Index */
             index: number;
             /** Rms Mm S */
@@ -570,10 +591,11 @@ export interface components {
             /** Zone */
             zone: string;
             /** Points */
-            points: components["schemas"]["PointSchema"][];
+            points: components["schemas"]["VibrationPointSchema"][];
+            norm: components["schemas"]["VibrationNormSchema"] | null;
         };
-        /** AnalysisResponse */
-        AnalysisResponse: {
+        /** VibrationAnalysisResponse */
+        VibrationAnalysisResponse: {
             /** Name */
             name: string;
             /** Sample Rate Hz */
@@ -588,7 +610,7 @@ export interface components {
                 number
             ];
             /** Channels */
-            channels: components["schemas"]["ChannelSchema"][];
+            channels: components["schemas"]["VibrationChannelSchema"][];
         };
         /** Body_analyze_api_v1_vibration_analyze_post */
         Body_analyze_api_v1_vibration_analyze_post: {
@@ -1926,14 +1948,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RecordingsResponse"];
+                    "application/json": components["schemas"]["VibrationRecordingsResponse"];
                 };
             };
         };
     };
     recording_api_v1_vibration_recordings__name__get: {
         parameters: {
-            query?: never;
+            query?: {
+                norm?: string | null;
+            };
             header?: never;
             path: {
                 name: string;
@@ -1948,7 +1972,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisResponse"];
+                    "application/json": components["schemas"]["VibrationAnalysisResponse"];
                 };
             };
             /** @description Not Found */
@@ -1973,7 +1997,9 @@ export interface operations {
     };
     analyze_api_v1_vibration_analyze_post: {
         parameters: {
-            query?: never;
+            query?: {
+                norm?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1990,7 +2016,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisResponse"];
+                    "application/json": components["schemas"]["VibrationAnalysisResponse"];
                 };
             };
             /** @description Not Found */

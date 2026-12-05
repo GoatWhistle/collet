@@ -4,12 +4,13 @@ import { motion } from "motion/react"
 import type { Schemas } from "@/lib/api"
 import { formatNumber, useT } from "@/lib/i18n"
 import { ChannelStats } from "./channel-stats"
+import { NormSection } from "./norm-section"
 import { SeriesChart } from "./series-chart"
 
-type Analysis = Omit<Schemas["AnalysisResponse"], "band_hz"> & {
+type Analysis = Omit<Schemas["VibrationAnalysisResponse"], "band_hz"> & {
   readonly band_hz: readonly number[]
 }
-type Channel = Schemas["ChannelSchema"]
+type Channel = Schemas["VibrationChannelSchema"]
 
 const ZONE_LIMITS = [1.1, 2.8, 7.1] as const
 
@@ -103,6 +104,7 @@ function ChannelSection({
           },
         ]}
       />
+      <NormSection channel={channel} duration={duration} />
     </section>
   )
 }

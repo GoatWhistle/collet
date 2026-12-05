@@ -6,13 +6,13 @@ from app.usecase.briefing import RouteBriefing
 from app.usecase.case_folders import CaseFolders
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
-from app.usecase.vibration import VibrationAnalysis
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import CaseFileReader
 from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
 from app.usecase.reference import ReferenceQueries, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
+from app.usecase.vibration import VibrationAnalysis
 
 
 def parts(request: Request) -> PartLibrary:

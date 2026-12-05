@@ -56,3 +56,24 @@ def test_unknown_recording_and_broken_file_are_rejected(vibration_client: TestCl
     )
     assert broken.status_code == 422
     assert broken.json()["code"] == "invalid_vibration_file"
+
+
+def test_norm_model_is_calibrated_and_compares_with_a_reference(
+    vibration_client: TestClient,
+) -> None:
+    worn = quote("MAHO-500-(10-1)-предельный износ")
+    alone = vibration_client.get(f"/api/v1/vibration/recordings/{worn}").json()
+    for channel in alone["channels"]:
+        norm = channel["norm"]
+        assert norm["method"] == "isolation_forest" and norm["reference"] is None
+        assert 0 < norm["expected_alarm_share"] <= 0.05
+        assert norm["train_until_s"] < norm["calibration_until_s"]
+        assert all(0 <= p["anomaly"] <= 1 for p in channel["points"])
+    compared = vibration_client.get(
+        f"/api/v1/vibration/recordings/{worn}", params={"norm": NEW_INSERTS}
+    ).json()
+    assert all(c["norm"]["reference"] == NEW_INSERTS for c in compared["channels"])
+    missing = vibration_client.get(
+        f"/api/v1/vibration/recordings/{worn}", params={"norm": "absent"}
+    )
+    assert missing.status_code == 404
