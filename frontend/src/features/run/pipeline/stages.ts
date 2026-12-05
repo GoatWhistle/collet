@@ -14,6 +14,7 @@ export interface StageData {
   readonly name: string
   readonly machineId: string | null
   readonly elementIds: readonly string[]
+  readonly faces: readonly string[]
   readonly shape: number
   readonly traced: boolean
   readonly flipped: boolean
@@ -59,6 +60,7 @@ export function buildStages(report: Report): StageData[] {
     name: "",
     machineId: null,
     elementIds: [],
+    faces: [],
     shape: 0,
     traced: false,
     flipped: false,
@@ -75,6 +77,7 @@ export function buildStages(report: Report): StageData[] {
       name: step.name,
       machineId: step.machine_id,
       elementIds: step.element_ids,
+      faces: matches.flatMap((match) => match.face_ids),
       shape: order + 1,
       traced: kind === "machining" && step.element_ids.includes("*"),
       flipped: matches.length > 0 && matches.every((match) => match.side === "bottom"),
@@ -90,6 +93,7 @@ export function buildStages(report: Report): StageData[] {
       name: operation.name,
       machineId: null,
       elementIds: operation.element_ids,
+      faces: [...facesOf(report, operation.element_ids)],
       shape: routed,
       traced: false,
       flipped: false,

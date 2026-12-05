@@ -49,6 +49,7 @@ function Content(props: StepBodyProps) {
   if (wizard.step === 1)
     return (
       <TaskStep
+        partId={wizard.part?.part_id ?? null}
         hasStored={wizard.part?.has_task === true}
         useStored={wizard.useStored}
         file={wizard.taskFile}

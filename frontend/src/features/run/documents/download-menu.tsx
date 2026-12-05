@@ -1,10 +1,10 @@
 "use client"
 
 import {
-  ChevronDownIcon,
   DownloadIcon,
   FileArchiveIcon,
   FileIcon,
+  FileImageIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
 } from "lucide-react"
@@ -21,6 +21,7 @@ import { type DocumentInfo, extensionOf, fileLabel, sortFiles } from "./files"
 
 const ICONS = {
   DOCX: FileTextIcon,
+  PDF: FileImageIcon,
   XLSX: FileSpreadsheetIcon,
   ZIP: FileArchiveIcon,
 } as const
@@ -44,12 +45,13 @@ export function DownloadMenu({ runId, files, error, onRetry }: DownloadMenuProps
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="h-10 max-sm:size-11 max-sm:px-0"
+          size="icon"
+          className="max-sm:size-11"
+          aria-label={t("common.actions.download")}
+          title={t("common.actions.download")}
           disabled={files.length === 0 && error === null}
         >
-          <DownloadIcon data-icon="inline-start" aria-hidden="true" />
-          <span className="max-sm:sr-only">{t("common.actions.download")}</span>
-          <ChevronDownIcon data-icon="inline-end" aria-hidden="true" className="max-sm:hidden" />
+          <DownloadIcon aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">

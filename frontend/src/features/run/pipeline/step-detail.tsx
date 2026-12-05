@@ -11,13 +11,13 @@ type Report = RunReport
 export function BlockedBody({ operation }: { readonly operation: Report["blocked"][number] }) {
   const { t } = useT()
   return (
-    <>
+    <div className="grid gap-2 text-sm">
       <p className="inline-flex items-center gap-2 text-warning">
         <TriangleAlertIcon className="size-4" aria-hidden="true" />
         {t("run.step.blockedReason")}
       </p>
       <Rejections items={groupReasons(operation.reason)} />
-    </>
+    </div>
   )
 }
 
@@ -26,7 +26,7 @@ export function BlankBody({ report }: { readonly report: Report }) {
   const { task, geometry } = report
   const found = geometry.matches.filter((match) => match.status === "matched").length
   return (
-    <div className="grid gap-2 tabular-nums">
+    <div className="grid gap-1 text-sm tabular-nums">
       <p>
         {t("run.step.blank", {
           material: task.material,
@@ -39,7 +39,7 @@ export function BlankBody({ report }: { readonly report: Report }) {
           part: formatSize(locale, task.part_mm),
         })}
       </p>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground">
         {t("run.step.matched", {
           found: String(found),
           total: String(geometry.matches.length),

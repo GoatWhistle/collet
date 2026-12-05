@@ -22,7 +22,8 @@
     "times": "setup {{setup}} min, {{piece}} min per piece",
     "sizes": "{{blank}} → {{part}} mm",
     "matched": "{{file}}: {{found}} of {{total}} elements found",
-    "blank": "{{material}}, {{pieces}} pcs"
+    "blank": "{{material}}, {{pieces}} pcs",
+    "card": "Open card"
   },
   "conditions": {
     "open": "Change conditions",
@@ -31,30 +32,6 @@
     "submit": "Rebuild the route",
     "unchanged": "Change the availability of at least one machine",
     "done": "Route rebuilt"
-  },
-  "chat": {
-    "title": "Route agent",
-    "open": "Open the agent chat",
-    "close": "Collapse the chat",
-    "empty": "Ask to change the route: pin a machine, reorder, drop an operation.",
-    "placeholder": "For example, OP40 on M02",
-    "send": "Send",
-    "sending": "The agents are rebuilding the route",
-    "newRun": "Open the new run",
-    "outcome": {
-      "applied": "Applied",
-      "rejected": "Rejected",
-      "unused": "No change"
-    },
-    "briefing": {
-      "title": "Briefing",
-      "create": "Explain the route",
-      "creating": "The model is writing a briefing",
-      "attention": "Pay attention"
-    },
-    "suggestions": "Try",
-    "shrink": "Shrink chat",
-    "grow": "Enlarge chat"
   },
   "why": {
     "minRisk": "lower failure risk and fewer workplace changes (risk {{risks}})",

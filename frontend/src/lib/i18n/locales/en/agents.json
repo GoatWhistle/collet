@@ -8,21 +8,6 @@
     "verifier": "Verifier",
     "documents": "Documents"
   },
-  "items": {
-    "norms": "rules",
-    "part_card": "part card",
-    "element_matches": "elements",
-    "machine_risks": "machine risks",
-    "route": "route",
-    "operation_cards": "operation cards",
-    "verified_route": "verified route",
-    "route_card": "route card",
-    "summary": "summary",
-    "workbook": "workbook",
-    "sketch": "sketch card",
-    "package": "archive",
-    "directives": "engineer directives"
-  },
   "metrics": {
     "norms": {
       "one": "{{count}} rule",
@@ -62,8 +47,15 @@
     "other": "{{count}} rounds"
   },
   "trace": {
-    "title": "Value {{element}} from model to card",
+    "title": "{{element}} from model to card",
     "cylinder": "Cylinder Ø{{diameter}}, axis ({{x}}; {{y}}), z {{from}}–{{to}}",
-    "risk": "{{machine}}: risk {{value}} at {{date}}, horizon {{hours}} h"
+    "risk": "{{machine}}: {{value}} risk within {{hours}} h",
+    "stages": {
+      "step_model": "Model",
+      "requirement": "Requirements",
+      "route": "Route",
+      "forecast": "Forecast",
+      "transition": "Transitions"
+    }
   }
 }

@@ -18,6 +18,7 @@ export interface PipelineProps {
   readonly report: RunReport
   readonly initialStep?: number | null
   readonly initialMachine?: string | null
+  readonly onCard: (number: string) => void
 }
 
 interface SideProps {
@@ -28,9 +29,11 @@ interface SideProps {
   readonly machines: readonly CatalogMachine[]
   readonly onMachineClose: () => void
   readonly onStep: (index: number | null) => void
+  readonly onCard: (number: string) => void
 }
 
-function sideOf({ report, chosen, stage, total, machines, onMachineClose, onStep }: SideProps) {
+function sideOf(props: SideProps) {
+  const { report, chosen, stage, total, machines, onMachineClose, onStep, onCard } = props
   if (chosen !== undefined)
     return (
       <MachineAside
@@ -50,11 +53,17 @@ function sideOf({ report, chosen, stage, total, machines, onMachineClose, onStep
       machines={machines}
       onStep={onStep}
       onClose={() => onStep(null)}
+      onCard={onCard}
     />
   )
 }
 
-export function Pipeline({ report, initialStep = null, initialMachine = null }: PipelineProps) {
+export function Pipeline({
+  report,
+  initialStep = null,
+  initialMachine = null,
+  onCard,
+}: PipelineProps) {
   const catalog = useCatalog()
   const geometry = useRunGeometry(report.run_id)
   const machines = catalog.data?.machines ?? []
@@ -91,6 +100,7 @@ export function Pipeline({ report, initialStep = null, initialMachine = null }: 
     machines,
     onMachineClose: () => setMachine(null),
     onStep: setFocus,
+    onCard,
   })
 
   return (
@@ -108,7 +118,7 @@ export function Pipeline({ report, initialStep = null, initialMachine = null }: 
             inset={wide && aside !== null ? PANEL_INSET : 0}
           />
           {wide && (
-            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem]">
+            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem] items-start">
               <AnimatePresence mode="popLayout" initial={false}>
                 {aside}
               </AnimatePresence>

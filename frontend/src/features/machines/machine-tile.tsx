@@ -30,7 +30,7 @@ function Scene({ kind, phase, hot, dim, running }: MachineTileProps) {
       <group scale={SCALE[kind]}>
         <MachineModel kind={kind} kit={kit} animate={running} phase={phase} />
       </group>
-      <Floor size={9} cell={0.25} pulse={hot ? 1 : 0} />
+      <Floor size={9} cell={0.25} />
     </>
   )
 }

@@ -24,7 +24,7 @@ export function CncStage() {
           <ContactShadow size={[2.2, 1.5]} soft={0.45} strength={1.6} y={0.009} />
         </>
       )}
-      <Floor size={40} cell={0.25} pulse={0.6} />
+      <Floor size={40} cell={0.25} />
       <Rig target={[0.22, 1.22, 0]} sway={0.22} follow={0.3} />
       <HeroFrame x={0.22} y={0.03} />
     </SceneCanvas>

@@ -90,7 +90,7 @@ export function WizardStage({
           calm={calm}
         />
       )}
-      <Floor size={48} cell={0.5} pulse={building ? 1 : 0} />
+      <Floor size={48} cell={0.5} />
     </SceneCanvas>
   )
 }

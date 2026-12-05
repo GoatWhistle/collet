@@ -6,6 +6,7 @@ import { useRef } from "react"
 import { type Group, PerspectiveCamera } from "three"
 import { ContactShadow, Floor } from "@/components/three"
 import { profileSpan, StageModel, useStageLook } from "@/components/three/part"
+import { PartRuler } from "./part-ruler"
 import type { StageData, StageLayout } from "./stages"
 import type { StageSolids } from "./use-stage-solids"
 
@@ -83,8 +84,17 @@ export function PartScene({ stage, layout, solids, focused, inset }: PartScenePr
           </group>
         </group>
       )}
+      {profile !== undefined && (
+        <PartRuler
+          profile={profile}
+          scale={scale}
+          turned={layout.turned}
+          flipped={stage?.flipped === true}
+          faces={focused ? (stage?.faces ?? []) : null}
+        />
+      )}
       <ContactShadow size={[SIZE * 1.3, SIZE * 1.3]} soft={0.5} strength={0.7} />
-      <Floor size={24} cell={0.25} pulse={0.3} />
+      <Floor size={24} cell={0.25} />
       <OrbitControls
         target={[0, lift, 0]}
         enableDamping

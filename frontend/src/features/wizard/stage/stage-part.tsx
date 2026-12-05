@@ -50,7 +50,7 @@ export function StagePart({ geometry, wide, building, stations, travel, calm }: 
     }
     travel.current.active = p.active
     group.position.x = approach(group.position.x, p.x, rate, dt)
-    group.position.y = approach(group.position.y, p.y - 0.5 * (1 - s.appear), rate, dt)
+    group.position.y = approach(group.position.y, p.y + 0.6 * (1 - s.appear), rate, dt)
     group.position.z = approach(group.position.z, p.z, rate, dt)
     group.scale.setScalar(Math.max(s.size * s.appear, 0.001))
     group.rotation.y = s.twist
@@ -58,7 +58,7 @@ export function StagePart({ geometry, wide, building, stations, travel, calm }: 
   })
 
   return (
-    <group ref={outer} scale={0.001}>
+    <group ref={outer} scale={0.001} position-y={0.6}>
       <group ref={turn}>
         <PartModel geometry={geometry} kit={kit} size={1} />
       </group>

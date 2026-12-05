@@ -127,3 +127,9 @@
   background-color: currentColor;
   box-shadow: 0 0 0 3px color-mix(in oklch, currentColor 22%, transparent);
 }
+
+@utility ruler-label {
+  text-shadow:
+    0 0 2px var(--background),
+    0 0 6px var(--background);
+}

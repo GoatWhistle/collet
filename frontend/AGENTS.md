@@ -88,7 +88,7 @@ labels that do not change what the engineer does; no backend codes on screen.
 - Contrast at least 4.5:1 for text and 3:1 for UI parts. Touch targets at least 44 px on phones.
 - Visible `:focus-visible` everywhere. Every 3D interaction has a DOM equivalent (a button list
   or tabs) reachable by keyboard; canvases are decorative (`aria-hidden`) or labelled images.
-- Layout works from 375 px; on phones the run page opens the chat as a bottom sheet from the header.
+- Layout works from 375 px.
 
 ## 8. Verify
 

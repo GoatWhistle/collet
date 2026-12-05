@@ -32,6 +32,15 @@ export function usePartGeometry(id: string | null) {
   })
 }
 
+export function usePartTask(id: string) {
+  return useQuery({
+    queryKey: keys.partTask(id),
+    staleTime: Number.POSITIVE_INFINITY,
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/parts/{part_id}/task", { params: { path: { part_id: id } } })),
+  })
+}
+
 export interface PartUpload {
   readonly step: File
   readonly requirements: File
