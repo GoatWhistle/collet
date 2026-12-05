@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState } from "react"
 import { NoToneMapping } from "three"
 import { cn } from "@/lib/utils"
 import { sceneTime } from "../materials/time"
+import { Post } from "./post"
 import { hasWebGL2 } from "./webgl"
 
 function Clock() {
@@ -23,6 +24,7 @@ export interface SceneCanvasProps {
   readonly zoom?: number
   readonly label?: string
   readonly onMissed?: () => void
+  readonly post?: boolean
 }
 
 export function SceneCanvas({
@@ -34,6 +36,7 @@ export function SceneCanvas({
   zoom = 1,
   label,
   onMissed,
+  post = false,
 }: SceneCanvasProps) {
   const [ready, setReady] = useState<boolean | null>(null)
 
@@ -71,6 +74,7 @@ export function SceneCanvas({
           className={cn("touch-pan-y", className)}
         >
           <Clock />
+          {post && <Post />}
           {children}
         </Canvas>
       )}
