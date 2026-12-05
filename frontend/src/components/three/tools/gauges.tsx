@@ -18,7 +18,7 @@ export function Caliper({ kit }: GaugeProps) {
   })
   return (
     <group rotation-x={-0.25}>
-      <Block size={[2.6, 0.16, 0.035]} at={[0.2, 0, 0]} material={kit.steel} />
+      <Block size={[2.6, 0.16, 0.035]} at={[0.2, 0, 0]} material={kit.scale} />
       <Block size={[2.2, 0.01, 0.04]} at={[0.3, 0.04, 0.003]} material={kit.graphite} />
       <Block size={[0.16, 0.7, 0.035]} at={[-1.02, -0.4, 0]} material={kit.steel} />
       <Block size={[0.1, 0.3, 0.035]} at={[-1.02, 0.2, 0]} material={kit.steel} />
