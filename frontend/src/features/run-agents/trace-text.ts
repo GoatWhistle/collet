@@ -55,5 +55,5 @@ export function traceText(entry: TraceEntry, t: Translate, locale: Locale): stri
     readableParameter(value.replaceAll("..", "–").replaceAll(" -> ", " → ")),
     locale,
     mm,
-  )
+  ).replace(/\bum\b/g, t("common.units.um"))
 }

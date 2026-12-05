@@ -39,7 +39,8 @@
     "feed": "mm/min",
     "pcs": "pcs",
     "h": "h",
-    "kb": "KB"
+    "kb": "KB",
+    "um": "µm"
   },
   "notFound": {
     "title": "Page not found",

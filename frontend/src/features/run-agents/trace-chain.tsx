@@ -22,7 +22,9 @@ export function TraceChain({ trace }: { readonly trace: readonly TraceEntry[] })
               aria-hidden="true"
               className="absolute top-2 -left-[1.4rem] size-2 rounded-full bg-signal"
             />
-            <span className="text-sm text-muted-foreground">{entry.source}</span>
+            <span className="text-sm text-muted-foreground">
+              {entry.source.replace(/ model$/, "")}
+            </span>
             <span className="text-pretty tabular-nums">{traceText(entry, t, locale)}</span>
           </li>
         ))}

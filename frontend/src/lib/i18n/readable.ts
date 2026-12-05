@@ -28,10 +28,18 @@ export function checkText(code: string): CheckText | null {
 }
 
 export function readableMeasure(text: string, locale: Locale, mm: string): string {
-  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false })
   return text
-    .replace(/\d+(?:[.,]\d+)?/g, (raw) => format.format(Number(raw.replace(",", "."))))
+    .replace(/(?<![\w#-])\d+(?:[.,]\d+)?(?![\w-])/g, (raw) => {
+      const digits = raw.split(/[.,]/)[1]?.length ?? 0
+      return new Intl.NumberFormat(locale, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+        useGrouping: false,
+      }).format(Number(raw.replace(",", ".")))
+    })
     .replace(/\bmm\b/g, mm)
+    .replaceAll("<=", "≤")
+    .replaceAll(">=", "≥")
 }
 
 export function readableParameter(parameter: string): string {
