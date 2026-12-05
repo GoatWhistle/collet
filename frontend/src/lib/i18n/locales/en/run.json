@@ -22,7 +22,8 @@
     "times": "setup {{setup}} min, {{piece}} min per piece",
     "sizes": "{{blank}} → {{part}} mm",
     "matched": "{{file}}: {{found}} of {{total}} elements found",
-    "blank": "{{material}}, {{pieces}} pcs"
+    "blank": "{{material}}, {{pieces}} pcs",
+    "card": "Open card"
   },
   "conditions": {
     "open": "Change conditions",

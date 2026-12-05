@@ -33,17 +33,38 @@ function Files({ runId }: { readonly runId: string }) {
   )
 }
 
+export interface CardRequest {
+  readonly operation: string
+  readonly tab: DocumentTab
+  readonly at: number
+}
+
 export interface DocumentsSheetProps {
   readonly report: RunReport
   readonly initialTab: DocumentTab | null
   readonly initialOperation: string | null
+  readonly request: CardRequest | null
 }
 
-export function DocumentsSheet({ report, initialTab, initialOperation }: DocumentsSheetProps) {
+export function DocumentsSheet({
+  report,
+  initialTab,
+  initialOperation,
+  request,
+}: DocumentsSheetProps) {
   const { t } = useT()
   const [open, setOpen] = useState(initialTab !== null)
   const [tab, setTab] = useState<DocumentTab>(initialTab ?? "route")
   const [operation, setOperation] = useState(initialOperation)
+  const [seen, setSeen] = useState(request)
+  if (request !== seen) {
+    setSeen(request)
+    if (request !== null) {
+      setOpen(true)
+      setTab(request.tab)
+      setOperation(request.operation)
+    }
+  }
   const pending = report.status === "awaiting_decision"
   const select = (next: DocumentTab, number?: string) => {
     setTab(next)

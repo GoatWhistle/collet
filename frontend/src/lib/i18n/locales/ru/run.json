@@ -22,7 +22,8 @@
     "times": "наладка {{setup}} мин, на деталь {{piece}} мин",
     "sizes": "{{blank}} → {{part}} мм",
     "matched": "{{file}}: найдено {{found}} из {{total}} элементов",
-    "blank": "{{material}}, {{pieces}} шт."
+    "blank": "{{material}}, {{pieces}} шт.",
+    "card": "Открыть ОК"
   },
   "conditions": {
     "open": "Сменить условия",
