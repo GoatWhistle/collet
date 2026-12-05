@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { BrandMark } from "./brand-mark"
 import { LocaleSwitch } from "./locale-switch"
 import { NewRunButton } from "./new-run-button"
+import { SceneSwitch } from "./scene-switch"
 import { ThemeSwitch } from "./theme-switch"
 
 const LINKS: readonly { readonly href: string; readonly key: MessageKey }[] = [
@@ -76,6 +77,7 @@ export function AppHeader() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden items-center gap-1 md:flex">
+            <SceneSwitch />
             <ThemeSwitch />
             <LocaleSwitch />
           </div>
@@ -97,6 +99,7 @@ export function AppHeader() {
               <div className="flex items-center gap-2">
                 <LocaleSwitch />
                 <ThemeSwitch />
+                <SceneSwitch />
               </div>
             </SheetContent>
           </Sheet>

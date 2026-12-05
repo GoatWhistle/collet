@@ -2,6 +2,7 @@
 
 import { BoxIcon, Trash2Icon } from "lucide-react"
 import Link from "next/link"
+import { GeometryDrawing } from "@/components/drawing"
 import { ConfirmDelete } from "@/components/states/confirm-delete"
 import { Button } from "@/components/ui/button"
 import { usePartGeometry } from "@/lib/api"
@@ -13,6 +14,7 @@ import type { Part } from "./part-types"
 export interface PartCardProps {
   readonly part: Part
   readonly webgl: boolean
+  readonly flat: boolean
   readonly hot: boolean
   readonly dim: boolean
   readonly fresh: boolean
@@ -21,9 +23,11 @@ export interface PartCardProps {
   readonly onDelete: () => void
 }
 
-function Tile({ part, webgl, hot, dim, delay }: PartCardProps) {
-  const geometry = usePartGeometry(webgl ? part.part_id : null)
-  if (!webgl || geometry.isError)
+function Tile({ part, webgl, flat, hot, dim, delay }: PartCardProps) {
+  const { t } = useT()
+  const geometry = usePartGeometry(webgl || flat ? part.part_id : null)
+  if (!webgl && !flat) return null
+  if (geometry.isError)
     return (
       <div className="grid size-full place-items-center text-muted-foreground">
         <BoxIcon className="size-10" aria-hidden="true" />
@@ -31,6 +35,21 @@ function Tile({ part, webgl, hot, dim, delay }: PartCardProps) {
     )
   if (geometry.data === undefined)
     return <div className="absolute inset-[22%] animate-pulse rounded-full bg-muted/40 blur-2xl" />
+  if (flat)
+    return (
+      <div
+        className={cn(
+          "absolute inset-0 px-8 pt-8 pb-4 transition-[scale] duration-300",
+          hot && "scale-[1.03]",
+        )}
+      >
+        <GeometryDrawing
+          geometry={geometry.data}
+          label={t("parts.scene", { name: part.designation })}
+          dims={false}
+        />
+      </div>
+    )
   return <PartTile geometry={geometry.data} hot={hot} dim={dim} delay={delay} />
 }
 

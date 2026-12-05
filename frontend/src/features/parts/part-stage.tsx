@@ -3,7 +3,7 @@
 import { OrbitControls } from "@react-three/drei"
 import { useThree } from "@react-three/fiber"
 import { useLayoutEffect } from "react"
-import { NoWebgl } from "@/components/states/no-webgl"
+import { GeometryDrawing } from "@/components/drawing"
 import { Floor, type PartGeometry, PartModel, SceneCanvas } from "@/components/three"
 import { Turntable } from "./turntable"
 import { usePartKit } from "./use-part-kit"
@@ -45,7 +45,15 @@ function Scene({ geometry }: { readonly geometry: PartGeometry }) {
 
 export function PartStage({ geometry, label }: PartStageProps) {
   return (
-    <SceneCanvas camera={{ position: [3.4, 3, 4.4], fov: 34 }} fallback={<NoWebgl />} label={label}>
+    <SceneCanvas
+      camera={{ position: [3.4, 3, 4.4], fov: 34 }}
+      fallback={
+        <div className="absolute inset-0 px-6 pt-16 pb-8 md:px-12">
+          <GeometryDrawing geometry={geometry} label={label} />
+        </div>
+      }
+      label={label}
+    >
       <Scene geometry={geometry} />
     </SceneCanvas>
   )

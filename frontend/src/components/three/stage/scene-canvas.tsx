@@ -1,13 +1,13 @@
 "use client"
 
 import { Canvas, useFrame } from "@react-three/fiber"
-import { type ReactNode, useEffect, useState } from "react"
+import type { ReactNode } from "react"
 import { NoToneMapping } from "three"
+import { useSceneMode } from "@/lib/scene-mode"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { sceneTime } from "../materials/time"
 import { Post } from "./post"
-import { hasWebGL2 } from "./webgl"
 
 function Clock() {
   useFrame((_, delta) => {
@@ -41,10 +41,9 @@ export function SceneCanvas({
   post = false,
   passThrough = false,
 }: SceneCanvasProps) {
-  const [ready, setReady] = useState<boolean | null>(null)
+  const { flat } = useSceneMode()
   const { theme } = useTheme()
-
-  useEffect(() => setReady(hasWebGL2()), [])
+  const ready = flat === null ? null : !flat
 
   if (ready === false) return <>{fallback}</>
   return (
