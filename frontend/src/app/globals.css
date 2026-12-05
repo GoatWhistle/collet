@@ -133,4 +133,10 @@
   --scene-aluminum: oklch(0.9 0.006 250);
   --scene-rubber: oklch(0.2 0.004 270);
   --scene-grid: oklch(0.55 0.01 260);
+  --scene-cast: oklch(0.36 0.012 250);
+  --scene-trim: oklch(0.35 0.022 248);
+  --scene-oxide: oklch(0.17 0.006 270);
+  --scene-coating: oklch(0.74 0.12 85);
+  --scene-brass: oklch(0.72 0.09 80);
+  --scene-stop: oklch(0.58 0.2 27);
 }
