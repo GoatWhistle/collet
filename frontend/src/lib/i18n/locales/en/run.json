@@ -89,5 +89,10 @@
   },
   "station": {
     "risk": "risk {{value}}"
+  },
+  "measure": {
+    "hole": "Ø{{diameter}}",
+    "area": "{{width}} × {{depth}} mm",
+    "height": "{{height}} mm"
   }
 }

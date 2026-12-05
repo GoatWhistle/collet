@@ -39,9 +39,10 @@ export interface RulerTextProps {
   readonly signal: boolean
   readonly scale: string
   readonly flat: boolean
+  readonly overlay?: boolean
 }
 
-export function RulerText({ text, at, signal, scale, flat }: RulerTextProps) {
+export function RulerText({ text, at, signal, scale, flat, overlay }: RulerTextProps) {
   const ready = useFontReady()
   const fades = useContext(RulerFades)
   const mesh = useRef<Mesh>(null)
@@ -51,8 +52,14 @@ export function RulerText({ text, at, signal, scale, flat }: RulerTextProps) {
     [ready, text, signal],
   )
   const material = useMemo(
-    () => new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }),
-    [],
+    () =>
+      new MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        depthTest: overlay !== true,
+        toneMapped: false,
+      }),
+    [overlay],
   )
   useEffect(() => {
     material.map = glyph?.texture ?? null
@@ -72,7 +79,7 @@ export function RulerText({ text, at, signal, scale, flat }: RulerTextProps) {
   if (!flat)
     return (
       <Billboard position={[...at]}>
-        <mesh ref={mesh} material={material} renderOrder={1}>
+        <mesh ref={mesh} material={material} renderOrder={overlay === true ? 10 : 1}>
           <planeGeometry />
         </mesh>
       </Billboard>
