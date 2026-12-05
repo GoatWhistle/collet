@@ -4,8 +4,8 @@ from collections.abc import Iterator
 
 from app.domain.errors import InvalidCaseFile
 
-TRUE_VALUES = ("yes", "true", "1", "да")
-FALSE_VALUES = ("no", "false", "0", "нет")
+TRUE_VALUES = ("yes", "true", "1")
+FALSE_VALUES = ("no", "false", "0")
 
 type Row = dict[str, str]
 

@@ -2,22 +2,23 @@ import argparse
 import asyncio
 import os
 import sys
+from dataclasses import replace
 from pathlib import Path
 
-from app.adapter.casefiles.library import FolderCaseLibrary, read_reference_folder
 from app.domain.errors import DomainError, ForecastNotTrained
 from app.domain.forecast import FEATURE_NAMES
-from app.main import build_services
+from app.main import Services, build_services
 from app.settings import load_settings
 from app.usecase.parts import CasePart, PartUpload
 
 
-def case_parts(library: FolderCaseLibrary) -> list[CasePart]:
+async def case_parts(services: Services) -> list[CasePart]:
     result: list[CasePart] = []
-    for part_id in library.parts():
-        inputs = library.part_inputs(part_id)
-        if inputs is None:
+    for part_id in services.library.parts():
+        found = services.library.part_files(part_id)
+        if found is None:
             continue
+        inputs = await services.folders.part_inputs(part_id, found)
         upload = PartUpload(
             step_name=inputs.step_name,
             step_text=inputs.step_text,
@@ -29,9 +30,10 @@ def case_parts(library: FolderCaseLibrary) -> list[CasePart]:
 
 
 async def seed(source: Path) -> None:
-    services = await build_services(load_settings(os.environ))
+    settings = replace(load_settings(os.environ), data_dir=str(source))
+    services = await build_services(settings)
     try:
-        files = read_reference_folder(source / "reference", source / "knowledge")
+        files = await services.folders.reference(services.library.reference_files())
         result = await services.seed.execute(files)
         print(
             f"reference: {result.machines} machines, {result.operations} operations, "
@@ -39,7 +41,7 @@ async def seed(source: Path) -> None:
             f"{result.modes} modes, {result.norms} norms, {result.rules} rules; "
             f"history: {result.readings} readings, {result.events} events"
         )
-        parts = case_parts(FolderCaseLibrary(str(source)))
+        parts = await case_parts(services)
         if parts:
             print(f"parts: {await services.parts.replace_case_parts(parts)} case parts")
         try:

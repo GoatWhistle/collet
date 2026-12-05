@@ -23,6 +23,8 @@ from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
 from app.settings import ConfigError, LanguageProvider, Settings, load_settings
 from app.usecase.blend_plan import BlendPlanner
 from app.usecase.briefing import RouteBriefing
+from app.usecase.case_folders import CaseFolders
+from app.usecase.case_roles import CaseFileRoles
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
 from app.usecase.equipment_kinds import EquipmentClassifier
@@ -36,6 +38,7 @@ from app.usecase.process_plan import ProcessPlanner
 from app.usecase.reference import ReferenceQueries, SeedReference, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
 from app.usecase.shop_policy import ShopPolicyReader
+from app.usecase.table_headers import TableHeaders
 from app.usecase.task_reader import TaskReader
 
 
@@ -43,6 +46,8 @@ from app.usecase.task_reader import TaskReader
 class Services:
     pool: AsyncConnectionPool[AsyncConnection[DictRow]]
     files: CaseFiles
+    folders: CaseFolders
+    library: FolderCaseLibrary
     seed: SeedReference
     shop_rules: ShopRulesEditor
     reference: ReferenceQueries
@@ -125,6 +130,8 @@ async def build_services(settings: Settings) -> Services:
     shop_policy = ShopPolicyReader(language_model, logger)
     equipment_kinds = EquipmentClassifier(language_model)
     tasks = TaskReader(files, language_model)
+    folders = CaseFolders(CaseFileRoles(files, language_model), TableHeaders(language_model), files)
+    library = FolderCaseLibrary(settings.data_dir)
     pipeline = RunPipeline(
         uow=uow,
         analysis=PartAnalysis(
@@ -134,6 +141,7 @@ async def build_services(settings: Settings) -> Services:
             BlendPlanner(language_model, logger),
         ),
         tasks=tasks,
+        folders=folders,
         files=files,
         renderer=OfficeRenderer(settings.document_font),
         train=train,
@@ -144,6 +152,8 @@ async def build_services(settings: Settings) -> Services:
     return Services(
         pool=pool,
         files=files,
+        folders=folders,
+        library=library,
         seed=SeedReference(uow, files, shop_policy, equipment_kinds, utc_now, logger),
         shop_rules=ShopRulesEditor(uow, files, shop_policy, utc_now),
         reference=ReferenceQueries(uow),
@@ -151,12 +161,12 @@ async def build_services(settings: Settings) -> Services:
         forecast=ForecastQueries(uow),
         pipeline=pipeline,
         rerun=RerunPipeline(uow, pipeline),
-        demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline, uow),
+        demo=StartDemoRun(library, folders, pipeline, uow),
         runs=RunQueries(uow),
         geometry=PartGeometry(uow, step_reader),
         briefing=RouteBriefing(uow, language_model, utc_now, logger),
         dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
-        parts=PartLibrary(uow, step_reader, files, tasks, utc_now, new_part_id),
+        parts=PartLibrary(uow, step_reader, files, tasks, folders, utc_now, new_part_id),
         part_run=StartPartRun(uow, pipeline),
         equipment=EquipmentEditor(uow, equipment_kinds),
     )
@@ -171,6 +181,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         services = await build_services(config)
         for name in (
             "files",
+            "folders",
             "reference",
             "train",
             "forecast",

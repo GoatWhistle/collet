@@ -6,6 +6,7 @@ from app.domain.errors import ReferenceNotSeeded
 from app.domain.report import RunReport
 from app.usecase.agents.documents import DocumentAgent
 from app.usecase.agents.forecast import ForecastAgent
+from app.usecase.case_folders import CaseFolders
 from app.usecase.dto import DocumentFile, RunInputs, RunRecord
 from app.usecase.forecast import TrainForecast
 from app.usecase.interface import (
@@ -40,6 +41,7 @@ class RunPipeline:
         uow: UnitOfWorkFactory,
         analysis: PartAnalysis,
         tasks: TaskReader,
+        folders: CaseFolders,
         files: CaseFileReader,
         renderer: DocumentRenderer,
         train: TrainForecast,
@@ -50,6 +52,7 @@ class RunPipeline:
         self._uow = uow
         self._analysis = analysis
         self._tasks = tasks
+        self._folders = folders
         self._files = files
         self._renderer = renderer
         self._train = train
@@ -92,8 +95,14 @@ class RunPipeline:
             stored = await self._train.execute()
         catalog = base_catalog.with_availability(inputs.availability)
         task = await self._tasks.read(inputs.task)
-        requirements = self._files.requirements(inputs.requirements)
-        extra = self._files.readings(inputs.readings) if inputs.readings else ()
+        requirements = self._files.requirements(
+            await self._folders.table("requirements", inputs.requirements)
+        )
+        extra = (
+            self._files.readings(await self._folders.table("readings", inputs.readings))
+            if inputs.readings
+            else ()
+        )
         log = StepLog()
         questions = unknown_machines(base_catalog, inputs.availability)
 

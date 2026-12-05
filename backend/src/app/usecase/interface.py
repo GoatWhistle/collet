@@ -19,6 +19,7 @@ from app.domain.reference import (
 )
 from app.domain.report import RunReport
 from app.usecase.dto import (
+    CaseFile,
     DocumentFile,
     DocumentInfo,
     JsonObject,
@@ -26,7 +27,6 @@ from app.usecase.dto import (
     NewPart,
     PartFiles,
     PartSummary,
-    RunInputs,
     RunRecord,
     RunSummary,
     StoredBriefing,
@@ -89,7 +89,9 @@ class DocumentRenderer(Protocol):
 class CaseLibrary(Protocol):
     def parts(self) -> tuple[str, ...]: ...
 
-    def part_inputs(self, part: str) -> RunInputs | None: ...
+    def part_files(self, part: str) -> tuple[CaseFile, ...] | None: ...
+
+    def reference_files(self) -> tuple[CaseFile, ...]: ...
 
 
 class ReferenceRepository(Protocol):

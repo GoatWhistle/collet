@@ -11,6 +11,12 @@ type JsonObject = dict[str, JsonValue]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class CaseFile:
+    name: str
+    data: bytes
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ReferenceFiles:
     machines: bytes
     operations: bytes
