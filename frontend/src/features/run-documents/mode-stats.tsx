@@ -14,7 +14,7 @@ interface StatProps {
 function Stat({ symbol, value, unit, range }: StatProps) {
   const { t, locale } = useT()
   return (
-    <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+    <div className="well rounded-md px-3.5 py-3">
       <p className="font-mono text-xs text-muted-foreground">{symbol}</p>
       <p className="mt-1 text-lg font-medium tabular-nums">
         {value}

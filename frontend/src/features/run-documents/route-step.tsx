@@ -29,9 +29,9 @@ export function RouteStep({ step, index }: RouteStepProps) {
   return (
     <motion.li
       {...rise(index)}
-      className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 rounded-xl py-4 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem]"
+      className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 rounded-lg py-4 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem]"
     >
-      <span className="relative z-10 flex size-9 items-center justify-center rounded-full border bg-background">
+      <span className="relative z-10 flex size-9 items-center justify-center rounded-full border border-line-strong bg-surface-2 inset-shadow-bevel shadow-e1">
         <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
         {kind !== undefined && <span className="sr-only">{t(kind)}</span>}
       </span>
@@ -49,7 +49,10 @@ export function RouteStep({ step, index }: RouteStepProps) {
             step.element_ids.length > 0 && (
               <span className="flex flex-wrap gap-1" title={t("documents.route.elements")}>
                 {step.element_ids.map((id) => (
-                  <span key={id} className="rounded border px-1 font-mono text-[0.7rem]">
+                  <span
+                    key={id}
+                    className="rounded-xs border border-line-strong bg-surface-1 px-1 font-mono text-[0.7rem]"
+                  >
                     {id}
                   </span>
                 ))}

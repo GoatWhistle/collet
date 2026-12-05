@@ -16,7 +16,7 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
   const pin = (index: number) => setPinned((value) => (value === index ? null : index))
   return (
     <section className="min-w-0 space-y-6">
-      <h3 className="text-sm font-medium">{t("risks.checks.title")}</h3>
+      <h3 className="eyebrow">{t("risks.checks.title")}</h3>
       {checks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("risks.checks.empty")}</p>
       ) : (

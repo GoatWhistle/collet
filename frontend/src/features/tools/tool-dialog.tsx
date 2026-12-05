@@ -176,7 +176,7 @@ export function ToolDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="h-11 px-4">
+        <Button variant="secondary" size="lg" className="h-11 px-4">
           <PlusIcon />
           {t("tools.add")}
         </Button>

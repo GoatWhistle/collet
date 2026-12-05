@@ -45,8 +45,8 @@ function stepParam(value: string | null): number | null {
 function Loading() {
   return (
     <div className="grid flex-1 content-start gap-4 p-6" aria-busy="true">
-      <Skeleton className="h-10 w-64 rounded-xl" />
-      <Skeleton className="h-[60svh] rounded-2xl" />
+      <Skeleton className="h-10 w-64 rounded-lg" />
+      <Skeleton className="h-[60svh] rounded-xl" />
     </div>
   )
 }

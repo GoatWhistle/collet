@@ -119,7 +119,7 @@ export function RunWizard() {
           )}
         </AnimatePresence>
       </section>
-      <section className="flex min-w-0 flex-col gap-6 px-5 pt-5 lg:gap-8 lg:border-l lg:border-border/60 lg:px-10 lg:pt-8">
+      <section className="flex min-w-0 flex-col gap-6 px-5 pt-5 lg:gap-8 lg:border-l lg:border-line lg:bg-sunken/40 lg:px-10 lg:pt-8">
         <WizardProgress step={step} furthest={wizard.furthest} locked={building} onGo={go} />
         <SummaryRail wizard={wizard} locked={building} />
         <div className="flex-1">
@@ -134,7 +134,7 @@ export function RunWizard() {
           />
         </div>
         {!building && !(uploading && step === 0) && (
-          <div className="sticky bottom-0 -mx-5 border-t border-border/60 bg-background/80 px-5 py-3 backdrop-blur-xl lg:-mx-10 lg:px-10 lg:py-5">
+          <div className="sticky bottom-0 -mx-5 border-t border-line bg-canvas/85 px-5 py-3 backdrop-blur-xl lg:-mx-10 lg:px-10 lg:py-5">
             <WizardNav
               canBack={step > 0}
               canNext={ready[step] === true}

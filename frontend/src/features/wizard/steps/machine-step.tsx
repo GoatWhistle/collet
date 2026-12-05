@@ -27,7 +27,7 @@ export function MachineStep({ selected, stagger, onChange, onFocus }: MachineSte
       <ul className="grid grid-cols-2 gap-3" aria-busy="true">
         {[0, 1, 2, 3, 4].map((key) => (
           <li key={key}>
-            <Skeleton className="h-20 rounded-xl" />
+            <Skeleton className="h-20 rounded-lg" />
           </li>
         ))}
       </ul>
@@ -62,7 +62,7 @@ export function MachineStep({ selected, stagger, onChange, onFocus }: MachineSte
           <MachineDialog onCreated={(id) => onChange([...selected.filter((s) => s !== id), id])}>
             <button
               type="button"
-              className="flex min-h-20 w-full items-center justify-center gap-2 rounded-xl border border-dashed p-3.5 text-sm text-muted-foreground outline-none transition-colors duration-200 hover:border-signal/60 hover:bg-signal/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex min-h-20 w-full items-center justify-center gap-2 rounded-lg border border-dashed p-3.5 text-sm text-muted-foreground outline-none transition-colors duration-200 hover:border-signal/60 hover:bg-signal/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <PlusIcon className="size-4" aria-hidden="true" />
               {t("wizard.machines.add")}
@@ -79,7 +79,7 @@ export function MachineStep({ selected, stagger, onChange, onFocus }: MachineSte
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.14 } }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-start gap-3 rounded-xl bg-warning/8 px-4 py-3 text-sm"
+            className="flex items-start gap-3 rounded-lg border border-warning/25 bg-warning/8 px-4 py-3 text-sm"
           >
             <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
             <span className="grid gap-0.5">

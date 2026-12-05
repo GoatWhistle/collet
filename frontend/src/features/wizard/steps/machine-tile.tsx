@@ -44,12 +44,10 @@ export function MachineTile({
         onFocus={enter}
         onBlur={leave}
         className={cn(
-          "grid min-h-20 w-full content-between gap-2 rounded-xl border bg-card/40 p-3.5 text-left outline-none",
+          "grid min-h-20 w-full content-between gap-2 rounded-lg border border-line-strong bg-surface-1 inset-shadow-bevel shadow-e1 p-3.5 text-left outline-none",
           "transition-[border-color,background-color,box-shadow,opacity] duration-200",
-          "hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50",
-          selected
-            ? "border-signal/70 bg-signal/5 shadow-[0_0_0_1px_var(--signal)]"
-            : "text-muted-foreground",
+          "hover:border-line-loud focus-visible:ring-3 focus-visible:ring-ring/50",
+          selected ? "border-signal/70 bg-signal/5 shadow-glow" : "text-muted-foreground",
         )}
       >
         <span className="flex items-center justify-between gap-2">

@@ -54,11 +54,11 @@ export function OperationsField({ draft, errors, operations, onChange }: DraftFi
   return (
     <Field data-invalid={errors.has("operations")}>
       <FieldLabel>{t("forms.machine.operations")}</FieldLabel>
-      <div className="grid max-h-48 gap-1 overflow-y-auto rounded-lg border p-2 sm:grid-cols-2">
+      <div className="grid max-h-48 gap-1 well overflow-y-auto rounded-md p-2 sm:grid-cols-2">
         {operations.map((operation) => (
           <div
             key={operation.operation_id}
-            className="flex min-h-10 items-center gap-2.5 rounded-md px-2 text-sm hover:bg-accent"
+            className="flex min-h-10 items-center gap-2.5 rounded-sm px-2 text-sm transition-colors duration-(--duration-fast) hover:bg-surface-3/70"
           >
             <Checkbox
               id={`op-${operation.operation_id}`}

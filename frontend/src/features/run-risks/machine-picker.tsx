@@ -27,10 +27,10 @@ export function MachinePicker({ machines, focus, onSelect }: MachinePickerProps)
               aria-pressed={active}
               onClick={() => onSelect(machine.id)}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-sm inset-shadow-bevel transition-[background-color,border-color,color,box-shadow] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 active
-                  ? "border-signal/50 bg-signal/10 text-foreground"
-                  : "border-border bg-background/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "border-signal/55 bg-signal/10 text-foreground shadow-glow"
+                  : "border-line-strong bg-surface-1 text-muted-foreground hover:border-line-loud hover:bg-surface-2 hover:text-foreground",
               )}
             >
               <LevelIcon tone={machine.tone} />

@@ -33,8 +33,8 @@ function Thread({
   if (messages.data === undefined)
     return (
       <div className="grid gap-2">
-        <Skeleton className="h-12 w-3/4 rounded-2xl" />
-        <Skeleton className="h-16 w-2/3 justify-self-end rounded-2xl" />
+        <Skeleton className="h-12 w-3/4 rounded-xl" />
+        <Skeleton className="h-16 w-2/3 justify-self-end rounded-xl" />
       </div>
     )
   if (messages.data.messages.length === 0)
@@ -73,8 +73,8 @@ export function ChatPanel({ report, onClose }: ChatPanelProps) {
     })
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-        <h2 className="text-sm font-medium">{t("run.chat.title")}</h2>
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4">
+        <h2 className="text-subtitle">{t("run.chat.title")}</h2>
         {onClose !== undefined && (
           <Button
             variant="ghost"
@@ -111,7 +111,7 @@ export function ChatPanel({ report, onClose }: ChatPanelProps) {
           <div ref={end} />
         </div>
       </div>
-      <div className="shrink-0 border-t p-3">
+      <div className="shrink-0 border-t border-line bg-sunken/50 p-3">
         <Composer value={draft} pending={send.isPending} onChange={setDraft} onSend={submit} />
       </div>
     </div>

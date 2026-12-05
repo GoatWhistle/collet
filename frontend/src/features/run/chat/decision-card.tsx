@@ -19,8 +19,8 @@ export function DecisionCard({
   const answer = useAnswerDecision(runId)
   const pending = answer.isPending ? answer.variables?.option_id : undefined
   return (
-    <section className="grid gap-3 rounded-2xl border border-signal/40 bg-signal/5 p-4">
-      <span className="inline-flex items-center gap-2 text-xs font-medium text-signal">
+    <section className="grid gap-3 rounded-xl border border-signal/40 bg-signal/6 p-4 inset-shadow-bevel shadow-e2">
+      <span className="inline-flex items-center gap-2 eyebrow text-signal">
         <CircleHelpIcon className="size-4" aria-hidden="true" />
         {t("run.chat.decisions")}
       </span>
@@ -32,7 +32,7 @@ export function DecisionCard({
           <Button
             key={option.option_id}
             variant={option.recommended ? "default" : "outline"}
-            className="h-auto min-h-11 justify-start rounded-xl px-3 py-2 text-left whitespace-normal"
+            className="h-auto min-h-11 justify-start px-3 py-2 text-left whitespace-normal"
             disabled={answer.isPending}
             aria-busy={pending === option.option_id}
             onClick={() =>

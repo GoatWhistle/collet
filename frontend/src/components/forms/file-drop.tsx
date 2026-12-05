@@ -54,13 +54,13 @@ export function FileDrop({ label, accept, file, onChange, hint, invalid = false 
         onDrop={drop}
         aria-invalid={invalid}
         className={cn(
-          "flex min-h-20 items-center gap-4 rounded-xl border border-dashed border-input px-4 py-3 text-left transition-colors",
+          "flex min-h-20 items-center gap-4 rounded-lg border border-dashed border-line-loud bg-sunken/50 px-4 py-3 text-left transition-colors duration-(--duration-fast)",
           "hover:border-signal/60 hover:bg-signal/5 aria-invalid:border-destructive",
           over && "border-signal bg-signal/10",
           file !== null && "border-solid bg-card",
         )}
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-line-strong bg-surface-3 inset-shadow-bevel">
           {file === null ? (
             <UploadIcon className="size-4" />
           ) : (
