@@ -25,6 +25,7 @@ export interface SceneCanvasProps {
   readonly label?: string
   readonly onMissed?: () => void
   readonly post?: boolean
+  readonly passThrough?: boolean
 }
 
 export function SceneCanvas({
@@ -37,6 +38,7 @@ export function SceneCanvas({
   label,
   onMissed,
   post = false,
+  passThrough = false,
 }: SceneCanvasProps) {
   const [ready, setReady] = useState<boolean | null>(null)
 
@@ -72,6 +74,7 @@ export function SceneCanvas({
           flat
           onPointerMissed={onMissed}
           className={cn("touch-pan-y", className)}
+          style={passThrough ? { pointerEvents: "none" } : undefined}
         >
           <Clock />
           {post && <Post />}
