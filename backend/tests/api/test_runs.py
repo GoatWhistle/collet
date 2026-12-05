@@ -77,7 +77,7 @@ def test_milling_blocked_without_m01_and_m02(client: TestClient, demo_runs: dict
         json={"availability": {"M01": False, "M02": False}},
     )
     report = client.get(f"/api/v1/runs/{response.json()['run_id']}").json()
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert MILLING <= set(blocked)
     assert all(reason for reason in blocked.values())
     assert all(s["machine_id"] not in {"M01", "M02"} for s in report["steps"])

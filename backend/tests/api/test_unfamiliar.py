@@ -98,7 +98,7 @@ def test_chamfered_plate_holes_are_through_and_lack_a_drill(client: TestClient) 
 
 def test_pocket_narrower_than_cutter_blocks_milling(client: TestClient) -> None:
     report = _upload(client, PARTS / "mf-07")
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert "wider_than_pocket" in blocked["OP30"]
     topics = _topics(report)
     assert "blocked_operation" in topics
@@ -166,7 +166,7 @@ def test_slow_spindles_block_operations_instead_of_leaving_bare_steps(
 
     reseed(slow)
     report = _upload(client, DEFENSE)
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert {"OP10", "OP20", "OP30", "OP40"} <= set(blocked)
     assert "below_mode" in blocked["OP40"] and "M03" in blocked["OP40"]
     _assert_every_step_has_a_card(report)
@@ -181,7 +181,7 @@ def test_coarse_positioning_rejects_toleranced_operations(
 ) -> None:
     reseed(lambda rows: _set(rows, ("M01", "M02", "M03"), positioning_limit_mm="0.5"))
     report = _upload(client, DEFENSE)
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert "positioning_limit_0.5_coarser_than_tolerance_0.1" in blocked["OP20"]
     assert "OP40" in blocked
 
@@ -195,7 +195,7 @@ def test_machine_missing_from_operations_table_is_explained(
 
     reseed(add_machine)
     report = _upload(client, DEFENSE)
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert "M04: machine_not_listed_for_operation_in_A05_02" in blocked["OP10"]
     assert all(s["machine_id"] != "M04" for s in report["steps"])
 
