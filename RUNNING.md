@@ -141,8 +141,10 @@ npm run shots -- --routes "/,/runs/new,/machines,/parts,/tools" --out ../.local/
 dictionaries, requests only through `src/lib/api`, folder size, RU and EN key parity), types,
 Biome and the production build. `npm run shots` renders 375px and 1440px PNGs of the given routes
 from the running dev server (`--base`, default `http://localhost:5173`; `--locales ru,en`,
-`--wait` for 3D scenes, `--full` for whole pages). Run pages need a run id, for example
-`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation of the route.
+`--themes light,dark` (default light), `--wait` for 3D scenes, `--full` for whole pages). Files are
+named `<width>-<locale>-<theme>.png`. Run pages need a run id, for example
+`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation of the route and
+`?tab=changes` the comparison with the previous run.
 
 | Command or setting | When to use it |
 | --- | --- |
