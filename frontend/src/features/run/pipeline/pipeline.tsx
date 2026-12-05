@@ -118,7 +118,7 @@ export function Pipeline({
             inset={wide && aside !== null ? PANEL_INSET : 0}
           />
           {wide && (
-            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem]">
+            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem] items-start">
               <AnimatePresence mode="popLayout" initial={false}>
                 {aside}
               </AnimatePresence>

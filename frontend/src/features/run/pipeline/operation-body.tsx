@@ -1,6 +1,6 @@
 "use client"
 
-import { ClockIcon, FileTextIcon } from "lucide-react"
+import { FileTextIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { CatalogMachine, RunReport } from "@/lib/api"
 import { formatNumber, useReasonText, useT } from "@/lib/i18n"
@@ -26,13 +26,19 @@ function TransitionLine({ transition }: { readonly transition: Transition }) {
               ]),
         ]
   return (
-    <li className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm">
-      <span className="text-pretty">{transition.action}</span>
+    <li className="grid gap-1">
+      <p className="text-balance">{transition.action}</p>
       {transition.tool !== null && (
-        <span className="font-medium">{transition.tool.resource_id}</span>
+        <p className="text-pretty text-muted-foreground">{transition.tool.description}</p>
       )}
       {values.length > 0 && (
-        <span className="text-muted-foreground tabular-nums">{values.join(", ")}</span>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground tabular-nums">
+          {values.map((value) => (
+            <span key={value} className="whitespace-nowrap">
+              {value}
+            </span>
+          ))}
+        </p>
       )}
     </li>
   )
@@ -56,41 +62,38 @@ export function OperationBody({ report, step, machines, onCard }: OperationBodyP
   const transport = step.kind === "transport"
   const rejected = transport ? [] : alternatives(step)
   return (
-    <>
-      <div className="grid gap-1">
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <div className="grid gap-4 text-sm">
+      <section className="grid gap-1">
+        <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium">{step.machine_id}</span>
-          <span className="text-sm text-muted-foreground">{machine?.model ?? step.workplace}</span>
+          <span className="text-muted-foreground">{machine?.model ?? step.workplace}</span>
         </p>
         {step.reason !== "" && !transport && (
-          <p className="text-sm text-pretty text-muted-foreground">{why(step.reason)}</p>
+          <p className="text-pretty text-muted-foreground">{why(step.reason)}</p>
         )}
         <Rejections items={rejected} />
-      </div>
+      </section>
       {card !== undefined && card.transitions.length > 0 && (
-        <ol className="grid gap-2">
+        <ol className="grid gap-3 border-t border-line pt-4">
           {card.transitions.map((transition) => (
             <TransitionLine key={transition.transition_id} transition={transition} />
           ))}
         </ol>
       )}
-      <p className="inline-flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
-        <ClockIcon className="size-4" aria-hidden="true" />
-        {t("run.step.times", {
-          setup: formatNumber(locale, step.setup_min, 1),
-          piece: formatNumber(locale, step.piece_min, 1),
-        })}
-      </p>
-      {card !== undefined && (
-        <Button
-          variant="ghost"
-          className="-ml-2.5 h-10 justify-self-start max-sm:h-11"
-          onClick={() => onCard(step.number)}
-        >
-          <FileTextIcon data-icon="inline-start" aria-hidden="true" />
-          {t("run.step.card")}
-        </Button>
-      )}
-    </>
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <span className="text-muted-foreground tabular-nums">
+          {t("run.step.times", {
+            setup: formatNumber(locale, step.setup_min, 1),
+            piece: formatNumber(locale, step.piece_min, 1),
+          })}
+        </span>
+        {card !== undefined && (
+          <Button variant="outline" onClick={() => onCard(step.number)}>
+            <FileTextIcon data-icon="inline-start" aria-hidden="true" />
+            {t("run.step.card")}
+          </Button>
+        )}
+      </footer>
+    </div>
   )
 }

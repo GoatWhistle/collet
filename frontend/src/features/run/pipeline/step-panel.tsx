@@ -37,14 +37,12 @@ export function StepPanel(props: StepPanelProps) {
       contentKey={stage.key}
       onClose={onClose}
       title={
-        <>
-          {!blank && (
-            <span className="text-sm text-muted-foreground tabular-nums">{stage.number}</span>
+        <h2 className="text-title text-balance">
+          {!blank && stage.number !== "" && (
+            <span className="mr-2 text-muted-foreground tabular-nums">{stage.number}</span>
           )}
-          <h2 className="text-title text-balance">
-            {blank ? t("run.pipeline.blank") : stage.name}
-          </h2>
-        </>
+          {blank ? t("run.pipeline.blank") : stage.name}
+        </h2>
       }
       actions={
         <>
