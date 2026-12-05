@@ -3,7 +3,7 @@ import { linePath, regionPath, type View } from "./drawing-view"
 
 function tone(rank: number, depth: number): string {
   const share = depth > 1 ? Math.round((rank / (depth - 1)) * 100) : 0
-  return `color-mix(in oklch, var(--draw-deep) ${share}%, var(--draw-top))`
+  return `color-mix(in oklab, var(--draw-deep) ${share}%, var(--draw-top))`
 }
 
 export function Levels({ view, shape }: { readonly view: View; readonly shape: DrawingShape }) {
@@ -64,7 +64,7 @@ export function Marks({ view, shape, marks }: MarksProps) {
       stroke="var(--signal-ink)"
       strokeLinecap="round"
       strokeLinejoin="round"
-      fill="color-mix(in oklch, var(--signal) 34%, transparent)"
+      fill="color-mix(in oklab, var(--signal) 34%, transparent)"
     >
       {unique(marks.regions.map((region) => regionPath(view, region))).map((d) => (
         <path key={d} d={d} fillRule="evenodd" strokeWidth={1.75} />

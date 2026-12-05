@@ -56,7 +56,7 @@ export function PartDrawing({
     <div
       ref={box}
       className={cn(
-        "size-full [--draw-deep:color-mix(in_oklch,var(--ink)_14%,var(--surface-1))] [--draw-top:var(--surface-1)] dark:[--draw-deep:var(--surface-1)] dark:[--draw-top:var(--surface-4)]",
+        "size-full [--draw-deep:color-mix(in_oklab,var(--ink)_14%,var(--surface-1))] [--draw-top:var(--surface-1)] dark:[--draw-deep:var(--surface-1)] dark:[--draw-top:var(--surface-4)]",
         className,
       )}
     >
