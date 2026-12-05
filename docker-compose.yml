@@ -56,8 +56,15 @@ services:
     environment:
       DATABASE_URL: postgresql://app:app@postgres:5432/app
       DATA_DIR: /data
+      CLAUDE_PROXY: ${CLAUDE_PROXY:-http://host.docker.internal:3128}
+      CLAUDE_CA_FILE: /run/claude/ca.crt
+      CLAUDE_TOKEN_FILE: /run/claude/token
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/data:ro
+      - ${CLAUDE_CA_HOST_FILE:-./.local/claude/ca.crt}:/run/claude/ca.crt:ro
+      - ${CLAUDE_TOKEN_HOST_FILE:-./.local/claude/token}:/run/claude/token:ro
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:

@@ -31,6 +31,9 @@ class Settings:
     deepseek_url: str = DEFAULT_DEEPSEEK_URL
     deepseek_model: str = DEFAULT_DEEPSEEK_MODEL
     deepseek_ca_file: str | None = None
+    claude_proxy: str | None = None
+    claude_ca_file: str | None = None
+    claude_token_file: str | None = None
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -44,6 +47,9 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         deepseek_url=env.get("DEEPSEEK_URL") or DEFAULT_DEEPSEEK_URL,
         deepseek_model=env.get("DEEPSEEK_MODEL") or DEFAULT_DEEPSEEK_MODEL,
         deepseek_ca_file=env.get("DEEPSEEK_CA_FILE") or None,
+        claude_proxy=env.get("CLAUDE_PROXY") or None,
+        claude_ca_file=env.get("CLAUDE_CA_FILE") or None,
+        claude_token_file=env.get("CLAUDE_TOKEN_FILE") or None,
     )
 
 
