@@ -23,7 +23,10 @@
     "sizes": "{{blank}} → {{part}} mm",
     "matched": "{{file}}: {{found}} of {{total}} elements found",
     "blank": "{{material}}, {{pieces}} pcs",
-    "card": "Open card"
+    "card": "Open card",
+    "rpm": "{{value}} rpm",
+    "feed": "{{value}} mm/min",
+    "depth": "depth of cut {{value}} mm"
   },
   "conditions": {
     "open": "Change conditions",
@@ -61,7 +64,11 @@
     "modeMaterial": "mode does not suit the material",
     "modeMachine": "mode does not suit the machine",
     "positioning": "accuracy {{limit}} mm is coarser than the {{tolerance}} mm tolerance",
-    "line": "{{machines}}: {{reason}}"
+    "line": "{{machines}}: {{reason}}",
+    "riskLower": "failure risk {{risk}}, {{otherRisk}} on {{other}}",
+    "riskSame": "failure risk {{risk}}, same as {{others}}, with fewer workplace changes",
+    "riskHigher": "fewer workplace changes, though failure risk is {{risk}} against {{otherRisk}} on {{other}}",
+    "riskAlone": "failure risk {{risk}}"
   },
   "attention": {
     "title": "Needs attention",
