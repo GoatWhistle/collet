@@ -1,6 +1,7 @@
 "use client"
 
 import { MenuIcon, PlusIcon } from "lucide-react"
+import { motion } from "motion/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -29,11 +30,25 @@ function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex h-9 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground",
-              active && "bg-accent text-foreground",
+              "relative inline-flex h-11 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground md:h-9",
+              active && "text-foreground",
             )}
           >
-            {t(link.key)}
+            {active && (
+              <motion.span
+                layoutId={vertical ? "nav-active-vertical" : "nav-active"}
+                className="absolute inset-0 rounded-md border border-line-strong bg-surface-3/80 inset-shadow-bevel"
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              />
+            )}
+            {active && !vertical && (
+              <motion.span
+                layoutId="nav-active-line"
+                className="absolute inset-x-3 -bottom-[11px] h-px bg-signal shadow-[0_0_10px_var(--signal)]"
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              />
+            )}
+            <span className="relative">{t(link.key)}</span>
           </Link>
         )
       })}
@@ -45,10 +60,13 @@ export function AppHeader() {
   const { t } = useT()
   const pathname = usePathname()
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <div className="flex h-14 items-center gap-4 px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2.5 font-medium tracking-tight">
-          <BrandMark className="size-7" />
+    <header className="sticky top-0 z-40 h-(--header-height) border-b border-line bg-canvas/75 inset-shadow-bevel backdrop-blur-xl backdrop-saturate-150">
+      <div className="flex h-full items-center gap-4 px-4 md:px-6">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-md font-heading font-medium tracking-[-0.02em]"
+        >
+          <BrandMark className="size-8" />
           <span className="hidden sm:inline">{t("common.product")}</span>
         </Link>
         <div className="hidden md:block">
@@ -59,7 +77,7 @@ export function AppHeader() {
             <LocaleSwitch />
           </div>
           {pathname !== "/" && pathname !== "/runs/new" && (
-            <Button asChild size="lg" className="h-9 px-3">
+            <Button asChild>
               <Link href="/runs/new">
                 <PlusIcon />
                 {t("common.nav.newRun")}
