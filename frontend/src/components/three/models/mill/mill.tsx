@@ -75,9 +75,11 @@ export function Mill({
       <MillHead kit={kit} head={head} />
       {enclosure && <MillEnclosure kit={kit} />}
       <MillPendant kit={kit} />
-      <group position={[0.95, 2.52, -0.6]}>
-        <StackLight kit={kit} />
-      </group>
+      {enclosure && (
+        <group position={[0.95, 2.52, -0.6]}>
+          <StackLight kit={kit} />
+        </group>
+      )}
     </group>
   )
 }

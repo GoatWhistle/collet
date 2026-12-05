@@ -12,14 +12,14 @@ export function Landing() {
   useDocumentTitle(null)
   return (
     <div className="grid flex-1 lg:h-[calc(100svh-var(--header-height))] lg:min-h-0 lg:flex-none lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_460px]">
-      <section className="relative h-[58svh] min-h-80 overflow-hidden lg:h-auto lg:min-h-0">
+      <section className="relative h-[58svh] min-h-80 overflow-hidden bg-linear-to-b from-canvas from-35% to-surface-4 lg:h-auto lg:min-h-0 dark:bg-none">
         <CncStage />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-canvas via-canvas/85 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-canvas via-canvas/85 to-transparent md:hidden" />
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-          className="pointer-events-none absolute right-5 bottom-7 left-5 max-w-xl md:bottom-12 md:left-10"
+          className="pointer-events-none absolute right-5 bottom-7 left-5 max-w-xl md:top-10 md:bottom-auto md:left-10"
         >
           <h1 className="text-display text-balance">{t("home.title")}</h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground md:text-base">
