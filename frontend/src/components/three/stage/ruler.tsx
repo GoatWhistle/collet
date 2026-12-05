@@ -9,7 +9,7 @@ import {
   LineBasicMaterial,
   Vector3,
 } from "three"
-import { BoardContext, LabelBoard } from "./ruler-board"
+import { LabelBoard, scaleLabels } from "./ruler-board"
 import {
   chooseSides,
   fadeParts,
@@ -23,6 +23,7 @@ import {
 } from "./ruler-frame"
 import { innerValues, type RulerMark, stepOf } from "./ruler-layout"
 import { RulerScale } from "./ruler-scale"
+import { useRulerTexts } from "./ruler-texts"
 
 export interface RulerProps {
   readonly width: number
@@ -98,6 +99,29 @@ export function Ruler(props: RulerProps) {
     [marks, depth],
   )
   const levelMarks = useMemo(() => innerValues(levels, height), [levels, height])
+  const specs = useMemo(() => {
+    const list = [
+      { name: "along", length: width, step, marks: alongMarks, zero: true, unit },
+      { name: "across", length: depth, step, marks: acrossMarks, zero: false },
+      { name: "height", length: height, step: rise, marks: levelMarks, zero: false },
+    ].flatMap((item) => scaleLabels({ ...item, scale, format }))
+    board.setSpecs(list)
+    return list
+  }, [
+    board,
+    width,
+    depth,
+    height,
+    step,
+    rise,
+    alongMarks,
+    acrossMarks,
+    levelMarks,
+    unit,
+    scale,
+    format,
+  ])
+  useRulerTexts(board, specs)
   const guides = useMemo(() => {
     const geometry = new BufferGeometry()
     const room = new Float32Array(Math.max(points.length, 1) * 36)
@@ -120,50 +144,49 @@ export function Ruler(props: RulerProps) {
     chooseSides(sides.current, local)
     placeParts(parts, sides.current, local, box, delta, first)
     writeGuides(guides, points, box, parts)
+    parts.root.updateWorldMatrix(true, true)
     fadeParts(parts, box, fades, camera, size, delta, first)
     paint(materials, fades)
-    board.layout(camera, size.width, size.height, fades)
+    board.layout(
+      { along: parts.row, across: parts.column, height: parts.stem },
+      camera,
+      size,
+      fades,
+    )
   })
-  const shared = { scale, format, signal: materials.signal }
+  const shared = { scale, signal: materials.signal }
   return (
-    <BoardContext value={board}>
-      <group ref={root}>
-        <lineSegments geometry={guides} material={materials.guide} />
-        <group ref={row}>
+    <group ref={root}>
+      <lineSegments geometry={guides} material={materials.guide} />
+      <group ref={row}>
+        <RulerScale
+          {...shared}
+          length={width}
+          step={step}
+          marks={alongMarks}
+          steel={materials.along}
+        />
+      </group>
+      <group ref={column} rotation-y={Math.PI / 2}>
+        <RulerScale
+          {...shared}
+          length={depth}
+          step={step}
+          marks={acrossMarks}
+          steel={materials.across}
+        />
+      </group>
+      <group ref={post}>
+        <group ref={stem} rotation-z={flipped ? -Math.PI / 2 : Math.PI / 2}>
           <RulerScale
             {...shared}
-            name="along"
-            zero
-            length={width}
-            step={step}
-            marks={alongMarks}
-            unit={unit}
-            steel={materials.along}
+            length={height}
+            step={rise}
+            marks={levelMarks}
+            steel={materials.height}
           />
-        </group>
-        <group ref={column} rotation-y={Math.PI / 2}>
-          <RulerScale
-            {...shared}
-            name="across"
-            length={depth}
-            step={step}
-            marks={acrossMarks}
-            steel={materials.across}
-          />
-        </group>
-        <group ref={post}>
-          <group ref={stem} rotation-z={flipped ? -Math.PI / 2 : Math.PI / 2}>
-            <RulerScale
-              {...shared}
-              name="height"
-              length={height}
-              step={rise}
-              marks={levelMarks}
-              steel={materials.height}
-            />
-          </group>
         </group>
       </group>
-    </BoardContext>
+    </group>
   )
 }
