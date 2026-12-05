@@ -15,7 +15,6 @@ from app.usecase.interface import Clock, ForecastTrainer, Logger, UnitOfWorkFact
 
 SPLIT_AT = datetime(2026, 11, 19, tzinfo=timezone(timedelta(hours=3)))
 HORIZON = timedelta(hours=24)
-FORECAST_MACHINES = ("M01", "M02", "M03")
 
 
 class TrainForecast:
@@ -78,8 +77,8 @@ def predict_risks(
 ) -> tuple[MachineRisk, ...]:
     grouped = by_machine([r for r in readings if r.taken_at <= at])
     risks: list[MachineRisk] = []
-    for machine_id in FORECAST_MACHINES:
-        history = grouped.get(machine_id, [])
+    for machine_id in sorted(grouped):
+        history = grouped[machine_id]
         if not history:
             continue
         features = features_at(history, len(history) - 1)

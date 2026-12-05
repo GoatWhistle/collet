@@ -1,9 +1,11 @@
 from app.domain.decision import Decision, Option
 from app.domain.directive import Directive, DirectiveKind
 from app.domain.errors import DecisionNotFound
+from app.domain.reasons import because
 from app.usecase.dialog_reply import describe, items
 from app.usecase.directive_json import directives_from_json
 from app.usecase.dto import JsonObject
+from app.usecase.report_json import to_json
 
 
 def outcomes_for(directives: list[Directive], report: JsonObject) -> list[JsonObject]:
@@ -11,14 +13,20 @@ def outcomes_for(directives: list[Directive], report: JsonObject) -> list[JsonOb
     result: list[JsonObject] = []
     for directive in directives:
         if directive.kind is DirectiveKind.CLEAR:
-            result.append({"text": describe(directive), "status": "applied", "reason": ""})
+            result.append(
+                {
+                    "text": describe(directive),
+                    "status": "applied",
+                    "reason": to_json(because("applied", text="")),
+                }
+            )
             continue
         match = next(
             (o for o in stored if directives_from_json([o.get("directive")])[:1] == (directive,)),
             None,
         )
         status = str(match.get("status")) if match else "unused"
-        reason = str(match.get("reason")) if match else "superseded"
+        reason = match.get("reason") if match else to_json(because("superseded"))
         result.append({"text": describe(directive), "status": status, "reason": reason})
     return result
 

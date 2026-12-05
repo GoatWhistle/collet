@@ -3,13 +3,14 @@ from typing import cast
 from fastapi import Request
 
 from app.usecase.briefing import RouteBriefing
+from app.usecase.case_folders import CaseFolders
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import CaseFileReader
 from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
-from app.usecase.reference import ReferenceQueries
+from app.usecase.reference import ReferenceQueries, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
 
 
@@ -67,3 +68,11 @@ def briefing(request: Request) -> RouteBriefing:
 
 def dialog(request: Request) -> PlanDialog:
     return cast(PlanDialog, request.app.state.dialog)
+
+
+def shop_rules(request: Request) -> ShopRulesEditor:
+    return cast(ShopRulesEditor, request.app.state.shop_rules)
+
+
+def folders(request: Request) -> CaseFolders:
+    return cast(CaseFolders, request.app.state.folders)

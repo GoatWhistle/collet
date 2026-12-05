@@ -135,7 +135,7 @@ def test_deleting_a_tool_in_use_blocks_its_operations(client: TestClient) -> Non
         response = client.post("/api/v1/parts/np-01/runs")
         assert response.status_code == 201, response.text
         report = client.get(f"/api/v1/runs/{response.json()['run_id']}").json()
-        blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+        blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
         assert "OP20" in blocked and "tool_not_in_catalog" in blocked["OP20"]
         assert report["questions"]
     finally:

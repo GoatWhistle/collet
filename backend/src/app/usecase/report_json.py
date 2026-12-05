@@ -26,3 +26,9 @@ def to_json(value: object) -> JsonValue:
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
     return str(value)
+
+
+def reason_text(value: JsonValue) -> str:
+    if isinstance(value, dict):
+        return str(value.get("text") or value.get("code") or "")
+    return "" if value is None else str(value)

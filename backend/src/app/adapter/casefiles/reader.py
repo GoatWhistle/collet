@@ -4,13 +4,11 @@ from xml.etree.ElementTree import ParseError
 
 from app.adapter.casefiles import documents, tables
 from app.domain.errors import InvalidCaseFile
-from app.domain.part import PartTask, Requirement
+from app.domain.part import Requirement
 from app.domain.reference import (
     CuttingMode,
-    FeatureRule,
     Machine,
     MachineEvent,
-    Norm,
     Operation,
     Reading,
     Resource,
@@ -30,9 +28,6 @@ def _read[T](label: str, parse: Callable[[bytes], T], data: bytes) -> T:
 class CaseFiles:
     def requirements(self, data: bytes) -> tuple[Requirement, ...]:
         return _read("requirements", tables.requirements, data)
-
-    def task(self, data: bytes) -> PartTask:
-        return _read("task", documents.task, data)
 
     def readings(self, data: bytes) -> tuple[Reading, ...]:
         return _read("readings", tables.readings, data)
@@ -58,8 +53,5 @@ class CaseFiles:
     def modes(self, data: bytes) -> tuple[CuttingMode, ...]:
         return _read("modes", tables.modes, data)
 
-    def norms(self, data: bytes) -> tuple[Norm, ...]:
-        return _read("norms", documents.norms, data)
-
-    def feature_rules(self, data: bytes) -> tuple[FeatureRule, ...]:
-        return _read("feature_rules", tables.feature_rules, data)
+    def document_text(self, data: bytes) -> str:
+        return _read("document", documents.document_text, data)

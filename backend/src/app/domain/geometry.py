@@ -38,6 +38,7 @@ class PlaneFace:
     face_id: str
     normal: tuple[float, float, float]
     box: Box
+    neighbors: tuple[str, ...] = ()
 
     @property
     def orientation(self) -> Orientation:
@@ -57,6 +58,7 @@ class CylinderFace:
     axis_point: tuple[float, float, float]
     axis: tuple[float, float, float]
     box: Box
+    neighbors: tuple[str, ...] = ()
 
     @property
     def orientation(self) -> Orientation:
@@ -74,6 +76,10 @@ class SurfaceFace:
     box: Box
     axis_point: tuple[float, float, float] | None = None
     axis: tuple[float, float, float] | None = None
+    radius: float | None = None
+    minor_radius: float | None = None
+    half_angle_deg: float | None = None
+    neighbors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

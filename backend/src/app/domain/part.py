@@ -1,9 +1,39 @@
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
-PRECISION_TOLERANCE_MM = 0.03
-PRECISION_ROUGHNESS_UM = 1.6
-BASE_ELEMENTS = ("A", "B", "C")
+from app.domain.policy import Precision
+
+
+class Strategy(StrEnum):
+    BASE = "base"
+    ENVELOPE = "envelope"
+    HOLE = "hole"
+    POCKET = "pocket"
+    STEP = "step"
+    ABSENT = "absent"
+
+
+class Measure(StrEnum):
+    DESIGNATION = "designation"
+    SIZE_X = "size_x"
+    SIZE_Y = "size_y"
+    SIZE_Z = "size_z"
+    DIAMETER = "diameter"
+    AXIS_X = "axis_x"
+    AXIS_Y = "axis_y"
+    WIDTH_X = "width_x"
+    LENGTH_Y = "length_y"
+    DEPTH_FROM_TOP = "depth_from_top"
+    DEPTH_FROM_BOTTOM = "depth_from_bottom"
+    CENTER_X = "center_x"
+    CENTER_Y = "center_y"
+    WIDTH_FROM_XMAX = "width_from_xmax"
+    CORNER_RADIUS = "corner_radius"
+    ROUGHNESS = "roughness"
+    FORM = "form"
+    POSITION = "position"
+    OTHER = "other"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -25,6 +55,8 @@ class Requirement:
     measurement_id: str | None
     note: str
     designation: str | None = None
+    measure: Measure = Measure.OTHER
+    upper_limit: bool = False
 
     @property
     def is_designation(self) -> bool:
@@ -32,7 +64,7 @@ class Requirement:
 
     @property
     def is_upper_limit(self) -> bool:
-        return self.parameter.endswith("_макс") or self.parameter.endswith("_max")
+        return self.upper_limit
 
     @property
     def limits(self) -> tuple[float | None, float]:
@@ -66,34 +98,40 @@ class Element:
     element_id: str
     feature_type: str
     requirements: tuple[Requirement, ...]
+    strategy: Strategy = Strategy.ABSENT
+    precise: bool = False
 
     @property
     def anchor(self) -> tuple[float | None, float | None, float | None]:
         first = self.requirements[0]
         return first.x_mm, first.y_mm, first.z_mm
 
-    def value(self, parameter: str) -> float | None:
-        return next((r.nominal for r in self.requirements if r.parameter == parameter), None)
-
-    @property
-    def is_precise(self) -> bool:
-        for requirement in self.requirements:
-            tolerance = requirement.tolerance
-            if (
-                requirement.parameter == "Диаметр"
-                and tolerance is not None
-                and tolerance <= PRECISION_TOLERANCE_MM
-            ):
-                return True
-            if requirement.parameter.startswith("Ra") and requirement.nominal <= (
-                PRECISION_ROUGHNESS_UM
-            ):
-                return True
-        return False
+    def value(self, measure: Measure) -> float | None:
+        return next((r.nominal for r in self.requirements if r.measure == measure), None)
 
     @property
     def is_base(self) -> bool:
-        return self.element_id in BASE_ELEMENTS
+        return self.strategy == Strategy.BASE
+
+
+def is_precise(element: Element, precision: Precision) -> bool:
+    band, roughness = precision.diameter_tolerance_mm, precision.roughness_um
+    for requirement in element.requirements:
+        tolerance = requirement.tolerance
+        if (
+            band is not None
+            and requirement.measure == Measure.DIAMETER
+            and tolerance is not None
+            and tolerance <= band
+        ):
+            return True
+        if (
+            roughness is not None
+            and requirement.measure == Measure.ROUGHNESS
+            and requirement.nominal <= roughness
+        ):
+            return True
+    return False
 
 
 def group_elements(requirements: tuple[Requirement, ...]) -> tuple[Element, ...]:
@@ -115,8 +153,4 @@ def group_elements(requirements: tuple[Requirement, ...]) -> tuple[Element, ...]
 
 
 def _primary_type(requirements: list[Requirement]) -> str:
-    secondary = {"Шероховатость", "Допуск формы"}
-    for requirement in requirements:
-        if requirement.feature_type not in secondary:
-            return requirement.feature_type
     return requirements[0].feature_type

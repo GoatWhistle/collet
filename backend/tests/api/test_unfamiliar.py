@@ -15,6 +15,7 @@ from tests.api.conftest import DATA_DIR
 PARTS = Path(__file__).parent / "parts"
 DEFENSE = DATA_DIR / "defense" / "np-k" / "initial"
 MACHINES = "!A05_01_Оборудование.csv"
+BLEND_KINDS = {"hole_chamfer", "edge_fillet", "sphere"}
 
 type Row = dict[str, str]
 type Report = dict[str, Any]
@@ -79,7 +80,7 @@ def test_defense_step_is_matched_by_its_own_cylinder(client: TestClient) -> None
     report = _upload(client, DEFENSE)
     step = next(m for m in report["geometry"]["matches"] if m["element_id"] == "H01-S")
     assert step["status"] == "matched" and step["side"] == "bottom"
-    assert step["depth_mm"] == 3 and ["Диаметр", 16.0] in step["measured"]
+    assert step["depth_mm"] == 3 and ["diameter", 16.0] in step["measured"]
     assert not report["questions"] and not report["blocked"]
     _assert_every_step_has_a_card(report)
 
@@ -97,9 +98,35 @@ def test_chamfered_plate_holes_are_through_and_lack_a_drill(client: TestClient) 
 
 def test_pocket_narrower_than_cutter_blocks_milling(client: TestClient) -> None:
     report = _upload(client, PARTS / "mf-07")
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert "wider_than_pocket" in blocked["OP30"]
-    assert {"geometry_unsupported", "no_operation", "blocked_operation"} <= _topics(report)
+    topics = _topics(report)
+    assert "blocked_operation" in topics
+    assert topics & {"rule_doubt", "no_operation"}
+    oblique = [e for e in report["geometry"]["extras"] if e["kind"] == "oblique_plane"]
+    assert oblique and all(e["decision"] for e in oblique)
+    _assert_every_step_has_a_card(report)
+
+
+def test_blended_part_names_chamfers_fillets_and_sphere(client: TestClient) -> None:
+    report = _upload(client, PARTS / "bl-01")
+    geometry = report["geometry"]
+    assert geometry["matcher"]
+    statuses = {m["element_id"]: (m["strategy"], m["status"]) for m in geometry["matches"]}
+    assert statuses["H01"] == ("hole", "matched")
+    assert statuses["H02"] == ("hole", "matched")
+    kinds = {e["kind"]: e for e in geometry["extras"]}
+    assert kinds["hole_chamfer"]["explained_by"] == "H01"
+    assert "1×45°" in kinds["hole_chamfer"]["detail"]
+    assert "R1.5" in " ".join(e["detail"] for e in geometry["extras"] if e["kind"] == "edge_fillet")
+    assert "R3" in " ".join(e["detail"] for e in geometry["extras"] if e["kind"] == "edge_fillet")
+    assert "sphere" in kinds
+    blends = [e for e in geometry["extras"] if e["kind"] in BLEND_KINDS]
+    assert blends and all(e["decision"] for e in blends)
+    texts = " ".join(q["text"] for q in report["questions"])
+    for extra in blends:
+        if extra["decision"].startswith("engineer"):
+            assert extra["face_id"] in texts
     _assert_every_step_has_a_card(report)
 
 
@@ -139,7 +166,7 @@ def test_slow_spindles_block_operations_instead_of_leaving_bare_steps(
 
     reseed(slow)
     report = _upload(client, DEFENSE)
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert {"OP10", "OP20", "OP30", "OP40"} <= set(blocked)
     assert "below_mode" in blocked["OP40"] and "M03" in blocked["OP40"]
     _assert_every_step_has_a_card(report)
@@ -154,7 +181,7 @@ def test_coarse_positioning_rejects_toleranced_operations(
 ) -> None:
     reseed(lambda rows: _set(rows, ("M01", "M02", "M03"), positioning_limit_mm="0.5"))
     report = _upload(client, DEFENSE)
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert "positioning_limit_0.5_coarser_than_tolerance_0.1" in blocked["OP20"]
     assert "OP40" in blocked
 
@@ -168,7 +195,7 @@ def test_machine_missing_from_operations_table_is_explained(
 
     reseed(add_machine)
     report = _upload(client, DEFENSE)
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert "M04: machine_not_listed_for_operation_in_A05_02" in blocked["OP10"]
     assert all(s["machine_id"] != "M04" for s in report["steps"])
 
@@ -193,7 +220,10 @@ def test_small_tool_magazine_moves_work_to_another_machine(
     report = _upload(client, DEFENSE)
     checks = {c["check"]: c["status"] for c in report["checks"]}
     assert checks["magazine"] == "repaired"
-    assert any(r["check"] == "magazine" and "M01" in r["action"] for r in report["repairs"])
+    assert any(
+        r["check"] == "magazine" and r["action"]["params"].get("machine") == "M01"
+        for r in report["repairs"]
+    )
     assert not report["blocked"]
     tools_on_m01 = {
         t["tool"]["resource_id"]

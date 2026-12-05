@@ -13,6 +13,7 @@ from app.domain.errors import (
 )
 from app.domain.geometry import Shape
 from app.domain.part import PartTask, group_elements
+from app.usecase.case_folders import CaseFolders
 from app.usecase.dto import NewPart, PartFiles, PartSummary, RunInputs
 from app.usecase.interface import (
     CaseFileReader,
@@ -22,6 +23,7 @@ from app.usecase.interface import (
     UnitOfWorkFactory,
 )
 from app.usecase.pipeline import RunPipeline
+from app.usecase.task_reader import TaskReader
 
 CASE = "case"
 UPLOAD = "upload"
@@ -48,12 +50,16 @@ class PartLibrary:
         uow: UnitOfWorkFactory,
         step_reader: StepModelReader,
         files: CaseFileReader,
+        tasks: TaskReader,
+        folders: CaseFolders,
         clock: Clock,
         ids: IdFactory,
     ) -> None:
         self._uow = uow
         self._step_reader = step_reader
         self._files = files
+        self._tasks = tasks
+        self._folders = folders
         self._clock = clock
         self._ids = ids
 
@@ -85,7 +91,7 @@ class PartLibrary:
         return self._files.task(files.task)
 
     async def upload(self, upload: PartUpload) -> PartSummary:
-        part = self._prepare(self._ids(), UPLOAD, upload)
+        part = await self._prepare(self._ids(), UPLOAD, upload)
         async with self._uow() as uow:
             if not await uow.parts.add(part):
                 raise InvalidCaseFile("part id collision, retry the upload")
@@ -93,7 +99,7 @@ class PartLibrary:
         return await self.get(part.files.part_id)
 
     async def replace_case_parts(self, parts: Sequence[CasePart]) -> int:
-        prepared = [self._prepare(p.part_id, CASE, p.upload) for p in parts]
+        prepared = [await self._prepare(p.part_id, CASE, p.upload) for p in parts]
         async with self._uow() as uow:
             await uow.parts.replace_case_parts(prepared)
             await uow.commit()
@@ -105,13 +111,15 @@ class PartLibrary:
                 raise PartNotFound()
             await uow.commit()
 
-    def _prepare(self, part_id: str, source: str, upload: PartUpload) -> NewPart:
+    async def _prepare(self, part_id: str, source: str, upload: PartUpload) -> NewPart:
         try:
             shape = self._step_reader.read(upload.step_text)
         except InvalidStepModel as exc:
             raise InvalidCaseFile(exc.message) from exc
-        requirements = self._files.requirements(upload.requirements)
-        task = self._files.task(upload.task) if upload.task is not None else None
+        requirements = self._files.requirements(
+            await self._folders.table("requirements", upload.requirements)
+        )
+        task = await self._tasks.read(upload.task) if upload.task is not None else None
         low, high = shape.box.low, shape.box.high
         designation = (upload.designation or "").strip() or PurePath(upload.step_name).stem
         return NewPart(

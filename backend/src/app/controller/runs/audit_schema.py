@@ -2,18 +2,20 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.controller.reason_schema import ReasonSchema
+
 
 class CheckResultSchema(BaseModel):
     check: str
     status: Literal["passed", "repaired", "warning", "failed"]
-    detail: str
+    details: list[ReasonSchema] = []
 
 
 class RepairEventSchema(BaseModel):
     iteration: int
     check: str
-    problem: str
-    action: str
+    problem: ReasonSchema
+    action: ReasonSchema
     operation_id: str | None
     machine_id: str | None
     element_id: str | None
@@ -33,7 +35,7 @@ class DirectiveSchema(BaseModel):
 class DirectiveOutcomeSchema(BaseModel):
     directive: DirectiveSchema
     status: Literal["applied", "rejected", "unused"]
-    reason: str
+    reason: ReasonSchema
 
 
 class DecisionOptionSchema(BaseModel):

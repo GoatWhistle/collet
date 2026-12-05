@@ -2,6 +2,8 @@ from datetime import datetime
 
 from fastapi.testclient import TestClient
 
+from tests.api.conftest import DATA_DIR
+
 
 def test_health(client: TestClient) -> None:
     assert client.get("/api/v1/health").json() == {"status": "ok"}
@@ -39,3 +41,25 @@ def test_readings_filter_by_machine(client: TestClient) -> None:
     body = client.get("/api/v1/forecast/readings", params={"machine": "M02"}).json()
     assert body["readings"]
     assert {r["machine_id"] for r in body["readings"]} == {"M02"}
+
+
+def test_uploaded_rules_replace_the_shop_rules(client: TestClient) -> None:
+    original = (DATA_DIR / "knowledge" / "feature_rules.csv").read_bytes()
+    trimmed = b"\n".join(line for line in original.splitlines() if not line.startswith(b"FR04"))
+    try:
+        response = client.put(
+            "/api/v1/reference/rules", files={"file": ("rules.csv", trimmed, "text/csv")}
+        )
+        assert response.status_code == 200, response.text
+        assert "FR04" not in {r["rule_id"] for r in response.json()["rules"]}
+        assert {"FR01", "FR06"} <= {r["rule_id"] for r in response.json()["rules"]}
+    finally:
+        restored = client.put(
+            "/api/v1/reference/rules", files={"file": ("rules.csv", original, "text/csv")}
+        )
+        assert restored.status_code == 200, restored.text
+
+
+def test_empty_rule_book_is_rejected(client: TestClient) -> None:
+    response = client.put("/api/v1/reference/norms", files={"file": ("a04.docx", b"", "x")})
+    assert response.status_code == 422

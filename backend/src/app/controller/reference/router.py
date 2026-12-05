@@ -1,14 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 
 from app.controller import state
 from app.controller.errors import ErrorResponse
 from app.controller.runs.report_schema import ResourceSchema
+from app.controller.uploads import read_upload
 from app.domain.links import LINKS, TABLES
 from app.domain.reference import Catalog
-from app.usecase.reference import ReferenceQueries
+from app.usecase.reference import ReferenceQueries, RuleBook, ShopRulesEditor
 
 router = APIRouter(tags=["reference"])
 
@@ -26,6 +27,7 @@ class MachineSchema(BaseModel):
     max_feed_mm_min: float | None
     positioning_limit_mm: float | None
     constraints: str
+    kind: str | None = None
 
 
 class OperationSchema(BaseModel):
@@ -75,18 +77,32 @@ class FeatureRuleSchema(BaseModel):
     rationale: str
 
 
+class CatalogResourceSchema(ResourceSchema):
+    family: str | None = None
+    shape: str | None = None
+
+
 class CatalogResponse(BaseModel):
     machines: list[MachineSchema]
     operations: list[OperationSchema]
     transitions: list[TransitionSchema]
-    resources: list[ResourceSchema]
+    resources: list[CatalogResourceSchema]
     modes: list[CuttingModeSchema]
     norms: list[NormSchema]
     rules: list[FeatureRuleSchema]
 
     @classmethod
     def of(cls, catalog: Catalog) -> "CatalogResponse":
-        return cls.model_validate(catalog, from_attributes=True)
+        response = cls.model_validate(catalog, from_attributes=True)
+        policy = catalog.policy
+        for machine in response.machines:
+            kind = policy.machine_kind(machine.machine_id)
+            machine.kind = kind.value if kind else None
+        for resource in response.resources:
+            role = policy.tool(resource.resource_id)
+            resource.family = role.family.value if role else None
+            resource.shape = role.shape.value if role else None
+        return response
 
 
 class TableSchema(BaseModel):
@@ -114,6 +130,31 @@ async def catalog(
     reference: Annotated[ReferenceQueries, Depends(state.reference)],
 ) -> CatalogResponse:
     return CatalogResponse.of(await reference.catalog())
+
+
+UPLOAD_ERRORS: dict[int | str, dict[str, object]] = {
+    422: {"model": ErrorResponse},
+    503: {"model": ErrorResponse},
+}
+
+
+@router.put("/reference/norms", response_model=CatalogResponse, responses=UPLOAD_ERRORS)
+async def replace_norms(
+    editor: Annotated[ShopRulesEditor, Depends(state.shop_rules)],
+    file: Annotated[UploadFile, File()],
+) -> CatalogResponse:
+    data = await read_upload(file, "norms")
+    return CatalogResponse.of(await editor.replace(RuleBook.NORMS, file.filename or "A04", data))
+
+
+@router.put("/reference/rules", response_model=CatalogResponse, responses=UPLOAD_ERRORS)
+async def replace_rules(
+    editor: Annotated[ShopRulesEditor, Depends(state.shop_rules)],
+    file: Annotated[UploadFile, File()],
+) -> CatalogResponse:
+    data = await read_upload(file, "rules")
+    name = file.filename or "feature_rules"
+    return CatalogResponse.of(await editor.replace(RuleBook.RULES, name, data))
 
 
 @router.get("/reference/links", response_model=LinksResponse)

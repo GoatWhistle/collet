@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.controller.reason_schema import ReasonSchema
 from app.controller.runs.audit_schema import (
     CheckResultSchema,
     DecisionSchema,
@@ -68,6 +69,8 @@ class ElementMatchSchema(BaseModel):
     depth_mm: float | None
     measured: list[tuple[str, float]]
     evidence: str
+    strategy: str = ""
+    reason: str = ""
 
 
 class ExtraFaceSchema(BaseModel):
@@ -75,6 +78,7 @@ class ExtraFaceSchema(BaseModel):
     kind: str
     explained_by: str | None
     detail: str
+    decision: str = ""
 
 
 class GeometryReportSchema(BaseModel):
@@ -83,6 +87,7 @@ class GeometryReportSchema(BaseModel):
     size_mm: tuple[float, float, float]
     matches: list[ElementMatchSchema]
     extras: list[ExtraFaceSchema]
+    matcher: str = ""
 
 
 class MachineRiskSchema(BaseModel):
@@ -111,7 +116,7 @@ class CandidateSchema(BaseModel):
     machine_id: str
     eligible: bool
     risk: float | None
-    rejected_because: str | None
+    rejected_because: ReasonSchema | None
     cost_delta: float | None = None
 
 
@@ -126,14 +131,14 @@ class RouteStepSchema(BaseModel):
     setup_min: float
     piece_min: float
     candidates: list[CandidateSchema]
-    reason: str
+    reason: ReasonSchema
 
 
 class BlockedOperationSchema(BaseModel):
     operation_id: str
     name: str
     element_ids: list[str]
-    reason: str
+    reason: ReasonSchema
 
 
 class ResourceSchema(BaseModel):
@@ -166,7 +171,7 @@ class TransitionPlanSchema(BaseModel):
     holder: ResourceSchema | None
     workholding: list[ResourceSchema] = Field(validation_alias="fixtures")
     mode: ModeSchema | None
-    checks: list[str]
+    checks: list[ReasonSchema]
 
 
 class ControlRowSchema(BaseModel):
@@ -201,6 +206,8 @@ class TraceLinkSchema(BaseModel):
     stage: str
     source: str
     value: str
+    element_id: str = ""
+    detail: ReasonSchema | None = None
 
 
 class RunReportSchema(BaseModel):

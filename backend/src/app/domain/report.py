@@ -4,11 +4,12 @@ from datetime import datetime
 from app.domain.audit import CheckResult, RepairEvent
 from app.domain.decision import Decision
 from app.domain.directive import DirectiveOutcome
+from app.domain.element_match import ElementMatch
 from app.domain.extras import ExtraFace
 from app.domain.machining import TransitionPlan
 from app.domain.part import PartTask, Requirement
 from app.domain.question import Question
-from app.domain.recognition import ElementMatch
+from app.domain.reasons import Reason
 from app.domain.route import BlockedOperation, RouteStep
 
 
@@ -27,6 +28,7 @@ class GeometryReport:
     size_mm: tuple[float, float, float]
     matches: tuple[ElementMatch, ...]
     extras: tuple[ExtraFace, ...]
+    matcher: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -92,6 +94,8 @@ class TraceLink:
     stage: str
     source: str
     value: str
+    element_id: str = ""
+    detail: Reason | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

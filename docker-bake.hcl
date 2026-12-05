@@ -7,7 +7,7 @@ variable "TAG" {
 }
 
 variable "LLM" {
-  default = "false"
+  default = "true"
 }
 
 variable "SITE_URL" {

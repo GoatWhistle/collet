@@ -1,10 +1,13 @@
 from dataclasses import dataclass
 
+from app.domain.blends import Blend, cylinder_fillet, surface_blend
+from app.domain.element_match import ElementMatch, Side
 from app.domain.geometry import CylinderFace, Orientation, PlaneFace, Shape
-from app.domain.recognition import ElementMatch, Side
 
 LEVEL_TOLERANCE_MM = 1e-6
+BLEND_KINDS = ("hole_chamfer", "edge_fillet")
 GROUPED_KINDS = (
+    *BLEND_KINDS,
     "oblique_plane",
     "side_cylinder",
     "cone",
@@ -21,6 +24,7 @@ class ExtraFace:
     kind: str
     explained_by: str | None
     detail: str
+    decision: str = ""
 
 
 def extra_faces(shape: Shape, matches: tuple[ElementMatch, ...]) -> tuple[ExtraFace, ...]:
@@ -33,13 +37,17 @@ def extra_faces(shape: Shape, matches: tuple[ElementMatch, ...]) -> tuple[ExtraF
     for cylinder in shape.cylinders:
         if cylinder.face_id in used:
             continue
-        if cylinder.orientation != Orientation.Z:
-            extras.append(_side_cylinder(cylinder))
-            continue
         owner = next(
             (floors[p.face_id] for p in floor_planes if _stands_on(cylinder, p)),
             None,
         )
+        fillet = None if owner else cylinder_fillet(cylinder, matches)
+        if fillet is not None:
+            extras.append(_from_blend(cylinder.face_id, fillet))
+            continue
+        if cylinder.orientation != Orientation.Z:
+            extras.append(_side_cylinder(cylinder))
+            continue
         detail = (
             f"cylinder R{cylinder.radius:g} axis ({cylinder.axis_point[0]:g}; "
             f"{cylinder.axis_point[1]:g}) z {cylinder.box.low[2]:g}..{cylinder.box.high[2]:g}"
@@ -69,9 +77,14 @@ def extra_faces(shape: Shape, matches: tuple[ElementMatch, ...]) -> tuple[ExtraF
             ExtraFace(face_id=plane.face_id, kind=kind, explained_by=bottom_of, detail=detail)
         )
     for surface in shape.surfaces:
-        size = " x ".join(f"{v:g}" for v in surface.box.size)
-        extras.append(_extra(surface.face_id, surface.kind, f"{surface.kind} face, box {size}"))
+        extras.append(_from_blend(surface.face_id, surface_blend(surface, shape, matches)))
     return tuple(extras)
+
+
+def _from_blend(face_id: str, blend: Blend) -> ExtraFace:
+    return ExtraFace(
+        face_id=face_id, kind=blend.kind, explained_by=blend.explained_by, detail=blend.detail
+    )
 
 
 def _extra(face_id: str, kind: str, detail: str) -> ExtraFace:

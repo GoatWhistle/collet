@@ -1,6 +1,6 @@
+from app.domain.element_match import ElementMatch
 from app.domain.finding import Draft, Finding
 from app.domain.part import PartTask
-from app.domain.recognition import ElementMatch
 from app.domain.reference import Catalog
 from app.domain.repair import PlanState, apply_repairs
 from app.domain.verification import verify

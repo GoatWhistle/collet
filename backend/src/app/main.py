@@ -15,28 +15,41 @@ from app.adapter.casefiles.reader import CaseFiles
 from app.adapter.log.stdlib import StdlibLogger
 from app.adapter.ml.sklearn_forecast import SklearnForecastTrainer
 from app.adapter.office.renderer import OfficeRenderer
-from app.adapter.step.reader import StepReader
+from app.adapter.step.occt_reader import OcctStepReader
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.domain.inference import Tier
 from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
 from app.settings import ConfigError, LanguageProvider, Settings, load_settings
+from app.usecase.blend_plan import BlendPlanner
 from app.usecase.briefing import RouteBriefing
+from app.usecase.case_folders import CaseFolders
+from app.usecase.case_roles import CaseFileRoles
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
+from app.usecase.equipment_kinds import EquipmentClassifier
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import LanguageModel, UnitOfWork
+from app.usecase.matching import FeatureMatcher
+from app.usecase.part_analysis import PartAnalysis
 from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
-from app.usecase.reference import ReferenceQueries, SeedReference
+from app.usecase.process_plan import ProcessPlanner
+from app.usecase.reference import ReferenceQueries, SeedReference, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
+from app.usecase.shop_policy import ShopPolicyReader
+from app.usecase.table_headers import TableHeaders
+from app.usecase.task_reader import TaskReader
 
 
 @dataclass(frozen=True, slots=True)
 class Services:
     pool: AsyncConnectionPool[AsyncConnection[DictRow]]
     files: CaseFiles
+    folders: CaseFolders
+    library: FolderCaseLibrary
     seed: SeedReference
+    shop_rules: ShopRulesEditor
     reference: ReferenceQueries
     train: TrainForecast
     forecast: ForecastQueries
@@ -82,7 +95,12 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
         from app.adapter.llm import claude_agent
 
         models = claude_agent.DEFAULT_MODELS | ({Tier.SMART: name} if name else {})
-        return claude_agent.ClaudeAgentModel(models)
+        route = claude_agent.ProxyRoute(
+            proxy=settings.claude_proxy,
+            ca_file=settings.claude_ca_file,
+            token_file=settings.claude_token_file,
+        )
+        return claude_agent.ClaudeAgentModel(models, route)
     if settings.language_provider is LanguageProvider.DEEPSEEK:
         from app.adapter.llm import deepseek
 
@@ -106,11 +124,24 @@ async def build_services(settings: Settings) -> Services:
 
     logger = StdlibLogger("app")
     files = CaseFiles()
-    step_reader = StepReader()
+    step_reader = OcctStepReader()
     train = TrainForecast(uow, SklearnForecastTrainer(), utc_now, logger)
+    language_model = build_language_model(settings)
+    shop_policy = ShopPolicyReader(language_model, logger)
+    equipment_kinds = EquipmentClassifier(language_model)
+    tasks = TaskReader(files, language_model)
+    folders = CaseFolders(CaseFileRoles(files, language_model), TableHeaders(language_model), files)
+    library = FolderCaseLibrary(settings.data_dir)
     pipeline = RunPipeline(
         uow=uow,
-        step_reader=step_reader,
+        analysis=PartAnalysis(
+            step_reader,
+            FeatureMatcher(language_model, logger),
+            ProcessPlanner(language_model, logger),
+            BlendPlanner(language_model, logger),
+        ),
+        tasks=tasks,
+        folders=folders,
         files=files,
         renderer=OfficeRenderer(settings.document_font),
         train=train,
@@ -118,24 +149,26 @@ async def build_services(settings: Settings) -> Services:
         ids=new_run_id,
         logger=logger,
     )
-    language_model = build_language_model(settings)
     return Services(
         pool=pool,
         files=files,
-        seed=SeedReference(uow, files, logger),
+        folders=folders,
+        library=library,
+        seed=SeedReference(uow, files, shop_policy, equipment_kinds, utc_now, logger),
+        shop_rules=ShopRulesEditor(uow, files, shop_policy, utc_now),
         reference=ReferenceQueries(uow),
         train=train,
         forecast=ForecastQueries(uow),
         pipeline=pipeline,
         rerun=RerunPipeline(uow, pipeline),
-        demo=StartDemoRun(FolderCaseLibrary(settings.data_dir), pipeline, uow),
+        demo=StartDemoRun(library, folders, pipeline, uow),
         runs=RunQueries(uow),
         geometry=PartGeometry(uow, step_reader),
         briefing=RouteBriefing(uow, language_model, utc_now, logger),
         dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
-        parts=PartLibrary(uow, step_reader, files, utc_now, new_part_id),
+        parts=PartLibrary(uow, step_reader, files, tasks, folders, utc_now, new_part_id),
         part_run=StartPartRun(uow, pipeline),
-        equipment=EquipmentEditor(uow),
+        equipment=EquipmentEditor(uow, equipment_kinds),
     )
 
 
@@ -148,6 +181,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         services = await build_services(config)
         for name in (
             "files",
+            "folders",
             "reference",
             "train",
             "forecast",
@@ -161,6 +195,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "parts",
             "part_run",
             "equipment",
+            "shop_rules",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

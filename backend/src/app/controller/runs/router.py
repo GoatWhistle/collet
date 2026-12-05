@@ -22,8 +22,8 @@ from app.controller.runs.schemas import (
 )
 from app.controller.uploads import read_upload as _read
 from app.usecase.briefing import RouteBriefing
+from app.usecase.case_folders import CaseFolders
 from app.usecase.dto import RunInputs
-from app.usecase.interface import CaseFileReader
 from app.usecase.pipeline import RunPipeline
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
 
@@ -39,7 +39,7 @@ router = APIRouter(tags=["runs"])
 @router.post("/runs", response_model=RunCreated, status_code=201, responses=ERRORS)
 async def create_run(
     pipeline: Annotated[RunPipeline, Depends(state.pipeline)],
-    files: Annotated[CaseFileReader, Depends(state.files)],
+    folders: Annotated[CaseFolders, Depends(state.folders)],
     step: Annotated[UploadFile, File()],
     requirements: Annotated[UploadFile, File()],
     task: Annotated[UploadFile, File()],
@@ -49,7 +49,9 @@ async def create_run(
 ) -> RunCreated:
     step_data = await _read(step, "STEP model")
     overrides = (
-        files.availability(await _read(availability, "availability")) if availability else {}
+        await folders.availability(await _read(availability, "availability"))
+        if availability
+        else {}
     )
     inputs = RunInputs(
         source="upload",
@@ -66,11 +68,11 @@ async def create_run(
 
 @router.post("/runs/availability", response_model=AvailabilityResponse, responses=ERRORS)
 async def parse_availability(
-    files: Annotated[CaseFileReader, Depends(state.files)],
+    folders: Annotated[CaseFolders, Depends(state.folders)],
     availability: Annotated[UploadFile, File()],
 ) -> AvailabilityResponse:
     return AvailabilityResponse(
-        availability=files.availability(await _read(availability, "availability"))
+        availability=await folders.availability(await _read(availability, "availability"))
     )
 
 

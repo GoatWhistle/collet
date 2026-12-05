@@ -3,7 +3,6 @@ from dataclasses import dataclass, replace
 
 from app.domain.directive import Directive, DirectiveKind
 
-ENGINEER_REASONS = ("pinned_by_engineer", "forbidden_by_engineer")
 TIE = 1e-9
 
 

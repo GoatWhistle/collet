@@ -5,14 +5,13 @@ from typing import Protocol, Self
 from app.domain.forecast import Sample
 from app.domain.geometry import Shape
 from app.domain.inference import Completion, StructuredRequest
-from app.domain.part import PartTask, Requirement
+from app.domain.part import Requirement
+from app.domain.policy import PolicySources, ShopPolicy
 from app.domain.reference import (
     Catalog,
     CuttingMode,
-    FeatureRule,
     Machine,
     MachineEvent,
-    Norm,
     Operation,
     Reading,
     Resource,
@@ -20,6 +19,7 @@ from app.domain.reference import (
 )
 from app.domain.report import RunReport
 from app.usecase.dto import (
+    CaseFile,
     DocumentFile,
     DocumentInfo,
     JsonObject,
@@ -27,7 +27,6 @@ from app.usecase.dto import (
     NewPart,
     PartFiles,
     PartSummary,
-    RunInputs,
     RunRecord,
     RunSummary,
     StoredBriefing,
@@ -60,8 +59,6 @@ class StepModelReader(Protocol):
 class CaseFileReader(Protocol):
     def requirements(self, data: bytes) -> tuple[Requirement, ...]: ...
 
-    def task(self, data: bytes) -> PartTask: ...
-
     def readings(self, data: bytes) -> tuple[Reading, ...]: ...
 
     def events(self, data: bytes) -> tuple[MachineEvent, ...]: ...
@@ -78,9 +75,7 @@ class CaseFileReader(Protocol):
 
     def modes(self, data: bytes) -> tuple[CuttingMode, ...]: ...
 
-    def norms(self, data: bytes) -> tuple[Norm, ...]: ...
-
-    def feature_rules(self, data: bytes) -> tuple[FeatureRule, ...]: ...
+    def document_text(self, data: bytes) -> str: ...
 
 
 class ForecastTrainer(Protocol):
@@ -94,11 +89,23 @@ class DocumentRenderer(Protocol):
 class CaseLibrary(Protocol):
     def parts(self) -> tuple[str, ...]: ...
 
-    def part_inputs(self, part: str) -> RunInputs | None: ...
+    def part_files(self, part: str) -> tuple[CaseFile, ...] | None: ...
+
+    def reference_files(self) -> tuple[CaseFile, ...]: ...
 
 
 class ReferenceRepository(Protocol):
-    async def replace_catalog(self, catalog: Catalog) -> None: ...
+    async def replace_catalog(
+        self, catalog: Catalog, sources: PolicySources, at: datetime
+    ) -> None: ...
+
+    async def replace_shop_rules(
+        self, catalog: Catalog, sources: PolicySources, at: datetime
+    ) -> None: ...
+
+    async def policy_sources(self) -> PolicySources | None: ...
+
+    async def save_policy(self, policy: ShopPolicy) -> None: ...
 
     async def catalog(self) -> Catalog | None: ...
 

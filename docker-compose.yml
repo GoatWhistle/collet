@@ -1,5 +1,11 @@
 name: ${COMPOSE_PROJECT_NAME:-app}
 
+x-claude-env: &claude-env
+  CLAUDE_PROXY: ${CLAUDE_PROXY:-http://host.docker.internal:3128}
+  CLAUDE_CA_FILE: /run/claude/ca.crt
+  CLAUDE_TOKEN_FILE: /run/claude/token
+
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -37,11 +43,19 @@ services:
   seed:
     image: ${COMPOSE_PROJECT_NAME:-app}-backend:${TAG:-latest}
     pull_policy: never
+    env_file:
+      - path: .env
+        required: false
     environment:
+      <<: *claude-env
       DATABASE_URL: postgresql://app:app@postgres:5432/app
       DATA_DIR: /data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/data:ro
+      - ${CLAUDE_CA_HOST_FILE:-./.local/claude/ca.crt}:/run/claude/ca.crt:ro
+      - ${CLAUDE_TOKEN_HOST_FILE:-./.local/claude/token}:/run/claude/token:ro
     command: ["python", "-m", "app.seed", "--source", "/data"]
     depends_on:
       migrate:
@@ -54,10 +68,15 @@ services:
       - path: .env
         required: false
     environment:
+      <<: *claude-env
       DATABASE_URL: postgresql://app:app@postgres:5432/app
       DATA_DIR: /data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/data:ro
+      - ${CLAUDE_CA_HOST_FILE:-./.local/claude/ca.crt}:/run/claude/ca.crt:ro
+      - ${CLAUDE_TOKEN_HOST_FILE:-./.local/claude/token}:/run/claude/token:ro
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:

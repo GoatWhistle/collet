@@ -2,15 +2,13 @@ from collections.abc import Iterable
 from itertools import pairwise
 
 from app.domain.assignment import hard_rejection
+from app.domain.element_match import ElementMatch, Side
 from app.domain.finding import Draft, Finding, Repair, Severity
 from app.domain.part import PartTask
 from app.domain.precedence import PrecedenceKind, prerequisites, violations
-from app.domain.recognition import ElementMatch, Side
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog
-from app.domain.route import CONTROL_OPERATION
 
-RESETUP = "ереустан"
-BASE_SOURCES = ("N06 base", "base ")
 CHECKS = (
     "assignment",
     "transitions",
@@ -36,7 +34,7 @@ def verify(
         *_precedence(draft),
         *_prerequisites(draft, catalog),
         *_access(draft, catalog, matches),
-        *_control(draft),
+        *_control(draft, catalog.roles.control),
         *_transport(draft),
         *_coverage(draft),
     )
@@ -59,7 +57,12 @@ def _assignment(draft: Draft, catalog: Catalog, task: PartTask) -> Iterable[Find
 
 def _transitions(draft: Draft) -> Iterable[Finding]:
     for item in draft.rejected:
-        detail = f"{item.transition_id}: {item.reason}"
+        detail = because(
+            "transition_rejected",
+            item.reason,
+            text=f"{item.transition_id}: {item.reason}",
+            transition=item.transition_id,
+        )
         yield _nogood("transitions", item.step.operation_id, item.step.machine_id, detail)
 
 
@@ -76,7 +79,12 @@ def _magazine(draft: Draft, catalog: Catalog) -> Iterable[Finding]:
                 "magazine",
                 card.operation_id,
                 card.machine_id,
-                f"tools_{len(current | tools)}_exceed_magazine_{machine.tool_slots}",
+                because(
+                    "magazine_overflow",
+                    text=f"tools_{len(current | tools)}_exceed_magazine_{machine.tool_slots}",
+                    tools=len(current | tools),
+                    slots=machine.tool_slots,
+                ),
             )
             continue
         current.update(tools)
@@ -95,7 +103,12 @@ def _modes(draft: Draft, catalog: Catalog) -> Iterable[Finding]:
                 mode.rpm_range[1], rpm_cap
             ) and mode.feed_range[0] <= mode.feed <= min(mode.feed_range[1], feed_cap)
             if not inside:
-                detail = f"{plan.transition_id}: mode_{mode.mode_id}_outside_limits"
+                detail = because(
+                    "mode_outside_limits",
+                    text=f"{plan.transition_id}: mode_{mode.mode_id}_outside_limits",
+                    transition=plan.transition_id,
+                    mode=mode.mode_id,
+                )
                 yield _nogood("modes", card.operation_id, card.machine_id, detail)
 
 
@@ -107,7 +120,13 @@ def _precedence(draft: Draft) -> Iterable[Finding]:
             check="precedence",
             severity=Severity.ERROR,
             repair=repair,
-            detail=f"{edge.before}_must_precede_{edge.after} ({edge.source})",
+            detail=because(
+                "must_precede",
+                text=f"{edge.before}_must_precede_{edge.after} ({edge.source})",
+                before=edge.before,
+                after=edge.after,
+                source=edge.source,
+            ),
             operation_id=edge.after,
             other_operation_id=edge.before,
         )
@@ -116,7 +135,11 @@ def _precedence(draft: Draft) -> Iterable[Finding]:
             check="precedence",
             severity=Severity.ERROR,
             repair=Repair.DROP_ORDER,
-            detail="order_cycle:" + ",".join(draft.ordering.cycle),
+            detail=because(
+                "order_cycle",
+                text="order_cycle:" + ",".join(draft.ordering.cycle),
+                operations=",".join(draft.ordering.cycle),
+            ),
         )
 
 
@@ -134,18 +157,30 @@ def _prerequisites(draft: Draft, catalog: Catalog) -> Iterable[Finding]:
                 check="prerequisites",
                 severity=Severity.ERROR,
                 repair=Repair.RESTORE if skipped else Repair.BLOCK,
-                detail=f"{step.operation_id}_requires_{edge.before} ({edge.source})",
+                detail=because(
+                    "requires",
+                    text=f"{step.operation_id}_requires_{edge.before} ({edge.source})",
+                    operation=step.operation_id,
+                    before=edge.before,
+                    source=edge.source,
+                ),
                 operation_id=step.operation_id,
                 other_operation_id=edge.before,
             )
     for edge in draft.ordering.edges:
-        on_base = edge.source.startswith(BASE_SOURCES)
+        on_base = edge.datum
         if on_base and edge.before in needed - placed and edge.after in placed:
             yield Finding(
                 check="prerequisites",
                 severity=Severity.WARNING,
                 repair=Repair.NONE,
-                detail=f"{edge.after}_needs_base_from_blocked_{edge.before} ({edge.source})",
+                detail=because(
+                    "needs_base_from_blocked",
+                    text=f"{edge.after}_needs_base_from_blocked_{edge.before} ({edge.source})",
+                    operation=edge.after,
+                    before=edge.before,
+                    source=edge.source,
+                ),
                 operation_id=edge.after,
                 other_operation_id=edge.before,
             )
@@ -158,7 +193,10 @@ def _access(draft: Draft, catalog: Catalog, matches: tuple[ElementMatch, ...]) -
         operation = catalog.operation(step.operation_id)
         if operation is None or step.kind != "machining":
             continue
-        resetup = any(RESETUP in t.action for t in catalog.transitions_of(operation))
+        resetup = any(
+            catalog.policy.traits(t.transition_id).resetup
+            for t in catalog.transitions_of(operation)
+        )
         for element_id in step.element_ids:
             if element_id not in bottom or resetup:
                 continue
@@ -167,29 +205,36 @@ def _access(draft: Draft, catalog: Catalog, matches: tuple[ElementMatch, ...]) -
                 check="access",
                 severity=Severity.ERROR,
                 repair=Repair.NEXT_CHAIN if more else Repair.NONE,
-                detail=f"{element_id}_bottom_side_without_resetup_in_{step.operation_id}",
+                detail=because(
+                    "bottom_side_without_resetup",
+                    text=f"{element_id}_bottom_side_without_resetup_in_{step.operation_id}",
+                    element=element_id,
+                    operation=step.operation_id,
+                ),
                 operation_id=step.operation_id,
                 element_id=element_id,
             )
 
 
-def _control(draft: Draft) -> Iterable[Finding]:
+def _control(draft: Draft, control: str | None) -> Iterable[Finding]:
     steps = draft.route.steps
-    if CONTROL_OPERATION in draft.skipped:
+    if control is None:
+        return
+    if control in draft.skipped:
         yield Finding(
             check="control",
             severity=Severity.ERROR,
             repair=Repair.RESTORE,
-            detail="N04_final_control_is_mandatory",
-            operation_id=CONTROL_OPERATION,
+            detail=because("final_control_is_mandatory", text="N04_final_control_is_mandatory"),
+            operation_id=control,
         )
-    elif steps and any(s.operation_id == CONTROL_OPERATION for s in steps[:-1]):
+    elif steps and any(s.operation_id == control for s in steps[:-1]):
         yield Finding(
             check="control",
             severity=Severity.ERROR,
             repair=Repair.NONE,
-            detail="control_is_not_last",
-            operation_id=CONTROL_OPERATION,
+            detail=because("control_is_not_last"),
+            operation_id=control,
         )
 
 
@@ -200,7 +245,12 @@ def _transport(draft: Draft) -> Iterable[Finding]:
                 check="transport",
                 severity=Severity.WARNING,
                 repair=Repair.NONE,
-                detail=f"no_transport_{before.machine_id}_to_{after.machine_id}",
+                detail=because(
+                    "no_transport",
+                    text=f"no_transport_{before.machine_id}_to_{after.machine_id}",
+                    source=before.machine_id,
+                    target=after.machine_id,
+                ),
                 operation_id=after.operation_id,
             )
 
@@ -215,12 +265,16 @@ def _coverage(draft: Draft) -> Iterable[Finding]:
             check="coverage",
             severity=Severity.WARNING,
             repair=Repair.NONE,
-            detail=f"{plan.element_id}_not_in_route",
+            detail=because(
+                "element_not_in_route",
+                text=f"{plan.element_id}_not_in_route",
+                element=plan.element_id,
+            ),
             element_id=plan.element_id,
         )
 
 
-def _nogood(check: str, operation_id: str, machine_id: str, detail: str) -> Finding:
+def _nogood(check: str, operation_id: str, machine_id: str, detail: Reason) -> Finding:
     return Finding(
         check=check,
         severity=Severity.ERROR,

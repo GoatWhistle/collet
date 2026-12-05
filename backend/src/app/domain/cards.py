@@ -1,27 +1,22 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 
+from app.domain.element_match import ElementMatch
 from app.domain.machining import Geometry, Infeasible, TransitionPlan, plan_transition
-from app.domain.part import Element, PartTask
-from app.domain.recognition import ElementMatch
+from app.domain.part import Element, Measure, PartTask, Strategy
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog
 from app.domain.report import ControlRow, OperationCard
 from app.domain.route import Route, RouteStep
 
-SETUP_BY_OPERATION = {
-    "OP10": "Заготовка в тисках FX01 на параллельных подкладках; после P10A переустанов "
-    "на обработанную плоскость A",
-    "OP15": "Детали в межоперационном лотке FX03",
-    "OP70": "Переустанов: опора на верхнюю плоскость, доступ к A; привязка к оси H01",
-    "OP80": "Контрольный стол FX04: опора на A, упоры B и C",
-}
-DEFAULT_SETUP = "Плита FX02: опора на плоскость A, упоры по B и C, прижимы вне зоны обработки"
+NO_SETUP = "Установка не задана агентом: нужно решение технолога"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RejectedStep:
     step: RouteStep
     transition_id: str
-    reason: str
+    reason: Reason
 
 
 def operation_cards(
@@ -30,11 +25,12 @@ def operation_cards(
     task: PartTask,
     elements: tuple[Element, ...],
     matches: tuple[ElementMatch, ...],
+    setups: Mapping[str, str],
 ) -> tuple[tuple[OperationCard, ...], tuple[RejectedStep, ...]]:
     cards: list[OperationCard] = []
     rejected: list[RejectedStep] = []
     for step in route.steps:
-        card = operation_card(step, catalog, task, elements, matches)
+        card = operation_card(step, catalog, task, elements, matches, setups)
         if isinstance(card, Infeasible):
             rejected.append(
                 RejectedStep(step=step, transition_id=card.transition_id, reason=card.reason)
@@ -50,11 +46,12 @@ def operation_card(
     task: PartTask,
     elements: tuple[Element, ...],
     matches: tuple[ElementMatch, ...],
+    setups: Mapping[str, str],
 ) -> OperationCard | Infeasible:
     operation = catalog.operation(step.operation_id)
     machine = catalog.machine(step.machine_id)
     if operation is None or machine is None:
-        return Infeasible(transition_id="-", reason="operation_or_machine_missing")
+        return Infeasible(transition_id="-", reason=because("operation_or_machine_missing"))
     geometry = _geometry(step, task, elements, matches)
     plans: list[TransitionPlan] = []
     for index, transition in enumerate(catalog.transitions_of(operation), start=1):
@@ -66,7 +63,12 @@ def operation_card(
     if machine.tool_slots and len(tools) > machine.tool_slots:
         return Infeasible(
             transition_id="-",
-            reason=f"tools_{len(tools)}_exceed_magazine_{machine.tool_slots}",
+            reason=because(
+                "magazine_overflow",
+                text=f"tools_{len(tools)}_exceed_magazine_{machine.tool_slots}",
+                tools=len(tools),
+                slots=machine.tool_slots,
+            ),
         )
     selected = elements if step.kind == "control" else _elements_of(step, elements)
     return OperationCard(
@@ -74,7 +76,7 @@ def operation_card(
         operation_id=step.operation_id,
         name=step.name,
         machine_id=step.machine_id,
-        setup=SETUP_BY_OPERATION.get(step.operation_id, DEFAULT_SETUP),
+        setup=setups.get(step.operation_id) or NO_SETUP,
         transitions=tuple(plans),
         controls=control_rows(selected, catalog),
         sketch=None,
@@ -95,18 +97,18 @@ def _geometry(
     own = _elements_of(step, elements)
     own_matches = [m for m in matches if m.element_id in step.element_ids]
     depths = [m.depth_mm for m in own_matches if m.depth_mm is not None]
-    diameters = [d for e in own if (d := e.value("Диаметр")) is not None]
-    corners = [r for e in own if (r := e.value("Радиус_скруглений")) is not None]
+    diameters = [d for e in own if (d := e.value(Measure.DIAMETER)) is not None]
+    corners = [r for e in own if (r := e.value(Measure.CORNER_RADIUS)) is not None]
     openings = [
         min(sizes)
         for m in own_matches
-        if "карман" in m.feature_type.lower()
-        and (sizes := [v for name, v in m.measured if name in ("Ширина_X", "Длина_Y")])
+        if m.strategy == Strategy.POCKET
+        and (sizes := [v for name, v in m.measured if name in (Measure.WIDTH_X, Measure.LENGTH_Y)])
     ]
-    if step.operation_id == "OP20":
-        depths = [task.part_mm[2]]
-    if step.operation_id == "OP10":
+    if any(e.is_base and e.anchor[2] is not None for e in own):
         depths = []
+    elif any(m.strategy == Strategy.ENVELOPE for m in own_matches):
+        depths = [task.part_mm[2]]
     return Geometry(
         stock_mm=stock,
         depth_mm=max(depths) if depths else None,

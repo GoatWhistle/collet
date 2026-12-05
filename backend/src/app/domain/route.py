@@ -1,9 +1,6 @@
-import re
 from dataclasses import dataclass
 
-TRANSPORT_OPERATION = "OP15"
-CONTROL_OPERATION = "OP80"
-DEBURR_OPERATION = "OP75"
+from app.domain.reasons import Reason
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -20,7 +17,7 @@ class Candidate:
     machine_id: str
     eligible: bool
     risk: float | None
-    rejected_because: str | None
+    rejected_because: Reason | None
     cost_delta: float | None = None
 
 
@@ -36,7 +33,7 @@ class RouteStep:
     setup_min: float
     piece_min: float
     candidates: tuple[Candidate, ...]
-    reason: str
+    reason: Reason
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -44,15 +41,10 @@ class BlockedOperation:
     operation_id: str
     name: str
     element_ids: tuple[str, ...]
-    reason: str
+    reason: Reason
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Route:
     steps: tuple[RouteStep, ...]
     blocked: tuple[BlockedOperation, ...]
-
-
-def operation_order(operation_id: str) -> int:
-    digits = re.sub(r"\D", "", operation_id)
-    return int(digits) if digits else 999

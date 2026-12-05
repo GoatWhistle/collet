@@ -52,13 +52,13 @@ Ports in `usecase/interface.py` and their implementations:
 
 | Port | Implementation | Purpose |
 | --- | --- | --- |
-| `StepModelReader` | `adapter/step/reader.py` (own ISO 10303-21 parser) | Planes, cylinders, outlines and box of a STEP model |
-| `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 and A04 DOCX |
-| `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
+| `StepModelReader` | `adapter/step/occt_reader.py` (OpenCascade through `cadquery-ocp-novtk`) | Planes, cylinders, cones, tori, spheres and freeform faces with parameters, neighbours, outlines and box; face ids `F<n>` follow OCCT face order |
+| `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 DOCX, plain text of A04 and of the feature rules for the model |
+| `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Lists the files of demo parts in `DATA_DIR/parts` and of `reference/` and `knowledge/`; `usecase/case_folders.py` lets the model assign file roles (`case_roles.py`) and CSV columns (`table_headers.py`) |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
 | `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository`, `PartRepository`, `EquipmentRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
-| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Route briefing on request and, when configured, parsing of chat messages into directives; the planner never calls it |
+| `LanguageModel` | `adapter/llm/claude_agent.py` (`llm` group), `adapter/llm/codex_agent.py` (`codex` group), `adapter/llm/deepseek.py` | Reading A04 and the feature rules into the shop policy at seed and upload (`usecase/shop_policy.py`), matching A02 elements to STEP faces (`usecase/matching.py`), operation chains, setups and part orderings (`usecase/process_plan.py`), decisions on chamfers and fillets (`usecase/blend_plan.py`), route briefing and chat parsing; the route search and the verifier never call it |
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
 Planning is a deterministic plan, verify and repair loop:
@@ -74,10 +74,10 @@ Planning is a deterministic plan, verify and repair loop:
   mentions), `assignment.py` and `routing.py` (candidates and the cost search), `cards.py`
   (transition cards), `verification.py` and `finding.py` (ten checks with a repair kind),
   `repair.py` (nogoods, restores, chain switches, dropped orders), `doubts.py` and `decision.py`
-  (forks the engineer decides), `outcome.py` (applied or rejected directives), `feedback.py`,
-  `feedback_patterns.py`, `feedback_schema.py` and `vocabulary.py` (chat parsing).
-- `usecase/dialog.py` (`PlanDialog`): `send` parses a message (rules, or the `LanguageModel` when
-  configured, validated against the same ids), merges directives, replans and stores a child run
+  (forks the engineer decides), `outcome.py` (applied or rejected directives), `feedback_schema.py` and `vocabulary.py` (the
+  model's chat answer and the ids it may use), `policy.py` (the shop policy read by the model).
+- `usecase/dialog.py` (`PlanDialog`): `send` parses a message with the `LanguageModel` (validated
+  against the case ids; no rule fallback), merges directives, replans and stores a child run
   when the directives change; rejected directives are not kept. `answer` applies a decision option
   and replans the same run. Messages are stored per lineage root in `run_message`.
 - Other use cases: `usecase/runs.py` (`RunQueries`, `RerunPipeline` keeps directives and mode,
@@ -113,7 +113,8 @@ it through a `Depends` function in `controller/state.py`. The seed and the CLI c
 and `main.py` mounts only `api_router_v1`. `controller/health/` is the Compose healthcheck.
 
 `docker-bake.hcl` builds `backend/Dockerfile`; the `backend` Compose service only runs the built
-image. `claude-agent-sdk` and `openai-codex` form the `llm` dependency group: installed by default
-locally, in the image only with `LLM=true` (`LLM=true docker buildx bake`). Add new dependencies
+image. `claude-agent-sdk` forms the `llm` dependency group, installed by default locally and in the image
+(`LLM=false docker buildx bake` drops it); `openai-codex` forms the `codex` group, installed only
+on request (`uv sync --group codex`). Add new dependencies
 with `uv add`; the Dockerfile installs strictly from `uv.lock`. When bootstrapping a project, add
 migrations, the storage service and the real first scenario together.

@@ -1,7 +1,11 @@
+import os
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.main import create_app
+from app.settings import LanguageProvider, load_settings
 from tests.api.conftest import DATA_DIR
 
 MILLING = {"OP10", "OP20", "OP25", "OP30"}
@@ -73,7 +77,7 @@ def test_milling_blocked_without_m01_and_m02(client: TestClient, demo_runs: dict
         json={"availability": {"M01": False, "M02": False}},
     )
     report = client.get(f"/api/v1/runs/{response.json()['run_id']}").json()
-    blocked = {b["operation_id"]: b["reason"] for b in report["blocked"]}
+    blocked = {b["operation_id"]: b["reason"]["text"] for b in report["blocked"]}
     assert MILLING <= set(blocked)
     assert all(reason for reason in blocked.values())
     assert all(s["machine_id"] not in {"M01", "M02"} for s in report["steps"])
@@ -127,8 +131,10 @@ def test_briefing_is_empty_until_generated(client: TestClient, demo_runs: dict[s
     assert client.get("/api/v1/runs/run-missing/briefing").status_code == 404
 
 
-def test_briefing_needs_a_language_model(client: TestClient, demo_runs: dict[str, str]) -> None:
-    response = client.post(f"/api/v1/runs/{demo_runs['np-02']}/briefing")
-    assert response.status_code == 503
-    assert response.json()["code"] == "language_model_unavailable"
-    assert client.post("/api/v1/runs/run-missing/briefing").status_code == 404
+def test_planning_needs_a_language_model(client: TestClient) -> None:
+    settings = replace(load_settings(os.environ), language_provider=LanguageProvider.NONE)
+    with TestClient(create_app(settings)) as offline:
+        response = offline.post("/api/v1/runs/demo/np-02", json={"availability": {}})
+        assert response.status_code == 503
+        assert response.json()["code"] == "language_model_unavailable"
+        assert offline.post("/api/v1/runs/run-missing/briefing").status_code == 404

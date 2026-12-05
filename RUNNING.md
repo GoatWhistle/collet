@@ -2,8 +2,9 @@
 
 The stand is a Next.js frontend, a FastAPI backend and PostgreSQL 16. Compose applies the dbmate
 migrations, seeds the reference tables and machine history from `data/reference/`, trains the
-failure model and then starts the backend. The main scenario runs without network access to
-providers and without paid keys.
+failure model and then starts the backend. The seed and every new part call the language model
+(`LANGUAGE_MODEL=claude` through the token proxy); without it the seed and planning stop with
+503 `language_model_unavailable`.
 
 ## Start the stand
 
@@ -52,6 +53,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /health` | Process liveness |
 | `GET /reference/catalog` | Machines, operations, transitions, resources, modes, norms, feature rules |
 | `GET /reference/links` | Column links between the case tables |
+| `PUT /reference/norms`, `PUT /reference/rules` | Multipart `file`: a new norms document (A04 DOCX or text) or feature rules (CSV or text); the model reads it into norms, rules, operation roles, precision limits and ordering rules, stores them and returns the catalog; 422 for an empty file |
 | `POST /reference/machines`, `PATCH /reference/machines/{id}`, `DELETE /reference/machines/{id}` | Add a machine (JSON `MachineInput`; `like_machine_id` copies the tooling and cutting modes of that machine; the new id is listed on its `operation_ids`), switch `{available}`, delete a machine and its id from operations, resources and modes (readings and events stay) |
 | `POST /reference/resources`, `DELETE /reference/resources/{id}` | Add a tool or other A06_01 resource; delete one |
 | `GET /parts`, `GET /parts/{id}`, `GET /parts/{id}/geometry` | Stored parts (case parts by id, then uploads newest first) with designation, name, material, size, A02 element and run counts; STEP geometry of a part |
@@ -110,12 +112,53 @@ flat view (`localStorage` key `scene`): the part becomes a dimensioned top-view 
 and tools become images from `public/flat/`, and no WebGL context is created. Without WebGL2, or
 with at most two CPU cores or 2 GB of memory, the flat view is the default.
 
+### Language model
+
+The shop rule books are read by the model too. At seed time, and on `PUT /reference/norms` or
+`PUT /reference/rules`, the text of A04 and of the feature rules goes to the model together with
+A05_02 and A05_03; it returns the norms with their topics, the rules, the transport, deburring
+and control operations, the precision limits and every ordering the documents state, each with
+its norm or rule id. The result is stored in `shop_policy` with the source texts, so planning
+does not call the model for it again. For each part the model adds the part's own orderings
+(the operation producing a datum before the operations measured from it, mentions of elements
+in transitions); the code drops ids absent from the reference and resolves cycles.
+
+Planning needs a provider. The geometry agent sends the A02 elements and the STEP faces (type,
+size, axis, neighbours) to the model with a JSON schema; the model picks a strategy (`base`,
+`envelope`, `hole`, `pocket`, `step`, `absent`) and the faces of each element. The faces are then
+measured and checked against the A02 limits in code, so a wrong pick shows up as `mismatch` or
+`missing`, never as a silent match. The answer is cached per STEP and A02 in the backend process.
+The A03 task is read by the model as well (part, material, blank and part sizes, batch, forecast
+moment). Chat messages are parsed only by the model; its directives are checked against the case
+ids and the verifier like any other, and a model failure answers 503 instead of a guess. The shop
+policy also classifies every A06_01 resource (drill, reamer, mill, holder, fixture and so on),
+marks rough and finishing transitions, re-setups and drilling before reaming, names the machines
+that cut metal, gives the operation numbering order and the finishing allowance; the transition
+plans, cutting depths and the access check use these instead of words in the texts.
+
+Case files are recognised by the model too. A case or reference folder is listed with each file's
+name and the start of its content, and the model says which file is the STEP model, A02, A03,
+A05_01 and so on; file names do not have to follow the case pattern. Every CSV goes through the
+model's column mapping unless its header already names every required column: the model maps the
+user's headers to the expected ones and the yes/no words of the availability column, the code
+rewrites the table and parses it. Machines and resources are classified by the model at seed time
+and whenever one is added (machine kind, tool family and 3D shape); the catalog returns them as
+`kind`, `family` and `shape`.
+
+A few numbers stay fixed in code because no case document sets them and A07_02 asks the team to
+state its own risk bounds: risk levels medium from 0.3 and high from 0.6 (`domain/forecast.py`),
+the 0.05 mm tolerance for comparing model faces with A02 coordinates and sizes
+(`domain/element_match.py`), the machine change penalties 0.1, 0.01 and 1.0 per objective
+(`domain/assignment.py`) and a 24 h forecast horizon when A03 gives none.
+
+With `LANGUAGE_MODEL=claude` the Claude Agent SDK starts its bundled Claude CLI. Behind an HTTPS
+proxy with its own CA and an OAuth token in a file, set `CLAUDE_PROXY`, `CLAUDE_CA_FILE` and
+`CLAUDE_TOKEN_FILE`; in Compose the backend reaches a proxy on the host as
+`host.docker.internal` and gets both files through `CLAUDE_CA_HOST_FILE` and
+`CLAUDE_TOKEN_HOST_FILE`.
+
 ### Route briefing with Codex
 
-The briefing is optional: the route, the cards and the forecast never call a language model.
-With a provider set, chat messages are parsed by the model too; its directives are checked
-against the case ids and the verifier like any other, and the built-in rules take over when the
-model fails.
 To generate briefings locally, sign in once with the Codex CLI (`codex login`) and start the
 backend from `backend/` with the provider set:
 
@@ -123,12 +166,11 @@ backend from `backend/` with the provider set:
 LANGUAGE_MODEL=codex uv run uvicorn app.main:create_app --factory --port 8001
 ```
 
-The `openai-codex` SDK from the `llm` dependency group starts its bundled Codex binary, which
+The `openai-codex` SDK from the `codex` dependency group (`uv sync --group codex`) starts its bundled Codex binary, which
 reads the login stored in `~/.codex`; no key goes into `.env` or the repository. Point the
 frontend at that backend with `API_UPSTREAM=http://localhost:8001 npm run dev`. Each briefing is one
 request on the signed-in Codex account and is stored in `run_briefing`, so reopening a run does
-not call the model again. The Compose backend image is built without the SDK unless
-`LLM=true`, and it has no Codex login.
+not call the model again. The Compose backend image has no Codex SDK and no Codex login.
 
 The Compose backend can use the OpenAI-compatible API of MAI (`api-ai.mai.ru`, model
 `DeepSeek-V4-Flash`) without the SDK. Put the key into `.env` next to the provider:
@@ -213,13 +255,15 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `DATABASE_URL` | `postgresql://app:app@localhost:5432/app` | PostgreSQL for reference data, runs and documents |
 | `DATA_DIR` | `data/` of the repository | Case folder for demo parts and the seed |
 | `DOCUMENT_FONT` | empty | TTF used in the PDF sketch card; Compose installs DejaVu Sans |
-| `LANGUAGE_MODEL` | `none` | Provider of the route briefing and of chat parsing: `none`, `codex`, `claude` or `deepseek`; with `none` the briefing answers 503 `language_model_unavailable` and chat messages are parsed by the built-in rules |
+| `LANGUAGE_MODEL` | `none` | Provider that matches A02 elements to STEP faces, writes the route briefing and parses chat: `none`, `codex`, `claude` or `deepseek`; with `none` planning and the briefing answer 503 `language_model_unavailable` |
+| `CLAUDE_PROXY`, `CLAUDE_CA_FILE`, `CLAUDE_TOKEN_FILE` | empty | HTTPS proxy, extra root certificate and file with the OAuth token for the Claude CLI of `LANGUAGE_MODEL=claude`; the token is read on every request |
+| `CLAUDE_CA_HOST_FILE`, `CLAUDE_TOKEN_HOST_FILE` | `.local/claude/ca.crt`, `.local/claude/token` | Host files Compose mounts read-only as the certificate and the token |
 | `LANGUAGE_MODEL_NAME` | empty | Model for the briefing; default `gpt-6.2-sol` with `codex`, `sonnet` with `claude`, `DEEPSEEK_MODEL` with `deepseek` |
 | `DEEPSEEK_API_KEY` | empty | Key of the OpenAI-compatible API; required with `LANGUAGE_MODEL=deepseek` |
 | `DEEPSEEK_URL`, `DEEPSEEK_MODEL` | `https://api-ai.mai.ru/v1`, `DeepSeek-V4-Flash` | Endpoint and model of that API |
 | `DEEPSEEK_CA_FILE` | empty | Extra root certificate for the model client, relative to `backend/` |
 | `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT` | `8000`, `8080`, `5432` | Compose host ports |
-| `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
+| `LLM`, `TAG` | `true`, `latest` | Claude Agent SDK in the image and image tag at build time |
 | `COMPOSE_PROJECT_NAME` | `app` | Compose project and image name prefix |
 | `SITE_URL` | empty | Public URL baked into the frontend image for social cards |
 | `API_UPSTREAM` | `http://backend:8000` | Backend address the Next.js server forwards `/api` to inside Compose |
