@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { useChanges } from "@/features/run/changes"
 import { type RiskMachine, routeMachines } from "@/features/run/risks"
 import { type CatalogMachine, type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
+import { useSceneMode } from "@/lib/scene-mode"
 import { MachineAside } from "./machine-aside"
 import { RouteList } from "./route-list"
 import { RunScene } from "./run-scene"
@@ -69,7 +70,8 @@ export function Pipeline({
   const machines = catalog.data?.machines ?? []
   const stages = useMemo(() => buildStages(report), [report])
   const layout = useMemo(() => layoutOf(report), [report])
-  const solids = useStageSolids(geometry.data ?? null, report)
+  const { flat } = useSceneMode()
+  const solids = useStageSolids(geometry.data ?? null, report, flat === false)
   const { focus, machine, setFocus, setMachine, toggle, chooseMachine } = useSelection(
     stages.length,
     initialStep === null ? null : Math.min(initialStep + 1, stages.length - 1),
@@ -108,6 +110,7 @@ export function Pipeline({
       <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
         <div className="relative order-1 h-[46svh] min-h-72 @3xl:order-2 @3xl:h-auto @3xl:min-w-0 @3xl:flex-1">
           <RunScene
+            report={report}
             machines={riskMachines}
             chosen={chosen}
             onMachine={chooseMachine}

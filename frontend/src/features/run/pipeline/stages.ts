@@ -1,3 +1,4 @@
+import type { DrawingMarks } from "@/components/drawing"
 import type { StageCut } from "@/components/three/part"
 import type { RunReport } from "@/lib/api"
 
@@ -121,4 +122,13 @@ export function stageCuts(report: Report): {
     report.blocked.flatMap((operation) => [...facesOf(report, operation.element_ids)]),
   )
   return { cuts, reserved }
+}
+
+export function stageMarks(report: Report, stage: StageData): DrawingMarks | null {
+  if (stage.kind === "blank") return null
+  const envelope =
+    stage.kind === "blocked"
+      ? isEnvelope(report, stage.elementIds)
+      : (stageCuts(report).cuts[stage.shape - 1]?.envelope ?? false)
+  return { faces: facesOf(report, stage.elementIds), envelope, traced: stage.traced }
 }
