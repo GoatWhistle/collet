@@ -68,7 +68,7 @@ Features do not import each other; pages wire them. Shared pieces move to `compo
 
 See `DESIGN.md` (revision r4, the instrument system). Light and dark themes: a surface ladder
 (`bg-canvas`, `bg-sunken`, `bg-surface-1..4`), bevel and elevation tokens, `panel`, `panel-glass`,
-`well`, `eyebrow` and the other utilities in `src/app/styles/`, headings in Geologica. One signal
+`well`, `eyebrow` and the other utilities in `src/app/styles/`, one font family (Geist). One signal
 accent (`--signal`, T1 cyan; `text-signal-ink` for text on either theme) for selection and live state, `--success`, `--warning`, `--danger` for status. Colours only through
 CSS variables and Tailwind theme classes; 3D colours come from `--scene-*` tokens via
 `scenePalette()`. Status is never colour alone: icon or word. Fewer words: no captions, counts or

@@ -24,8 +24,11 @@ Rules from the r4 review:
   `useReasonText()` and `checkText()` in `src/lib/i18n/`; norms use the locale decimal mark and
   units through `readableMeasure()`.
 - No decoration without meaning: no glow, gradients on buttons, backdrop grids, corner marks,
-  rulers or uppercase mono labels. Mono is only for identifiers (OP10, M02, T01) and numbers.
-- Minimum text size 13 px (`text-xs` is redefined to 13 px); body 16 px.
+  rulers or uppercase labels. Codes (M02, T01, RQ-25) are plain text at the size of the text
+  around them, with no chip background.
+- Operations are named by their route card number (010, 020); OP codes from the backend are
+  replaced with numbers in decisions and blocked notes.
+- Minimum text size 14 px (`text-xs` is redefined to 14 px); body 16 px.
 
 ## Tokens (`src/app/styles/tokens.css`, mapped to Tailwind in `src/app/globals.css`)
 
@@ -51,16 +54,18 @@ The shadcn names (`--background`, `--card`, `--popover`, `--primary`, `--seconda
 
 ## Type
 
-Headings: Geologica Variable (`font-heading`, weights 500 to 600, tight tracking). Body: Geist
-Variable. Data and labels: Geist Mono Variable. All local `@fontsource-variable`, tabular figures.
+One family: Geist Variable (`@fontsource-variable/geist`) for headings, text, codes and numbers;
+`font-heading` and `font-mono` point to it. Weights 400 for text, 500 for titles and names, 600 for
+page titles only. Figures are tabular everywhere.
 
 | Utility | Use |
 | --- | --- |
-| `text-display` | landing title, fluid 32 to 52 px |
-| `text-headline` | page and step titles, fluid 24 to 32 px |
-| `text-title`, `text-subtitle` | section and panel titles, 18 and 15 px |
-| `eyebrow` | 13 px muted sentence-case label; prefer no label at all |
-| `text-data` | identifiers and measured values in mono with slashed zero |
+| `text-display` | landing title, fluid 32 to 44 px |
+| `text-headline` | page titles and the big risk figure, fluid 28 to 36 px |
+| `text-title` | operation, panel and dialog titles, 20 px |
+| `text-subtitle` | small section titles, 16 px medium |
+| `eyebrow` | 14 px muted line; prefer no label at all |
+| `text-data` | tabular figures |
 
 ## Surfaces (`src/app/styles/utilities.css`)
 
@@ -91,6 +96,12 @@ selection in signal at 32 %; focus is a 2 px signal outline with a 2 px offset.
 preference before the first paint; `ThemeSwitch` in the header toggles it. 3D scenes read
 `--scene-*` through `scenePalette()`, which caches per theme, and `SceneCanvas` remounts on a theme
 change so materials pick up the new palette. `npm run shots -- --themes light,dark` captures both.
+
+Light theme rules: panels are flat surfaces with a hairline border, no gradients, bevels or
+shadows except floating layers (`--elevation-3`). In 3D the post pass has no bloom, vignette or
+colour fringe; dimmed parts and machines blend towards grey `--scene-haze` instead of the page
+colour, contact shadows use `--scene-graphite` at a third of the dark strength, and the floor has no
+gloss.
 
 ## Components (`src/components/ui`)
 

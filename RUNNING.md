@@ -143,8 +143,9 @@ Biome and the production build. `npm run shots` renders 375px and 1440px PNGs of
 from the running dev server (`--base`, default `http://localhost:5173`; `--locales ru,en`,
 `--themes light,dark` (default light), `--wait` for 3D scenes, `--full` for whole pages). Files are
 named `<width>-<locale>-<theme>.png`. Run pages need a run id, for example
-`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation of the route and
-`?tab=changes` the comparison with the previous run.
+`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation of the route,
+`?tab=docs&doc=operations&op=OP30` an operation card, `?tab=forecast` and `?tab=agents` the other
+tabs.
 
 | Command or setting | When to use it |
 | --- | --- |
