@@ -73,11 +73,12 @@ export function DecisionRow({
           )}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2 pl-8 lg:pl-0">
+      <div className="flex min-w-0 flex-wrap gap-2 pl-8 lg:pl-0">
         {options.map((option) => (
           <Button
             key={option.option_id}
             variant={chosen === undefined && option.recommended ? "default" : "outline"}
+            className="h-auto min-h-9 max-w-full shrink py-2 text-left whitespace-normal"
             title={why(option.label)}
             disabled={answer.isPending}
             aria-busy={pending === option.option_id}

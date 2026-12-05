@@ -23,7 +23,7 @@ export function Landing() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-          className="pointer-events-none absolute bottom-7 left-5 max-w-xl md:bottom-12 md:left-10"
+          className="pointer-events-none absolute right-5 bottom-7 left-5 max-w-xl md:bottom-12 md:left-10"
         >
           <h1 className="text-display text-balance">{t("home.title")}</h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground md:text-base">
