@@ -35,12 +35,13 @@ SYSTEM = (
     "needs the chain a rule marks as precision_only. Datum planes and the overall size are "
     "produced by the operations that face and contour the blank. An element no operation can "
     "produce gets an empty chain list. setups: for every operation, how the part is held: "
-    "fixture_ids from the resources with category Приспособление, and one Russian sentence "
+    "fixture_ids from the resources whose kind is fixture, and one Russian sentence "
     "naming the datums the part rests on and the clamps, as a shop setup card says it; a "
     "re-setup operation names the face it now rests on. order: the orderings this part adds to "
     "the shop rules: the operation that produces a datum comes before every operation of an "
     "element measured from that datum (see bases in the rows), and an operation whose transition "
-    "text mentions an element comes after the operation that produces that element. Every "
+    "text mentions an element comes after the operation that produces that element; datum is "
+    "true for the orderings that come from a datum. Every "
     "reason and text is short Russian without markdown."
 )
 
@@ -92,10 +93,11 @@ PROCESS_SCHEMA: JsonSchema = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["before", "after", "reason"],
+                "required": ["before", "after", "datum", "reason"],
                 "properties": {
                     "before": {"type": "string"},
                     "after": {"type": "string"},
+                    "datum": {"type": "boolean"},
                     "reason": {"type": "string"},
                 },
             },
@@ -148,7 +150,12 @@ def process_prompt(elements: tuple[Element, ...], catalog: Catalog) -> str:
                 for o in catalog.operations
             ],
             "resources": [
-                {"resource_id": r.resource_id, "category": r.category, "description": r.description}
+                {
+                    "resource_id": r.resource_id,
+                    "category": r.category,
+                    "description": r.description,
+                    "kind": catalog.policy.tool_kind(r.resource_id).value,
+                }
                 for r in catalog.resources
             ],
             "feature_rules": [

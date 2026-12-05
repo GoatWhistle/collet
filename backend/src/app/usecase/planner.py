@@ -163,7 +163,11 @@ class RoutePlanner:
         dropped_all = ("*", "*") in state.dropped_orders
         orders = [] if dropped_all else [o for o in wanted.orders if o not in state.dropped_orders]
         needs = build_needs(plans, state.chain_choice, wanted.excluded, skipped, data.catalog)
-        ordering = order_needs(needs, precedence(needs, data.catalog, data.part_order, orders))
+        ordering = order_needs(
+            needs,
+            precedence(needs, data.catalog, data.part_order, orders),
+            data.catalog.policy,
+        )
         constraints = Constraints(
             nogoods=dict(state.nogoods),
             forbidden=wanted.forbidden,

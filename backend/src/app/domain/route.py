@@ -1,4 +1,3 @@
-import re
 from dataclasses import dataclass
 
 
@@ -47,8 +46,3 @@ class BlockedOperation:
 class Route:
     steps: tuple[RouteStep, ...]
     blocked: tuple[BlockedOperation, ...]
-
-
-def operation_order(operation_id: str) -> int:
-    digits = re.sub(r"\D", "", operation_id)
-    return int(digits) if digits else 999

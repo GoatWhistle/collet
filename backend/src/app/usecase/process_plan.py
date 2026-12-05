@@ -6,12 +6,11 @@ from app.domain.errors import LanguageModelUnavailable, ModelFailure
 from app.domain.inference import Effort, StructuredRequest, Tier
 from app.domain.needs import AGENT_RULE, ElementChain
 from app.domain.part import Element
-from app.domain.policy import OrderKind, OrderRule
+from app.domain.policy import OrderKind, OrderRule, ToolKind
 from app.domain.reference import Catalog
 from app.usecase.interface import LanguageModel, Logger
 from app.usecase.process_prompt import PROCESS_SCHEMA, SYSTEM, process_prompt
 
-FIXTURE = "Приспособление"
 PART_SOURCE = "part"
 
 
@@ -71,7 +70,7 @@ def _validated(
 ) -> ProcessPlan:
     operations = {o.operation_id for o in catalog.operations}
     rules = {r.rule_id for r in catalog.rules}
-    fixtures = {r.resource_id for r in catalog.resources if r.category == FIXTURE}
+    fixtures = {t.resource_id for t in catalog.policy.tools if t.kind == ToolKind.FIXTURE}
     dropped: list[str] = []
 
     def known(value: object, allowed: set[str]) -> str | None:
@@ -115,6 +114,7 @@ def _validated(
             kind=OrderKind.ORDER,
             source=PART_SOURCE,
             reason=str(item.get("reason") or ""),
+            datum=bool(item.get("datum")),
         )
         for item in _list(output, "order")
         if (before := known(item.get("before"), operations))

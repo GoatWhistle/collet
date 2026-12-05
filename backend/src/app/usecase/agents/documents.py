@@ -31,7 +31,7 @@ class DocumentAgent:
         forecast: ForecastReport,
     ) -> tuple[TraceLink, ...]:
         element = next((e for e in elements if e.precise and e.strategy == Strategy.HOLE), None)
-        element = element or next((e for e in elements if "отверст" in e.feature_type), None)
+        element = element or next((e for e in elements if e.strategy == Strategy.HOLE), None)
         if element is None:
             return ()
         links: list[TraceLink] = []
