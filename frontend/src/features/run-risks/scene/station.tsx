@@ -20,7 +20,7 @@ export interface StationProps {
 
 export function Station({ machine, x, index, focused, dimmed, onSelect }: StationProps) {
   const [hovered, setHovered] = useState(false)
-  const kit = useKit(dimmed ? 0.6 : 0, focused ? 0.45 : hovered ? 0.25 : 0)
+  const kit = useKit(dimmed ? 0.6 : 0, hovered && !focused ? 0.1 : 0)
   const probability = machine.risk?.probability ?? 0
   const material = useMemo(() => {
     const palette = scenePalette()

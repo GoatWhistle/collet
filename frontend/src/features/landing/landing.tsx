@@ -16,9 +16,8 @@ export function Landing() {
   return (
     <div className="grid flex-1 lg:h-[calc(100svh-var(--header-height))] lg:min-h-0 lg:flex-none lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_460px]">
       <section className="relative h-[58svh] min-h-80 overflow-hidden lg:h-auto lg:min-h-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_42%_38%,color-mix(in_oklch,var(--signal)_9%,transparent),transparent_62%)]" />
         <CncStage />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-canvas via-canvas/75 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-canvas via-canvas/85 to-transparent" />
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

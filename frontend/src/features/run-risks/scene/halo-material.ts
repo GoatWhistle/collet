@@ -1,4 +1,4 @@
-import { AdditiveBlending, type Color, GLSL3, ShaderMaterial } from "three"
+import { type Color, GLSL3, NormalBlending, ShaderMaterial } from "three"
 import { sceneTime } from "@/components/three"
 import { HALO_FRAGMENT, HALO_VERTEX } from "./halo-shader"
 
@@ -16,7 +16,7 @@ export function haloMaterial({ color, heat, live, phase }: HaloOptions): ShaderM
     fragmentShader: HALO_FRAGMENT,
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
+    blending: NormalBlending,
     uniforms: {
       uColor: { value: color },
       uHeat: { value: heat },

@@ -28,6 +28,7 @@ uniform vec3 uBase;
 uniform vec3 uRaw;
 uniform vec3 uSignal;
 uniform vec3 uBackground;
+uniform vec3 uHaze;
 uniform float uDim;
 uniform float uGlow;
 uniform float uFresh;
@@ -93,7 +94,7 @@ void main() {
   float streak = metalFbm(vec2(q.x * 0.035, q.y * 1.6));
   float blotch = metalFbm(q * 0.09 + 31.0);
   float saw = metalLines(vLocal.z * 0.85 + (q.x + q.y) * 0.11 + metalNoise(q * 0.3) * 0.6);
-  vec3 rawBase = uRaw * mix(mix(0.74, 1.06, saw), 0.8 + 0.32 * streak, flatness) * (0.86 + 0.28 * blotch);
+  vec3 rawBase = uRaw * mix(mix(0.9, 1.03, saw), 0.9 + 0.14 * streak, flatness) * (0.94 + 0.12 * blotch);
   float rawRough = mix(0.68, 0.52, flatness) + blotch * 0.12;
 
   float pass = 6.0;
@@ -116,12 +117,13 @@ void main() {
   float travel = fract(uTime * 0.2 - (q.x + q.y) / (uSpan * 2.0));
   float band = smoothstep(0.0, 0.07, travel) * smoothstep(0.3, 0.07, travel);
   float lit = fresh * uFresh;
-  color = mix(color, color * (uSignal * 1.5 + 0.25), lit * 0.35);
-  color += uSignal * lit * (0.12 + 0.45 * band + 0.5 * rim);
+  color = mix(color, color * (uSignal * 1.5 + 0.25), lit * 0.22);
+  color += uSignal * lit * (0.05 + 0.2 * band);
   color += uSignal * (pow(1.0 - nv, 2.5) * 1.6 + 0.08) * uGlow;
-  color = mix(color, uBackground, uDim * 0.82);
+  float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(color, mix(vec3(grey), uHaze, 0.6), uDim * 0.78);
   if (uMirror > 0.5) {
-    float fade = exp(min(vWorld.y, 0.0) * 1.9) * 0.38 * (1.0 - uDim * 0.6);
+    float fade = exp(min(vWorld.y, 0.0) * 1.9) * mix(0.38, 0.06, step(0.5, uBackground.g)) * (1.0 - uDim * 0.6);
     fragColor = vec4(finish(color * 0.85), fade);
   } else {
     fragColor = vec4(finish(color), 1.0);
@@ -142,6 +144,7 @@ void main() {
 export const EDGE_FRAGMENT = `
 layout(location = 0) out highp vec4 fragColor;
 uniform vec3 uEdge;
+uniform float uEdgeAlpha;
 uniform vec3 uSignal;
 uniform float uDim;
 uniform float uFresh;
@@ -151,7 +154,7 @@ in float vKind;
 void main() {
   float fresh = max(smoothstep(1.25, 1.75, vKind) * uFresh, uTrace);
   vec3 color = mix(uEdge, uSignal * 1.4, fresh);
-  float alpha = mix(0.5, 0.95, fresh) * (1.0 - uDim * 0.75);
+  float alpha = mix(uEdgeAlpha, 0.95, fresh) * (1.0 - uDim * 0.75);
   fragColor = vec4(pow(color, vec3(1.0 / 2.2)), alpha);
 }
 `

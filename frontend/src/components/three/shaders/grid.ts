@@ -44,6 +44,9 @@ void main() {
   float poolAlpha = pool * 0.085 * fade;
   float glossAlpha = gloss * 0.6;
   vec3 pre = pow(uLine, vec3(1.0 / 2.2)) * lineAlpha + pow(uSignal, vec3(1.0 / 2.2)) * ringAlpha;
+  float dark = 1.0 - step(0.5, uBackground.g);
+  glossAlpha *= dark;
+  poolAlpha *= dark;
   pre += vec3(0.72, 0.78, 0.88) * (glossAlpha + poolAlpha);
   float alpha = clamp(lineAlpha + ringAlpha + glossAlpha + poolAlpha, 0.0, 1.0);
   fragColor = vec4(pre / max(alpha, 0.0001), alpha);
@@ -55,6 +58,7 @@ layout(location = 0) out highp vec4 fragColor;
 uniform vec2 uHalf;
 uniform float uSoft;
 uniform float uStrength;
+uniform vec3 uTint;
 in vec3 vLocal;
 
 void main() {
@@ -63,6 +67,6 @@ void main() {
   float core = 1.0 - smoothstep(-uSoft * 0.35, uSoft, outside);
   float contact = 1.0 - smoothstep(-uSoft * 0.1, uSoft * 0.22, outside);
   float alpha = (core * core * 0.6 + contact * 0.4) * uStrength;
-  fragColor = vec4(0.0, 0.0, 0.0, alpha);
+  fragColor = vec4(pow(uTint, vec3(1.0 / 2.2)), alpha);
 }
 `

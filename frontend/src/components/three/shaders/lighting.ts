@@ -9,7 +9,7 @@ vec3 studioEnvRough(vec3 r, float rough) {
   float blur = mix(0.04, 0.9, rough);
   float energy = 1.0 / (1.0 + blur * 2.2);
   float horizon = smoothstep(-0.35 - blur * 0.4, 0.55 + blur * 0.4, r.y);
-  vec3 env = mix(vec3(0.012, 0.013, 0.017), vec3(0.2, 0.215, 0.25), horizon);
+  vec3 env = mix(vec3(0.012, 0.013, 0.017) + uBackground * 0.22, vec3(0.2, 0.215, 0.25) + uBackground * 0.45, horizon);
   env += vec3(0.05, 0.055, 0.065) * exp(-abs(r.y) * mix(9.0, 2.5, rough));
   float up = max(r.y, 0.001);
   float key = softBox(r.xz / up, vec2(0.1, -0.35), vec2(0.85, 0.5), blur) * step(0.0, r.y);
@@ -64,6 +64,7 @@ vec3 shadeOccluded(vec3 base, vec3 n, vec3 v, float roughness, float metal, floa
   float hemi = 0.5 + 0.5 * n.y;
   vec3 ambient = mix(vec3(0.04, 0.043, 0.052), vec3(0.24, 0.25, 0.275), hemi);
   ambient += vec3(0.1, 0.12, 0.15) * max(dot(n, normalize(vec3(-0.8, 0.2, 0.5))), 0.0);
+  ambient += uBackground * 0.12;
   color += base * ambient * (1.0 - metal) * ao;
   vec3 fresnel = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - ndv, 5.0);
   vec3 r = reflect(-v, n);

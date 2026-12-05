@@ -25,6 +25,7 @@ uniform vec3 uBase;
 uniform vec3 uAccent;
 uniform vec3 uSignal;
 uniform vec3 uBackground;
+uniform vec3 uHaze;
 uniform vec3 uAxis;
 uniform float uRough;
 uniform float uMetal;
@@ -70,7 +71,8 @@ void main() {
   color += uBase * uEmissive * (0.92 + 0.08 * sin(uTime * 2.4));
   float rim = pow(1.0 - max(dot(n, v), 0.0), 2.5);
   color += uSignal * (rim * 1.15 + 0.05) * uGlow;
-  color = mix(color, uBackground, uDim * 0.82);
+  float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(color, mix(vec3(grey), uHaze, 0.6), uDim * 0.78);
   fragColor = vec4(finish(color), 1.0);
 }
 `

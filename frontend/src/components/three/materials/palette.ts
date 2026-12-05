@@ -14,6 +14,7 @@ export const SCENE_TOKENS = {
   coating: "--scene-coating",
   brass: "--scene-brass",
   stop: "--scene-stop",
+  haze: "--scene-haze",
   signal: "--signal",
   success: "--success",
   warning: "--warning",
