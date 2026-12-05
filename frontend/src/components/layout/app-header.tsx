@@ -1,6 +1,6 @@
 "use client"
 
-import { MenuIcon, PlusIcon } from "lucide-react"
+import { MenuIcon } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -10,6 +10,7 @@ import { type MessageKey, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { BrandMark } from "./brand-mark"
 import { LocaleSwitch } from "./locale-switch"
+import { NewRunButton } from "./new-run-button"
 import { ThemeSwitch } from "./theme-switch"
 
 const LINKS: readonly { readonly href: string; readonly key: MessageKey }[] = [
@@ -78,14 +79,7 @@ export function AppHeader() {
             <ThemeSwitch />
             <LocaleSwitch />
           </div>
-          {pathname !== "/" && pathname !== "/runs/new" && (
-            <Button asChild>
-              <Link href="/runs/new">
-                <PlusIcon />
-                {t("common.nav.newRun")}
-              </Link>
-            </Button>
-          )}
+          {pathname !== "/runs/new" && <NewRunButton />}
           <Sheet>
             <SheetTrigger asChild>
               <Button

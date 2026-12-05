@@ -4,6 +4,12 @@ export function formatDate(locale: Locale, value: string): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(value))
 }
 
+export function formatTime(locale: Locale, value: string): string {
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(value),
+  )
+}
+
 export function formatDateTime(locale: Locale, value: string): string {
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",

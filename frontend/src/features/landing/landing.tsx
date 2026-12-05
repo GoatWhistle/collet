@@ -1,9 +1,6 @@
 "use client"
 
-import { ArrowRightIcon } from "lucide-react"
 import { motion } from "motion/react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { CncStage } from "./cnc-stage"
 import { RunHistory } from "./run-history"
@@ -30,17 +27,7 @@ export function Landing() {
           </p>
         </motion.div>
       </section>
-      <aside className="flex min-h-0 flex-col gap-5 border-line bg-sunken/55 px-4 py-5 md:px-5 lg:border-l lg:inset-shadow-bevel lg:py-6">
-        <Button
-          asChild
-          size="lg"
-          className="h-13 shrink-0 justify-between rounded-lg px-5 text-base md:h-13"
-        >
-          <Link href="/runs/new">
-            {t("home.start")}
-            <ArrowRightIcon className="size-5 transition-transform duration-(--duration-base) ease-out-quint group-hover/button:translate-x-0.5" />
-          </Link>
-        </Button>
+      <aside className="flex min-h-0 flex-col border-line bg-sunken/55 px-4 py-4 md:px-5 lg:border-l lg:py-5">
         <nav aria-label={t("home.history")} className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [--fade:1rem] lg:-mx-2 lg:mask-fade-y lg:px-2 lg:py-3">
             <RunHistory />
