@@ -110,7 +110,7 @@ export function PartScene({ stage, layout, solids, focused, inset }: PartScenePr
         flipped={stage?.flipped === true}
         faces={shownFaces(hover.hovered, focused, stage)}
       />
-      <HoverLabel hovered={hover.hovered} />
+      <HoverLabel hovered={hover.hovered} point={hover.point} />
       <OrbitControls
         target={[0, lift, 0]}
         enableDamping
