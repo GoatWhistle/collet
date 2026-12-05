@@ -27,7 +27,8 @@
     "empty": "No parts in the database yet",
     "stageEmpty": "Pick a part",
     "uploaded": "uploaded",
-    "size": "{{x}} × {{y}} × {{z}} mm"
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "drawing": "Part drawing"
   },
   "upload": {
     "title": "New part",
