@@ -1,108 +1,133 @@
 "use client"
 
-import { Html } from "@react-three/drei"
-import { useEffect, useMemo } from "react"
-import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial } from "three"
+import { useFrame, useThree } from "@react-three/fiber"
+import { useEffect, useMemo, useRef } from "react"
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  type Group,
+  LineBasicMaterial,
+  Vector3,
+} from "three"
 import { scenePalette } from "../materials/palette"
+import { type RulerMark, stepOf, uniqueValues } from "./ruler-layout"
+import { RulerScale } from "./ruler-scale"
 
 export interface RulerProps {
   readonly width: number
   readonly depth: number
   readonly scale: number
   readonly unit: string
-  readonly y?: number
+  readonly marks: readonly RulerMark[]
+  readonly format: (value: number) => string
 }
 
-const STEPS = [5, 10, 20, 25, 50, 100, 200, 500, 1000]
-const GAP = 0.22
-const MAJOR = 0.1
-const MINOR = 0.05
+const GAP = 0.16
+const MARGIN = 0.4
 
-function stepOf(span: number): number {
-  return STEPS.find((step) => span / step <= 6) ?? 1000
+function approach(current: number, goal: number, delta: number): number {
+  return current + (goal - current) * (1 - Math.exp(-10 * Math.min(delta, 0.05)))
 }
 
-function values(length: number, step: number): number[] {
-  const list: number[] = []
-  for (let value = 0; value <= length + 1e-6; value += step / 2) list.push(value)
-  return list
+interface Sides {
+  front: boolean | null
+  left: boolean | null
 }
 
-interface Axis {
-  readonly at: (value: number) => [number, number, number]
-  readonly tick: (value: number, size: number) => [number, number, number]
-  readonly label: (value: number) => [number, number, number]
+function chooseSides(sides: Sides, local: Vector3): void {
+  sides.front = sides.front === null ? local.z >= 0 : local.z > (sides.front ? -MARGIN : MARGIN)
+  sides.left = sides.left === null ? local.x < 0 : local.x < (sides.left ? MARGIN : -MARGIN)
 }
 
-function axes(width: number, depth: number, scale: number, y: number): [Axis, Axis] {
-  const left = (-width * scale) / 2
-  const front = (depth * scale) / 2
-  const along: Axis = {
-    at: (value) => [left + value * scale, y, front + GAP],
-    tick: (value, size) => [left + value * scale, y, front + GAP + size],
-    label: (value) => [left + value * scale, y, front + GAP + MAJOR + 0.12],
-  }
-  const across: Axis = {
-    at: (value) => [left - GAP, y, front - value * scale],
-    tick: (value, size) => [left - GAP - size, y, front - value * scale],
-    label: (value) => [left - GAP - MAJOR - 0.16, y, front - value * scale],
-  }
-  return [along, across]
-}
-
-export function Ruler({ width, depth, scale, unit, y = 0.004 }: RulerProps) {
+export function Ruler({ width, depth, scale, unit, marks, format }: RulerProps) {
+  const camera = useThree((state) => state.camera)
+  const root = useRef<Group>(null)
+  const along = useRef<Group>(null)
+  const across = useRef<Group>(null)
+  const sides = useRef<Sides>({ front: null, left: null })
+  const probe = useMemo(() => new Vector3(), [])
   const step = stepOf(Math.max(width, depth))
-  const [along, across] = useMemo(() => axes(width, depth, scale, y), [width, depth, scale, y])
-  const geometry = useMemo(() => {
-    const points: number[] = []
-    for (const [axis, length] of [
-      [along, width],
-      [across, depth],
-    ] as const) {
-      points.push(...axis.at(0), ...axis.at(length))
-      for (const value of values(length, step)) {
-        const size = value % step === 0 ? MAJOR : MINOR
-        points.push(...axis.at(value), ...axis.tick(value, size))
-      }
-    }
-    const built = new BufferGeometry()
-    built.setAttribute("position", new Float32BufferAttribute(points, 3))
-    return built
-  }, [along, across, width, depth, step])
-  const material = useMemo(
-    () => new LineBasicMaterial({ color: scenePalette().steel, transparent: true, opacity: 0.9 }),
-    [],
+  const points = useMemo(
+    () => marks.map((mark) => [(mark.x - width / 2) * scale, (depth / 2 - mark.y) * scale]),
+    [marks, width, depth, scale],
   )
-  useEffect(() => () => geometry.dispose(), [geometry])
-  useEffect(() => () => material.dispose(), [material])
-  const labels = [
-    ...values(width, step * 2).map((value) => ({
-      key: `x${value}`,
-      value,
-      at: along.label(value),
-    })),
-    ...values(depth, step * 2)
-      .filter((value) => value > 0)
-      .map((value) => ({ key: `z${value}`, value, at: across.label(value) })),
-  ]
+  const alongMarks = useMemo(() => uniqueValues(marks.map((mark) => mark.x)), [marks])
+  const acrossMarks = useMemo(() => uniqueValues(marks.map((mark) => mark.y)), [marks])
+  const guides = useMemo(() => {
+    const geometry = new BufferGeometry()
+    geometry.setAttribute(
+      "position",
+      new Float32BufferAttribute(new Float32Array(Math.max(points.length, 1) * 12), 3),
+    )
+    return geometry
+  }, [points])
+  const steel = useMemo(() => new LineBasicMaterial({ transparent: true, opacity: 0.9 }), [])
+  const signal = useMemo(() => new LineBasicMaterial(), [])
+  const guide = useMemo(() => new LineBasicMaterial({ transparent: true, opacity: 0.6 }), [])
+  useEffect(() => () => guides.dispose(), [guides])
+  useEffect(
+    () => () => {
+      steel.dispose()
+      signal.dispose()
+      guide.dispose()
+    },
+    [steel, signal, guide],
+  )
+  useFrame((_, delta) => {
+    const node = root.current
+    const row = along.current
+    const column = across.current
+    if (node === null || row === null || column === null) return
+    const palette = scenePalette()
+    steel.color.copy(palette.steel)
+    signal.color.copy(palette.signal)
+    guide.color.copy(palette.signal)
+    const first = sides.current.front === null
+    chooseSides(sides.current, node.worldToLocal(probe.copy(camera.position)))
+    const z = (sides.current.front ? 1 : -1) * ((depth * scale) / 2 + GAP)
+    const x = (sides.current.left ? -1 : 1) * ((width * scale) / 2 + GAP)
+    row.position.z = first ? z : approach(row.position.z, z, delta)
+    column.position.x = first ? x : approach(column.position.x, x, delta)
+    row.scale.z = row.position.z >= 0 ? 1 : -1
+    column.scale.z = column.position.x >= 0 ? 1 : -1
+    const position = guides.getAttribute("position")
+    points.forEach(([px = 0, pz = 0], index) => {
+      position.setXYZ(index * 4, px, 0, pz)
+      position.setXYZ(index * 4 + 1, px, 0, row.position.z)
+      position.setXYZ(index * 4 + 2, px, 0, pz)
+      position.setXYZ(index * 4 + 3, column.position.x, 0, pz)
+    })
+    position.needsUpdate = true
+    guides.setDrawRange(0, points.length * 4)
+  })
   return (
-    <group>
-      <lineSegments geometry={geometry} material={material} renderOrder={-1} />
-      {labels.map(({ key, value, at }) => (
-        <Html key={key} position={at} center zIndexRange={[1, 0]} style={{ pointerEvents: "none" }}>
-          <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-            {value}
-          </span>
-        </Html>
-      ))}
-      <Html
-        position={along.label(width + step * 0.6)}
-        center
-        zIndexRange={[1, 0]}
-        style={{ pointerEvents: "none" }}
-      >
-        <span className="text-xs text-muted-foreground">{unit}</span>
-      </Html>
+    <group ref={root}>
+      <lineSegments geometry={guides} material={guide} />
+      <RulerScale
+        ref={along}
+        length={width}
+        scale={scale}
+        step={step}
+        marks={alongMarks}
+        zero
+        unit={unit}
+        format={format}
+        rotation={0}
+        steel={steel}
+        signal={signal}
+      />
+      <RulerScale
+        ref={across}
+        length={depth}
+        scale={scale}
+        step={step}
+        marks={acrossMarks}
+        zero={false}
+        format={format}
+        rotation={Math.PI / 2}
+        steel={steel}
+        signal={signal}
+      />
     </group>
   )
 }
