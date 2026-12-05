@@ -35,6 +35,7 @@ RUN --mount=from=uv,source=/uv,target=/usr/local/bin/uv \
 
 FROM deps-${LLM}
 ENV PYTHONPATH=/srv/src
+COPY certs ./certs
 COPY src ./src
 USER app
 EXPOSE 8000

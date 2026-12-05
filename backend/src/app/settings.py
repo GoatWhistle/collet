@@ -5,12 +5,15 @@ from pathlib import Path
 
 DEFAULT_DATABASE_URL = "postgresql://app:app@localhost:5432/app"
 DEFAULT_DATA_DIR = str(Path(__file__).resolve().parents[3] / "data")
+DEFAULT_DEEPSEEK_URL = "https://api-ai.mai.ru/v1"
+DEFAULT_DEEPSEEK_MODEL = "DeepSeek-V4-Flash"
 
 
 class LanguageProvider(StrEnum):
     NONE = "none"
     CLAUDE = "claude"
     CODEX = "codex"
+    DEEPSEEK = "deepseek"
 
 
 class ConfigError(Exception):
@@ -24,6 +27,10 @@ class Settings:
     document_font: str | None = None
     language_provider: LanguageProvider = LanguageProvider.NONE
     language_model_name: str | None = None
+    deepseek_api_key: str | None = None
+    deepseek_url: str = DEFAULT_DEEPSEEK_URL
+    deepseek_model: str = DEFAULT_DEEPSEEK_MODEL
+    deepseek_ca_file: str | None = None
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -33,6 +40,10 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         document_font=env.get("DOCUMENT_FONT") or None,
         language_provider=_choice(env, "LANGUAGE_MODEL", LanguageProvider, LanguageProvider.NONE),
         language_model_name=env.get("LANGUAGE_MODEL_NAME") or None,
+        deepseek_api_key=env.get("DEEPSEEK_API_KEY") or None,
+        deepseek_url=env.get("DEEPSEEK_URL") or DEFAULT_DEEPSEEK_URL,
+        deepseek_model=env.get("DEEPSEEK_MODEL") or DEFAULT_DEEPSEEK_MODEL,
+        deepseek_ca_file=env.get("DEEPSEEK_CA_FILE") or None,
     )
 
 
