@@ -61,6 +61,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `POST /parts`, `DELETE /parts/{id}` | Store a part (multipart: `step`, `requirements`, optional `task`, `designation`); files are read before storing. Delete a part; its runs keep their own inputs |
 | `POST /parts/{id}/runs` | Run a stored part (multipart: optional `task`, else the stored one; repeated `machine_ids`: listed machines available, all others not; `mode`) |
 | `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09 |
+| `GET /vibration/recordings`, `GET /vibration/recordings/{name}`, `POST /vibration/analyze` | Oscilloscope `.dat` telemetry from `data/vibration/telemetry` or a multipart `file` (up to 80 MB): acceleration (3.9 mV per m/s²) is integrated to velocity in 10–1000 Hz; per channel the overall RMS, peak, crest factor and GOST R 72040.1 zone, and RMS, peak and crest per window (0.1 s, at most 600 windows); 404 `recording_not_found`, 422 `invalid_vibration_file` |
 | `GET /forecast/readings?machine=M01` | Machine readings and events for the charts |
 | `GET /runs/demo`, `POST /runs/demo/{part}` | Case parts in `data/parts/`; run one with an availability override and `mode` (`auto` or `interactive`) |
 | `POST /runs` | Run on uploaded files (multipart: `step`, `requirements`, `task`, optional `readings`, `availability`, `mode`) |

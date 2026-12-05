@@ -1,0 +1,28 @@
+{
+  "title": "Spindle vibration",
+  "lead": "Telemetry acceleration is converted to velocity in the 10–1000 Hz band. RMS and peak velocity and the crest factor are shown per window.",
+  "upload": "Upload .dat",
+  "empty": "No recordings in the kit. Upload a .dat file.",
+  "recordings": "Telemetry recordings",
+  "meta": "{{rate}} kHz, {{duration}} s, window {{window}} s, band {{low}}–{{high}} Hz",
+  "channel": "Channel {{number}}",
+  "velocity": "Vibration velocity",
+  "velocityChart": "RMS and peak velocity over time",
+  "crest": "Crest factor",
+  "crestChart": "Crest factor over time",
+  "rms": "RMS",
+  "peak": "Peak",
+  "zone": "Zone per GOST R 72040.1",
+  "zoneLimit": "{{zone}}: {{value}}",
+  "seconds": "{{value}} s",
+  "units": {
+    "mmS": "mm/s",
+    "ratio": "peak / RMS"
+  },
+  "zones": {
+    "A": "A: like a new machine",
+    "B": "B: unrestricted operation",
+    "C": "C: not for long operation",
+    "D": "D: damaging level"
+  }
+}

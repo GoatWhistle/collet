@@ -18,6 +18,7 @@ from app.domain.reference import (
     Transition,
 )
 from app.domain.report import RunReport
+from app.domain.vibration import VelocityAnalysis
 from app.usecase.dto import (
     CaseFile,
     DocumentFile,
@@ -80,6 +81,16 @@ class CaseFileReader(Protocol):
 
 class ForecastTrainer(Protocol):
     async def fit(self, train: Sequence[Sample], test: Sequence[Sample]) -> TrainedModel: ...
+
+
+class VelocityAnalyzer(Protocol):
+    async def analyze(self, name: str, data: bytes) -> VelocityAnalysis: ...
+
+
+class VibrationRecordings(Protocol):
+    def names(self) -> tuple[str, ...]: ...
+
+    def read(self, name: str) -> bytes: ...
 
 
 class DocumentRenderer(Protocol):

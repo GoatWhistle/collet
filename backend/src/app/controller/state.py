@@ -6,6 +6,7 @@ from app.usecase.briefing import RouteBriefing
 from app.usecase.case_folders import CaseFolders
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
+from app.usecase.vibration import VibrationAnalysis
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import CaseFileReader
 from app.usecase.parts import PartLibrary, StartPartRun
@@ -52,6 +53,10 @@ def reference(request: Request) -> ReferenceQueries:
 
 def train(request: Request) -> TrainForecast:
     return cast(TrainForecast, request.app.state.train)
+
+
+def vibration(request: Request) -> VibrationAnalysis:
+    return cast(VibrationAnalysis, request.app.state.vibration)
 
 
 def forecast(request: Request) -> ForecastQueries:

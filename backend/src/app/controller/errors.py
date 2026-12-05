@@ -15,6 +15,7 @@ from app.domain.errors import (
     InvalidCaseFile,
     InvalidEquipmentId,
     InvalidStepModel,
+    InvalidVibrationFile,
     LanguageModelUnavailable,
     MachineExists,
     MachineNotFound,
@@ -23,6 +24,7 @@ from app.domain.errors import (
     OperationNotFound,
     OptionNotFound,
     PartNotFound,
+    RecordingNotFound,
     ReferenceNotSeeded,
     ResourceExists,
     ResourceNotFound,
@@ -56,6 +58,8 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     ResourceNotFound: HTTPStatus.NOT_FOUND,
     ResourceExists: HTTPStatus.CONFLICT,
     InvalidEquipmentId: HTTPStatus.UNPROCESSABLE_ENTITY,
+    InvalidVibrationFile: HTTPStatus.UNPROCESSABLE_ENTITY,
+    RecordingNotFound: HTTPStatus.NOT_FOUND,
 }
 
 

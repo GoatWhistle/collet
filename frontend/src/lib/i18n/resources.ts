@@ -10,6 +10,7 @@ import enParts from "./locales/en/parts.json"
 import enRisks from "./locales/en/risks.json"
 import enRun from "./locales/en/run.json"
 import enTools from "./locales/en/tools.json"
+import enVibration from "./locales/en/vibration.json"
 import enWizard from "./locales/en/wizard.json"
 import ruAgents from "./locales/ru/agents.json"
 import ruChanges from "./locales/ru/changes.json"
@@ -23,6 +24,7 @@ import ruParts from "./locales/ru/parts.json"
 import ruRisks from "./locales/ru/risks.json"
 import ruRun from "./locales/ru/run.json"
 import ruTools from "./locales/ru/tools.json"
+import ruVibration from "./locales/ru/vibration.json"
 import ruWizard from "./locales/ru/wizard.json"
 
 const en = {
@@ -38,6 +40,7 @@ const en = {
   risks: enRisks,
   run: enRun,
   tools: enTools,
+  vibration: enVibration,
   wizard: enWizard,
 }
 
@@ -56,6 +59,7 @@ const ru = {
   risks: ruRisks,
   run: ruRun,
   tools: ruTools,
+  vibration: ruVibration,
   wizard: ruWizard,
 } satisfies Dictionary
 

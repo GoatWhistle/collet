@@ -11,4 +11,6 @@ export const keys = {
   catalog: ["catalog"] as const,
   readings: (machine: string) => ["readings", machine] as const,
   forecastModel: ["forecast", "model"] as const,
+  vibrationRecordings: ["vibration"] as const,
+  vibrationRecording: (name: string) => ["vibration", name] as const,
 }

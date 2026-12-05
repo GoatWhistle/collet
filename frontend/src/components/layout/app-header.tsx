@@ -17,6 +17,7 @@ const LINKS: readonly { readonly href: string; readonly key: MessageKey }[] = [
   { href: "/machines", key: "common.nav.machines" },
   { href: "/parts", key: "common.nav.parts" },
   { href: "/tools", key: "common.nav.tools" },
+  { href: "/vibration", key: "common.nav.vibration" },
 ]
 
 function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
