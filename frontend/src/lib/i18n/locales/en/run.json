@@ -89,7 +89,7 @@
   "attention": {
     "title": "Needs attention",
     "decide": "Choose an option.",
-    "defaulted": "Default: {{choice}}.",
+    "defaulted": "Current choice: {{choice}}.",
     "blocked": {
       "one": "{{count}} operation without a machine.",
       "other": "{{count}} operations without a machine."
@@ -102,7 +102,10 @@
       "keep": "keep as is",
       "exclude": "exclude element {{element}}"
     },
-    "riskOnly": "{{operations}} run only on {{machine}}, and its failure risk is {{value}} in {{hours}} h."
+    "riskOnly": {
+      "one": "Only {{machine}} can run operation {{operations}}, and the forecast gives it a {{value}} failure risk within {{hours}} h.",
+      "other": "Only {{machine}} can run operations {{operations}}, and the forecast gives it a {{value}} failure risk within {{hours}} h."
+    }
   },
   "agents": {
     "description": "What each agent received, produced and handed on"

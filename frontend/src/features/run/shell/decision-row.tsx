@@ -41,8 +41,10 @@ function useQuestion(report: RunReport): (decision: Decision) => string {
     const risk = report.forecast.risks.find((item) => item.machine_id === machine)
     if (decision.topic !== "high_risk_no_alternative" || machine == null || risk === undefined)
       return why(numberedText(report, decision.question))
+    const operations = operationsIn(report, decision.question)
     return t("run.attention.riskOnly", {
-      operations: operationsIn(report, decision.question).join(", "),
+      count: operations.length,
+      operations: operations.join(", "),
       machine,
       value: formatPercent(locale, risk.probability),
       hours: String(risk.horizon_h),
