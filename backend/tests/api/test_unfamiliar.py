@@ -220,7 +220,10 @@ def test_small_tool_magazine_moves_work_to_another_machine(
     report = _upload(client, DEFENSE)
     checks = {c["check"]: c["status"] for c in report["checks"]}
     assert checks["magazine"] == "repaired"
-    assert any(r["check"] == "magazine" and "M01" in r["action"] for r in report["repairs"])
+    assert any(
+        r["check"] == "magazine" and r["action"]["params"].get("machine") == "M01"
+        for r in report["repairs"]
+    )
     assert not report["blocked"]
     tools_on_m01 = {
         t["tool"]["resource_id"]
