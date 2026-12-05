@@ -16,7 +16,7 @@ export function WizardProgress({ step, furthest, locked, onGo }: WizardProgressP
   const { t } = useT()
   return (
     <nav aria-label={t("wizard.nav.progress")}>
-      <ol className="grid grid-cols-4 gap-2">
+      <ol className="grid grid-cols-3 gap-2">
         {STEPS.map((id, index) => {
           const reachable = index <= furthest && !locked
           const current = index === step

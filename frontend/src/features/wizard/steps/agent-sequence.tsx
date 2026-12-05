@@ -34,7 +34,6 @@ export function AgentSequence() {
       role="status"
       aria-live="polite"
     >
-      <p className="text-sm text-muted-foreground">{t("wizard.launch.building")}</p>
       <ol className="grid gap-1" aria-hidden="true">
         {AGENTS.map((agent, index) => {
           const on = index === active

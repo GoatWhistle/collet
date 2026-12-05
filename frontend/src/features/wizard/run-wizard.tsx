@@ -54,7 +54,7 @@ export function RunWizard() {
         partId: wizard.part.part_id,
         task: wizard.useStored ? null : wizard.taskFile,
         machineIds: wizard.selected,
-        mode: wizard.mode,
+        mode: "interactive",
       },
       {
         onSuccess: ({ run_id }) => {
@@ -131,7 +131,6 @@ export function RunWizard() {
             uploading={uploading}
             onUploading={setUploading}
             onFocusMachine={setFocus}
-            onSubmit={submit}
           />
         </div>
         {!building && !(uploading && step === 0) && (
@@ -139,7 +138,7 @@ export function RunWizard() {
             <WizardNav
               canBack={step > 0}
               canNext={ready[step] === true}
-              showNext={step < STEPS.length - 1}
+              last={step === STEPS.length - 1}
               onBack={() => go(step - 1)}
               onNext={next}
             />

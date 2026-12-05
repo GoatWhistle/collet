@@ -3,11 +3,9 @@
 import { useCallback, useMemo, useReducer } from "react"
 import type { CatalogMachine } from "@/lib/api"
 
-export const STEPS = ["part", "task", "machines", "launch"] as const
+export const STEPS = ["part", "task", "machines"] as const
 
 export type StepId = (typeof STEPS)[number]
-
-export type RunMode = "auto" | "interactive"
 
 export interface PartChoice {
   readonly part_id: string
@@ -22,7 +20,6 @@ interface State {
   readonly useStored: boolean
   readonly taskFile: File | null
   readonly machineIds: readonly string[] | null
-  readonly mode: RunMode
 }
 
 type Action =
@@ -31,7 +28,6 @@ type Action =
   | { readonly type: "stored"; readonly value: boolean }
   | { readonly type: "file"; readonly file: File | null }
   | { readonly type: "machines"; readonly ids: readonly string[] }
-  | { readonly type: "mode"; readonly mode: RunMode }
 
 function reduce(state: State, action: Action): State {
   switch (action.type) {
@@ -46,8 +42,6 @@ function reduce(state: State, action: Action): State {
       return { ...state, taskFile: action.file }
     case "machines":
       return { ...state, machineIds: action.ids }
-    case "mode":
-      return { ...state, mode: action.mode }
   }
 }
 
@@ -59,7 +53,6 @@ function initial(partId: string | null): State {
     useStored: true,
     taskFile: null,
     machineIds: null,
-    mode: "auto",
   }
 }
 
@@ -83,7 +76,6 @@ export function useWizard(
     part !== null,
     part !== null && (useStored || state.taskFile !== null),
     selected.length > 0,
-    true,
   ]
   const reachable = ready.findIndex((value) => !value)
   const furthest = reachable === -1 ? STEPS.length - 1 : reachable
@@ -98,7 +90,6 @@ export function useWizard(
     useStored,
     taskFile: state.taskFile,
     selected,
-    mode: state.mode,
     ready,
     furthest,
     go,
@@ -106,7 +97,6 @@ export function useWizard(
     setStored: (value: boolean) => dispatch({ type: "stored", value }),
     setFile: (file: File | null) => dispatch({ type: "file", file }),
     setMachines: (ids: readonly string[]) => dispatch({ type: "machines", ids }),
-    setMode: (mode: RunMode) => dispatch({ type: "mode", mode }),
   }
 }
 

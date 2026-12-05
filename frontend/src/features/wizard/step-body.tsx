@@ -3,7 +3,8 @@
 import { AnimatePresence, motion, type Variants } from "motion/react"
 import { useRef } from "react"
 import { type MessageKey, useT } from "@/lib/i18n"
-import { LaunchStep } from "./steps/launch-step"
+import { AgentSequence } from "./steps/agent-sequence"
+import { LaunchError } from "./steps/launch-error"
 import { MachineStep } from "./steps/machine-step"
 import { PartStep } from "./steps/part-step"
 import { TaskStep } from "./steps/task-step"
@@ -32,11 +33,10 @@ export interface StepBodyProps {
   readonly uploading: boolean
   readonly onUploading: (value: boolean) => void
   readonly onFocusMachine: (id: string | null) => void
-  readonly onSubmit: () => void
 }
 
 function Content(props: StepBodyProps) {
-  const { wizard, stagger, building, error, onFocusMachine, onSubmit } = props
+  const { wizard, stagger, building, error, onFocusMachine } = props
   if (wizard.step === 0)
     return (
       <PartStep
@@ -57,24 +57,17 @@ function Content(props: StepBodyProps) {
         onFile={wizard.setFile}
       />
     )
-  if (wizard.step === 2)
-    return (
+  if (building) return <AgentSequence />
+  return (
+    <div className="grid gap-4">
       <MachineStep
         selected={wizard.selected}
         stagger={stagger}
         onChange={wizard.setMachines}
         onFocus={onFocusMachine}
       />
-    )
-  return (
-    <LaunchStep
-      mode={wizard.mode}
-      building={building}
-      error={error}
-      onMode={wizard.setMode}
-      onSubmit={onSubmit}
-      onToTask={() => wizard.go(1)}
-    />
+      <LaunchError error={error} onToTask={() => wizard.go(1)} />
+    </div>
   )
 }
 
@@ -82,8 +75,8 @@ export function StepBody(props: StepBodyProps) {
   const { t } = useT()
   const { step, direction } = props.wizard
   const heading = useRef<HTMLHeadingElement>(null)
-  const id = STEPS[step] ?? "part"
-  const hint = HINTS[step]
+  const id = props.building ? "launch" : (STEPS[step] ?? "part")
+  const hint = props.building ? undefined : HINTS[step]
 
   return (
     <AnimatePresence
@@ -111,7 +104,7 @@ export function StepBody(props: StepBodyProps) {
             tabIndex={-1}
             className="text-2xl font-medium tracking-tight outline-none text-balance md:text-3xl"
           >
-            {t(`wizard.${id}.title`)}
+            {t(id === "launch" ? "wizard.launch.building" : `wizard.${id}.title`)}
           </h1>
           {hint !== undefined && <p className="text-sm text-muted-foreground">{t(hint)}</p>}
         </header>

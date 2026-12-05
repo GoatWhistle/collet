@@ -3,8 +3,7 @@
   "steps": {
     "part": "Part",
     "task": "Task",
-    "machines": "Machines",
-    "launch": "Launch"
+    "machines": "Machines"
   },
   "nav": {
     "back": "Back",
@@ -74,12 +73,6 @@
     }
   },
   "launch": {
-    "title": "Ready",
-    "mode": "Mode",
-    "auto": "Automatic",
-    "autoHint": "Agents decide on their own",
-    "interactive": "With questions",
-    "interactiveHint": "Agents ask the engineer at forks",
     "submit": "Build the route",
     "building": "Agents are building the route",
     "toTask": "To the task",
