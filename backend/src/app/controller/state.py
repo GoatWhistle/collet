@@ -12,6 +12,7 @@ from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
 from app.usecase.reference import ReferenceQueries, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
+from app.usecase.vibration import VibrationAnalysis
 
 
 def parts(request: Request) -> PartLibrary:
@@ -52,6 +53,10 @@ def reference(request: Request) -> ReferenceQueries:
 
 def train(request: Request) -> TrainForecast:
     return cast(TrainForecast, request.app.state.train)
+
+
+def vibration(request: Request) -> VibrationAnalysis:
+    return cast(VibrationAnalysis, request.app.state.vibration)
 
 
 def forecast(request: Request) -> ForecastQueries:

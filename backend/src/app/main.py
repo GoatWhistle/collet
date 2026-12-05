@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi import FastAPI
 from psycopg import AsyncConnection
@@ -16,6 +17,8 @@ from app.adapter.log.stdlib import StdlibLogger
 from app.adapter.ml.sklearn_forecast import SklearnForecastTrainer
 from app.adapter.office.renderer import OfficeRenderer
 from app.adapter.step.occt_reader import OcctStepReader
+from app.adapter.vibration.folder import FolderVibrationRecordings
+from app.adapter.vibration.velocity import NumpyVelocityAnalyzer
 from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.domain.inference import Tier
@@ -40,6 +43,7 @@ from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoR
 from app.usecase.shop_policy import ShopPolicyReader
 from app.usecase.table_headers import TableHeaders
 from app.usecase.task_reader import TaskReader
+from app.usecase.vibration import VibrationAnalysis
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +67,7 @@ class Services:
     parts: PartLibrary
     part_run: StartPartRun
     equipment: EquipmentEditor
+    vibration: VibrationAnalysis
 
     async def aclose(self) -> None:
         await self.pool.close()
@@ -169,6 +174,10 @@ async def build_services(settings: Settings) -> Services:
         parts=PartLibrary(uow, step_reader, files, tasks, folders, utc_now, new_part_id),
         part_run=StartPartRun(uow, pipeline),
         equipment=EquipmentEditor(uow, equipment_kinds),
+        vibration=VibrationAnalysis(
+            FolderVibrationRecordings(Path(settings.data_dir) / "vibration" / "telemetry"),
+            NumpyVelocityAnalyzer(),
+        ),
     )
 
 
@@ -196,6 +205,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "part_run",
             "equipment",
             "shop_rules",
+            "vibration",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

@@ -121,3 +121,13 @@ class ResourceExists(DomainError):
 class InvalidEquipmentId(DomainError):
     code = "invalid_equipment_id"
     message = "Equipment id must be 1 to 16 letters, digits, '_' or '-'"
+
+
+class InvalidVibrationFile(DomainError):
+    code = "invalid_vibration_file"
+    message = "Vibration telemetry file could not be read"
+
+
+class RecordingNotFound(DomainError):
+    code = "recording_not_found"
+    message = "Vibration recording not found"

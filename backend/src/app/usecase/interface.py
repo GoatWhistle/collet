@@ -19,6 +19,7 @@ from app.domain.reference import (
     Transition,
 )
 from app.domain.report import RunReport
+from app.domain.vibration import VelocityAnalysis
 from app.usecase.dto import (
     CaseFile,
     DayAheadMetrics,
@@ -86,6 +87,18 @@ class ForecastTrainer(Protocol):
     async def walk_forward(
         self, samples: Sequence[DayAheadSample], test_starts: Sequence[datetime]
     ) -> DayAheadMetrics: ...
+
+
+class VelocityAnalyzer(Protocol):
+    async def analyze(
+        self, name: str, data: bytes, norm: tuple[str, bytes] | None = None
+    ) -> VelocityAnalysis: ...
+
+
+class VibrationRecordings(Protocol):
+    def names(self) -> tuple[str, ...]: ...
+
+    def read(self, name: str) -> bytes: ...
 
 
 class DocumentRenderer(Protocol):
