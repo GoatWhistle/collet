@@ -5,17 +5,16 @@
   "start": "New run",
   "history": "Run history",
   "empty": "No runs yet. Start a new one.",
-  "steps": {
-    "one": "{{count}} operation",
-    "few": "{{count}} operations",
-    "many": "{{count}} operations",
-    "other": "{{count}} operations"
-  },
   "status": {
     "completed": "Ready",
-    "awaiting_decision": "Needs a decision",
+    "awaiting_decision": "awaiting a decision",
     "blocked": "Operations without a machine"
   },
-  "rerun": "Rebuilt",
-  "more": "Show more"
+  "more": "Show more",
+  "blocked": {
+    "one": "{{count}} without a machine",
+    "few": "{{count}} without a machine",
+    "many": "{{count}} without a machine",
+    "other": "{{count}} without a machine"
+  }
 }

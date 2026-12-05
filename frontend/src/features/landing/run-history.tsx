@@ -1,12 +1,5 @@
 "use client"
 
-import {
-  ChevronRightIcon,
-  CircleCheckIcon,
-  CircleHelpIcon,
-  CornerDownRightIcon,
-  TriangleAlertIcon,
-} from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { useState } from "react"
@@ -14,7 +7,7 @@ import { ErrorState } from "@/components/states/error-state"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { type Schemas, useRuns } from "@/lib/api"
-import { formatDateTime, type MessageKey, useT } from "@/lib/i18n"
+import { formatDateTime, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type Run = Schemas["RunSummarySchema"]
@@ -22,11 +15,6 @@ const SKELETONS = ["a", "b", "c", "d", "e", "f"]
 
 type Tone = "completed" | "awaiting_decision" | "blocked"
 
-const ICONS = {
-  completed: CircleCheckIcon,
-  awaiting_decision: CircleHelpIcon,
-  blocked: TriangleAlertIcon,
-}
 const COLORS: Record<Tone, string> = {
   completed: "text-success",
   awaiting_decision: "text-signal-ink",
@@ -41,7 +29,12 @@ function toneOf(run: Run): Tone {
 function Row({ run, index }: { readonly run: Run; readonly index: number }) {
   const { t, locale } = useT()
   const tone = toneOf(run)
-  const Icon = ICONS[tone]
+  const note =
+    tone === "blocked"
+      ? t("home.blocked", { count: run.blocked_count })
+      : tone === "awaiting_decision"
+        ? t("home.status.awaiting_decision")
+        : null
   return (
     <motion.li
       initial={{ opacity: 0, y: 6 }}
@@ -50,38 +43,13 @@ function Row({ run, index }: { readonly run: Run; readonly index: number }) {
     >
       <Link
         href={`/runs/${run.run_id}`}
-        className="group flex min-h-14 items-center gap-3 rounded-md border border-transparent px-2.5 py-2 transition-[background-color,border-color] duration-(--duration-fast) hover:border-line-strong hover:bg-surface-2/70 focus-visible:border-line-strong focus-visible:bg-surface-2/70"
+        className="group flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:bg-surface-2"
       >
-        <span
-          className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-sm border border-line-strong bg-surface-2 inset-shadow-bevel",
-            COLORS[tone],
-          )}
-        >
-          <Icon className="size-4" aria-hidden="true" />
-        </span>
-        <span className="sr-only">{t(`home.status.${tone}` as MessageKey)}</span>
-        <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className="flex items-center gap-2">
-            <span className="text-data text-sm font-medium">{run.designation}</span>
-            {run.parent_run_id !== null && (
-              <CornerDownRightIcon
-                className="size-3.5 text-muted-foreground"
-                aria-label={t("home.rerun")}
-              />
-            )}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t("home.steps", { count: run.step_count })}
-          </span>
-        </span>
-        <span className="text-xs text-muted-foreground tabular-nums">
+        <span className="font-mono font-medium">{run.designation}</span>
+        {note !== null && <span className={cn("text-sm", COLORS[tone])}>{note}</span>}
+        <span className="ml-auto text-sm text-muted-foreground tabular-nums">
           {formatDateTime(locale, run.created_at)}
         </span>
-        <ChevronRightIcon
-          className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,transform] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-          aria-hidden="true"
-        />
       </Link>
     </motion.li>
   )

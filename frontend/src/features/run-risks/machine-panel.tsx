@@ -14,16 +14,15 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 export interface MachinePanelProps {
   readonly machine: RiskMachine
-  readonly modelVersion: string
 }
 
-function Forecast({ machine, modelVersion }: MachinePanelProps) {
+function Forecast({ machine }: MachinePanelProps) {
   const { t, locale } = useT()
   const risk = machine.risk
   if (risk === null)
     return (
       <div className="space-y-3">
-        <p className="text-6xl font-light tracking-tight text-muted-foreground">–</p>
+        <p className="text-5xl font-light tracking-tight text-muted-foreground">–</p>
         <Level tone="none" className="text-sm" />
         <p className="max-w-sm text-sm text-muted-foreground">{t("risks.noForecast")}</p>
       </div>
@@ -37,7 +36,7 @@ function Forecast({ machine, modelVersion }: MachinePanelProps) {
         </p>
         <p
           className={cn(
-            "font-heading text-6xl font-light tracking-[-0.04em] tabular-nums sm:text-7xl",
+            "font-heading text-5xl font-light tracking-[-0.03em] tabular-nums",
             TONE_TEXT[machine.tone],
           )}
         >
@@ -48,20 +47,16 @@ function Forecast({ machine, modelVersion }: MachinePanelProps) {
       </div>
       <DriverBars drivers={risk.drivers} tone={machine.tone} />
       <ReadingsPanel machineId={machine.id} until={risk.last_reading_at ?? risk.computed_at} />
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        {risk.last_reading_at !== null && (
-          <span>
-            {t("risks.lastReading", { date: formatDateTime(locale, risk.last_reading_at) })}{" "}
-            {t("risks.usedReadings", { count: risk.used_readings })}
-          </span>
-        )}
-        <span className="font-mono">{t("risks.model", { version: modelVersion })}</span>
-      </p>
+      {risk.last_reading_at !== null && (
+        <p className="text-sm text-muted-foreground">
+          {t("risks.lastReading", { date: formatDateTime(locale, risk.last_reading_at) })}
+        </p>
+      )}
     </div>
   )
 }
 
-export function MachinePanel({ machine, modelVersion }: MachinePanelProps) {
+export function MachinePanel({ machine }: MachinePanelProps) {
   const { t } = useT()
   return (
     <section aria-live="polite" className="min-w-0">
@@ -85,7 +80,7 @@ export function MachinePanel({ machine, modelVersion }: MachinePanelProps) {
               </span>
             )}
           </header>
-          <Forecast machine={machine} modelVersion={modelVersion} />
+          <Forecast machine={machine} />
         </motion.div>
       </AnimatePresence>
     </section>

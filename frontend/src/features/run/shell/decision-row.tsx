@@ -64,10 +64,13 @@ export function DecisionRow({
             {chosen === undefined
               ? t("run.attention.decide")
               : t("run.attention.defaulted", { choice: labelOf(chosen) })}
-          </span>{" "}
-          <span lang="ru" className="text-muted-foreground">
-            {why(decision.question)}
           </span>
+          {chosen === undefined && (
+            <span lang="ru" className="text-muted-foreground">
+              {" "}
+              {why(decision.question)}
+            </span>
+          )}
         </p>
       </div>
       <div className="flex flex-wrap gap-2 pl-8 lg:pl-0">

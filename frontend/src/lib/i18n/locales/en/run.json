@@ -124,7 +124,7 @@
       "many": "{{count}} operations have no machine: {{ids}}.",
       "other": "{{count}} operations have no machine: {{ids}}."
     },
-    "waiting": "{{ids}} wait for bases from these operations.",
+    "waiting": "{{ids}} wait for their bases.",
     "option": {
       "accept": "accept the risk and keep on {{machine}}",
       "forbid": "keep off {{machine}} until maintenance",

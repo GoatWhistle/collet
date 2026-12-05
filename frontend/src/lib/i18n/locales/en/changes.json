@@ -1,9 +1,8 @@
 {
   "tab": "What changed",
-  "title": "What changed after the new conditions",
   "machineOn": "{{machine}} on",
   "machineOff": "{{machine}} off",
-  "sameConditions": "Same conditions, engineer directives changed",
+  "sameConditions": "Same conditions",
   "moved": {
     "one": "{{count}} operation moved to another machine",
     "few": "{{count}} operations moved to another machine",
@@ -24,6 +23,5 @@
   },
   "none": "The route did not change",
   "noMachine": "no machine",
-  "questions": "Questions for the engineer: {{before}} before, {{after}} now.",
-  "previous": "Open the previous run"
+  "previous": "Previous run"
 }

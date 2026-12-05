@@ -40,9 +40,7 @@ export function RunRisks({ report }: RunRisksProps) {
         </section>
       )}
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-        {focused !== undefined && (
-          <MachinePanel machine={focused} modelVersion={report.forecast.model_version} />
-        )}
+        {focused !== undefined && <MachinePanel machine={focused} />}
         <div className="min-w-0 space-y-10">
           <ChecksSection checks={report.checks} />
           <RepairsList repairs={report.repairs} />

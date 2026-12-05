@@ -2,13 +2,14 @@
 
 import { motion } from "motion/react"
 import { useState } from "react"
-import { useT } from "@/lib/i18n"
+import { useReasonText, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { type Check, checkName, STATUS, statusWord } from "./check-status"
 import { ChecksRing } from "./checks-ring"
 
 export function ChecksSection({ checks }: { readonly checks: readonly Check[] }) {
   const { t } = useT()
+  const why = useReasonText()
   const [hover, setHover] = useState<number | null>(null)
   const [pinned, setPinned] = useState<number | null>(null)
   const active = hover ?? pinned
@@ -50,9 +51,11 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">{checkName(t, check.check)}</span>
-                      <span className={cn("text-xs", STATUS[check.status].text)}>
-                        {t(statusWord(check.status))}
-                      </span>
+                      {check.status !== "passed" && (
+                        <span className={cn("text-sm", STATUS[check.status].text)}>
+                          {t(statusWord(check.status))}
+                        </span>
+                      )}
                     </button>
                   </motion.li>
                 )
@@ -62,7 +65,7 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
           <p
             aria-live="polite"
             className={cn(
-              "min-h-10 rounded-lg px-3 py-2.5 font-mono text-xs break-words whitespace-pre-line text-muted-foreground transition-colors duration-150",
+              "min-h-10 rounded-lg px-3 py-2.5 text-sm break-words whitespace-pre-line text-muted-foreground transition-colors duration-150",
               current !== undefined && "bg-muted/30",
             )}
           >
@@ -70,7 +73,7 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
               ? null
               : current.detail === ""
                 ? t("risks.checks.noDetail")
-                : current.detail.replaceAll("; ", "\n")}
+                : why(current.detail).replaceAll("; ", "\n")}
           </p>
         </>
       )}

@@ -32,8 +32,17 @@ export function RunChanges({ report }: { readonly report: Report }) {
   const added = data.steps.filter((step) => step.before === null)
   return (
     <div className="mx-auto grid max-w-4xl gap-8">
-      <header className="grid gap-2">
-        <h2 className="text-headline">{t("changes.title")}</h2>
+      <header className="grid gap-1">
+        <p className="text-title text-pretty">
+          {[
+            moved.length > 0 && t("changes.moved", { count: moved.length }),
+            lost.length > 0 && t("changes.lost", { count: lost.length }),
+            added.length > 0 && t("changes.added", { count: added.length }),
+            data.steps.length === 0 && t("changes.none"),
+          ]
+            .filter((part) => part !== false)
+            .join(", ")}
+        </p>
         <p className="text-muted-foreground">
           {data.availability_changes
             .map(([machine, , now]) =>
@@ -43,17 +52,6 @@ export function RunChanges({ report }: { readonly report: Report }) {
             )
             .join(", ")}
           {data.availability_changes.length === 0 && t("changes.sameConditions")}
-        </p>
-        <p className="text-lg text-pretty">
-          {[
-            moved.length > 0 && t("changes.moved", { count: moved.length }),
-            lost.length > 0 && t("changes.lost", { count: lost.length }),
-            added.length > 0 && t("changes.added", { count: added.length }),
-            data.steps.length === 0 && t("changes.none"),
-          ]
-            .filter((part) => part !== false)
-            .join(", ")}
-          .
         </p>
       </header>
       {data.steps.length > 0 && (
@@ -83,12 +81,12 @@ export function RunChanges({ report }: { readonly report: Report }) {
           ))}
         </ul>
       )}
-      <p className="text-sm text-muted-foreground">
-        {t("changes.questions", { before: data.questions_before, after: data.questions_after })}{" "}
-        <Link href={`/runs/${base}`} className="text-signal-ink underline-offset-4 hover:underline">
-          {t("changes.previous")}
-        </Link>
-      </p>
+      <Link
+        href={`/runs/${base}`}
+        className="justify-self-start text-sm text-signal-ink underline-offset-4 hover:underline"
+      >
+        {t("changes.previous")}
+      </Link>
     </div>
   )
 }

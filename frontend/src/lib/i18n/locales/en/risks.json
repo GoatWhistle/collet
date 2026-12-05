@@ -14,16 +14,8 @@
   "noForecast": "The model does not forecast this machine: it has no sensor readings.",
   "unavailable": "Machine unavailable",
   "lastReading": "Last reading {{date}}",
-  "usedReadings": {
-    "one": "from {{count}} reading",
-    "few": "from {{count}} readings",
-    "many": "from {{count}} readings",
-    "other": "from {{count}} readings"
-  },
-  "model": "Model {{version}}",
   "drivers": {
     "title": "What raises the risk",
-    "hint": "Feature contribution to the model logit",
     "empty": "No feature raises the risk",
     "names": {
       "spindle_temp_c": "Spindle temperature",
@@ -83,7 +75,6 @@
     }
   },
   "repairs": {
-    "title": "What the verifier repaired",
-    "iteration": "Iteration {{count}}"
+    "title": "What the verifier repaired"
   }
 }
