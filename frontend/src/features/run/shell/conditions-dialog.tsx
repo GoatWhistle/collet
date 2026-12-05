@@ -60,9 +60,9 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className="h-10">
-          <ServerCogIcon />
-          {t("run.conditions.open")}
+        <Button variant="outline" className="h-10 max-sm:size-11 max-sm:px-0">
+          <ServerCogIcon data-icon="inline-start" aria-hidden="true" />
+          <span className="max-sm:sr-only">{t("run.conditions.open")}</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -77,7 +77,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
                 htmlFor={`available-${id}`}
                 className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-3 transition-colors duration-(--duration-fast) hover:bg-surface-3/70"
               >
-                <span className="font-mono text-sm">{id}</span>
+                <span className="text-sm">{id}</span>
                 <span className="truncate text-sm text-muted-foreground">{models.get(id)}</span>
                 <Switch
                   id={`available-${id}`}

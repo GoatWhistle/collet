@@ -9,7 +9,11 @@ export function Post() {
   const size = useThree((state) => state.size)
   const dpr = useThree((state) => state.viewport.dpr)
   const pipeline = useMemo(
-    () => new PostPipeline(gl.extensions.has("EXT_color_buffer_float")),
+    () =>
+      new PostPipeline(
+        gl.extensions.has("EXT_color_buffer_float"),
+        !document.documentElement.classList.contains("dark"),
+      ),
     [gl],
   )
   useEffect(() => () => pipeline.dispose(), [pipeline])

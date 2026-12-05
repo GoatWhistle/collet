@@ -1,35 +1,56 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --canvas: oklch(0.13 0.008 258);
-  --sunken: oklch(0.105 0.008 258);
-  --surface-1: oklch(0.168 0.009 258);
-  --surface-2: oklch(0.198 0.01 258);
-  --surface-3: oklch(0.238 0.011 258);
-  --surface-4: oklch(0.285 0.012 258);
-  --overlay: oklch(0.07 0.01 258 / 72%);
+  --canvas: oklch(0.975 0.003 250);
+  --sunken: oklch(0.955 0.004 250);
+  --surface-1: oklch(1 0 0);
+  --surface-2: oklch(0.985 0.002 250);
+  --surface-3: oklch(0.955 0.004 250);
+  --surface-4: oklch(0.925 0.006 250);
+  --overlay: oklch(0.22 0.012 258 / 38%);
 
-  --line: oklch(0.92 0.02 258 / 9%);
-  --line-strong: oklch(0.92 0.02 258 / 16%);
-  --line-loud: oklch(0.92 0.02 258 / 28%);
-  --bevel: oklch(1 0 0 / 7%);
-  --bevel-strong: oklch(1 0 0 / 14%);
-  --groove: oklch(0 0 0 / 55%);
+  --line: oklch(0.28 0.02 258 / 12%);
+  --line-strong: oklch(0.28 0.02 258 / 20%);
+  --line-loud: oklch(0.28 0.02 258 / 34%);
+  --bevel: transparent;
+  --bevel-strong: transparent;
+  --groove: transparent;
 
-  --ink: oklch(0.968 0.004 258);
-  --ink-muted: oklch(0.735 0.012 258);
-  --ink-subtle: oklch(0.64 0.012 258);
+  --ink: oklch(0.21 0.014 258);
+  --ink-muted: oklch(0.46 0.014 258);
+  --ink-subtle: oklch(0.54 0.012 258);
 
-  --signal: oklch(0.8 0.125 212);
-  --signal-strong: oklch(0.86 0.11 208);
-  --signal-deep: oklch(0.62 0.12 222);
-  --signal-foreground: oklch(0.17 0.03 230);
-  --signal-soft: color-mix(in oklch, var(--signal) 12%, transparent);
-  --signal-line: color-mix(in oklch, var(--signal) 45%, transparent);
-  --success: oklch(0.79 0.155 155);
-  --warning: oklch(0.83 0.145 82);
-  --danger: oklch(0.71 0.185 22);
-  --spark: oklch(0.8 0.17 60);
+  --signal: oklch(0.74 0.13 215);
+  --signal-strong: oklch(0.8 0.12 212);
+  --signal-deep: oklch(0.6 0.12 222);
+  --signal-foreground: oklch(0.18 0.03 230);
+  --signal-ink: oklch(0.49 0.11 226);
+  --signal-soft: color-mix(in oklch, var(--signal) 9%, transparent);
+  --signal-line: color-mix(in oklch, var(--signal-deep) 50%, transparent);
+  --success: oklch(0.52 0.13 155);
+  --warning: oklch(0.56 0.13 65);
+  --danger: oklch(0.54 0.2 25);
+  --spark: oklch(0.65 0.17 55);
+
+  --elevation-1: 0 0 #0000;
+  --elevation-2: 0 1px 2px 0 oklch(0.3 0.02 258 / 5%);
+  --elevation-3: 0 2px 4px 0 oklch(0.3 0.02 258 / 6%), 0 16px 40px -12px oklch(0.3 0.02 258 / 18%);
+  --glow-signal: 0 0 0 1px var(--signal-line);
+
+  --scene-background: oklch(0.975 0.003 250);
+  --scene-paint: oklch(0.74 0.008 255);
+  --scene-graphite: oklch(0.32 0.008 262);
+  --scene-steel: oklch(0.68 0.006 250);
+  --scene-aluminum: oklch(0.82 0.006 250);
+  --scene-rubber: oklch(0.24 0.005 268);
+  --scene-grid: oklch(0.84 0.008 250);
+  --scene-cast: oklch(0.46 0.012 250);
+  --scene-trim: oklch(0.42 0.022 248);
+  --scene-oxide: oklch(0.22 0.006 270);
+  --scene-coating: oklch(0.7 0.12 85);
+  --scene-brass: oklch(0.68 0.09 80);
+  --scene-stop: oklch(0.55 0.2 27);
+  --scene-haze: oklch(0.8 0.008 255);
 
   --background: var(--canvas);
   --foreground: var(--ink);
@@ -66,16 +87,6 @@
   --radius: 0.625rem;
   --header-height: 3.5rem;
 
-  --elevation-1: 0 1px 0 0 oklch(0 0 0 / 35%), 0 1px 3px -1px oklch(0 0 0 / 45%);
-  --elevation-2:
-    0 1px 0 0 oklch(0 0 0 / 40%), 0 6px 16px -6px oklch(0 0 0 / 55%),
-    0 14px 32px -16px oklch(0 0 0 / 50%);
-  --elevation-3:
-    0 1px 0 0 oklch(0 0 0 / 45%), 0 12px 28px -8px oklch(0 0 0 / 62%),
-    0 36px 80px -24px oklch(0 0 0 / 70%);
-  --glow-signal:
-    0 0 0 1px color-mix(in oklch, var(--signal) 55%, transparent),
-    0 0 28px -6px color-mix(in oklch, var(--signal) 55%, transparent);
   --focus-ring:
     0 0 0 2px var(--canvas), 0 0 0 4px color-mix(in oklch, var(--signal) 80%, transparent);
 
@@ -87,7 +98,46 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-quad: cubic-bezier(0.5, 0, 0.75, 0);
   --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+}
 
+.dark {
+  color-scheme: dark;
+
+  --canvas: oklch(0.13 0.008 258);
+  --sunken: oklch(0.105 0.008 258);
+  --surface-1: oklch(0.168 0.009 258);
+  --surface-2: oklch(0.198 0.01 258);
+  --surface-3: oklch(0.238 0.011 258);
+  --surface-4: oklch(0.285 0.012 258);
+  --overlay: oklch(0.07 0.01 258 / 72%);
+  --line: oklch(0.92 0.02 258 / 9%);
+  --line-strong: oklch(0.92 0.02 258 / 16%);
+  --line-loud: oklch(0.92 0.02 258 / 28%);
+  --bevel: oklch(1 0 0 / 7%);
+  --bevel-strong: oklch(1 0 0 / 14%);
+  --groove: oklch(0 0 0 / 55%);
+  --ink: oklch(0.968 0.004 258);
+  --ink-muted: oklch(0.735 0.012 258);
+  --ink-subtle: oklch(0.64 0.012 258);
+  --signal: oklch(0.8 0.125 212);
+  --signal-strong: oklch(0.86 0.11 208);
+  --signal-deep: oklch(0.62 0.12 222);
+  --signal-foreground: oklch(0.17 0.03 230);
+  --success: oklch(0.79 0.155 155);
+  --warning: oklch(0.83 0.145 82);
+  --danger: oklch(0.71 0.185 22);
+  --spark: oklch(0.8 0.17 60);
+  --signal-ink: var(--signal);
+  --signal-soft: color-mix(in oklch, var(--signal) 12%, transparent);
+  --signal-line: color-mix(in oklch, var(--signal) 45%, transparent);
+  --elevation-1: 0 1px 0 0 oklch(0 0 0 / 35%), 0 1px 3px -1px oklch(0 0 0 / 45%);
+  --elevation-2:
+    0 1px 0 0 oklch(0 0 0 / 40%), 0 6px 16px -6px oklch(0 0 0 / 55%),
+    0 14px 32px -16px oklch(0 0 0 / 50%);
+  --elevation-3:
+    0 1px 0 0 oklch(0 0 0 / 45%), 0 12px 28px -8px oklch(0 0 0 / 62%),
+    0 36px 80px -24px oklch(0 0 0 / 70%);
+  --glow-signal: 0 0 0 1px var(--signal-line);
   --scene-background: oklch(0.13 0.008 258);
   --scene-paint: oklch(0.74 0.006 262);
   --scene-graphite: oklch(0.27 0.008 262);
@@ -101,4 +151,5 @@
   --scene-coating: oklch(0.74 0.12 85);
   --scene-brass: oklch(0.72 0.09 80);
   --scene-stop: oklch(0.58 0.2 27);
+  --scene-haze: oklch(0.2 0.01 258);
 }

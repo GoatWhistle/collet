@@ -27,7 +27,7 @@ function SizeLine({ tool }: { readonly tool: CatalogResource }) {
   if (tool.diameter_mm === null) return null
   const diameter = formatNumber(locale, tool.diameter_mm, 2)
   return (
-    <p className="font-mono text-xs text-muted-foreground/80">
+    <p className="text-xs text-muted-foreground/80">
       {tool.work_length_mm === null
         ? t("tools.diameter", { diameter })
         : t("tools.size", { diameter, length: formatNumber(locale, tool.work_length_mm, 1) })}
@@ -77,7 +77,7 @@ export function ToolCard({
       </div>
       <div className="flex flex-1 items-start justify-between gap-2 px-4 pt-1 pb-3">
         <div className="grid min-w-0 gap-0.5">
-          <h3 className="font-mono text-base font-medium">{id}</h3>
+          <h3 className="text-base font-medium">{id}</h3>
           <p className="line-clamp-2 text-sm text-muted-foreground">{tool.description}</p>
           <SizeLine tool={tool} />
         </div>

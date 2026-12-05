@@ -1,6 +1,6 @@
 "use client"
 
-import { MenuIcon, PlusIcon } from "lucide-react"
+import { MenuIcon } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -10,6 +10,8 @@ import { type MessageKey, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { BrandMark } from "./brand-mark"
 import { LocaleSwitch } from "./locale-switch"
+import { NewRunButton } from "./new-run-button"
+import { ThemeSwitch } from "./theme-switch"
 
 const LINKS: readonly { readonly href: string; readonly key: MessageKey }[] = [
   { href: "/machines", key: "common.nav.machines" },
@@ -44,7 +46,7 @@ function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
             {active && !vertical && (
               <motion.span
                 layoutId="nav-active-line"
-                className="absolute inset-x-3 -bottom-[11px] h-px bg-signal shadow-[0_0_10px_var(--signal)]"
+                className="absolute inset-x-3 -bottom-[11px] h-px bg-signal "
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               />
             )}
@@ -73,17 +75,11 @@ export function AppHeader() {
           <NavLinks />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden md:block">
+          <div className="hidden items-center gap-1 md:flex">
+            <ThemeSwitch />
             <LocaleSwitch />
           </div>
-          {pathname !== "/" && pathname !== "/runs/new" && (
-            <Button asChild>
-              <Link href="/runs/new">
-                <PlusIcon />
-                {t("common.nav.newRun")}
-              </Link>
-            </Button>
-          )}
+          {pathname !== "/runs/new" && <NewRunButton />}
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -98,7 +94,10 @@ export function AppHeader() {
             <SheetContent side="right" className="w-72 gap-6 p-6">
               <SheetTitle>{t("common.nav.menu")}</SheetTitle>
               <NavLinks vertical />
-              <LocaleSwitch />
+              <div className="flex items-center gap-2">
+                <LocaleSwitch />
+                <ThemeSwitch />
+              </div>
             </SheetContent>
           </Sheet>
         </div>

@@ -125,7 +125,20 @@ reads the login stored in `~/.codex`; no key goes into `.env` or the repository.
 frontend at that backend with `API_UPSTREAM=http://localhost:8001 npm run dev`. Each briefing is one
 request on the signed-in Codex account and is stored in `run_briefing`, so reopening a run does
 not call the model again. The Compose backend image is built without the SDK unless
-`LLM=true`, and it has no Codex login; keep `LANGUAGE_MODEL=none` there.
+`LLM=true`, and it has no Codex login.
+
+The Compose backend can use the OpenAI-compatible API of MAI (`api-ai.mai.ru`, model
+`DeepSeek-V4-Flash`) without the SDK. Put the key into `.env` next to the provider:
+
+```sh
+LANGUAGE_MODEL=deepseek
+DEEPSEEK_API_KEY=<key>
+DEEPSEEK_CA_FILE=certs/russian_trusted_root_ca.pem
+```
+
+The server presents a certificate of the Russian Trusted Root CA (Минцифры). The image ships it
+in `backend/certs/` and adds it to the default trust list for the model client only; TLS checks
+stay on. One chat message or briefing takes about 10–20 s on this model.
 
 ## Verify the frontend
 
@@ -141,8 +154,11 @@ npm run shots -- --routes "/,/runs/new,/machines,/parts,/tools" --out ../.local/
 dictionaries, requests only through `src/lib/api`, folder size, RU and EN key parity), types,
 Biome and the production build. `npm run shots` renders 375px and 1440px PNGs of the given routes
 from the running dev server (`--base`, default `http://localhost:5173`; `--locales ru,en`,
-`--wait` for 3D scenes, `--full` for whole pages). Run pages need a run id, for example
-`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation of the route.
+`--themes light,dark` (default light), `--wait` for 3D scenes, `--full` for whole pages). Files are
+named `<width>-<locale>-<theme>.png`. Run pages need a run id, for example
+`--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation's card, `?op=OP30` the
+card of an operation by number or id, `?machine=M02` a machine forecast and `?agents=1` the agents
+sheet.
 
 | Command or setting | When to use it |
 | --- | --- |
@@ -165,7 +181,7 @@ The API tests in `backend/tests/api/` call `/api/v1` through the app against the
 upload, invalid STEP (422), unknown run (404), documents, reference, forecast and the briefing
 without a language model (empty, then 503 `language_model_unavailable`). `test_dialog.py` sends
 chat messages (pin, rejected skip of a prerequisite, rejected order, unsuitable machine, unclear
-message with suggestions), answers the high-risk decision of the NP-K condition change and checks
+message with suggestions, a question about the route answered with its overview, an unclear message answered with examples), answers the high-risk decision of the NP-K condition change and checks
 that a rerun keeps the directives.
 `test_parts.py` lists the four case parts, stores NP-02 files under a new name, reads its
 geometry, runs it with a machine subset and deletes it (its run stays readable); it also checks a
@@ -192,8 +208,11 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `DATABASE_URL` | `postgresql://app:app@localhost:5432/app` | PostgreSQL for reference data, runs and documents |
 | `DATA_DIR` | `data/` of the repository | Case folder for demo parts and the seed |
 | `DOCUMENT_FONT` | empty | TTF used in the PDF sketch card; Compose installs DejaVu Sans |
-| `LANGUAGE_MODEL` | `none` | Provider of the route briefing and of chat parsing: `none`, `codex` or `claude`; with `none` the briefing answers 503 `language_model_unavailable` and chat messages are parsed by the built-in rules |
-| `LANGUAGE_MODEL_NAME` | empty | Model for the briefing; default `gpt-6.2-sol` with `codex`, `sonnet` with `claude` |
+| `LANGUAGE_MODEL` | `none` | Provider of the route briefing and of chat parsing: `none`, `codex`, `claude` or `deepseek`; with `none` the briefing answers 503 `language_model_unavailable` and chat messages are parsed by the built-in rules |
+| `LANGUAGE_MODEL_NAME` | empty | Model for the briefing; default `gpt-6.2-sol` with `codex`, `sonnet` with `claude`, `DEEPSEEK_MODEL` with `deepseek` |
+| `DEEPSEEK_API_KEY` | empty | Key of the OpenAI-compatible API; required with `LANGUAGE_MODEL=deepseek` |
+| `DEEPSEEK_URL`, `DEEPSEEK_MODEL` | `https://api-ai.mai.ru/v1`, `DeepSeek-V4-Flash` | Endpoint and model of that API |
+| `DEEPSEEK_CA_FILE` | empty | Extra root certificate for the model client, relative to `backend/` |
 | `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT` | `8000`, `8080`, `5432` | Compose host ports |
 | `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
 | `COMPOSE_PROJECT_NAME` | `app` | Compose project and image name prefix |

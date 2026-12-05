@@ -20,7 +20,7 @@ from app.controller.errors import ErrorHandlers
 from app.controller.router import api_router_v1
 from app.domain.inference import Tier
 from app.repository.postgres.uow import PostgresUnitOfWork, open_pool
-from app.settings import LanguageProvider, Settings, load_settings
+from app.settings import ConfigError, LanguageProvider, Settings, load_settings
 from app.usecase.briefing import RouteBriefing
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
@@ -83,6 +83,17 @@ def build_language_model(settings: Settings) -> LanguageModel | None:
 
         models = claude_agent.DEFAULT_MODELS | ({Tier.SMART: name} if name else {})
         return claude_agent.ClaudeAgentModel(models)
+    if settings.language_provider is LanguageProvider.DEEPSEEK:
+        from app.adapter.llm import deepseek
+
+        if settings.deepseek_api_key is None:
+            raise ConfigError("LANGUAGE_MODEL=deepseek needs DEEPSEEK_API_KEY")
+        return deepseek.DeepSeekModel(
+            settings.deepseek_api_key,
+            name or settings.deepseek_model,
+            settings.deepseek_url,
+            settings.deepseek_ca_file,
+        )
     return None
 
 

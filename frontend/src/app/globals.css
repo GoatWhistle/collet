@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/geologica";
 @import "./styles/tokens.css";
 @import "./styles/utilities.css";
 @import "./styles/motifs.css";
@@ -12,8 +10,8 @@
 
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-heading: "Geologica Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-canvas: var(--canvas);
@@ -31,6 +29,9 @@
   --color-signal-strong: var(--signal-strong);
   --color-signal-deep: var(--signal-deep);
   --color-signal-foreground: var(--signal-foreground);
+  --color-signal-ink: var(--signal-ink);
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -107,8 +108,7 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "border-signal/35 bg-signal/12 text-signal [a]:hover:bg-signal/20",
+          "border-signal/35 bg-signal/12 text-signal-ink [a]:hover:bg-signal/20",
         secondary:
           "border-line-strong bg-surface-3 text-secondary-foreground inset-shadow-bevel [a]:hover:bg-surface-4",
         destructive:
@@ -17,7 +17,7 @@ const badgeVariants = cva(
         outline:
           "border-line-strong text-muted-foreground [a]:hover:bg-surface-2 [a]:hover:text-foreground",
         ghost: "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
-        link: "text-signal underline-offset-4 hover:underline",
+        link: "text-signal-ink underline-offset-4 hover:underline",
       },
     },
     defaultVariants: {

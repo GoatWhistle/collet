@@ -1,8 +1,8 @@
 "use client"
 
-import { PanelRightCloseIcon } from "lucide-react"
+import { XIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -11,12 +11,12 @@ import { type RunReport, useRunMessages, useSendMessage } from "@/lib/api"
 import { errorKey, useT } from "@/lib/i18n"
 import { BriefingBlock } from "./briefing-block"
 import { Composer } from "./composer"
-import { DecisionCard } from "./decision-card"
 import { MessageItem } from "./message-item"
 
 export interface ChatPanelProps {
   readonly report: RunReport
   readonly onClose?: () => void
+  readonly actions?: ReactNode
 }
 
 function Thread({
@@ -53,13 +53,12 @@ function Thread({
   )
 }
 
-export function ChatPanel({ report, onClose }: ChatPanelProps) {
+export function ChatPanel({ report, onClose, actions }: ChatPanelProps) {
   const { t } = useT()
   const router = useRouter()
   const send = useSendMessage(report.run_id)
   const [draft, setDraft] = useState("")
   const end = useRef<HTMLDivElement>(null)
-  const open = report.decisions.filter((decision) => decision.chosen === null)
   useEffect(() => {
     if (send.isPending || send.isSuccess)
       end.current?.scrollIntoView({ block: "end", behavior: "smooth" })
@@ -73,25 +72,17 @@ export function ChatPanel({ report, onClose }: ChatPanelProps) {
     })
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4">
-        <h2 className="text-subtitle">{t("run.chat.title")}</h2>
+      <header className="flex h-14 shrink-0 items-center gap-0.5 border-b border-line pr-2 pl-4">
+        <h2 className="mr-auto truncate text-subtitle">{t("run.chat.title")}</h2>
+        {actions}
         {onClose !== undefined && (
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            className="ml-auto"
-            aria-label={t("run.chat.close")}
-            onClick={onClose}
-          >
-            <PanelRightCloseIcon />
+          <Button variant="ghost" size="icon-lg" aria-label={t("run.chat.close")} onClick={onClose}>
+            <XIcon />
           </Button>
         )}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         <div className="grid gap-4">
-          {open.map((decision) => (
-            <DecisionCard key={decision.decision_id} runId={report.run_id} decision={decision} />
-          ))}
           <BriefingBlock runId={report.run_id} />
           <Thread report={report} onSuggestion={setDraft} />
           {send.isPending && (

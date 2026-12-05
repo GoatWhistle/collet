@@ -7,9 +7,10 @@ import type { MaterialKit } from "../../materials/kit"
 import { ContactShadow } from "../../stage/floor"
 import { type Axes, approach, idleAxes } from "../axes"
 import { MillBase } from "./base"
+import { MillColumn } from "./column"
 import { MILL_HEAD_BASE } from "./constants"
 import { MillEnclosure } from "./enclosure"
-import { MillColumn, MillHead } from "./head"
+import { MillHead } from "./head"
 import { MillPendant, StackLight } from "./pendant"
 import { Cradle, MillTable } from "./table"
 
@@ -74,9 +75,11 @@ export function Mill({
       <MillHead kit={kit} head={head} />
       {enclosure && <MillEnclosure kit={kit} />}
       <MillPendant kit={kit} />
-      <group position={[0.95, 2.52, -0.6]}>
-        <StackLight kit={kit} />
-      </group>
+      {enclosure && (
+        <group position={[0.95, 2.52, -0.6]}>
+          <StackLight kit={kit} />
+        </group>
+      )}
     </group>
   )
 }

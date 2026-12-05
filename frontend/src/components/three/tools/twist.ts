@@ -7,6 +7,7 @@ export interface Twist {
   readonly depth: number
   readonly turns: number
   readonly lead: number
+  readonly floor?: number
   readonly samples?: number
   readonly rings?: number
 }
@@ -24,9 +25,9 @@ function profile(radius: number, flutes: number, depth: number, samples: number)
   return points
 }
 
-function taper(t: number, lead: number): number {
+function taper(t: number, lead: number, floor: number): number {
   if (lead <= 0 || t < 1 - lead) return 1
-  return Math.max(0.04, 1 - (t - (1 - lead)) / lead)
+  return Math.max(floor, 1 - ((1 - floor) * (t - (1 - lead))) / lead)
 }
 
 export function twistGeometry(spec: Twist): BufferGeometry {
@@ -38,7 +39,7 @@ export function twistGeometry(spec: Twist): BufferGeometry {
   for (let ring = 0; ring <= rings; ring += 1) {
     const t = ring / rings
     const angle = spec.turns * t
-    const scale = taper(t, spec.lead)
+    const scale = taper(t, spec.lead, spec.floor ?? 0.04)
     const cos = Math.cos(angle)
     const sin = Math.sin(angle)
     for (let index = 0; index < samples; index += 1) {

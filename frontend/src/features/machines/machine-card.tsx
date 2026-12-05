@@ -68,7 +68,7 @@ export function MachineCard({
         <div className="min-w-0">
           <Link
             href={`/machines/${encodeURIComponent(id)}`}
-            className="font-mono text-xl font-medium tracking-tight outline-none after:absolute after:inset-0"
+            className="text-xl font-medium tracking-tight outline-none after:absolute after:inset-0"
           >
             {id}
           </Link>

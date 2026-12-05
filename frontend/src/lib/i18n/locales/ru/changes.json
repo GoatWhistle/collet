@@ -1,0 +1,6 @@
+{
+  "machineOn": "{{machine}} включён",
+  "machineOff": "{{machine}} выключен",
+  "none": "Маршрут не изменился",
+  "previous": "Прошлый прогон"
+}

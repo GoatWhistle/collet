@@ -5,6 +5,7 @@ export const keys = {
   runDocuments: (id: string) => ["runs", id, "documents"] as const,
   runMessages: (id: string) => ["runs", id, "messages"] as const,
   runBriefing: (id: string) => ["runs", id, "briefing"] as const,
+  runComparison: (base: string, other: string) => ["runs", other, "compare", base] as const,
   parts: ["parts"] as const,
   part: (id: string) => ["parts", id] as const,
   partGeometry: (id: string) => ["parts", id, "geometry"] as const,

@@ -152,3 +152,21 @@ def test_unknown_run_has_no_thread(client: TestClient) -> None:
     assert client.get("/api/v1/runs/run-missing/messages").status_code == 404
     response = client.post("/api/v1/runs/run-missing/messages", json={"text": "OP40 на M03"})
     assert response.status_code == 404
+
+
+def test_question_about_the_route_gets_an_overview(
+    client: TestClient, demo_runs: dict[str, str]
+) -> None:
+    turn = _say(client, demo_runs["np-01"], "что тут происходит обьясни")
+    answer = turn["messages"][1]
+    assert answer["body"].startswith("Маршрут из ")
+    assert "Не понял" not in answer["body"]
+    assert answer["payload"]["result_run_id"] is None
+
+
+def test_unclear_message_offers_examples(client: TestClient, demo_runs: dict[str, str]) -> None:
+    turn = _say(client, demo_runs["np-02"], "абракадабра")
+    payload = turn["messages"][1]["payload"]
+    assert payload["result_run_id"] is None
+    assert payload["suggestions"][0] == "Объясни маршрут"
+    assert len(payload["suggestions"]) == 3

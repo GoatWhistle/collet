@@ -1,0 +1,6 @@
+{
+  "machineOn": "{{machine}} on",
+  "machineOff": "{{machine}} off",
+  "none": "The route did not change",
+  "previous": "Previous run"
+}

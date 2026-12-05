@@ -5,6 +5,7 @@ layout(location = 0) out highp vec4 fragColor;
 uniform vec3 uSignal;
 uniform vec3 uWarning;
 uniform vec3 uBackground;
+uniform vec3 uHaze;
 uniform float uDim;
 uniform float uGlow;
 uniform float uTime;
@@ -92,7 +93,8 @@ void main() {
   vec3 v = normalize(cameraPosition - vWorld);
   float sheen = pow(1.0 - abs(dot(n, v)), 3.0);
   color += vec3(0.5, 0.56, 0.62) * sheen * 0.35;
-  color = mix(color, uBackground, uDim * 0.8);
+  float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(color, mix(vec3(grey), uHaze, 0.6), uDim * 0.78);
   color = color * (2.51 * color + 0.03) / (color * (2.43 * color + 0.59) + 0.14);
   fragColor = vec4(pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }

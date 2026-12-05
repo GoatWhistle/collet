@@ -14,6 +14,7 @@ from app.usecase.directive_json import directives_to_json
 from app.usecase.dto import JsonObject, RunRecord, StoredMessage
 from app.usecase.interface import Clock, IdFactory, LanguageModel, Logger, UnitOfWorkFactory
 from app.usecase.pipeline import RunPipeline
+from app.usecase.route_summary import HELP, examples, overview
 
 SYSTEM = (
     "You translate a process engineer's feedback about a CNC machining route into directives "
@@ -23,7 +24,8 @@ SYSTEM = (
     "(operation_id must come before other_operation_id), accept_risk (machine_id, optional "
     "operation_id), objective (value: balanced, risk or setups), clear (remove earlier "
     "directives matching the given ids; no ids removes all). Put operation ids the engineer "
-    "asks to justify into explain. When the request is ambiguous or unsupported, add a short "
+    "asks to justify into explain. Set overview to true when the engineer asks what happens in "
+    "the route or to explain it as a whole. When the request is ambiguous or unsupported, add a short "
     "Russian question to issues instead of guessing."
 )
 
@@ -62,6 +64,11 @@ class PlanDialog:
         record, thread_id, catalog_vocab = await self._context(run_id)
         interpretation, interpreter = await self._interpret(text, catalog_vocab)
         explanations = [explain_step(record.report, op) for op in interpretation.explain]
+        if interpretation.overview:
+            explanations.insert(0, overview(record.report))
+        if not interpretation.understood and not interpretation.suggestions:
+            interpretation.suggestions.extend(examples(record.report))
+            interpretation.issues.append(HELP)
         result_run_id = run_id
         moved: list[JsonObject] = []
         outcomes: list[JsonObject] = []

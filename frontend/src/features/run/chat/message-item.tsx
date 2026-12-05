@@ -4,7 +4,7 @@ import { ArrowUpRightIcon, CircleCheckIcon, CircleMinusIcon, CircleXIcon } from 
 import { motion } from "motion/react"
 import Link from "next/link"
 import type { useRunMessages } from "@/lib/api"
-import { type MessageKey, useT } from "@/lib/i18n"
+import { type MessageKey, useReasonText, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type Message = NonNullable<ReturnType<typeof useRunMessages>["data"]>["messages"][number]
@@ -21,6 +21,7 @@ const OUTCOME: Record<
 
 function OutcomeRow({ outcome }: { readonly outcome: Outcome }) {
   const { t } = useT()
+  const why = useReasonText()
   const style = OUTCOME[outcome.status]
   const Icon = style.icon
   return (
@@ -29,8 +30,8 @@ function OutcomeRow({ outcome }: { readonly outcome: Outcome }) {
       <span className="grid gap-0.5">
         <span lang="ru">{outcome.text}</span>
         {outcome.reason !== "" && (
-          <span lang="ru" className="font-mono text-xs text-muted-foreground">
-            {outcome.reason}
+          <span lang="ru" className="text-muted-foreground">
+            {why(outcome.reason)}
           </span>
         )}
       </span>
@@ -46,6 +47,7 @@ export interface MessageItemProps {
 
 export function MessageItem({ message, currentRunId, onSuggestion }: MessageItemProps) {
   const { t } = useT()
+  const why = useReasonText()
   const mine = message.role === "engineer"
   const payload = message.payload
   const next = payload.result_run_id
@@ -65,7 +67,7 @@ export function MessageItem({ message, currentRunId, onSuggestion }: MessageItem
             : "rounded-bl-xs border border-line bg-surface-2 inset-shadow-bevel",
         )}
       >
-        {message.body}
+        {mine ? message.body : why(message.body)}
       </p>
       {payload.outcomes.length > 0 && (
         <ul className="grid gap-1.5 px-1">
@@ -92,7 +94,7 @@ export function MessageItem({ message, currentRunId, onSuggestion }: MessageItem
       {next !== null && next !== undefined && next !== currentRunId && (
         <Link
           href={`/runs/${next}`}
-          className="inline-flex min-h-9 items-center gap-1 px-1 text-sm text-signal hover:underline"
+          className="inline-flex min-h-9 items-center gap-1 px-1 text-sm text-signal-ink hover:underline"
         >
           {t("run.chat.newRun")}
           <ArrowUpRightIcon className="size-4" aria-hidden="true" />

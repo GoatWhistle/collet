@@ -42,7 +42,7 @@ export function PartCard({ part, selected, order, stagger, onSelect }: PartCardP
         )}
       >
         <span className="flex items-start justify-between gap-2">
-          <span className="font-mono text-sm font-medium tracking-tight">{part.designation}</span>
+          <span className="text-sm font-medium tracking-tight">{part.designation}</span>
           <span
             className={cn(
               "grid size-5 place-items-center rounded-full border transition-all duration-200",
@@ -56,11 +56,11 @@ export function PartCard({ part, selected, order, stagger, onSelect }: PartCardP
           </span>
         </span>
         <span className="grid gap-0.5">
-          <span className="truncate text-xs text-muted-foreground">
+          <span className="line-clamp-2 text-sm text-muted-foreground">
             {part.source === "upload" ? t("wizard.part.uploaded") : (part.name ?? part.step_name)}
           </span>
           {part.size_mm !== null && (
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {t("wizard.part.size", { x, y, z })}
             </span>
           )}

@@ -20,28 +20,13 @@ export interface StageData {
 }
 
 export interface StageLayout {
-  readonly size: number
   readonly span: number
   readonly turned: boolean
-  readonly pitch: number
 }
-
-export const PART_SIZE = 2
-const GAP = 0.55
-export const ROW_DEPTH = 4.4
-export const STAGE_FRONT = 2.4
-const CELL_PIXELS = 150
 
 export function layoutOf(report: Report): StageLayout {
   const [x = 1, y = 1, z = 1] = report.task.part_mm
-  const span = Math.max(x, y, z, 1)
-  const turned = x > y
-  return {
-    size: PART_SIZE,
-    span,
-    turned,
-    pitch: (Math.min(x, y) / span) * PART_SIZE + GAP,
-  }
+  return { span: Math.max(x, y, z, 1), turned: x > y }
 }
 
 function matchesOf(report: Report, elementIds: readonly string[]) {
@@ -136,32 +121,4 @@ export function stageCuts(report: Report): {
     report.blocked.flatMap((operation) => [...facesOf(report, operation.element_ids)]),
   )
   return { cuts, reserved }
-}
-
-export type Place = readonly [number, number, number]
-
-export interface StageGrid {
-  readonly columns: number
-  readonly rows: readonly (readonly number[])[]
-  readonly places: readonly Place[]
-  readonly width: number
-  readonly depth: number
-}
-
-export function gridOf(count: number, layout: StageLayout, widthPixels: number): StageGrid {
-  const fitting = Math.max(4, Math.floor(widthPixels / CELL_PIXELS))
-  const rowCount = Math.max(1, Math.ceil(count / fitting))
-  const columns = Math.ceil(count / rowCount)
-  const depth = (rowCount - 1) * ROW_DEPTH
-  const places = Array.from({ length: count }, (_, index): Place => {
-    const row = Math.floor(index / columns)
-    const column = index % columns
-    return [(column - (columns - 1) / 2) * layout.pitch, 0, row * ROW_DEPTH - depth]
-  })
-  const rows = Array.from({ length: rowCount }, (_, row) =>
-    Array.from({ length: count }, (_, index) => index).filter(
-      (index) => Math.floor(index / columns) === row,
-    ),
-  )
-  return { columns, rows, places, width: columns * layout.pitch, depth }
 }

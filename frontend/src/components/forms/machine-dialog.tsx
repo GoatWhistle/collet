@@ -64,7 +64,7 @@ function Form({
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="relative hidden aspect-square well registration overflow-hidden rounded-lg md:block">
+      <div className="relative hidden aspect-square well overflow-hidden rounded-lg md:block">
         <MachinePreview kind={draft.kind} />
       </div>
       <div className="grid content-start gap-4">
@@ -91,7 +91,7 @@ function Form({
             <FieldLabel htmlFor="machine-id">{t("forms.machine.id")}</FieldLabel>
             <Input
               id="machine-id"
-              className="h-10 font-mono"
+              className="h-10"
               value={draft.id}
               aria-invalid={errors.has("id")}
               onChange={(e) => setDraft({ ...draft, id: e.target.value })}
@@ -121,7 +121,7 @@ function Form({
             <Input
               id="machine-slots"
               inputMode="numeric"
-              className="h-10 font-mono"
+              className="h-10"
               value={draft.toolSlots}
               onChange={(e) => setDraft({ ...draft, toolSlots: e.target.value })}
             />
@@ -131,7 +131,7 @@ function Form({
             <Input
               id="machine-rpm"
               inputMode="numeric"
-              className="h-10 font-mono"
+              className="h-10"
               value={draft.rpm}
               onChange={(e) => setDraft({ ...draft, rpm: e.target.value })}
             />

@@ -2,7 +2,7 @@
 
 These rules override any skill's recommendations. The repo-wide rules in the
 [root `AGENTS.md`](../AGENTS.md) apply too. On 5 December 2026 the user replaced the Vite app with
-Next.js and shadcn/ui, a dark theme, Three.js scenes with own GLSL shaders and motion everywhere;
+Next.js and shadcn/ui, light and dark themes, Three.js scenes with own GLSL shaders and motion everywhere;
 this file records that decision.
 
 ## 1. Hard limits
@@ -66,12 +66,13 @@ Features do not import each other; pages wire them. Shared pieces move to `compo
 
 ## 5. Visual system
 
-See `DESIGN.md` (revision r3, the instrument system). Dark only: a graphite surface ladder
+See `DESIGN.md` (revision r4, the instrument system). Light and dark themes: a surface ladder
 (`bg-canvas`, `bg-sunken`, `bg-surface-1..4`), bevel and elevation tokens, `panel`, `panel-glass`,
-`well`, `eyebrow` and the other utilities in `src/app/styles/`, headings in Geologica. One signal
-accent (`--signal`) for selection and live state, `--success`, `--warning`, `--danger` for status. Colours only through
+`well`, `eyebrow` and the other utilities in `src/app/styles/`, one font family (Geist). One signal
+accent (`--signal`, T1 cyan; `text-signal-ink` for text on either theme) for selection and live state, `--success`, `--warning`, `--danger` for status. Colours only through
 CSS variables and Tailwind theme classes; 3D colours come from `--scene-*` tokens via
-`scenePalette()`. Status is never colour alone: icon plus word.
+`scenePalette()`. Status is never colour alone: icon or word. Fewer words: no captions, counts or
+labels that do not change what the engineer does; no backend codes on screen.
 
 ## 6. Motion
 
@@ -87,10 +88,10 @@ CSS variables and Tailwind theme classes; 3D colours come from `--scene-*` token
 - Contrast at least 4.5:1 for text and 3:1 for UI parts. Touch targets at least 44 px on phones.
 - Visible `:focus-visible` everywhere. Every 3D interaction has a DOM equivalent (a button list
   or tabs) reachable by keyboard; canvases are decorative (`aria-hidden`) or labelled images.
-- Layout works from 375 px; the run page stacks the chat under the scene on phones.
+- Layout works from 375 px; on phones the run page opens the chat as a bottom sheet from the header.
 
 ## 8. Verify
 
 `npm run verify` runs the rule script, typecheck, lint and the production build. Then, with the
-stand running, `npm run shots -- --base http://localhost:5173 --routes "/,/runs/new"` and look at
+stand running, `npm run shots -- --base http://localhost:5173 --routes "/,/runs/new" --themes light,dark` and look at
 every PNG. Report the routes captured and give the person a hand-check list.

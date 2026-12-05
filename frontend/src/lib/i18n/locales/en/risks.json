@@ -1,29 +1,15 @@
 {
-  "title": "Risks",
   "scene": "Route machines, the glow under each shows its failure risk",
-  "machines": "Route machines",
-  "noMachines": "The route has no machines",
   "level": {
     "low": "Low risk",
     "medium": "Medium risk",
     "high": "High risk",
     "none": "No forecast"
   },
-  "probability": "Failure probability within {{hours}} h",
-  "below": "below {{value}}",
+  "probability": "Failure probability within {{hours}} h after {{time}}",
   "noForecast": "The model does not forecast this machine: it has no sensor readings.",
-  "unavailable": "Machine unavailable",
-  "lastReading": "Last reading {{date}}",
-  "usedReadings": {
-    "one": "from {{count}} reading",
-    "few": "from {{count}} readings",
-    "many": "from {{count}} readings",
-    "other": "from {{count}} readings"
-  },
-  "model": "Model {{version}}",
   "drivers": {
     "title": "What raises the risk",
-    "hint": "Feature contribution to the model logit",
     "empty": "No feature raises the risk",
     "names": {
       "spindle_temp_c": "Spindle temperature",
@@ -49,7 +35,6 @@
     "vibration": "Vibration",
     "temperature": "Temperature",
     "load": "Load",
-    "range": "from {{min}} to {{max}}",
     "empty": "No readings in that week",
     "units": {
       "vibration": "mm/s",
@@ -58,11 +43,9 @@
     }
   },
   "checks": {
-    "title": "Route reliability",
-    "summary": "{{passed}} of {{total}}",
-    "summaryHint": "checks without remarks",
+    "title": "Route checks",
+    "summary": "{{passed}} of {{total}} passed",
     "empty": "Route checks did not run",
-    "noDetail": "No remarks",
     "status": {
       "passed": "Passed",
       "repaired": "Repaired",
@@ -83,7 +66,13 @@
     }
   },
   "repairs": {
-    "title": "What the verifier repaired",
-    "iteration": "Iteration {{count}}"
+    "title": "What the verifier repaired"
+  },
+  "avoided": "Because of the risk, operations {{operations}} went to another machine.",
+  "model": {
+    "logreg": "Logistic regression",
+    "baseline": "Vibration threshold",
+    "data": "{{kind}}, A08 features, 24 h failure labels from A09",
+    "check": "Test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}"
   }
 }

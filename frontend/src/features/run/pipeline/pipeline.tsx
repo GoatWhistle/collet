@@ -1,166 +1,140 @@
 "use client"
 
-import { ArrowLeftIcon } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { NoWebgl } from "@/components/states/no-webgl"
-import { SceneCanvas } from "@/components/three"
-import { Button } from "@/components/ui/button"
-import { type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
-import { useT } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
-import { EvolutionScene } from "./evolution-scene"
-import { buildStages, layoutOf } from "./stages"
+import { AnimatePresence } from "motion/react"
+import { useEffect, useMemo, useRef } from "react"
+import { useChanges } from "@/features/run/changes"
+import { type RiskMachine, routeMachines } from "@/features/run/risks"
+import { type CatalogMachine, type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
+import { MachineAside } from "./machine-aside"
+import { RouteList } from "./route-list"
+import { RunScene } from "./run-scene"
+import { buildStages, layoutOf, type StageData } from "./stages"
 import { StepPanel } from "./step-panel"
-import { StepStrip } from "./step-strip"
+import { useSelection } from "./use-selection"
 import { useStageSolids } from "./use-stage-solids"
+import { PANEL_INSET, useWide } from "./use-wide"
 
 export interface PipelineProps {
   readonly report: RunReport
   readonly initialStep?: number | null
+  readonly initialMachine?: string | null
 }
 
-function nextFocus(key: string, focus: number | null, total: number): number | null | undefined {
-  if (key === "Escape") return null
-  if (key === "ArrowRight") return focus === null ? 0 : Math.min(focus + 1, total - 1)
-  if (key === "ArrowLeft" && focus !== null) return Math.max(focus - 1, 0)
-  return undefined
+interface SideProps {
+  readonly report: RunReport
+  readonly chosen: RiskMachine | undefined
+  readonly stage: StageData | undefined
+  readonly total: number
+  readonly machines: readonly CatalogMachine[]
+  readonly onMachineClose: () => void
+  readonly onStep: (index: number | null) => void
 }
 
-function useArrowKeys(
-  total: number,
-  focus: number | null,
-  setFocus: (value: number | null) => void,
-) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLElement &&
-        event.target.closest("input, textarea, [role=dialog]")
-      )
-        return
-      const next = nextFocus(event.key, focus, total)
-      if (next !== undefined) setFocus(next)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [total, focus, setFocus])
-}
-
-function Legend({
-  focused,
-  onOverview,
-}: {
-  readonly focused: boolean
-  readonly onOverview: () => void
-}) {
-  const { t } = useT()
+function sideOf({ report, chosen, stage, total, machines, onMachineClose, onStep }: SideProps) {
+  if (chosen !== undefined)
+    return (
+      <MachineAside
+        key={`machine-${chosen.id}`}
+        report={report}
+        machine={chosen}
+        onClose={onMachineClose}
+      />
+    )
+  if (stage === undefined) return null
   return (
-    <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap items-center gap-2 @3xl:left-6">
-      <AnimatePresence initial={false}>
-        {focused && (
-          <motion.div
-            key="overview"
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            className="pointer-events-auto"
-          >
-            <Button
-              variant="secondary"
-              size="lg"
-              className="h-10 rounded-xl backdrop-blur-md"
-              onClick={onOverview}
-            >
-              <ArrowLeftIcon />
-              {t("run.pipeline.overview")}
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <span className="panel-glass inline-flex h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground">
-        <span
-          className="size-2 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]"
-          aria-hidden="true"
-        />
-        {t("run.pipeline.fresh")}
-      </span>
-    </div>
+    <StepPanel
+      key="panel"
+      report={report}
+      stage={stage}
+      total={total}
+      machines={machines}
+      onStep={onStep}
+      onClose={() => onStep(null)}
+    />
   )
 }
 
-export function Pipeline({ report, initialStep = null }: PipelineProps) {
-  const { t } = useT()
+export function Pipeline({ report, initialStep = null, initialMachine = null }: PipelineProps) {
   const catalog = useCatalog()
   const geometry = useRunGeometry(report.run_id)
   const machines = catalog.data?.machines ?? []
   const stages = useMemo(() => buildStages(report), [report])
   const layout = useMemo(() => layoutOf(report), [report])
   const solids = useStageSolids(geometry.data ?? null, report)
-  const [focus, setFocusState] = useState<number | null>(
+  const { focus, machine, setFocus, setMachine, toggle, chooseMachine } = useSelection(
+    stages.length,
     initialStep === null ? null : Math.min(initialStep + 1, stages.length - 1),
+    initialMachine,
   )
-  const [hovered, setHovered] = useState<number | null>(null)
-  const setFocus = useCallback((value: number | null) => setFocusState(value), [])
-  const toggle = useCallback(
-    (index: number) => setFocusState((current) => (current === index ? null : index)),
-    [],
-  )
-  useArrowKeys(stages.length, focus, setFocus)
   const stage = focus === null ? undefined : stages[focus]
+  const risks = useMemo(
+    () => new Map(report.forecast.risks.map((risk) => [risk.machine_id, risk])),
+    [report],
+  )
+  const changes = useChanges(report)
+  const wide = useWide()
+  const inline = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!wide && (focus !== null || machine !== null))
+      inline.current?.scrollIntoView({ block: "start", behavior: "smooth" })
+  }, [wide, focus, machine])
+  const riskMachines = useMemo(
+    () => routeMachines(report, catalog.data?.machines),
+    [report, catalog.data],
+  )
+  const chosen = riskMachines.find((item) => item.id === machine)
+  const aside = sideOf({
+    report,
+    chosen,
+    stage,
+    total: stages.length,
+    machines,
+    onMachineClose: () => setMachine(null),
+    onStep: setFocus,
+  })
 
   return (
     <div className="@container relative flex min-h-0 flex-1 flex-col">
-      <div className="relative h-[46svh] min-h-72 @3xl:h-auto @3xl:flex-1">
-        <SceneCanvas
-          camera={{ position: [0, 9, 16], fov: 30 }}
-          post
-          fallback={<NoWebgl />}
-          label={t("run.sceneLabel")}
-          onMissed={() => setFocus(null)}
-        >
-          <EvolutionScene
-            stages={stages}
+      <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
+        <div className="relative order-1 h-[46svh] min-h-72 @3xl:order-2 @3xl:h-auto @3xl:min-w-0 @3xl:flex-1">
+          <RunScene
+            machines={riskMachines}
+            chosen={chosen}
+            onMachine={chooseMachine}
+            stage={stage}
+            finished={stages[report.steps.length]}
             layout={layout}
             solids={solids}
-            routed={report.steps.length}
-            focus={focus}
-            hovered={hovered}
-            onSelect={toggle}
-            onHover={setHovered}
+            inset={wide && aside !== null ? PANEL_INSET : 0}
           />
-        </SceneCanvas>
-        <Legend focused={focus !== null} onOverview={() => setFocus(null)} />
-      </div>
-      <div
-        className={cn(
-          "pointer-events-none z-10 pt-3 pb-3 transition-[right] duration-300 ease-out @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:pb-5",
-          stage !== undefined && "@3xl:right-[27rem]",
-        )}
-      >
-        <StepStrip
-          stages={stages}
-          focus={focus}
-          hovered={hovered}
-          onSelect={toggle}
-          onHover={setHovered}
-        />
-      </div>
-      <div className="pointer-events-none z-20 px-4 pb-20 @3xl:absolute @3xl:top-4 @3xl:right-4 @3xl:bottom-4 @3xl:flex @3xl:w-[26rem] @3xl:px-0 @3xl:pb-0">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {stage !== undefined && (
-            <StepPanel
-              key="panel"
-              report={report}
-              stage={stage}
-              total={stages.length}
-              changed={solids?.states[stage.shape]?.changed ?? true}
-              machines={machines}
-              onStep={setFocus}
-              onClose={() => setFocus(null)}
-            />
+          {wide && (
+            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem]">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {aside}
+              </AnimatePresence>
+            </div>
           )}
-        </AnimatePresence>
+        </div>
+        <div
+          data-route-scroll
+          className="relative order-2 border-line @3xl:order-1 @3xl:w-80 @3xl:shrink-0 @3xl:overflow-y-auto @3xl:border-r"
+        >
+          {!wide && aside !== null && (
+            <div ref={inline} className="scroll-mt-16 px-4 pt-3">
+              {aside}
+            </div>
+          )}
+          <RouteList
+            stages={stages}
+            risks={risks}
+            changes={changes}
+            rerun={report.parent_run_id != null}
+            focus={focus}
+            machine={chosen?.id ?? null}
+            onSelect={toggle}
+            onMachine={chooseMachine}
+          />
+        </div>
       </div>
     </div>
   )

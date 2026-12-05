@@ -64,10 +64,15 @@ export class PostPipeline {
     uBloomStrength: { value: 0.8 },
     uVignette: { value: 0.34 },
     uGrain: { value: 0.03 },
-    uFringe: { value: 0.004 },
+    uFringe: { value: 0 },
   })
 
-  constructor(float: boolean) {
+  constructor(float: boolean, light: boolean) {
+    const look = this.composite.uniforms
+    if (look.uBloomStrength) look.uBloomStrength.value = light ? 0 : 0.5
+    if (look.uVignette) look.uVignette.value = light ? 0 : 0.28
+    if (look.uGrain) look.uGrain.value = light ? 0.01 : 0.02
+    if (this.bright.uniforms.uThreshold) this.bright.uniforms.uThreshold.value = 0.9
     const type = float ? HalfFloatType : UnsignedByteType
     this.target = new WebGLRenderTarget(2, 2, { samples: 4, type })
     this.mips = Array.from(

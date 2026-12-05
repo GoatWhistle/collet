@@ -1,5 +1,5 @@
 {
-  "product": "CNC Route Planner",
+  "product": "Collet",
   "tagline": "a machining route from the part model",
   "nav": {
     "home": "Home",
@@ -39,10 +39,15 @@
     "feed": "mm/min",
     "pcs": "pcs",
     "h": "h",
-    "kb": "KB"
+    "kb": "KB",
+    "um": "µm"
   },
   "notFound": {
     "title": "Page not found",
     "body": "This address does not exist. Go back to the home page."
+  },
+  "theme": {
+    "light": "Light theme",
+    "dark": "Dark theme"
   }
 }

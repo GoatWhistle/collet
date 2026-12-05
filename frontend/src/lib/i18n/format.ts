@@ -4,6 +4,12 @@ export function formatDate(locale: Locale, value: string): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(value))
 }
 
+export function formatTime(locale: Locale, value: string): string {
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(value),
+  )
+}
+
 export function formatDateTime(locale: Locale, value: string): string {
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
@@ -13,8 +19,11 @@ export function formatDateTime(locale: Locale, value: string): string {
   }).format(new Date(value))
 }
 
-export function formatNumber(locale: Locale, value: number, digits = 0): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
+export function formatNumber(locale: Locale, value: number, digits = 0, fixed = false): string {
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: fixed ? digits : 0,
+  }).format(value)
 }
 
 export function formatPercent(locale: Locale, value: number): string {

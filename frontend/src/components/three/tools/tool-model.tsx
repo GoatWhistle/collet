@@ -4,8 +4,9 @@ import type { MaterialKit } from "../materials/kit"
 import { Inspection } from "../models/inspection"
 import { EndMill, FaceMill, Reamer, TwistDrill } from "./cutters"
 import { ClampPlate, RestPlate, Tray, Vise } from "./fixtures"
-import { BoreGauge, Caliper, Lens, Micrometer, Profilometer, Scraper } from "./gauges"
+import { BoreGauge, Caliper, Micrometer } from "./gauges"
 import { Arbor, ColletHolder } from "./holders"
+import { Lens, Profilometer, Scraper } from "./instruments"
 
 export const TOOL_SHAPES = [
   "endMill",

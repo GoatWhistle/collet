@@ -27,6 +27,7 @@ export function metalMaterial(tone: StageTone, span: number, mirror = false): Sh
       uRaw: { value: palette.aluminum.clone().multiply(palette.steel).multiplyScalar(0.62) },
       uSignal: { value: palette.signal },
       uBackground: { value: palette.background },
+      uHaze: { value: palette.haze },
       uDim: tone.dim,
       uGlow: tone.glow,
       uFresh: tone.fresh,
@@ -46,7 +47,8 @@ export function edgeMaterial(tone: StageTone): ShaderMaterial {
     transparent: true,
     depthWrite: false,
     uniforms: {
-      uEdge: { value: palette.background },
+      uEdge: { value: palette.background.g > 0.5 ? palette.graphite : palette.background },
+      uEdgeAlpha: { value: palette.background.g > 0.5 ? 0.3 : 0.5 },
       uSignal: { value: palette.signal },
       uDim: tone.dim,
       uFresh: tone.fresh,

@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from "motion/react"
 import { useMemo, useState } from "react"
 import { MachineDialog } from "@/components/forms/machine-dialog"
 import { ErrorState } from "@/components/states/error-state"
+import { GalleryPort } from "@/components/three"
 import { Button } from "@/components/ui/button"
 import { useCatalog } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
-import { GalleryPort } from "./gallery-port"
 import { GallerySkeleton } from "./gallery-skeleton"
 import { MachineCard } from "./machine-card"
 import { useFresh, useStagger } from "./use-fresh"
@@ -44,14 +44,7 @@ export function MachineGallery() {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-10 pb-16 md:px-8 md:pt-14">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-1.5">
-          <h1 className="text-headline">{t("machines.title")}</h1>
-          <p className="text-muted-foreground">
-            {catalog.data === undefined
-              ? t("machines.lead")
-              : t("machines.count", { count: machines.length })}
-          </p>
-        </div>
+        <h1 className="text-headline">{t("machines.title")}</h1>
         <AddButton onCreated={setFresh} />
       </header>
       {catalog.isPending && <GallerySkeleton />}

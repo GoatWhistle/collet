@@ -1,0 +1,36 @@
+"use client"
+
+import { formatDate, formatNumber, type MessageKey, useT } from "@/lib/i18n"
+import type { RunReport } from "./report"
+
+const MODELS: Record<string, MessageKey> = {
+  logreg: "risks.model.logreg",
+  baseline: "risks.model.baseline",
+}
+
+export function ModelLine({ report }: { readonly report: RunReport }) {
+  const { t, locale } = useT()
+  const forecast = report.forecast
+  const [from = "", to = ""] = forecast.test_period.split("/")
+  const kind = MODELS[forecast.model_version.split("-")[0] ?? ""]
+  return (
+    <div className="grid gap-1 text-sm text-pretty text-muted-foreground">
+      <p>
+        {t("risks.model.data", {
+          kind: kind === undefined ? forecast.model_version : t(kind),
+        })}
+      </p>
+      {from !== "" && (
+        <p className="tabular-nums">
+          {t("risks.model.check", {
+            from: formatDate(locale, from),
+            to: formatDate(locale, to),
+            metric: forecast.metric_name.replace("_", "-").toUpperCase(),
+            value: formatNumber(locale, forecast.metric_value, 2, true),
+            baseline: formatNumber(locale, forecast.baseline_value, 2, true),
+          })}
+        </p>
+      )}
+    </div>
+  )
+}

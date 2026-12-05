@@ -11,7 +11,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-line-strong bg-sunken hover:bg-surface-2 data-[state=on]:border-signal/50 data-[state=on]:bg-signal/12 data-[state=on]:text-signal",
+        outline: "border border-line-strong bg-sunken hover:bg-surface-2 data-[state=on]:border-signal/50 data-[state=on]:bg-signal/12 data-[state=on]:text-signal-ink",
       },
       size: {
         default:

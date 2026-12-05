@@ -5,9 +5,9 @@ import { AnimatePresence, motion } from "motion/react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ErrorState } from "@/components/states/error-state"
+import { GalleryPort } from "@/components/three"
 import { useDeletePart, useParts } from "@/lib/api"
 import { errorKey, useDocumentTitle, useT } from "@/lib/i18n"
-import { GalleryPort } from "./gallery-port"
 import { GallerySkeleton } from "./gallery-skeleton"
 import { PartCard } from "./part-card"
 import { UploadDialog } from "./upload-dialog"
@@ -37,12 +37,7 @@ export function PartGallery() {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-10 pb-16 md:px-8 md:pt-14">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-1.5">
-          <h1 className="text-headline">{t("parts.title")}</h1>
-          <p className="text-muted-foreground">
-            {parts.data === undefined ? t("parts.lead") : t("parts.count", { count: list.length })}
-          </p>
-        </div>
+        <h1 className="text-headline">{t("parts.title")}</h1>
         <UploadDialog onCreated={setFresh} />
       </header>
       {parts.isPending && <GallerySkeleton />}

@@ -40,10 +40,7 @@ export function PartUpload({ onDone, onCancel }: PartUploadProps) {
       transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
       className="grid gap-5"
     >
-      <div className="grid gap-1">
-        <h3 className="font-medium">{t("wizard.upload.title")}</h3>
-        <p className="text-sm text-muted-foreground">{t("wizard.upload.hint")}</p>
-      </div>
+      <h3 className="font-medium">{t("wizard.upload.title")}</h3>
       <FileDrop
         label={t("wizard.upload.step")}
         hint={t("wizard.upload.stepHint")}
@@ -67,7 +64,7 @@ export function PartUpload({ onDone, onCancel }: PartUploadProps) {
         </label>
         <Input
           id="wizard-designation"
-          className="h-11 font-mono"
+          className="h-11"
           placeholder={t("wizard.upload.designationPlaceholder")}
           value={designation}
           onChange={(event) => setDesignation(event.target.value)}

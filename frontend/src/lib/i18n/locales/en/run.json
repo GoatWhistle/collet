@@ -2,69 +2,30 @@
   "title": "Run {{part}}",
   "back": "All runs",
   "sceneLabel": "The part after each route operation",
-  "status": {
-    "completed": "Ready",
-    "awaiting_decision": "Needs a decision",
-    "blocked": "Operations without a machine"
-  },
   "tabs": {
-    "route": "Route"
+    "agents": "Agents"
   },
   "pipeline": {
-    "overview": "Whole route",
     "steps": "Route operations",
     "blocked": "No machine",
-    "empty": "The route has no operations",
-    "keys": "Arrow keys switch operations, Esc returns to the route",
     "blank": "Blank",
-    "start": "Start",
     "close": "Close the operation",
-    "fresh": "Machined in this operation"
+    "before": "was {{machine}}",
+    "title": "Route",
+    "move": "Transport to {{machine}}"
   },
   "step": {
-    "machine": "Machine",
-    "elements": "Elements",
-    "setup": "Setup",
-    "piece": "Per piece",
-    "minutes": "{{value}} min",
-    "tools": "Tools",
-    "risk": "Failure risk",
-    "noRisk": "No forecast",
-    "why": "Why this machine",
-    "alternatives": "Other machines",
-    "rejected": "Rejected",
     "blockedReason": "No machine fits",
     "previous": "Previous operation",
     "next": "Next operation",
-    "transitions": "Transitions",
-    "rpm": "{{value}} rpm",
-    "feed": "{{value}} mm/min",
-    "depth": "depth {{value}} mm",
-    "allElements": "All part elements",
-    "unchanged": "The part shape does not change in this operation",
-    "material": "Material",
-    "batch": "Batch",
-    "pieces": "{{value}} pcs",
-    "blankSize": "Blank",
-    "partSize": "Part",
-    "millimetres": "{{value}} mm"
-  },
-  "reason": {
-    "machine_unavailable": "machine unavailable",
-    "not_listed": "does not perform this operation",
-    "envelope": "the blank does not fit",
-    "forbidden": "forbidden by the engineer",
-    "pinned": "the engineer pinned another machine",
-    "missing": "not in the catalog",
-    "other": "rejected by the verifier"
-  },
-  "level": {
-    "low": "Low",
-    "medium": "Medium",
-    "high": "High"
+    "risk": "risk {{value}} in {{hours}} h",
+    "times": "setup {{setup}} min, {{piece}} min per piece",
+    "sizes": "{{blank}} → {{part}} mm",
+    "matched": "{{file}}: {{found}} of {{total}} elements found",
+    "blank": "{{material}}, {{pieces}} pcs"
   },
   "conditions": {
-    "open": "Machines",
+    "open": "Change conditions",
     "title": "Machine availability",
     "description": "Switch a machine off and the agents rebuild the route.",
     "submit": "Rebuild the route",
@@ -85,19 +46,71 @@
       "rejected": "Rejected",
       "unused": "No change"
     },
-    "decisions": "Needs a decision",
-    "decided": "Decided",
-    "recommended": "Recommended",
-    "by": {
-      "engineer": "Chosen by the engineer",
-      "default": "Chosen by default"
-    },
     "briefing": {
       "title": "Briefing",
       "create": "Explain the route",
       "creating": "The model is writing a briefing",
       "attention": "Pay attention"
     },
-    "suggestions": "Try"
+    "suggestions": "Try",
+    "shrink": "Shrink chat",
+    "grow": "Enlarge chat"
+  },
+  "why": {
+    "minRisk": "lower failure risk and fewer workplace changes (risk {{risks}})",
+    "noRisk": "no forecast",
+    "onlyEligible": "the only suitable machine",
+    "pinnedTo": "the engineer pinned the operation to {{machine}}",
+    "pinned": "pinned by the engineer",
+    "forbidden": "forbidden by the engineer",
+    "notListed": "not listed for this operation in A05",
+    "unavailable": "switched off",
+    "missing": "machine not in the catalog",
+    "noMachines": "no machines listed for the operation",
+    "noTool": "no tool for the element",
+    "checkFailed": "a transition failed its check",
+    "envelope": "the blank does not fit the work envelope",
+    "workplace": "workplace change",
+    "toolNotFor": "tool {{tool}} does not fit {{machine}}",
+    "fixtureNotFor": "fixture {{fixture}} does not fit {{machine}}",
+    "magazine": "needs {{tools}} tools, the magazine holds {{slots}}",
+    "toolMissing": "tool not in the catalog",
+    "modeMissing": "cutting mode not in the catalog",
+    "unavailableMany": "switched off",
+    "belowMode": "cutting mode exceeds the machine",
+    "toolShort": "tool is shorter than the reach",
+    "holeTool": "tool does not fit the hole",
+    "cornerTool": "cutter is larger than the corner",
+    "modeMaterial": "mode does not suit the material",
+    "modeMachine": "mode does not suit the machine",
+    "positioning": "accuracy {{limit}} mm is coarser than the {{tolerance}} mm tolerance",
+    "line": "{{machines}}: {{reason}}"
+  },
+  "attention": {
+    "title": "Needs attention",
+    "decide": "Choose an option.",
+    "defaulted": "Current choice: {{choice}}.",
+    "blocked": {
+      "one": "{{count}} operation without a machine.",
+      "other": "{{count}} operations without a machine."
+    },
+    "waiting": "{{ids}} will lose their bases.",
+    "option": {
+      "accept": "keep on {{machine}}",
+      "forbid": "don't use {{machine}}",
+      "pin": "move to {{machine}}",
+      "keep": "keep as is",
+      "exclude": "exclude element {{element}}"
+    },
+    "riskOnly": {
+      "one": "Only {{machine}} can run operation {{operations}}, and the forecast gives it a {{value}} failure risk within {{hours}} h.",
+      "other": "Only {{machine}} can run operations {{operations}}, and the forecast gives it a {{value}} failure risk within {{hours}} h."
+    }
+  },
+  "agents": {
+    "description": "What each agent received, produced and handed on"
+  },
+  "station": {
+    "risk": "risk {{value}}"
   }
 }

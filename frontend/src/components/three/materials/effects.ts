@@ -19,6 +19,7 @@ export function gridMaterial(cell: number, fade: number, pulse = 0): ShaderMater
       uLine: { value: palette.grid },
       uSignal: { value: palette.signal },
       uBackground: { value: palette.background },
+      uHaze: { value: palette.haze },
       uCell: { value: cell },
       uFade: { value: fade },
       uPulse: { value: pulse },
@@ -32,6 +33,8 @@ export function shadowMaterial(
   soft: number,
   strength = 0.75,
 ): ShaderMaterial {
+  const palette = scenePalette()
+  const light = palette.background.g > 0.5
   return new ShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: SURFACE_VERTEX,
@@ -41,7 +44,8 @@ export function shadowMaterial(
     uniforms: {
       uHalf: { value: new Vector2(half[0], half[1]) },
       uSoft: { value: soft },
-      uStrength: { value: strength },
+      uStrength: { value: strength * (light ? 0.32 : 1) },
+      uTint: { value: light ? palette.graphite : palette.background.clone().multiplyScalar(0) },
     },
   })
 }
@@ -56,6 +60,7 @@ export function screenMaterial(tone: Tone, phase = 0): ShaderMaterial {
       uSignal: { value: palette.signal },
       uWarning: { value: palette.warning },
       uBackground: { value: palette.background },
+      uHaze: { value: palette.haze },
       uPhase: { value: phase },
       uDim: tone.dim,
       uGlow: tone.glow,

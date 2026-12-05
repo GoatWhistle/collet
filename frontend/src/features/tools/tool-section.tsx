@@ -35,9 +35,7 @@ export function ToolSection({
     <section className="grid gap-5" aria-labelledby={`family-${family}`}>
       <h2 id={`family-${family}`} className="text-title flex items-baseline gap-3">
         {t(`tools.family.${family}`)}
-        <span className="font-mono text-sm text-muted-foreground">
-          {formatNumber(locale, tools.length)}
-        </span>
+        <span className="text-sm text-muted-foreground">{formatNumber(locale, tools.length)}</span>
       </h2>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         <AnimatePresence mode="popLayout">
