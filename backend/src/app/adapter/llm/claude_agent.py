@@ -1,3 +1,4 @@
+import asyncio
 import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -8,6 +9,8 @@ from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKError, ResultMessage, 
 from app.domain.errors import ModelFailure
 from app.domain.inference import Completion, StructuredRequest, Tier, Usage
 
+RETRY_PAUSES_S = (5.0, 15.0, 30.0)
+TRANSIENT = ("limiting requests", "credential", "overloaded", "429", "529", "rate limit")
 DEFAULT_MODELS = {Tier.FAST: "opus", Tier.SMART: "opus"}
 
 
@@ -52,6 +55,16 @@ class ClaudeAgentModel:
         )
 
     async def complete(self, request: StructuredRequest) -> Completion:
+        for pause in RETRY_PAUSES_S:
+            try:
+                return await self._attempt(request)
+            except ModelFailure as error:
+                if not any(mark in error.message for mark in TRANSIENT):
+                    raise
+                await asyncio.sleep(pause)
+        return await self._attempt(request)
+
+    async def _attempt(self, request: StructuredRequest) -> Completion:
         result: ResultMessage | None = None
         try:
             with tempfile.TemporaryDirectory(prefix="llm-agent-") as cwd:
