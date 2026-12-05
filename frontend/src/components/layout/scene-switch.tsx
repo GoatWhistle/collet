@@ -17,7 +17,6 @@ export function SceneSwitch() {
       onClick={() => setMode(flat ? "3d" : "flat")}
       aria-label={label}
       title={label}
-      aria-pressed={flat}
     >
       {flat ? <BoxIcon /> : <DraftingCompassIcon />}
     </Button>
