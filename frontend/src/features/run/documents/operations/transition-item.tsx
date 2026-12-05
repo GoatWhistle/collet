@@ -23,7 +23,7 @@ export interface TransitionItemProps {
 export function TransitionItem({ transition, index }: TransitionItemProps) {
   const { t } = useT()
   const checks = transition.checks
-    .map(checkText)
+    .map((check) => checkText(check.text))
     .filter((check) => check !== null)
     .map((check) => t(check.key, check.vars))
   return (

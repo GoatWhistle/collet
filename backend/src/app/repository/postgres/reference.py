@@ -179,7 +179,8 @@ class PostgresReferenceRepository:
 
     async def catalog(self) -> Catalog | None:
         machines = await self._all(SELECT_MACHINES)
-        if not machines:
+        stored = await read_policy(self._db)
+        if not machines or stored is None:
             return None
         return Catalog(
             machines=tuple(machine_row(r) for r in machines),
@@ -192,7 +193,7 @@ class PostgresReferenceRepository:
                 for r in await self._all(SELECT_NORMS)
             ),
             rules=tuple(rule_row(r) for r in await self._all(SELECT_RULES)),
-            policy=stored[0] if (stored := await read_policy(self._db)) else ShopPolicy(),
+            policy=stored[0],
         )
 
     async def replace_shop_rules(

@@ -47,7 +47,7 @@ export function alternatives(step: RunReport["steps"][number]): Reason[] {
       )
       .map((candidate) => ({
         machine: candidate.machine_id,
-        detail: candidate.rejected_because ?? "",
+        detail: candidate.rejected_because?.text ?? "",
       })),
   )
 }

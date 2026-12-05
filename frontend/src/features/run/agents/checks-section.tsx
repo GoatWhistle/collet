@@ -34,9 +34,16 @@ export function ChecksSection({ report }: { readonly report: RunReport }) {
               const lines =
                 repaired.length > 0
                   ? repaired
-                  : check.detail === ""
+                  : check.details.length === 0
                     ? []
-                    : [checkDetail(report, check.detail, t, why)]
+                    : [
+                        checkDetail(
+                          report,
+                          check.details.map((item) => item.text).join("; "),
+                          t,
+                          why,
+                        ),
+                      ]
               return (
                 <li key={check.check} className="grid gap-1">
                   <p className="flex items-center gap-2">

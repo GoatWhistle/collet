@@ -16,7 +16,7 @@ export function BlockedBody({ operation }: { readonly operation: Report["blocked
         <TriangleAlertIcon className="size-4" aria-hidden="true" />
         {t("run.step.blockedReason")}
       </p>
-      <Rejections items={groupReasons(operation.reason)} />
+      <Rejections items={groupReasons(operation.reason.text)} />
     </div>
   )
 }

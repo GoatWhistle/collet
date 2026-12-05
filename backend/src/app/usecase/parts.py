@@ -88,7 +88,7 @@ class PartLibrary:
             raise PartNotFound()
         if files.task is None:
             raise TaskNotFound()
-        return self._files.task(files.task)
+        return await self._tasks.read(files.task)
 
     async def upload(self, upload: PartUpload) -> PartSummary:
         part = await self._prepare(self._ids(), UPLOAD, upload)

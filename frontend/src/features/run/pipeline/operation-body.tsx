@@ -107,9 +107,9 @@ export function OperationBody({ report, step, machines, onCard }: OperationBodyP
           <span className="font-medium">{step.machine_id}</span>
           <span className="text-muted-foreground">{machine?.model ?? step.workplace}</span>
         </p>
-        {step.reason !== "" && !transport && (
+        {step.reason.text !== "" && !transport && (
           <p className="text-pretty text-muted-foreground first-letter:uppercase">
-            {why(step.reason)}
+            {why(step.reason.text)}
           </p>
         )}
         <Rejections items={rejected} />
