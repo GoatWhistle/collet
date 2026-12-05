@@ -54,6 +54,7 @@ export function TaskStep({ hasStored, useStored, file, onStored, onFile }: TaskS
             <div className="p-0.5">
               <FileDrop
                 label={t("wizard.task.file")}
+                labelHidden
                 hint={t("wizard.task.fileHint")}
                 accept=".docx"
                 file={file}
