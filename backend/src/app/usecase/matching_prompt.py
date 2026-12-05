@@ -2,7 +2,7 @@ import json
 
 from app.domain.geometry import Box, Shape
 from app.domain.inference import JsonSchema
-from app.domain.part import Element, Strategy
+from app.domain.part import Element, Measure, Strategy
 
 SYSTEM = (
     "You are a process engineer who reads a part drawing table (A02) and a B-rep model of the "
@@ -16,7 +16,13 @@ SYSTEM = (
     "the element. Rows that only add roughness, form or position tolerances belong to the "
     "element of the same element_id. Use only face ids from the input. Coordinates are mm; z "
     "grows from the bottom datum to the top. reason: one short Russian sentence that names the "
-    "faces and the numbers that decided the match."
+    "faces and the numbers that decided the match. feature_type: the feature type of the row "
+    "that defines the element, not of a roughness or tolerance row. rows: for every row its "
+    "requirement_id, the quantity it sets as measure (size_x, size_y, size_z for the overall "
+    "size; diameter, axis_x, axis_y of a cylinder; width_x, length_y, depth_from_top, "
+    "depth_from_bottom, center_x, center_y, width_from_xmax of a floor; corner_radius; "
+    "roughness; form and position tolerances; designation of a datum; other) and upper_limit "
+    "when the value is a maximum rather than a nominal with deviations."
 )
 
 MATCHING_SCHEMA: JsonSchema = {
@@ -29,12 +35,33 @@ MATCHING_SCHEMA: JsonSchema = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["element_id", "strategy", "face_ids", "reason"],
+                "required": [
+                    "element_id",
+                    "feature_type",
+                    "strategy",
+                    "face_ids",
+                    "reason",
+                    "rows",
+                ],
                 "properties": {
                     "element_id": {"type": "string"},
+                    "feature_type": {"type": "string"},
                     "strategy": {"type": "string", "enum": [s.value for s in Strategy]},
                     "face_ids": {"type": "array", "items": {"type": "string"}},
                     "reason": {"type": "string"},
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["requirement_id", "measure", "upper_limit"],
+                            "properties": {
+                                "requirement_id": {"type": "string"},
+                                "measure": {"type": "string", "enum": [m.value for m in Measure]},
+                                "upper_limit": {"type": "boolean"},
+                            },
+                        },
+                    },
                 },
             },
         }
@@ -59,6 +86,7 @@ def _element(element: Element) -> dict[str, object]:
         "element_id": element.element_id,
         "rows": [
             {
+                "requirement_id": r.requirement_id,
                 "feature_type": r.feature_type,
                 "locator": r.locator,
                 "x": r.x_mm,

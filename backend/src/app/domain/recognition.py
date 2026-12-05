@@ -10,7 +10,7 @@ from app.domain.element_match import (
     match_result,
 )
 from app.domain.geometry import CylinderFace, Orientation, PlaneFace, Shape, orientation_of
-from app.domain.part import Element, Strategy
+from app.domain.part import Element, Measure, Strategy
 
 
 def match_element(
@@ -50,12 +50,12 @@ def _match_base(element: Element, shape: Shape) -> ElementMatch:
 
 def _match_envelope(element: Element, shape: Shape) -> ElementMatch:
     size = shape.box.size
-    expected = {"Габарит_X": 0, "Габарит_Y": 1, "Толщина_Z": 2}
-    measured = tuple((name, size[index]) for name, index in expected.items())
+    expected = {Measure.SIZE_X: 0, Measure.SIZE_Y: 1, Measure.SIZE_Z: 2}
+    measured = tuple((str(m), size[index]) for m, index in expected.items())
     ok = all(
         abs(size[index] - value) <= SIZE_TOLERANCE_MM
-        for name, index in expected.items()
-        if (value := element.value(name)) is not None
+        for m, index in expected.items()
+        if (value := element.value(m)) is not None
     )
     status = MatchStatus.MATCHED if ok else MatchStatus.MISMATCH
     evidence = f"bounding box {size[0]:g} x {size[1]:g} x {size[2]:g} mm"
@@ -63,9 +63,7 @@ def _match_envelope(element: Element, shape: Shape) -> ElementMatch:
 
 
 def _diameter(element: Element) -> float | None:
-    return next(
-        (r.nominal for r in element.requirements if r.parameter.startswith("Диаметр")), None
-    )
+    return element.value(Measure.DIAMETER)
 
 
 def _cylinder_at(element: Element, shape: Shape, hint: tuple[str, ...]) -> CylinderFace | None:
@@ -100,9 +98,9 @@ def _match_cylinder(element: Element, shape: Shape, hint: tuple[str, ...]) -> El
     if through:
         side = Side.BOTH
     measured = (
-        ("Диаметр", cylinder.diameter),
-        ("X_оси", cylinder.axis_point[0]),
-        ("Y_оси", cylinder.axis_point[1]),
+        (str(Measure.DIAMETER), cylinder.diameter),
+        (str(Measure.AXIS_X), cylinder.axis_point[0]),
+        (str(Measure.AXIS_Y), cylinder.axis_point[1]),
     )
     status = MatchStatus.MATCHED if fits(element, measured) else MatchStatus.MISMATCH
     diameter = _diameter(element)
@@ -167,12 +165,12 @@ def _floors_at(
 def _floor_measures(floor: PlaneFace, shape: Shape, depth: float) -> tuple[tuple[str, float], ...]:
     width_x, length_y, _ = floor.box.size
     return (
-        ("Ширина_X", width_x),
-        ("Длина_Y", length_y),
-        ("Глубина_от_верха", depth),
-        ("X_центра", floor.box.center[0]),
-        ("Y_центра", floor.box.center[1]),
-        ("Ширина_от_торца_Xmax", round(shape.box.high[0] - floor.box.low[0], 4)),
+        (str(Measure.WIDTH_X), width_x),
+        (str(Measure.LENGTH_Y), length_y),
+        (str(Measure.DEPTH_FROM_TOP), depth),
+        (str(Measure.CENTER_X), floor.box.center[0]),
+        (str(Measure.CENTER_Y), floor.box.center[1]),
+        (str(Measure.WIDTH_FROM_XMAX), round(shape.box.high[0] - floor.box.low[0], 4)),
     )
 
 

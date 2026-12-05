@@ -20,6 +20,7 @@ from app.usecase.steplog import StepLog
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyzedPart:
     catalog: Catalog
+    requirements: tuple[Requirement, ...]
     elements: tuple[Element, ...]
     norms: tuple[NormUse, ...]
     geometry: GeometryReport
@@ -50,18 +51,29 @@ class PartAnalysis:
         log: StepLog,
     ) -> AnalyzedPart:
         shape, read_ms = log.timed(lambda: self._step_reader.read(inputs.step_text))
+        started = time.perf_counter()
+        match_plan = await self._matcher.plan(group_elements(requirements), shape)
+        requirements = tuple(
+            replace(r, measure=row.measure, upper_limit=row.upper_limit)
+            if (row := match_plan.rows.get(r.requirement_id))
+            else r
+            for r in requirements
+        )
         elements = tuple(
-            replace(e, precise=is_precise(e, catalog.policy.precision))
+            replace(
+                e,
+                feature_type=match_plan.elements[e.element_id].feature_type or e.feature_type,
+                strategy=match_plan.elements[e.element_id].strategy,
+                precise=is_precise(e, catalog.policy.precision),
+            )
             for e in group_elements(requirements)
         )
-        started = time.perf_counter()
-        match_plan, process = await asyncio.gather(
-            self._matcher.plan(elements, shape), self._process.plan(elements, catalog)
+        geometry_agent = GeometryAgent()
+        found = geometry_agent.inspect(shape, elements, match_plan)
+        process, blends = await asyncio.gather(
+            self._process.plan(elements, catalog), self._blends.plan(found[1], catalog)
         )
         agents_ms = int((time.perf_counter() - started) * 1000)
-        elements = tuple(
-            replace(e, strategy=match_plan.elements[e.element_id].strategy) for e in elements
-        )
 
         norms, ms = log.timed(
             lambda: RequirementsAgent().run(catalog.norms, dict(catalog.policy.norm_topics))
@@ -80,11 +92,6 @@ class PartAnalysis:
             ("norms", "operation_chains", "setups", "operation_roles"),
         )
 
-        geometry_agent = GeometryAgent()
-        found = geometry_agent.inspect(shape, elements, match_plan)
-        started = time.perf_counter()
-        blends = await self._blends.plan(found[1], catalog)
-        blend_ms = int((time.perf_counter() - started) * 1000)
         geo, ms = log.timed(
             lambda: geometry_agent.report(
                 shape, task, inputs.step_name, found, blends, match_plan.model
@@ -93,7 +100,7 @@ class PartAnalysis:
         geometry, geo_questions = geo
         log.add(
             "geometry",
-            ms + read_ms + agents_ms + blend_ms,
+            ms + read_ms + agents_ms,
             {
                 "size": " x ".join(f"{v:g}" for v in geometry.size_mm),
                 "matcher": match_plan.model + (" (cache)" if match_plan.cached else ""),
@@ -106,6 +113,7 @@ class PartAnalysis:
         )
         return AnalyzedPart(
             catalog=catalog,
+            requirements=requirements,
             elements=elements,
             norms=norms,
             geometry=geometry,
