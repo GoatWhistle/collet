@@ -9,6 +9,7 @@ export const keys = {
   parts: ["parts"] as const,
   part: (id: string) => ["parts", id] as const,
   partGeometry: (id: string) => ["parts", id, "geometry"] as const,
+  partTask: (id: string) => ["parts", id, "task"] as const,
   catalog: ["catalog"] as const,
   readings: (machine: string) => ["readings", machine] as const,
   forecastModel: ["forecast", "model"] as const,
