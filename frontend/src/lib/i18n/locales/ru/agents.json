@@ -74,8 +74,6 @@
     "other": "{{count}} круга"
   },
   "trace": {
-    "title": "Путь значения {{element}} от модели до карты",
-    "cylinder": "Цилиндр Ø{{diameter}}, ось ({{x}}; {{y}}), z {{from}}–{{to}}",
-    "risk": "{{machine}}: риск {{value}} на {{date}}, горизонт {{hours}} ч"
+    "title": "Путь значения {{element}} от модели до карты"
   }
 }

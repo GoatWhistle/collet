@@ -62,8 +62,6 @@
     "other": "{{count}} rounds"
   },
   "trace": {
-    "title": "Value {{element}} from model to card",
-    "cylinder": "Cylinder Ø{{diameter}}, axis ({{x}}; {{y}}), z {{from}}–{{to}}",
-    "risk": "{{machine}}: risk {{value}} at {{date}}, horizon {{hours}} h"
+    "title": "Value {{element}} from model to card"
   }
 }

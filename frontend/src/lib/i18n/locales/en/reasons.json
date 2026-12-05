@@ -60,5 +60,14 @@
   "operation_not_in_route": "the operation is not in the route",
   "applied": "",
   "not_assigned": "no machine assigned",
-  "superseded": "replaced by a newer instruction"
+  "superseded": "replaced by a newer instruction",
+  "trace_cylinder": "Cylinder Ø{{diameter}} mm, axis ({{x}}; {{y}}), depth {{depth}} mm",
+  "trace_range_mm": "{{element}} {{parameter}} {{low}}–{{high}} mm",
+  "trace_range_um": "{{element}} {{parameter}} {{low}}–{{high}} µm",
+  "trace_limit_mm": "{{element}} {{parameter}} at most {{high}} mm",
+  "trace_limit_um": "{{element}} {{parameter}} at most {{high}} µm",
+  "trace_route": "{{number}} {{name}} → {{machine}}",
+  "trace_risk": "{{machine}}: risk {{percent}}% at {{date}}, {{hours}} h horizon",
+  "trace_transition": "{{action}}, {{tool}}, n {{rpm}}, F {{feed}}",
+  "trace_transition_plain": "{{action}}, {{tool}}"
 }

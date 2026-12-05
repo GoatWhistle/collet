@@ -206,6 +206,8 @@ class TraceLinkSchema(BaseModel):
     stage: str
     source: str
     value: str
+    element_id: str = ""
+    detail: ReasonSchema | None = None
 
 
 class RunReportSchema(BaseModel):

@@ -60,5 +60,14 @@
   "operation_not_in_route": "операции нет в маршруте",
   "applied": "",
   "not_assigned": "станок не назначен",
-  "superseded": "заменено новым указанием"
+  "superseded": "заменено новым указанием",
+  "trace_cylinder": "Цилиндр Ø{{diameter}} мм, ось ({{x}}; {{y}}), глубина {{depth}} мм",
+  "trace_range_mm": "{{element}} {{parameter}} {{low}}–{{high}} мм",
+  "trace_range_um": "{{element}} {{parameter}} {{low}}–{{high}} мкм",
+  "trace_limit_mm": "{{element}} {{parameter}} не более {{high}} мм",
+  "trace_limit_um": "{{element}} {{parameter}} не более {{high}} мкм",
+  "trace_route": "{{number}} {{name}} → {{machine}}",
+  "trace_risk": "{{machine}}: риск {{percent}} % на {{date}}, горизонт {{hours}} ч",
+  "trace_transition": "{{action}}, {{tool}}, n {{rpm}}, F {{feed}}",
+  "trace_transition_plain": "{{action}}, {{tool}}"
 }

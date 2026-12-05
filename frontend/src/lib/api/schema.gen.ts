@@ -1829,6 +1829,12 @@ export interface components {
             source: string;
             /** Value */
             value: string;
+            /**
+             * Element Id
+             * @default
+             */
+            element_id: string;
+            detail?: components["schemas"]["ReasonSchema"] | null;
         };
         /** TransitionPlanSchema */
         TransitionPlanSchema: {

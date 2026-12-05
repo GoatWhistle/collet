@@ -1,11 +1,12 @@
 "use client"
 
-import { useT } from "@/lib/i18n"
+import { useReasonText, useT } from "@/lib/i18n"
 import type { TraceEntry } from "./report"
 import { traceElement, traceText } from "./trace-text"
 
 export function TraceChain({ trace }: { readonly trace: readonly TraceEntry[] }) {
-  const { t, locale } = useT()
+  const { t } = useT()
+  const why = useReasonText()
   const element = traceElement(trace)
   const entries = [...new Map(trace.map((entry) => [`${entry.source}|${entry.value}`, entry]))]
   if (entries.length === 0 || element === null) return null
@@ -22,10 +23,8 @@ export function TraceChain({ trace }: { readonly trace: readonly TraceEntry[] })
               aria-hidden="true"
               className="absolute top-2 -left-[1.4rem] size-2 rounded-full bg-signal"
             />
-            <span className="text-sm text-muted-foreground">
-              {entry.source.replace(/ model$/, "")}
-            </span>
-            <span className="text-pretty tabular-nums">{traceText(entry, t, locale)}</span>
+            <span className="text-sm text-muted-foreground">{entry.source}</span>
+            <span className="text-pretty tabular-nums">{traceText(entry, why)}</span>
           </li>
         ))}
       </ol>

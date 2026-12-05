@@ -2,6 +2,7 @@ from dataclasses import replace
 
 from app.domain.element_match import ElementMatch
 from app.domain.part import Element, Strategy
+from app.domain.reasons import because
 from app.domain.report import ForecastReport, OperationCard, TraceLink
 from app.domain.route import Route
 
@@ -36,19 +37,45 @@ class DocumentAgent:
             return ()
         links: list[TraceLink] = []
         match = next((m for m in matches if m.element_id == element.element_id), None)
+        own = element.element_id
         if match is not None:
-            links.append(TraceLink(stage="step_model", source="A01", value=match.evidence))
+            measured = dict(match.measured)
+            links.append(
+                TraceLink(
+                    stage="step_model",
+                    source="A01",
+                    value=match.evidence,
+                    element_id=own,
+                    detail=because(
+                        "trace_cylinder",
+                        diameter=measured.get("diameter", ""),
+                        x=measured.get("axis_x", ""),
+                        y=measured.get("axis_y", ""),
+                        depth="" if match.depth_mm is None else match.depth_mm,
+                    ),
+                )
+            )
         for requirement in element.requirements:
             if requirement.is_designation:
                 continue
             low, high = requirement.limits
             limits = f"<= {high:g}" if low is None else f"{low:.3f}..{high:.3f}"
+            unit = "um" if requirement.unit == "um" else "mm"
+            code = f"trace_limit_{unit}" if low is None else f"trace_range_{unit}"
             links.append(
                 TraceLink(
                     stage="requirement",
                     source=f"A02 {requirement.requirement_id}",
                     value=f"{element.element_id} {requirement.parameter} {limits} "
                     f"{requirement.unit} -> {requirement.measurement_id or '-'}",
+                    element_id=own,
+                    detail=because(
+                        code,
+                        element=own,
+                        parameter=requirement.parameter.replace("_", " "),
+                        low="" if low is None else low,
+                        high=high,
+                    ),
                 )
             )
         steps = [s for s in route.steps if element.element_id in s.element_ids]
@@ -59,6 +86,10 @@ class DocumentAgent:
                     stage="route",
                     source=f"A05_02 {step.operation_id}",
                     value=f"{step.number} {step.name} -> {step.machine_id} ({step.reason})",
+                    element_id=own,
+                    detail=because(
+                        "trace_route", number=step.number, name=step.name, machine=step.machine_id
+                    ),
                 )
             )
             risk = risks.get(step.machine_id)
@@ -66,9 +97,17 @@ class DocumentAgent:
                 links.append(
                     TraceLink(
                         stage="forecast",
-                        source="A08/A09 model",
+                        source="A08/A09",
                         value=f"{risk.machine_id} risk {risk.probability:.2f} ({risk.level}) "
                         f"at {risk.computed_at:%d.%m.%Y %H:%M}, {risk.horizon_h} h",
+                        element_id=own,
+                        detail=because(
+                            "trace_risk",
+                            machine=risk.machine_id,
+                            percent=round(risk.probability * 100),
+                            date=f"{risk.computed_at:%d.%m.%Y %H:%M}",
+                            hours=risk.horizon_h,
+                        ),
                     )
                 )
             card = next((c for c in cards if c.number == step.number), None)
@@ -84,6 +123,16 @@ class DocumentAgent:
                         stage="transition",
                         source=f"A05_03 {plan.transition_id} / A06",
                         value=f"{plan.action}; {tool}; {mode}",
+                        element_id=own,
+                        detail=because(
+                            "trace_transition",
+                            action=plan.action,
+                            tool=tool,
+                            rpm=plan.mode.rpm,
+                            feed=plan.mode.feed,
+                        )
+                        if plan.mode
+                        else because("trace_transition_plain", action=plan.action, tool=tool),
                     )
                 )
         return tuple(links)
