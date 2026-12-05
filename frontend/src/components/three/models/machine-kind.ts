@@ -19,19 +19,13 @@ export const CNC_CODES: Record<MachineKind, string> = {
 }
 
 export interface MachineLike {
-  readonly cnc_type: string
-  readonly operation_ids: readonly string[]
-  readonly tool_slots: number
+  readonly kind?: string | null
+}
+
+function isMachineKind(value: string | null | undefined): value is MachineKind {
+  return MACHINE_KINDS.some((kind) => kind === value)
 }
 
 export function machineKind(machine: MachineLike): MachineKind {
-  const code = machine.cnc_type.toUpperCase()
-  if (code.endsWith("F5")) return "mill5"
-  if (code.endsWith("-F") || code.endsWith("F")) return "mill"
-  if (code.endsWith("-T")) return "lathe"
-  if (code.endsWith("-D")) return "drill"
-  if (machine.operation_ids.includes("OP15")) return "transport"
-  return machine.tool_slots === 0 && machine.operation_ids.includes("OP15")
-    ? "transport"
-    : "inspection"
+  return isMachineKind(machine.kind) ? machine.kind : "mill"
 }

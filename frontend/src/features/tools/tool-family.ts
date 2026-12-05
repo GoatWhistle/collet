@@ -1,6 +1,5 @@
 import type { ToolShape } from "@/components/three"
 import type { Catalog, CatalogResource } from "@/lib/api"
-import { dictionaries } from "@/lib/i18n/resources"
 
 export const FAMILIES = ["cutting", "holders", "fixtures", "instruments"] as const
 
@@ -11,13 +10,6 @@ export const PREFIX: Record<Family, string> = {
   holders: "AH",
   fixtures: "FX",
   instruments: "INS-",
-}
-
-const PATTERN: Record<Family, RegExp> = {
-  cutting: /^T\d/i,
-  holders: /^AH\d/i,
-  fixtures: /^FX\d/i,
-  instruments: /^INS-?\d/i,
 }
 
 const SHAPES: Record<Family, readonly ToolShape[]> = {
@@ -34,33 +26,17 @@ const FALLBACK: Record<Family, ToolShape> = {
   instruments: "caliper",
 }
 
-function prefixFamily(id: string): Family | null {
-  return FAMILIES.find((family) => PATTERN[family].test(id)) ?? null
+function isFamily(value: string | null | undefined): value is Family {
+  return FAMILIES.some((family) => family === value)
 }
 
-export function familyOf(resource: CatalogResource, resources: readonly CatalogResource[]): Family {
-  const own = prefixFamily(resource.resource_id)
-  if (own !== null) return own
-  const twin = resources.find(
-    (other) => other.category === resource.category && prefixFamily(other.resource_id) !== null,
-  )
-  return twin === undefined ? "cutting" : (prefixFamily(twin.resource_id) ?? "cutting")
-}
-
-function stems(shape: ToolShape): string[] {
-  return [dictionaries.ru.tools.match[shape], dictionaries.en.tools.match[shape]]
-    .flatMap((value) => value.toLowerCase().split(/\s+/))
-    .filter((stem) => stem.length > 1)
+export function familyOf(resource: CatalogResource): Family {
+  return isFamily(resource.family) ? resource.family : "cutting"
 }
 
 export function shapeOf(resource: CatalogResource, family: Family): ToolShape {
-  const text = resource.description.toLowerCase()
-  const found = SHAPES[family].find((shape) => stems(shape).some((stem) => text.includes(stem)))
-  if (found !== undefined) return found
-  const { diameter_mm: diameter, work_length_mm: length } = resource
-  if (family === "cutting" && diameter !== null && length !== null && diameter >= length * 2)
-    return "faceMill"
-  return FALLBACK[family]
+  const own = SHAPES[family].find((shape) => shape === resource.shape)
+  return own ?? FALLBACK[family]
 }
 
 export function groupTools(catalog: Catalog): Record<Family, CatalogResource[]> {
@@ -70,8 +46,7 @@ export function groupTools(catalog: Catalog): Record<Family, CatalogResource[]> 
     fixtures: [],
     instruments: [],
   }
-  for (const resource of catalog.resources)
-    groups[familyOf(resource, catalog.resources)].push(resource)
+  for (const resource of catalog.resources) groups[familyOf(resource)].push(resource)
   return groups
 }
 
@@ -86,7 +61,5 @@ export function nextCode(family: Family, resources: readonly CatalogResource[]):
 }
 
 export function categoryFor(family: Family, resources: readonly CatalogResource[]): string | null {
-  return (
-    resources.find((resource) => prefixFamily(resource.resource_id) === family)?.category ?? null
-  )
+  return resources.find((resource) => familyOf(resource) === family)?.category ?? null
 }

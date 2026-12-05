@@ -654,6 +654,27 @@ export interface components {
             /** Cost Delta */
             cost_delta?: number | null;
         };
+        /** CatalogResourceSchema */
+        CatalogResourceSchema: {
+            /** Resource Id */
+            resource_id: string;
+            /** Category */
+            category: string;
+            /** Description */
+            description: string;
+            /** Diameter Mm */
+            diameter_mm: number | null;
+            /** Work Length Mm */
+            work_length_mm: number | null;
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Note */
+            note: string;
+            /** Family */
+            family?: string | null;
+            /** Shape */
+            shape?: string | null;
+        };
         /** CatalogResponse */
         CatalogResponse: {
             /** Machines */
@@ -663,7 +684,7 @@ export interface components {
             /** Transitions */
             transitions: components["schemas"]["TransitionSchema"][];
             /** Resources */
-            resources: components["schemas"]["ResourceSchema"][];
+            resources: components["schemas"]["CatalogResourceSchema"][];
             /** Modes */
             modes: components["schemas"]["CuttingModeSchema"][];
             /** Norms */
@@ -1155,6 +1176,8 @@ export interface components {
             positioning_limit_mm: number | null;
             /** Constraints */
             constraints: string;
+            /** Kind */
+            kind?: string | null;
         };
         /** MessageListResponse */
         MessageListResponse: {
