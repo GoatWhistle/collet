@@ -52,13 +52,13 @@ Ports in `usecase/interface.py` and their implementations:
 
 | Port | Implementation | Purpose |
 | --- | --- | --- |
-| `StepModelReader` | `adapter/step/reader.py` (own ISO 10303-21 parser) | Planes, cylinders, outlines and box of a STEP model |
+| `StepModelReader` | `adapter/step/occt_reader.py` (OpenCascade through `cadquery-ocp-novtk`) | Planes, cylinders, cones, tori, spheres and freeform faces with parameters, neighbours, outlines and box; face ids `F<n>` follow OCCT face order |
 | `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 and A04 DOCX |
 | `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
 | `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository`, `PartRepository`, `EquipmentRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
-| `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Route briefing on request and, when configured, parsing of chat messages into directives; the planner never calls it |
+| `LanguageModel` | `adapter/llm/claude_agent.py` (`llm` group), `adapter/llm/codex_agent.py` (`codex` group), `adapter/llm/deepseek.py` | Matching of A02 elements to STEP faces (`usecase/matching.py`, required for planning), route briefing on request and parsing of chat messages into directives; the route search never calls it |
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
 Planning is a deterministic plan, verify and repair loop:
@@ -113,7 +113,8 @@ it through a `Depends` function in `controller/state.py`. The seed and the CLI c
 and `main.py` mounts only `api_router_v1`. `controller/health/` is the Compose healthcheck.
 
 `docker-bake.hcl` builds `backend/Dockerfile`; the `backend` Compose service only runs the built
-image. `claude-agent-sdk` and `openai-codex` form the `llm` dependency group: installed by default
-locally, in the image only with `LLM=true` (`LLM=true docker buildx bake`). Add new dependencies
+image. `claude-agent-sdk` forms the `llm` dependency group, installed by default locally and in the image
+(`LLM=false docker buildx bake` drops it); `openai-codex` forms the `codex` group, installed only
+on request (`uv sync --group codex`). Add new dependencies
 with `uv add`; the Dockerfile installs strictly from `uv.lock`. When bootstrapping a project, add
 migrations, the storage service and the real first scenario together.

@@ -107,12 +107,25 @@ In `frontend/`: `npm ci` and `npm run dev` (port 5173). The Next.js route handle
 running. The 3D scenes need a browser with WebGL2; without it each scene shows a short notice and
 the pages keep their lists, cards and documents.
 
+### Language model
+
+Planning needs a provider. The geometry agent sends the A02 elements and the STEP faces (type,
+size, axis, neighbours) to the model with a JSON schema; the model picks a strategy (`base`,
+`envelope`, `hole`, `pocket`, `step`, `absent`) and the faces of each element. The faces are then
+measured and checked against the A02 limits in code, so a wrong pick shows up as `mismatch` or
+`missing`, never as a silent match. The answer is cached per STEP and A02 in the backend process.
+The route, the cards and the forecast are computed without the model. Chat messages are parsed by
+the model too; its directives are checked against the case ids and the verifier like any other,
+and the built-in rules take over when the model fails.
+
+With `LANGUAGE_MODEL=claude` the Claude Agent SDK starts its bundled Claude CLI. Behind an HTTPS
+proxy with its own CA and an OAuth token in a file, set `CLAUDE_PROXY`, `CLAUDE_CA_FILE` and
+`CLAUDE_TOKEN_FILE`; in Compose the backend reaches a proxy on the host as
+`host.docker.internal` and gets both files through `CLAUDE_CA_HOST_FILE` and
+`CLAUDE_TOKEN_HOST_FILE`.
+
 ### Route briefing with Codex
 
-The briefing is optional: the route, the cards and the forecast never call a language model.
-With a provider set, chat messages are parsed by the model too; its directives are checked
-against the case ids and the verifier like any other, and the built-in rules take over when the
-model fails.
 To generate briefings locally, sign in once with the Codex CLI (`codex login`) and start the
 backend from `backend/` with the provider set:
 
@@ -120,12 +133,11 @@ backend from `backend/` with the provider set:
 LANGUAGE_MODEL=codex uv run uvicorn app.main:create_app --factory --port 8001
 ```
 
-The `openai-codex` SDK from the `llm` dependency group starts its bundled Codex binary, which
+The `openai-codex` SDK from the `codex` dependency group (`uv sync --group codex`) starts its bundled Codex binary, which
 reads the login stored in `~/.codex`; no key goes into `.env` or the repository. Point the
 frontend at that backend with `API_UPSTREAM=http://localhost:8001 npm run dev`. Each briefing is one
 request on the signed-in Codex account and is stored in `run_briefing`, so reopening a run does
-not call the model again. The Compose backend image is built without the SDK unless
-`LLM=true`, and it has no Codex login.
+not call the model again. The Compose backend image has no Codex SDK and no Codex login.
 
 The Compose backend can use the OpenAI-compatible API of MAI (`api-ai.mai.ru`, model
 `DeepSeek-V4-Flash`) without the SDK. Put the key into `.env` next to the provider:
@@ -208,13 +220,15 @@ In `presentation/` run `npm ci` and `npm run build`.
 | `DATABASE_URL` | `postgresql://app:app@localhost:5432/app` | PostgreSQL for reference data, runs and documents |
 | `DATA_DIR` | `data/` of the repository | Case folder for demo parts and the seed |
 | `DOCUMENT_FONT` | empty | TTF used in the PDF sketch card; Compose installs DejaVu Sans |
-| `LANGUAGE_MODEL` | `none` | Provider of the route briefing and of chat parsing: `none`, `codex`, `claude` or `deepseek`; with `none` the briefing answers 503 `language_model_unavailable` and chat messages are parsed by the built-in rules |
+| `LANGUAGE_MODEL` | `none` | Provider that matches A02 elements to STEP faces, writes the route briefing and parses chat: `none`, `codex`, `claude` or `deepseek`; with `none` planning and the briefing answer 503 `language_model_unavailable` |
+| `CLAUDE_PROXY`, `CLAUDE_CA_FILE`, `CLAUDE_TOKEN_FILE` | empty | HTTPS proxy, extra root certificate and file with the OAuth token for the Claude CLI of `LANGUAGE_MODEL=claude`; the token is read on every request |
+| `CLAUDE_CA_HOST_FILE`, `CLAUDE_TOKEN_HOST_FILE` | `.local/claude/ca.crt`, `.local/claude/token` | Host files Compose mounts read-only as the certificate and the token |
 | `LANGUAGE_MODEL_NAME` | empty | Model for the briefing; default `gpt-6.2-sol` with `codex`, `sonnet` with `claude`, `DEEPSEEK_MODEL` with `deepseek` |
 | `DEEPSEEK_API_KEY` | empty | Key of the OpenAI-compatible API; required with `LANGUAGE_MODEL=deepseek` |
 | `DEEPSEEK_URL`, `DEEPSEEK_MODEL` | `https://api-ai.mai.ru/v1`, `DeepSeek-V4-Flash` | Endpoint and model of that API |
 | `DEEPSEEK_CA_FILE` | empty | Extra root certificate for the model client, relative to `backend/` |
 | `BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT` | `8000`, `8080`, `5432` | Compose host ports |
-| `LLM`, `TAG` | `false`, `latest` | Optional SDKs and image tag at build time |
+| `LLM`, `TAG` | `true`, `latest` | Claude Agent SDK in the image and image tag at build time |
 | `COMPOSE_PROJECT_NAME` | `app` | Compose project and image name prefix |
 | `SITE_URL` | empty | Public URL baked into the frontend image for social cards |
 | `API_UPSTREAM` | `http://backend:8000` | Backend address the Next.js server forwards `/api` to inside Compose |
