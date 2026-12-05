@@ -1,6 +1,7 @@
 "use client"
 
-import { Trash2Icon, WrenchIcon } from "lucide-react"
+import { Trash2Icon } from "lucide-react"
+import { ModelImage } from "@/components/renders"
 import { ConfirmDelete } from "@/components/states/confirm-delete"
 import { Button } from "@/components/ui/button"
 import type { CatalogResource } from "@/lib/api"
@@ -15,6 +16,7 @@ export interface ToolCardProps {
   readonly family: Family
   readonly index: number
   readonly webgl: boolean
+  readonly flat: boolean
   readonly hot: boolean
   readonly dim: boolean
   readonly fresh: boolean
@@ -40,6 +42,7 @@ export function ToolCard({
   family,
   index,
   webgl,
+  flat,
   hot,
   dim,
   fresh,
@@ -70,9 +73,12 @@ export function ToolCard({
             phase={index}
           />
         ) : (
-          <div className="grid size-full place-items-center text-muted-foreground">
-            <WrenchIcon className="size-8" aria-hidden="true" />
-          </div>
+          flat && (
+            <ModelImage
+              name={`tool-${shapeOf(tool, family)}`}
+              className={cn("p-6 transition-[scale] duration-300", hot && "scale-[1.04]")}
+            />
+          )
         )}
       </div>
       <div className="flex flex-1 items-start justify-between gap-2 px-4 pt-1 pb-3">

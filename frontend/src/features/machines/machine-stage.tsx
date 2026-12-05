@@ -3,7 +3,7 @@
 import { OrbitControls } from "@react-three/drei"
 import { useThree } from "@react-three/fiber"
 import { useLayoutEffect } from "react"
-import { NoWebgl } from "@/components/states/no-webgl"
+import { ModelImage } from "@/components/renders"
 import {
   Floor,
   MACHINE_HEIGHT,
@@ -55,7 +55,16 @@ export function MachineStage({ label, ...props }: MachineStageProps) {
   return (
     <SceneCanvas
       camera={{ position: [4.6, 2.9, 5.6], fov: 34 }}
-      fallback={<NoWebgl />}
+      fallback={
+        <div className="relative size-full">
+          <ModelImage
+            name={`machine-${props.kind}`}
+            label={label}
+            priority
+            className="p-10 md:p-16"
+          />
+        </div>
+      }
       label={label}
       post
     >
