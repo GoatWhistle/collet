@@ -63,10 +63,45 @@
       "control": "Inspection",
       "transport": "Transport",
       "coverage": "Element coverage"
+    },
+    "baseFromBlocked": {
+      "one": "Operation {{after}} has no bases: the operations that make them have no machine.",
+      "other": "Operations {{after}} have no bases: the operations that make them have no machine."
+    },
+    "requires": {
+      "one": "Operation {{after}} must follow {{before}}.",
+      "other": "Operations {{after}} must follow {{before}}."
     }
   },
   "repairs": {
-    "title": "What the verifier repaired"
+    "exclude": {
+      "one": "Machine {{machine}} removed for {{target}}: {{reason}}",
+      "other": "Machines {{machine}} removed for {{target}}: {{reason}}"
+    },
+    "block": {
+      "one": "Operation {{operations}} left without a machine: {{reason}}",
+      "other": "Operations {{operations}} left without a machine: {{reason}}"
+    },
+    "restore": {
+      "one": "Operation {{operations}} returned to the route, others need it.",
+      "other": "Operations {{operations}} returned to the route, others need them."
+    },
+    "switch": {
+      "one": "{{operations}}: another machining method chosen.",
+      "other": "{{operations}}: another machining method chosen."
+    },
+    "order": {
+      "one": "Engineer order dropped: {{before}} before {{operations}}.",
+      "other": "Engineer order dropped: {{before}} before {{operations}}."
+    },
+    "orders": {
+      "one": "Engineer ordering instructions dropped.",
+      "other": "Engineer ordering instructions dropped."
+    },
+    "target": {
+      "one": "operation {{operations}}",
+      "other": "operations {{operations}}"
+    }
   },
   "avoided": "Because of the risk, operations {{operations}} went to another machine.",
   "model": {

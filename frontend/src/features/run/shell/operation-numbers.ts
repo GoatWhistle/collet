@@ -3,7 +3,10 @@ import type { RunReport } from "@/lib/api"
 const OPERATION = /\bOP\d+[A-Z]?\b/g
 
 export function operationNumber(report: RunReport, id: string): string {
-  return report.steps.find((step) => step.operation_id === id)?.number ?? id
+  const number = report.steps.find((step) => step.operation_id === id)?.number
+  if (number !== undefined) return number
+  const blocked = report.blocked.find((operation) => operation.operation_id === id)
+  return blocked === undefined ? id : `«${blocked.name}»`
 }
 
 export function operationsIn(report: RunReport, text: string): string[] {

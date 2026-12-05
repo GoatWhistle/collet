@@ -4,7 +4,6 @@ import {
   type MessageKey,
   readableMeasure,
   readableParameter,
-  reasonText,
 } from "@/lib/i18n"
 import type { TraceEntry } from "./report"
 
@@ -37,19 +36,16 @@ export function traceText(entry: TraceEntry, t: Translate, locale: Locale): stri
       hours,
     })
   }
-  if (entry.stage === "route") {
-    const [head = "", reason = ""] = value.split(/ \((.*)\)$/)
-    const text = head.replace(" -> ", " → ")
-    return reason === "" ? text : `${text}, ${reasonText(reason, t, locale)}`
-  }
+  if (entry.stage === "route") return (value.split(/ \(.*\)$/)[0] ?? "").replace(" -> ", " → ")
   if (entry.stage === "transition")
     return value
       .split("; ")
       .map((part) => part.replace(/^RES_\w+ /, "").replace(/([nF])=(\d+)/g, "$1 $2"))
       .join(", ")
+  const plain = entry.stage === "requirement" ? value.replace(/^\S+\s+/, "") : value
   return readableMeasure(
     readableParameter(
-      value
+      plain
         .replace(/ -> INS-\d+$/, "")
         .replaceAll("..", "–")
         .replaceAll(" -> ", " → "),
