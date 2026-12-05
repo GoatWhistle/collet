@@ -40,5 +40,9 @@
     "pcs": "pcs",
     "h": "h",
     "kb": "KB"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This address does not exist. Go back to the home page."
   }
 }
