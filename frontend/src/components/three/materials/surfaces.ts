@@ -1,17 +1,10 @@
-import {
-  AdditiveBlending,
-  type Color,
-  DoubleSide,
-  GLSL3,
-  type IUniform,
-  ShaderMaterial,
-} from "three"
+import { type Color, DoubleSide, GLSL3, type IUniform, ShaderMaterial, Vector3 } from "three"
 import { GLASS_FRAGMENT } from "../shaders/glass"
-import { GRID_FRAGMENT, GRID_VERTEX } from "../shaders/grid"
-import { PARTICLE_FRAGMENT, PARTICLE_VERTEX } from "../shaders/particles"
 import { SURFACE_FRAGMENT, SURFACE_VERTEX } from "../shaders/surface"
 import { type SceneTone, scenePalette } from "./palette"
 import { sceneTime } from "./time"
+
+export { gridMaterial, particleMaterial, screenMaterial, shadowMaterial } from "./effects"
 
 export interface Tone {
   readonly dim: IUniform<number>
@@ -22,12 +15,32 @@ export function createTone(): Tone {
   return { dim: { value: 0 }, glow: { value: 0 } }
 }
 
+export const SURFACE_KINDS = {
+  plain: 0,
+  paint: 1,
+  cast: 2,
+  brushed: 3,
+  milled: 4,
+  ribs: 5,
+  slots: 6,
+  coat: 7,
+  knurl: 8,
+  rubber: 9,
+  scale: 10,
+} as const
+
+export type SurfaceKind = keyof typeof SURFACE_KINDS
+
 export interface SurfaceOptions {
   readonly rough?: number
   readonly metal?: number
   readonly brushed?: boolean
   readonly spin?: number
   readonly emissive?: number
+  readonly kind?: SurfaceKind
+  readonly scale?: number
+  readonly axis?: readonly [number, number, number]
+  readonly accent?: SceneTone | Color
 }
 
 export function surfaceMaterial(
@@ -37,17 +50,24 @@ export function surfaceMaterial(
 ): ShaderMaterial {
   const palette = scenePalette()
   const base = typeof color === "string" ? palette[color].clone() : color
+  const accent =
+    typeof options.accent === "string" ? palette[options.accent] : (options.accent ?? base)
+  const kind = options.kind ?? (options.brushed === true ? "brushed" : "plain")
+  const [ax, ay, az] = options.axis ?? [0, 1, 0]
   return new ShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: SURFACE_VERTEX,
     fragmentShader: SURFACE_FRAGMENT,
     uniforms: {
       uBase: { value: base },
+      uAccent: { value: accent },
       uSignal: { value: palette.signal },
       uBackground: { value: palette.background },
+      uAxis: { value: new Vector3(ax, ay, az) },
       uRough: { value: options.rough ?? 0.5 },
       uMetal: { value: options.metal ?? 0 },
-      uBrushed: { value: options.brushed === true ? 1 : 0 },
+      uKind: { value: SURFACE_KINDS[kind] },
+      uScale: { value: options.scale ?? 1 },
       uSpin: { value: options.spin ?? 0 },
       uEmissive: { value: options.emissive ?? 0 },
       uDim: tone.dim,
@@ -73,43 +93,6 @@ export function glassMaterial(tone: Tone): ShaderMaterial {
       uDim: tone.dim,
       uGlow: tone.glow,
       uTime: sceneTime,
-    },
-  })
-}
-
-export function gridMaterial(cell: number, fade: number, pulse = 0): ShaderMaterial {
-  const palette = scenePalette()
-  return new ShaderMaterial({
-    glslVersion: GLSL3,
-    vertexShader: GRID_VERTEX,
-    fragmentShader: GRID_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      uLine: { value: palette.grid },
-      uSignal: { value: palette.signal },
-      uBackground: { value: palette.background },
-      uCell: { value: cell },
-      uFade: { value: fade },
-      uPulse: { value: pulse },
-      uTime: sceneTime,
-    },
-  })
-}
-
-export function particleMaterial(pixel: number): ShaderMaterial {
-  const palette = scenePalette()
-  return new ShaderMaterial({
-    glslVersion: GLSL3,
-    vertexShader: PARTICLE_VERTEX,
-    fragmentShader: PARTICLE_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    uniforms: {
-      uPixel: { value: pixel },
-      uHot: { value: palette.spark },
-      uCool: { value: palette.aluminum },
     },
   })
 }
