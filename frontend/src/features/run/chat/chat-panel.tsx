@@ -11,7 +11,6 @@ import { type RunReport, useRunMessages, useSendMessage } from "@/lib/api"
 import { errorKey, useT } from "@/lib/i18n"
 import { BriefingBlock } from "./briefing-block"
 import { Composer } from "./composer"
-import { DecisionCard } from "./decision-card"
 import { MessageItem } from "./message-item"
 
 export interface ChatPanelProps {
@@ -59,7 +58,6 @@ export function ChatPanel({ report, onClose }: ChatPanelProps) {
   const send = useSendMessage(report.run_id)
   const [draft, setDraft] = useState("")
   const end = useRef<HTMLDivElement>(null)
-  const open = report.decisions.filter((decision) => decision.chosen === null)
   useEffect(() => {
     if (send.isPending || send.isSuccess)
       end.current?.scrollIntoView({ block: "end", behavior: "smooth" })
@@ -89,9 +87,6 @@ export function ChatPanel({ report, onClose }: ChatPanelProps) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         <div className="grid gap-4">
-          {open.map((decision) => (
-            <DecisionCard key={decision.decision_id} runId={report.run_id} decision={decision} />
-          ))}
           <BriefingBlock runId={report.run_id} />
           <Thread report={report} onSuggestion={setDraft} />
           {send.isPending && (

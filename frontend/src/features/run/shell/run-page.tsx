@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
 import { Skeleton } from "@/components/ui/skeleton"
+import { RunChanges } from "@/features/run-changes"
 import {
   DOCUMENT_TABS,
   type DocumentTab,
@@ -15,6 +16,7 @@ import { RunRisks } from "@/features/run-risks"
 import { type RunReport, useRun } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { Pipeline } from "../pipeline/pipeline"
+import { AttentionBar } from "./attention-bar"
 import { ChatAside, ChatSheet, ChatToggle } from "./chat-dock"
 import { RunHeader } from "./run-header"
 import { type RunTab, RunTabs } from "./run-tabs"
@@ -23,16 +25,19 @@ function documentOf(tab: string): DocumentTab | null {
   return DOCUMENT_TABS.find((item) => `card-${item}` === tab) ?? null
 }
 
-function TabBody({ report, active }: { readonly report: RunReport; readonly active: string }) {
+function TabContent({ report, active }: { readonly report: RunReport; readonly active: string }) {
   const document = documentOf(active)
-  if (document === null && active !== "risks") return null
+  if (document !== null) return <RunDocument report={report} tab={document} />
+  if (active === "risks") return <RunRisks report={report} />
+  if (active === "changes") return <RunChanges report={report} />
+  return null
+}
+
+function TabBody({ report, active }: { readonly report: RunReport; readonly active: string }) {
+  if (active === "route") return null
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-24 md:px-6 lg:pb-10">
-      {document === null ? (
-        <RunRisks report={report} />
-      ) : (
-        <RunDocument report={report} tab={document} />
-      )}
+      <TabContent report={report} active={active} />
     </div>
   )
 }
@@ -57,17 +62,18 @@ export function RunPage({ runId }: { readonly runId: string }) {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const [chatOpen, setChatOpen] = useState(true)
+  const [chatOpen, setChatOpen] = useState(false)
   useDocumentTitle(
     null,
     run.data === undefined ? undefined : t("run.title", { part: run.data.task.part_id }),
   )
   const tabs: RunTab[] = [
     { id: "route", label: t("run.tabs.route") },
+    ...(run.data?.parent_run_id == null ? [] : [{ id: "changes", label: t("changes.tab") }]),
     ...DOCUMENT_TABS.map((tab) => ({
       id: `card-${tab}`,
-      label: t(documentTabLabel[tab]),
-      title: t(documentTabTitle[tab]),
+      label: t(documentTabTitle[tab]),
+      short: t(documentTabLabel[tab]),
     })),
     { id: "risks", label: t("risks.title") },
   ]
@@ -86,8 +92,14 @@ export function RunPage({ runId }: { readonly runId: string }) {
       <div className="relative flex min-w-0 flex-1 flex-col">
         <RunHeader
           report={report}
-          actions={chatOpen ? null : <ChatToggle onOpen={() => setChatOpen(true)} />}
+          actions={
+            <>
+              {!chatOpen && <ChatToggle onOpen={() => setChatOpen(true)} />}
+              <ChatSheet report={report} />
+            </>
+          }
         />
+        <AttentionBar report={report} />
         <div className="mt-2 border-b">
           <RunTabs
             tabs={tabs}
@@ -109,7 +121,6 @@ export function RunPage({ runId }: { readonly runId: string }) {
         </div>
       </div>
       <ChatAside report={report} open={chatOpen} onOpenChange={setChatOpen} />
-      <ChatSheet report={report} />
     </div>
   )
 }

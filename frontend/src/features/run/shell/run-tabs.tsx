@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 export interface RunTab {
   readonly id: string
   readonly label: string
-  readonly title?: string
+  readonly short?: string
 }
 
 export interface RunTabsProps {
@@ -33,7 +33,6 @@ export function RunTabs({ tabs, active, label, onChange }: RunTabsProps) {
             id={`tab-${tab.id}`}
             aria-selected={selected}
             aria-controls={`panel-${tab.id}`}
-            title={tab.title}
             onClick={() => onChange(tab.id)}
             className={cn(
               "relative h-11 shrink-0 rounded-lg px-3.5 text-sm transition-colors",
@@ -47,7 +46,14 @@ export function RunTabs({ tabs, active, label, onChange }: RunTabsProps) {
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               />
             )}
-            {tab.label}
+            {tab.short === undefined ? (
+              tab.label
+            ) : (
+              <>
+                <span className="xl:hidden">{tab.short}</span>
+                <span className="hidden xl:inline">{tab.label}</span>
+              </>
+            )}
           </button>
         )
       })}

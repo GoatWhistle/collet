@@ -48,7 +48,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
       onSuccess: (created) => {
         setOpen(false)
         toast.success(t("run.conditions.done"))
-        router.push(`/runs/${created.run_id}`)
+        router.push(`/runs/${created.run_id}?tab=changes`)
       },
     })
   return (

@@ -19,7 +19,7 @@
     "blank": "Blank",
     "start": "Start",
     "close": "Close the operation",
-    "fresh": "Machined in this operation"
+    "risk": "{{level}} risk"
   },
   "step": {
     "machine": "Machine",
@@ -55,7 +55,7 @@
     "high": "High"
   },
   "conditions": {
-    "open": "Machines",
+    "open": "Change conditions",
     "title": "Machine availability",
     "description": "Switch a machine off and the agents rebuild the route.",
     "submit": "Rebuild the route",
@@ -89,7 +89,8 @@
       "creating": "The model is writing a briefing",
       "attention": "Pay attention"
     },
-    "suggestions": "Try"
+    "suggestions": "Try",
+    "ask": "Ask the agent"
   },
   "why": {
     "minRisk": "lower failure risk and fewer workplace changes (risk {{risks}})",
@@ -111,5 +112,25 @@
     "magazine": "needs {{tools}} tools, the magazine holds {{slots}}",
     "toolMissing": "tool not in the catalog",
     "modeMissing": "cutting mode not in the catalog"
+  },
+  "attention": {
+    "title": "Needs attention",
+    "decide": "A decision is needed.",
+    "defaulted": "Chosen by default: {{choice}}.",
+    "change": "Change: {{choice}}",
+    "blocked": {
+      "one": "{{count}} operation has no machine: {{ids}}.",
+      "few": "{{count}} operations have no machine: {{ids}}.",
+      "many": "{{count}} operations have no machine: {{ids}}.",
+      "other": "{{count}} operations have no machine: {{ids}}."
+    },
+    "waiting": "{{ids}} wait for bases from these operations.",
+    "option": {
+      "accept": "accept the risk and keep on {{machine}}",
+      "forbid": "keep off {{machine}} until maintenance",
+      "pin": "move to {{machine}}",
+      "keep": "keep as is",
+      "exclude": "exclude element {{element}}"
+    }
   }
 }

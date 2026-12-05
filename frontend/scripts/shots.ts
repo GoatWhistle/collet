@@ -40,11 +40,11 @@ for (const route of routes)
           colorScheme: theme,
         })
         await context.addInitScript(
-          ([language, scheme]) => {
-            window.localStorage.setItem("locale", language)
-            window.localStorage.setItem("theme", scheme)
+          (choice) => {
+            window.localStorage.setItem("locale", choice.language)
+            window.localStorage.setItem("theme", choice.scheme)
           },
-          [locale, theme],
+          { language: locale, scheme: theme },
         )
         const page = await context.newPage()
         const problems: string[] = []

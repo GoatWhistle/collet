@@ -43,7 +43,7 @@ export function ChatToggle({ onOpen }: { readonly onOpen: () => void }) {
   return (
     <Button variant="outline" className="hidden h-10 lg:inline-flex" onClick={onOpen}>
       <MessageSquareIcon />
-      {t("run.chat.title")}
+      {t("run.chat.ask")}
     </Button>
   )
 }
@@ -51,18 +51,12 @@ export function ChatToggle({ onOpen }: { readonly onOpen: () => void }) {
 export function ChatSheet({ report }: { readonly report: Report }) {
   const { t } = useT()
   const [open, setOpen] = useState(false)
-  const pending = report.decisions.filter((decision) => decision.chosen === null).length
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button
-          size="lg"
-          className="fixed right-4 bottom-4 z-30 h-12 rounded-full px-5 shadow-e3 lg:hidden"
-          aria-label={t("run.chat.open")}
-        >
+        <Button variant="outline" className="h-10 lg:hidden" aria-label={t("run.chat.open")}>
           <MessageSquareIcon />
-          {t("run.chat.title")}
-          {pending > 0 && <span className="size-2 rounded-full bg-signal" aria-hidden="true" />}
+          <span className="max-sm:sr-only">{t("run.chat.ask")}</span>
         </Button>
       </SheetTrigger>
       <SheetContent

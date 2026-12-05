@@ -7,12 +7,12 @@ import { Code } from "./chips"
 import { rise } from "./motion"
 import type { BlockedOperation } from "./report"
 
-interface Reason {
+export interface Reason {
   readonly machines: string[]
   readonly detail: string
 }
 
-function parseReasons(reason: string): Reason[] {
+export function groupReasons(reason: string): Reason[] {
   const grouped = new Map<string, Reason>()
   for (const part of splitReasons(reason)) {
     const id = part.detail
@@ -59,7 +59,7 @@ export function BlockedList({ blocked }: { readonly blocked: BlockedOperation[] 
               <span className="font-medium">{operation.name}</span>
             </p>
             <ul className="space-y-1.5 text-sm">
-              {parseReasons(operation.reason).map((reason) => (
+              {groupReasons(operation.reason).map((reason) => (
                 <li key={reason.detail} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   {reason.machines.length > 0 && <Code>{reason.machines.join(", ")}</Code>}
                   <span className="text-muted-foreground">{why(reason.detail)}</span>

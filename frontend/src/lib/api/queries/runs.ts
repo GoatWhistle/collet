@@ -18,6 +18,19 @@ export function useRun(id: string) {
   })
 }
 
+export function useRunComparison(base: string | null, other: string) {
+  return useQuery({
+    queryKey: keys.runComparison(base ?? "", other),
+    enabled: base !== null,
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/runs/{run_id}/compare/{other_id}", {
+          params: { path: { run_id: base ?? "", other_id: other } },
+        }),
+      ),
+  })
+}
+
 export function useRunGeometry(id: string) {
   return useQuery({
     queryKey: keys.runGeometry(id),
