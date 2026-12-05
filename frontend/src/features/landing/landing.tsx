@@ -42,14 +42,11 @@ export function Landing() {
             <ArrowRightIcon className="size-5 transition-transform duration-(--duration-base) ease-out-quint group-hover/button:translate-x-0.5" />
           </Link>
         </Button>
-        <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <div className="flex shrink-0 items-center gap-3 px-1">
-            <h2 className="eyebrow">{t("home.history")}</h2>
-          </div>
+        <nav aria-label={t("home.history")} className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [--fade:1rem] lg:-mx-2 lg:mask-fade-y lg:px-2 lg:py-3">
             <RunHistory />
           </div>
-        </div>
+        </nav>
       </aside>
     </div>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { CircleCheckIcon, CircleHelpIcon, TriangleAlertIcon } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { useState } from "react"
@@ -7,7 +8,7 @@ import { ErrorState } from "@/components/states/error-state"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { type Schemas, useRuns } from "@/lib/api"
-import { formatDateTime, useT } from "@/lib/i18n"
+import { formatDateTime, type MessageKey, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type Run = Schemas["RunSummarySchema"]
@@ -15,8 +16,14 @@ const SKELETONS = ["a", "b", "c", "d", "e", "f"]
 
 type Tone = "completed" | "awaiting_decision" | "blocked"
 
+const ICONS: Record<Tone, typeof CircleCheckIcon> = {
+  completed: CircleCheckIcon,
+  awaiting_decision: CircleHelpIcon,
+  blocked: TriangleAlertIcon,
+}
+
 const COLORS: Record<Tone, string> = {
-  completed: "text-success",
+  completed: "text-muted-foreground/60",
   awaiting_decision: "text-signal-ink",
   blocked: "text-warning",
 }
@@ -29,12 +36,11 @@ function toneOf(run: Run): Tone {
 function Row({ run, index }: { readonly run: Run; readonly index: number }) {
   const { t, locale } = useT()
   const tone = toneOf(run)
-  const note =
+  const Icon = ICONS[tone]
+  const status =
     tone === "blocked"
       ? t("home.blocked", { count: run.blocked_count })
-      : tone === "awaiting_decision"
-        ? t("home.status.awaiting_decision")
-        : null
+      : t(`home.status.${tone}` as MessageKey)
   return (
     <motion.li
       initial={{ opacity: 0, y: 6 }}
@@ -43,10 +49,16 @@ function Row({ run, index }: { readonly run: Run; readonly index: number }) {
     >
       <Link
         href={`/runs/${run.run_id}`}
-        className="group flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:bg-surface-2"
+        title={status}
+        className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:bg-surface-2"
       >
+        <Icon
+          className={cn("size-4 shrink-0", COLORS[tone])}
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         <span className="font-mono font-medium">{run.designation}</span>
-        {note !== null && <span className={cn("text-sm", COLORS[tone])}>{note}</span>}
+        <span className="sr-only">{status}</span>
         <span className="ml-auto text-sm text-muted-foreground tabular-nums">
           {formatDateTime(locale, run.created_at)}
         </span>
