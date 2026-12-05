@@ -1,6 +1,5 @@
 "use client"
 
-import { Billboard } from "@react-three/drei"
 import { useFrame, useThree } from "@react-three/fiber"
 import { createContext, useContext, useEffect, useMemo, useRef } from "react"
 import {
@@ -18,7 +17,6 @@ import { type Glyph, glyphOf, useFontReady } from "./ruler-glyphs"
 export const RulerFades = createContext<ReadonlyMap<string, number> | null>(null)
 
 export const TEXT_HEIGHT = 0.15
-const STAND_HEIGHT = 0.11
 const anchor = new Vector3()
 const screenUp = new Vector3()
 const size = new Vector3()
@@ -27,12 +25,18 @@ const spin = new Quaternion()
 const pose = new Matrix4()
 const local = new Matrix4()
 
-function layFlat(node: Mesh, at: readonly [number, number, number], camera: Camera, width: number) {
+function lay(
+  node: Mesh,
+  at: readonly [number, number, number],
+  camera: Camera,
+  width: number,
+  flat: boolean,
+) {
   const parent = node.parent
   if (parent === null) return
   parent.localToWorld(anchor.set(at[0], at[1], at[2]))
   screenUp.set(0, 1, 0).applyQuaternion(camera.quaternion)
-  turn.set(-Math.PI / 2, Math.atan2(-screenUp.x, -screenUp.z), 0)
+  turn.set(flat ? -Math.PI / 2 : 0, Math.atan2(-screenUp.x, -screenUp.z), 0)
   pose.compose(anchor, spin.setFromEuler(turn), size.set(width, TEXT_HEIGHT, 1))
   local.copy(parent.matrixWorld).invert().multiply(pose)
   local.decompose(node.position, node.quaternion, node.scale)
@@ -84,18 +88,9 @@ export function RulerText({ text, at, signal, scale, flat }: RulerTextProps) {
     const node = mesh.current
     if (node === null || !ready) return
     const glyph = dressText(material, text, signal, fades?.get(scale) ?? 1)
-    if (flat) layFlat(node, at, camera, TEXT_HEIGHT * glyph.aspect)
-    else node.scale.set(STAND_HEIGHT * glyph.aspect, STAND_HEIGHT, 1)
+    lay(node, at, camera, TEXT_HEIGHT * glyph.aspect, flat)
   })
   if (!ready) return null
-  if (!flat)
-    return (
-      <Billboard position={[...at]}>
-        <mesh ref={mesh} material={material} renderOrder={1}>
-          <planeGeometry />
-        </mesh>
-      </Billboard>
-    )
   return (
     <mesh ref={mesh} material={material} renderOrder={1}>
       <planeGeometry />
