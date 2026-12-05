@@ -38,9 +38,9 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
                       {t(statusWord(check.status))}
                     </span>
                   </p>
-                  {check.detail !== "" && (
+                  {check.details.length > 0 && (
                     <p className="pl-6 text-sm text-pretty text-muted-foreground">
-                      {why(check.detail).replaceAll("; ", ", ")}
+                      {check.details.map(why).join(", ")}
                     </p>
                   )}
                 </li>

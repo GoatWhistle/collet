@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "motion/react"
-import { checkText, useT } from "@/lib/i18n"
+import { useReasonText } from "@/lib/i18n"
 import { rise } from "../../motion"
 import type { Resource, TransitionPlan } from "../report"
 import { ModeStats } from "./mode-stats"
@@ -21,11 +21,8 @@ export interface TransitionItemProps {
 }
 
 export function TransitionItem({ transition, index }: TransitionItemProps) {
-  const { t } = useT()
-  const checks = transition.checks
-    .map(checkText)
-    .filter((check) => check !== null)
-    .map((check) => t(check.key, check.vars))
+  const why = useReasonText()
+  const checks = transition.checks.filter((check) => check.code.endsWith("_ok")).map(why)
   return (
     <motion.li {...rise(index)} className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
       <span className="relative z-10 flex size-8 items-center justify-center rounded-full border border-line-strong bg-surface-2 text-sm tabular-nums inset-shadow-bevel">

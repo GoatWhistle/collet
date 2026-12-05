@@ -14,10 +14,11 @@ export function useReasonLines(): (reasons: readonly Reason[]) => string[] {
       for (const machine of reason.machines) machines.add(machine)
       merged.set(text, machines)
     }
-    const off = why("machine_unavailable")
+    const off = reasons.find((reason) => reason.detail.code === "machine_unavailable")
+    const offText = off === undefined ? null : why(off.detail)
     return [...merged].map(([text, set]) => {
       const machines = [...set]
-      const reason = text === off && machines.length > 1 ? t("run.why.unavailableMany") : text
+      const reason = text === offText && machines.length > 1 ? t("run.why.unavailableMany") : text
       return machines.length === 0
         ? reason
         : t("run.why.line", { machines: machines.join(", "), reason })

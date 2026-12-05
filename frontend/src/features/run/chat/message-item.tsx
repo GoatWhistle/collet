@@ -29,10 +29,8 @@ function OutcomeRow({ outcome }: { readonly outcome: Outcome }) {
       <Icon className={cn("mt-0.5 size-4 shrink-0", style.color)} aria-label={t(style.key)} />
       <span className="grid gap-0.5">
         <span lang="ru">{outcome.text}</span>
-        {outcome.reason !== "" && (
-          <span lang="ru" className="text-muted-foreground">
-            {why(outcome.reason)}
-          </span>
+        {why(outcome.reason) !== "" && (
+          <span className="text-muted-foreground">{why(outcome.reason)}</span>
         )}
       </span>
     </li>
@@ -47,7 +45,6 @@ export interface MessageItemProps {
 
 export function MessageItem({ message, currentRunId, onSuggestion }: MessageItemProps) {
   const { t } = useT()
-  const why = useReasonText()
   const mine = message.role === "engineer"
   const payload = message.payload
   const next = payload.result_run_id
@@ -67,7 +64,7 @@ export function MessageItem({ message, currentRunId, onSuggestion }: MessageItem
             : "rounded-bl-xs border border-line bg-surface-2 inset-shadow-bevel",
         )}
       >
-        {mine ? message.body : why(message.body)}
+        {message.body}
       </p>
       {payload.outcomes.length > 0 && (
         <ul className="grid gap-1.5 px-1">

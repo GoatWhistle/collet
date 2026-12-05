@@ -4,7 +4,7 @@ import { CircleHelpIcon, TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { type RunReport, useAnswerDecision } from "@/lib/api"
-import { errorKey, formatPercent, type MessageKey, useReasonText, useT } from "@/lib/i18n"
+import { errorKey, formatPercent, type MessageKey, useT } from "@/lib/i18n"
 import { numberedText, operationsIn } from "./operation-numbers"
 
 type Decision = RunReport["decisions"][number]
@@ -19,12 +19,11 @@ const OPTION_KEYS: Record<string, MessageKey> = {
 
 function useOptionLabel(): (option: Option) => string {
   const { t } = useT()
-  const why = useReasonText()
   return (option) => {
     const [first] = option.directives
     if (first === undefined) return t("run.attention.option.keep")
     const key = OPTION_KEYS[first.kind]
-    if (key === undefined) return why(option.label)
+    if (key === undefined) return option.label
     return t(key, { machine: first.machine_id ?? "", element: first.element_id ?? "" })
   }
 }
@@ -35,12 +34,11 @@ function capitalize(text: string): string {
 
 function useQuestion(report: RunReport): (decision: Decision) => string {
   const { t, locale } = useT()
-  const why = useReasonText()
   return (decision) => {
     const machine = decision.options.flatMap((option) => option.directives)[0]?.machine_id
     const risk = report.forecast.risks.find((item) => item.machine_id === machine)
     if (decision.topic !== "high_risk_no_alternative" || machine == null || risk === undefined)
-      return why(numberedText(report, decision.question))
+      return numberedText(report, decision.question)
     const operations = operationsIn(report, decision.question)
     return t("run.attention.riskOnly", {
       count: operations.length,
@@ -60,7 +58,6 @@ export function DecisionRow({
   readonly decision: Decision
 }) {
   const { t } = useT()
-  const why = useReasonText()
   const labelOf = useOptionLabel()
   const question = useQuestion(report)
   const answer = useAnswerDecision(report.run_id)
@@ -95,7 +92,7 @@ export function DecisionRow({
             key={option.option_id}
             variant={chosen === undefined && option.recommended ? "default" : "outline"}
             className="h-auto min-h-9 max-w-full shrink py-2 text-left whitespace-normal"
-            title={why(numberedText(report, option.label))}
+            title={numberedText(report, option.label)}
             disabled={answer.isPending}
             aria-busy={pending === option.option_id}
             onClick={() =>

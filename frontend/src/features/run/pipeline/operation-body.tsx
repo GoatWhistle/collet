@@ -41,7 +41,7 @@ export function OperationBody({ report, step, machines }: OperationBodyProps) {
           <span className="font-medium">{step.machine_id}</span>
           <span className="text-sm text-muted-foreground">{machine?.model ?? step.workplace}</span>
         </p>
-        {step.reason !== "" && !transport && (
+        {!transport && why(step.reason) !== "" && (
           <p className="text-sm text-pretty text-muted-foreground">{why(step.reason)}</p>
         )}
         <Rejections items={rejected} />

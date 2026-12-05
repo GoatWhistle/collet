@@ -63,7 +63,7 @@ export function avoidedSteps(report: RunReport, machineId: string): string[] {
     .filter(
       (step) =>
         step.machine_id !== machineId &&
-        step.reason.startsWith("min_risk") &&
+        step.reason.code === "min_risk_and_setups" &&
         step.candidates.some((item) => item.machine_id === machineId && item.eligible),
     )
     .map((step) => step.number)

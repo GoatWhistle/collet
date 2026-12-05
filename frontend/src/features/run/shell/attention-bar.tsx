@@ -11,9 +11,11 @@ import { operationNumber } from "./operation-numbers"
 type Report = RunReport
 
 function waiting(report: Report): string[] {
-  const detail = report.checks.find((check) => check.check === "prerequisites")?.detail ?? ""
-  const found = [...detail.matchAll(/([A-Z][A-Z0-9]*)_needs_base_from_blocked_/g)]
-  return [...new Set(found.map((match) => match[1] ?? ""))].filter((id) => id !== "")
+  const details = report.checks.find((check) => check.check === "prerequisites")?.details ?? []
+  const found = details
+    .filter((detail) => detail.code === "needs_base_from_blocked")
+    .map((detail) => detail.params.operation ?? "")
+  return [...new Set(found)].filter((id) => id !== "")
 }
 
 function BlockedRow({ report }: { readonly report: Report }) {

@@ -1,14 +1,16 @@
 "use client"
 
 import { motion } from "motion/react"
+import { useCallback } from "react"
 import { useReasonText, useT } from "@/lib/i18n"
-import { numberedText, operationNumber } from "../shell/operation-numbers"
+import { operationNumber } from "../shell/operation-numbers"
 import { checkName } from "./check-status"
 import type { RunReport } from "./report"
 
 export function RepairsList({ report }: { readonly report: RunReport }) {
   const { t } = useT()
-  const why = useReasonText()
+  const rename = useCallback((value: string) => operationNumber(report, value), [report])
+  const why = useReasonText(rename)
   const repairs = report.repairs
   if (repairs.length === 0) return null
   return (
@@ -17,7 +19,7 @@ export function RepairsList({ report }: { readonly report: RunReport }) {
       <ol className="space-y-3">
         {repairs.map((repair, index) => (
           <motion.li
-            key={`${repair.iteration}-${repair.action}`}
+            key={`${repair.iteration}-${repair.action.text}`}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, delay: Math.min(index, 10) * 0.04 }}
@@ -37,10 +39,8 @@ export function RepairsList({ report }: { readonly report: RunReport }) {
                   </span>
                 ))}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {why(numberedText(report, repair.problem))}
-            </p>
-            <p className="text-sm">{why(numberedText(report, repair.action))}</p>
+            <p className="text-sm text-muted-foreground">{why(repair.problem)}</p>
+            <p className="text-sm">{why(repair.action)}</p>
           </motion.li>
         ))}
       </ol>

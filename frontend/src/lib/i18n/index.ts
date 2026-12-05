@@ -8,7 +8,7 @@ export {
   formatTime,
 } from "./format"
 export { LocaleProvider } from "./locale-provider"
-export { checkText, instrumentName, readableMeasure, readableParameter } from "./readable"
-export { reasonText, useReasonText } from "./reason-text"
+export { instrumentName, readableMeasure, readableParameter } from "./readable"
+export { type Reason, reasonText, useReasonText } from "./reason-text"
 export type { Locale, MessageKey } from "./resources"
 export { useDocumentTitle, useT } from "./use-t"

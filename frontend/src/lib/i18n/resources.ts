@@ -7,6 +7,7 @@ import enForms from "./locales/en/forms.json"
 import enHome from "./locales/en/home.json"
 import enMachines from "./locales/en/machines.json"
 import enParts from "./locales/en/parts.json"
+import enReasons from "./locales/en/reasons.json"
 import enRisks from "./locales/en/risks.json"
 import enRun from "./locales/en/run.json"
 import enTools from "./locales/en/tools.json"
@@ -20,6 +21,7 @@ import ruForms from "./locales/ru/forms.json"
 import ruHome from "./locales/ru/home.json"
 import ruMachines from "./locales/ru/machines.json"
 import ruParts from "./locales/ru/parts.json"
+import ruReasons from "./locales/ru/reasons.json"
 import ruRisks from "./locales/ru/risks.json"
 import ruRun from "./locales/ru/run.json"
 import ruTools from "./locales/ru/tools.json"
@@ -35,6 +37,7 @@ const en = {
   home: enHome,
   machines: enMachines,
   parts: enParts,
+  reasons: enReasons,
   risks: enRisks,
   run: enRun,
   tools: enTools,
@@ -53,6 +56,7 @@ const ru = {
   home: ruHome,
   machines: ruMachines,
   parts: ruParts,
+  reasons: ruReasons,
   risks: ruRisks,
   run: ruRun,
   tools: ruTools,

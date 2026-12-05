@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reference/norms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Norms */
+        put: operations["replace_norms_api_v1_reference_norms_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Rules */
+        put: operations["replace_rules_api_v1_reference_rules_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference/links": {
         parameters: {
             query?: never;
@@ -513,8 +547,7 @@ export interface components {
             name: string;
             /** Element Ids */
             element_ids: string[];
-            /** Reason */
-            reason: string;
+            reason: components["schemas"]["ReasonSchema"];
         };
         /** Body_create_part_run_api_v1_parts__part_id__runs_post */
         Body_create_part_run_api_v1_parts__part_id__runs_post: {
@@ -552,6 +585,16 @@ export interface components {
         Body_parse_availability_api_v1_runs_availability_post: {
             /** Availability */
             availability: string;
+        };
+        /** Body_replace_norms_api_v1_reference_norms_put */
+        Body_replace_norms_api_v1_reference_norms_put: {
+            /** File */
+            file: string;
+        };
+        /** Body_replace_rules_api_v1_reference_rules_put */
+        Body_replace_rules_api_v1_reference_rules_put: {
+            /** File */
+            file: string;
         };
         /** Body_upload_part_api_v1_parts_post */
         Body_upload_part_api_v1_parts_post: {
@@ -607,8 +650,7 @@ export interface components {
             eligible: boolean;
             /** Risk */
             risk: number | null;
-            /** Rejected Because */
-            rejected_because: string | null;
+            rejected_because: components["schemas"]["ReasonSchema"] | null;
             /** Cost Delta */
             cost_delta?: number | null;
         };
@@ -649,8 +691,11 @@ export interface components {
              * @enum {string}
              */
             status: "passed" | "repaired" | "warning" | "failed";
-            /** Detail */
-            detail: string;
+            /**
+             * Details
+             * @default []
+             */
+            details: components["schemas"]["ReasonSchema"][];
         };
         /** ColumnLinkSchema */
         ColumnLinkSchema: {
@@ -824,8 +869,7 @@ export interface components {
              * @enum {string}
              */
             status: "applied" | "rejected" | "unused";
-            /** Reason */
-            reason: string;
+            reason: components["schemas"]["ReasonSchema"];
         };
         /** DirectiveSchema */
         DirectiveSchema: {
@@ -883,6 +927,16 @@ export interface components {
             ][];
             /** Evidence */
             evidence: string;
+            /**
+             * Strategy
+             * @default
+             */
+            strategy: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -922,6 +976,11 @@ export interface components {
             explained_by: string | null;
             /** Detail */
             detail: string;
+            /**
+             * Decision
+             * @default
+             */
+            decision: string;
         };
         /** FeatureRuleSchema */
         FeatureRuleSchema: {
@@ -971,6 +1030,11 @@ export interface components {
             matches: components["schemas"]["ElementMatchSchema"][];
             /** Extras */
             extras: components["schemas"]["ExtraFaceSchema"][];
+            /**
+             * Matcher
+             * @default
+             */
+            matcher: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1305,8 +1369,7 @@ export interface components {
              * @enum {string}
              */
             status: "applied" | "rejected" | "unused";
-            /** Reason */
-            reason: string;
+            reason: components["schemas"]["ReasonSchema"];
         };
         /** OutlineSchema */
         OutlineSchema: {
@@ -1420,16 +1483,36 @@ export interface components {
             /** Events */
             events: components["schemas"]["EventSchema"][];
         };
+        /** ReasonSchema */
+        ReasonSchema: {
+            /** Code */
+            code: string;
+            /**
+             * Params
+             * @default {}
+             */
+            params: {
+                [key: string]: string;
+            };
+            /**
+             * Causes
+             * @default []
+             */
+            causes: components["schemas"]["ReasonSchema"][];
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
         /** RepairEventSchema */
         RepairEventSchema: {
             /** Iteration */
             iteration: number;
             /** Check */
             check: string;
-            /** Problem */
-            problem: string;
-            /** Action */
-            action: string;
+            problem: components["schemas"]["ReasonSchema"];
+            action: components["schemas"]["ReasonSchema"];
             /** Operation Id */
             operation_id: string | null;
             /** Machine Id */
@@ -1533,8 +1616,7 @@ export interface components {
             piece_min: number;
             /** Candidates */
             candidates: components["schemas"]["CandidateSchema"][];
-            /** Reason */
-            reason: string;
+            reason: components["schemas"]["ReasonSchema"];
         };
         /** RunCreated */
         RunCreated: {
@@ -1739,7 +1821,7 @@ export interface components {
             workholding: components["schemas"]["ResourceSchema"][];
             mode: components["schemas"]["ModeSchema"] | null;
             /** Checks */
-            checks: string[];
+            checks: components["schemas"]["ReasonSchema"][];
         };
         /** TransitionSchema */
         TransitionSchema: {
@@ -1825,6 +1907,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replace_norms_api_v1_reference_norms_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_norms_api_v1_reference_norms_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replace_rules_api_v1_reference_rules_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_rules_api_v1_reference_rules_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Service Unavailable */
