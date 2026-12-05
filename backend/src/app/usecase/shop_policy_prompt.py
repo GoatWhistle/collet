@@ -1,7 +1,7 @@
 import json
 
 from app.domain.inference import JsonSchema
-from app.domain.policy import OrderKind, Stage, ToolKind
+from app.domain.policy import OrderKind, Stage
 from app.domain.reference import Catalog
 from app.usecase.process_prompt import NORM_TOPICS
 
@@ -24,11 +24,9 @@ SYSTEM = (
     "control last). Expand a rule that speaks about groups of operations into pairs of "
     "operation ids. datum is true when the ordering exists because the earlier operation "
     "produces a datum surface. source names the norm id, rule id or the operation whose note "
-    "says it; reason is one short Russian sentence. tools: every resource (A06_01) with its "
-    "kind; holds lists the tool ids a holder carries. transitions: every transition with its "
+    "says it; reason is one short Russian sentence. transitions: every transition with its "
     "stage (rough, finish or single pass), resetup when the part is turned over or re-clamped "
     "on another face during it, pre_ream when it drills a hole that a reamer finishes later. "
-    "machining_machines: the machines that cut metal (not benches, carts or inspection). "
     "sequence: every operation id in the order the shop numbers them. finish_allowance_mm: the "
     "stock the norms leave for a finishing pass, null when they give none. Use only ids from "
     "the input."
@@ -48,9 +46,7 @@ SHOP_POLICY_SCHEMA: JsonSchema = {
         "roles",
         "precision",
         "order",
-        "tools",
         "transitions",
-        "machining_machines",
         "sequence",
         "finish_allowance_mm",
     ],
@@ -125,19 +121,6 @@ SHOP_POLICY_SCHEMA: JsonSchema = {
                 },
             },
         },
-        "tools": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["resource_id", "kind", "holds"],
-                "properties": {
-                    "resource_id": {"type": "string"},
-                    "kind": {"type": "string", "enum": [k.value for k in ToolKind]},
-                    "holds": {"type": "array", "items": {"type": "string"}},
-                },
-            },
-        },
         "transitions": {
             "type": "array",
             "items": {
@@ -152,7 +135,6 @@ SHOP_POLICY_SCHEMA: JsonSchema = {
                 },
             },
         },
-        "machining_machines": {"type": "array", "items": {"type": "string"}},
         "sequence": {"type": "array", "items": {"type": "string"}},
         "finish_allowance_mm": _nullable("number"),
     },

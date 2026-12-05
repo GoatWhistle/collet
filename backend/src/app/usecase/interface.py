@@ -6,7 +6,7 @@ from app.domain.forecast import Sample
 from app.domain.geometry import Shape
 from app.domain.inference import Completion, StructuredRequest
 from app.domain.part import Requirement
-from app.domain.policy import PolicySources
+from app.domain.policy import PolicySources, ShopPolicy
 from app.domain.reference import (
     Catalog,
     CuttingMode,
@@ -102,6 +102,8 @@ class ReferenceRepository(Protocol):
     ) -> None: ...
 
     async def policy_sources(self) -> PolicySources | None: ...
+
+    async def save_policy(self, policy: ShopPolicy) -> None: ...
 
     async def catalog(self) -> Catalog | None: ...
 

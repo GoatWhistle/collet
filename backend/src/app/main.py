@@ -25,6 +25,7 @@ from app.usecase.blend_plan import BlendPlanner
 from app.usecase.briefing import RouteBriefing
 from app.usecase.dialog import PlanDialog
 from app.usecase.equipment import EquipmentEditor
+from app.usecase.equipment_kinds import EquipmentClassifier
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import LanguageModel, UnitOfWork
 from app.usecase.matching import FeatureMatcher
@@ -122,6 +123,7 @@ async def build_services(settings: Settings) -> Services:
     train = TrainForecast(uow, SklearnForecastTrainer(), utc_now, logger)
     language_model = build_language_model(settings)
     shop_policy = ShopPolicyReader(language_model, logger)
+    equipment_kinds = EquipmentClassifier(language_model)
     tasks = TaskReader(files, language_model)
     pipeline = RunPipeline(
         uow=uow,
@@ -142,7 +144,7 @@ async def build_services(settings: Settings) -> Services:
     return Services(
         pool=pool,
         files=files,
-        seed=SeedReference(uow, files, shop_policy, utc_now, logger),
+        seed=SeedReference(uow, files, shop_policy, equipment_kinds, utc_now, logger),
         shop_rules=ShopRulesEditor(uow, files, shop_policy, utc_now),
         reference=ReferenceQueries(uow),
         train=train,
@@ -156,7 +158,7 @@ async def build_services(settings: Settings) -> Services:
         dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
         parts=PartLibrary(uow, step_reader, files, tasks, utc_now, new_part_id),
         part_run=StartPartRun(uow, pipeline),
-        equipment=EquipmentEditor(uow),
+        equipment=EquipmentEditor(uow, equipment_kinds),
     )
 
 

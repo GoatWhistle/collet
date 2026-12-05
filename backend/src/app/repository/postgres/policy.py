@@ -38,6 +38,11 @@ ON CONFLICT (policy_id) DO UPDATE SET norms_name = EXCLUDED.norms_name,
     created_at = EXCLUDED.created_at
 """
 SELECT_POLICY = "SELECT * FROM shop_policy WHERE policy_id = 1"
+UPDATE_POLICY = "UPDATE shop_policy SET document = %s WHERE policy_id = 1"
+
+
+async def write_policy(cur: AsyncCursor[DictRow], policy: ShopPolicy) -> None:
+    await cur.execute(UPDATE_POLICY, (Jsonb(_document(policy)),))
 
 
 async def write_shop_rules(
@@ -114,7 +119,6 @@ def _policy(document: dict[str, Any], model: str) -> ShopPolicy:
             TransitionTraits(**{**t, "stage": Stage(t["stage"])})
             for t in document.get("transitions") or ()
         ),
-        machining_machines=tuple(document.get("machining_machines") or ()),
         sequence=tuple(document.get("sequence") or ()),
         finish_allowance_mm=document.get("finish_allowance_mm"),
         model=model,
