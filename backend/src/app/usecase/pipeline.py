@@ -21,6 +21,7 @@ from app.usecase.planner import PlanningInput, RoutePlanner
 from app.usecase.report_json import report_to_json
 from app.usecase.run_questions import defaulted_questions, unknown_machines, verification_questions
 from app.usecase.steplog import StepLog
+from app.usecase.task_reader import TaskReader
 
 COMPLETED = "completed"
 AWAITING = "awaiting_decision"
@@ -38,6 +39,7 @@ class RunPipeline:
         self,
         uow: UnitOfWorkFactory,
         analysis: PartAnalysis,
+        tasks: TaskReader,
         files: CaseFileReader,
         renderer: DocumentRenderer,
         train: TrainForecast,
@@ -47,6 +49,7 @@ class RunPipeline:
     ) -> None:
         self._uow = uow
         self._analysis = analysis
+        self._tasks = tasks
         self._files = files
         self._renderer = renderer
         self._train = train
@@ -88,7 +91,7 @@ class RunPipeline:
         if stored is None:
             stored = await self._train.execute()
         catalog = base_catalog.with_availability(inputs.availability)
-        task = self._files.task(inputs.task)
+        task = await self._tasks.read(inputs.task)
         requirements = self._files.requirements(inputs.requirements)
         extra = self._files.readings(inputs.readings) if inputs.readings else ()
         log = StepLog()
@@ -150,7 +153,7 @@ class RunPipeline:
             status=status,
             mode=inputs.mode,
             task=task,
-            requirements=requirements,
+            requirements=part.requirements,
             availability=tuple(
                 (m.machine_id, m.available, m.machine_id in inputs.availability)
                 for m in catalog.machines

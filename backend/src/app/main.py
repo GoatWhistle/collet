@@ -35,6 +35,7 @@ from app.usecase.process_plan import ProcessPlanner
 from app.usecase.reference import ReferenceQueries, SeedReference, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
 from app.usecase.shop_policy import ShopPolicyReader
+from app.usecase.task_reader import TaskReader
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +122,7 @@ async def build_services(settings: Settings) -> Services:
     train = TrainForecast(uow, SklearnForecastTrainer(), utc_now, logger)
     language_model = build_language_model(settings)
     shop_policy = ShopPolicyReader(language_model, logger)
+    tasks = TaskReader(files, language_model)
     pipeline = RunPipeline(
         uow=uow,
         analysis=PartAnalysis(
@@ -129,6 +131,7 @@ async def build_services(settings: Settings) -> Services:
             ProcessPlanner(language_model, logger),
             BlendPlanner(language_model, logger),
         ),
+        tasks=tasks,
         files=files,
         renderer=OfficeRenderer(settings.document_font),
         train=train,
@@ -151,7 +154,7 @@ async def build_services(settings: Settings) -> Services:
         geometry=PartGeometry(uow, step_reader),
         briefing=RouteBriefing(uow, language_model, utc_now, logger),
         dialog=PlanDialog(uow, pipeline, language_model, utc_now, new_message_id, logger),
-        parts=PartLibrary(uow, step_reader, files, utc_now, new_part_id),
+        parts=PartLibrary(uow, step_reader, files, tasks, utc_now, new_part_id),
         part_run=StartPartRun(uow, pipeline),
         equipment=EquipmentEditor(uow),
     )
