@@ -10,7 +10,6 @@ import { type MessageKey, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { BrandMark } from "./brand-mark"
 import { LocaleSwitch } from "./locale-switch"
-import { NewRunButton } from "./new-run-button"
 import { SceneSwitch } from "./scene-switch"
 import { ThemeSwitch } from "./theme-switch"
 
@@ -61,7 +60,6 @@ function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
 
 export function AppHeader() {
   const { t } = useT()
-  const pathname = usePathname()
   return (
     <header className="sticky top-0 z-40 h-(--header-height) border-b border-line bg-canvas/75 inset-shadow-bevel backdrop-blur-xl backdrop-saturate-150">
       <div className="flex h-full items-center gap-4 px-4 md:px-6">
@@ -81,7 +79,6 @@ export function AppHeader() {
             <ThemeSwitch />
             <LocaleSwitch />
           </div>
-          {pathname !== "/runs/new" && <NewRunButton />}
           <Sheet>
             <SheetTrigger asChild>
               <Button
