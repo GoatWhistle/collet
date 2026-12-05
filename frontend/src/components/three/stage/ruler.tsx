@@ -142,7 +142,7 @@ export function Ruler(props: RulerProps) {
             length={width}
             step={step}
             marks={alongMarks}
-            zero
+            zero={false}
             unit={unit}
             flat
             steel={materials.along}
