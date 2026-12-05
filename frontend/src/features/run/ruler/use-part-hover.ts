@@ -2,18 +2,18 @@
 
 import type { ThreeEvent } from "@react-three/fiber"
 import { useCallback, useMemo, useState } from "react"
-import { Mesh } from "three"
+import { Mesh, Vector3 } from "three"
 import type { PartProfile, StageMesh } from "@/components/three/part"
 import { footprintOf } from "./footprint"
 import { type Picked, pickAt } from "./hover-pick"
 
 export interface Hovered {
   readonly picked: Picked
-  readonly at: readonly [number, number, number]
 }
 
 export interface PartHover {
   readonly hovered: Hovered | null
+  readonly point: Vector3
   readonly onPointerMove: (event: ThreeEvent<PointerEvent>) => void
   readonly onPointerOut: () => void
 }
@@ -23,6 +23,7 @@ export function usePartHover(
   mesh: StageMesh | undefined,
 ): PartHover {
   const [hovered, setHovered] = useState<Hovered | null>(null)
+  const point = useMemo(() => new Vector3(), [])
   const foot = useMemo(
     () => (profile === undefined ? null : footprintOf(profile, mesh)),
     [profile, mesh],
@@ -34,11 +35,11 @@ export function usePartHover(
       event.stopPropagation()
       const local = event.object.worldToLocal(event.point.clone())
       const picked = pickAt(profile, foot, local, event.face.normal)
-      const at = [event.point.x, event.point.y, event.point.z] as const
-      setHovered((current) => (current?.picked.key === picked.key ? current : { picked, at }))
+      point.copy(event.point)
+      setHovered((current) => (current?.picked.key === picked.key ? current : { picked }))
     },
-    [profile, foot],
+    [profile, foot, point],
   )
   const onPointerOut = useCallback(() => setHovered(null), [])
-  return { hovered, onPointerMove, onPointerOut }
+  return { hovered, point, onPointerMove, onPointerOut }
 }

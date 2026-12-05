@@ -12,7 +12,8 @@ vec3 studioEnvRough(vec3 r, float rough) {
   vec3 env = mix(vec3(0.012, 0.013, 0.017) + uBackground * 0.22, vec3(0.2, 0.215, 0.25) + uBackground * 0.45, horizon);
   env += vec3(0.05, 0.055, 0.065) * exp(-abs(r.y) * mix(9.0, 2.5, rough));
   float up = max(r.y, 0.001);
-  float key = softBox(r.xz / up, vec2(0.1, -0.35), vec2(0.85, 0.5), blur) * step(0.0, r.y);
+  float overhead = mix(0.4, 1.0, smoothstep(0.05, 0.6, length(r.xz / up)));
+  float key = softBox(r.xz / up, vec2(0.1, -0.35), vec2(0.85, 0.5), blur) * step(0.0, r.y) * overhead;
   float left = max(-r.x, 0.001);
   float rim = softBox(r.yz / left, vec2(0.55, -0.3), vec2(0.9, 0.16), blur * 0.8) * step(r.x, 0.0);
   float back = max(-r.z, 0.001);

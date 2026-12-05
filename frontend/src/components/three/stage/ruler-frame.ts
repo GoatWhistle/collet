@@ -6,14 +6,16 @@ import {
   type Object3D,
   Vector3,
 } from "three"
-
-import { scenePalette } from "../materials/palette"
+import type { LineMaterial } from "three/addons/lines/LineMaterial.js"
+import { sceneDark, scenePalette } from "../materials/palette"
 
 export const SCALES = ["along", "across", "height"] as const
 
 export type ScaleName = (typeof SCALES)[number]
 
-export type RulerMaterials = Record<ScaleName | "signal" | "guide", LineBasicMaterial>
+export type RulerMaterials = Record<ScaleName | "signal", LineMaterial> & {
+  readonly guide: LineBasicMaterial
+}
 
 export interface Sides {
   front: boolean | null
@@ -48,13 +50,24 @@ export function scaleFade(
   return Math.min(Math.max((length / Math.max(ticks, 1) - 3) / 5, 0), 1)
 }
 
-export function paint(materials: RulerMaterials, fades: ReadonlyMap<string, number>): void {
+export function paint(
+  materials: RulerMaterials,
+  fades: ReadonlyMap<string, number>,
+  width: number,
+  height: number,
+): void {
   const palette = scenePalette()
+  const dark = sceneDark()
   for (const name of SCALES) {
-    materials[name].color.copy(palette.steel)
-    materials[name].opacity = 0.9 * (fades.get(name) ?? 1)
+    const material = materials[name]
+    material.color.copy(palette.steel)
+    material.opacity = (dark ? 1 : 0.9) * (fades.get(name) ?? 1)
+    material.linewidth = dark ? 2 : 1
+    material.resolution.set(width, height)
   }
   materials.signal.color.copy(palette.signal)
+  materials.signal.linewidth = dark ? 2.5 : 1.25
+  materials.signal.resolution.set(width, height)
   materials.guide.color.copy(palette.signal)
 }
 
