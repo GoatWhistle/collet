@@ -84,7 +84,8 @@
     "fixtureNotFor": "fixture {{fixture}} does not fit {{machine}}",
     "magazine": "needs {{tools}} tools, the magazine holds {{slots}}",
     "toolMissing": "tool not in the catalog",
-    "modeMissing": "cutting mode not in the catalog"
+    "modeMissing": "cutting mode not in the catalog",
+    "unavailableMany": "switched off"
   },
   "attention": {
     "title": "Needs attention",

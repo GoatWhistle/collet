@@ -22,7 +22,12 @@ function BlockedRow({ report }: { readonly report: Report }) {
     ...new Set(
       report.blocked.flatMap((operation) =>
         groupReasons(operation.reason).map((reason) =>
-          [reason.machines.join(", "), why(reason.detail)]
+          [
+            reason.machines.join(", "),
+            reason.detail === "machine_unavailable" && reason.machines.length > 1
+              ? t("run.why.unavailableMany")
+              : why(reason.detail),
+          ]
             .filter((part) => part !== "")
             .join(" — "),
         ),

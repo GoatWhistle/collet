@@ -84,7 +84,8 @@
     "fixtureNotFor": "оснастка {{fixture}} не подходит к {{machine}}",
     "magazine": "нужно {{tools}} инструментов, в магазине {{slots}} мест",
     "toolMissing": "инструмента нет в справочнике",
-    "modeMissing": "режима резания нет в справочнике"
+    "modeMissing": "режима резания нет в справочнике",
+    "unavailableMany": "выключены"
   },
   "attention": {
     "title": "Требует внимания",
