@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import json
 import warnings
 from dataclasses import asdict
@@ -14,13 +15,12 @@ from benchs.vibration.cleaning import (
     common_steps,
     idle_reference,
     raw_windows,
-    requantized_windows,
 )
-from benchs.vibration.evaluation import Table, cross_validate, holdout, holdout_split
-from benchs.vibration.features import adc_features, window_features
+from benchs.vibration.evaluation import Table, leave_one_recording_out
+from benchs.vibration.features import window_features
 from benchs.vibration.models import MODELS
 from benchs.vibration.signals import load_recordings
-from benchs.vibration.trends import monotone_trends, permuted
+from benchs.vibration.trends import monotone_trends
 
 FEATURE_SETS = {
     "gost": ("accel_rms", "velocity_rms", "displacement", "crest", "kurtosis", "skewness"),
@@ -28,6 +28,7 @@ FEATURE_SETS = {
     "envelope": ("envelope",),
     "all": ("",),
 }
+TRUE_ORDER = (0, 1, 2)
 
 
 def main() -> None:
@@ -45,46 +46,64 @@ def main() -> None:
     report = CleaningReport(common_step_v=steps, idle_rms_ms2=idle_rms.round(3).tolist())
     clean = [w for r in labelled for w in clean_windows(r, steps, idle_rms, report)]
     raw = [w for r in labelled for w in raw_windows(r, len(steps))]
-    requantized = [w for r in labelled for w in requantized_windows(r, steps)]
-    controls = {
-        "control_adc_raw": _table(raw, adc_features),
-        "control_adc_after_cleaning": _table(requantized, adc_features),
-    }
-    uncleaned = _table(raw, lambda w: window_features(w, None))
     cleaned = _table(clean, lambda w: window_features(w, idle_psd))
-    results = []
-    for label, table in controls.items():
-        results.append(_run("logistic_l2", label, table))
-    for model in args.models:
-        results.append(_run(model, "uncleaned_all", uncleaned))
-        for feature_set, keys in FEATURE_SETS.items():
-            results.append(_run(model, f"clean_{feature_set}", _subset(cleaned, keys)))
-        print(f"done {model}", flush=True)
-    ranked = sorted(
-        (r for r in results if r["features"].startswith("clean_")),
-        key=lambda r: (-r["cv"]["macro_f1"], -r["cv"]["limit_pr_auc"], -r["cv"]["c_index"]),
-    )
-    best_keys = FEATURE_SETS[ranked[0]["features"].removeprefix("clean_")]
-    control = _run(
-        str(ranked[0]["model"]), "control_permuted_stages", permuted(_subset(cleaned, best_keys))
-    )
-    results.append(control)
+    tables = {"uncleaned_all": _table(raw, lambda w: window_features(w, None))}
+    tables |= {f"clean_{n}": _subset(cleaned, keys) for n, keys in FEATURE_SETS.items()}
+    by_order = {}
+    for order in itertools.permutations(range(3)):
+        grid = _grid(args.models, tables, np.array(order))
+        by_order[order] = grid
+        best = grid[0]
+        print(
+            f"order {order}: best {best['features']} {best['model']} "
+            f"extrapolation C {best['extrapolation_c_index']}"
+        )
+    results = by_order[TRUE_ORDER]
+    best = next(r for r in results if str(r["features"]).startswith("clean_"))
+    null_best = {
+        "".join(map(str, o)): g[0]["extrapolation_c_index"]
+        for o, g in by_order.items()
+        if o != TRUE_ORDER
+    }
+    same_pipeline = {
+        "".join(map(str, o)): next(
+            r["extrapolation_c_index"]
+            for r in g
+            if r["model"] == best["model"] and r["features"] == best["features"]
+        )
+        for o, g in by_order.items()
+    }
     output = {
         "ran_at": datetime.now(UTC).isoformat(),
+        "validation": "leave one recording out, wear-order concordance against time-held-out "
+        "windows of the two training recordings",
         "windows_clean": _counts(cleaned),
-        "windows_uncleaned": _counts(uncleaned),
         "cleaning": asdict(report),
-        "best": ranked[0],
+        "best": best,
+        "null_best_by_stage_order": null_best,
+        "best_pipeline_by_stage_order": same_pipeline,
         "trends": monotone_trends(cleaned),
         "results": results,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(output, indent=1, ensure_ascii=False))
-    print(json.dumps({k: output[k] for k in ("windows_clean", "cleaning")}, ensure_ascii=False))
-    for result in [*results[:2], control, *ranked]:
+    args.out.write_text(json.dumps(output, indent=1, ensure_ascii=False, default=str))
+    for result in results:
         print(_line(result))
-    for trend in output["trends"]:
-        print(trend)
+    print("null best by order", null_best)
+    print("best pipeline by order", same_pipeline)
+
+
+def _grid(
+    models: list[str], tables: dict[str, Table], order: np.ndarray
+) -> list[dict[str, object]]:
+    results = []
+    for name, table in tables.items():
+        stage = order[table.stage]
+        for model in models:
+            scores = leave_one_recording_out(MODELS[model], table, stage)
+            results.append({"model": model, "features": name, **asdict(scores)})
+    results.sort(key=lambda r: (-r["extrapolation_c_index"], -r["c_index"]))  # type: ignore[operator]
+    return results
 
 
 def _table(windows: list[Window], extract: object) -> Table:
@@ -110,30 +129,17 @@ def _subset(table: Table, keys: tuple[str, ...]) -> Table:
     )
 
 
-def _run(model: str, features: str, table: Table) -> dict[str, object]:
-    dev, test = holdout_split(table)
-    return {
-        "model": model,
-        "features": features,
-        "feature_count": len(table.names),
-        "cv": asdict(cross_validate(MODELS[model], table, np.flatnonzero(dev))),
-        "holdout": asdict(holdout(MODELS[model], table, dev, test)),
-    }
-
-
 def _counts(table: Table) -> dict[str, int]:
     names, counts = np.unique(table.recording, return_counts=True)
     return {str(n): int(c) for n, c in zip(names, counts, strict=True)}
 
 
 def _line(result: dict[str, object]) -> str:
-    cv, final = result["cv"], result["holdout"]
+    folds = " ".join(f"{f['held_out_stage']}:{f['c_index']:.3f}" for f in result["folds"])  # type: ignore[attr-defined]
     return (
-        f"{result['features']:<26}{result['model']:<24}"
-        f"cv f1 {cv['macro_f1']:.3f} bacc {cv['balanced_accuracy']:.3f} "  # type: ignore[index]
-        f"limPR {cv['limit_pr_auc']:.3f} C {cv['c_index']:.3f} | "  # type: ignore[index]
-        f"hold f1 {final['macro_f1']:.3f} limPR {final['limit_pr_auc']:.3f} "  # type: ignore[index]
-        f"C {final['c_index']:.3f} n={final['size']}"  # type: ignore[index]
+        f"{result['features']:<18}{result['model']:<24}"
+        f"extrap C {result['extrapolation_c_index']:.3f} C {result['c_index']:.3f} "
+        f"worst {result['worst_fold']:.3f} orders {result['orders_correct']}/3 | {folds}"
     )
 
 

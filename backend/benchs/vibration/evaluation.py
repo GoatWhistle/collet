@@ -2,20 +2,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
-from lifelines.utils import concordance_index
-from sklearn.metrics import (
-    average_precision_score,
-    balanced_accuracy_score,
-    f1_score,
-    roc_auc_score,
-)
 
-from benchs.vibration.models import STAGES, StageModel
+from benchs.vibration.models import WearScorer
 
 HOLDOUT_SHARE = 0.2
-FOLDS = 4
 PURGE = 1
-LIMIT_STAGE = 2
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -28,72 +19,84 @@ class Table:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Scores:
-    size: int
-    macro_f1: float
-    balanced_accuracy: float
-    limit_roc_auc: float
-    limit_pr_auc: float
+class Fold:
+    held_out: str
+    held_out_stage: int
     c_index: float
+    pairs: int
+    order_correct: bool
 
 
-def holdout_split(table: Table) -> tuple[np.ndarray, np.ndarray]:
-    dev = np.zeros(len(table.stage), dtype=bool)
-    test = np.zeros_like(dev)
-    for name in np.unique(table.recording):
-        rows = np.flatnonzero(table.recording == name)
-        rows = rows[np.argsort(table.position[rows])]
-        cut = round(len(rows) * (1 - HOLDOUT_SHARE))
-        dev[rows[: cut - PURGE]] = True
-        test[rows[cut:]] = True
-    return dev, test
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Scores:
+    extrapolation_c_index: float
+    c_index: float
+    worst_fold: float
+    orders_correct: int
+    folds: tuple[Fold, ...]
 
 
-def blocked_folds(table: Table, rows: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
-    blocks = np.full(len(table.stage), -1)
+def time_split(table: Table, rows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    early: list[int] = []
+    late: list[int] = []
     for name in np.unique(table.recording[rows]):
         mine = rows[table.recording[rows] == name]
         mine = mine[np.argsort(table.position[mine])]
-        for fold, part in enumerate(np.array_split(mine, FOLDS)):
-            blocks[part] = fold
-    folds = []
-    for fold in range(FOLDS):
-        test = rows[blocks[rows] == fold]
-        near = np.zeros(len(table.stage), dtype=bool)
-        for row in test:
-            same = (table.recording == table.recording[row]) & (
-                np.abs(table.position - table.position[row]) <= PURGE
-            )
-            near |= same
-        train = rows[(blocks[rows] != fold) & ~near[rows]]
-        folds.append((train, test))
-    return folds
+        cut = round(len(mine) * (1 - HOLDOUT_SHARE))
+        early.extend(mine[: cut - PURGE])
+        late.extend(mine[cut:])
+    return np.array(early), np.array(late)
 
 
-def cross_validate(build: Callable[[], StageModel], table: Table, rows: np.ndarray) -> Scores:
-    probabilities = np.zeros((len(table.stage), STAGES))
-    for train, test in blocked_folds(table, rows):
-        model = build().fit(table.x[train], table.stage[train])
-        probabilities[test] = model.stage_probabilities(table.x[test])
-    return score(table.stage[rows], probabilities[rows])
-
-
-def holdout(
-    build: Callable[[], StageModel], table: Table, dev: np.ndarray, test: np.ndarray
+def leave_one_recording_out(
+    build: Callable[[], WearScorer], table: Table, stage: np.ndarray
 ) -> Scores:
-    model = build().fit(table.x[dev], table.stage[dev])
-    return score(table.stage[test], model.stage_probabilities(table.x[test]))
-
-
-def score(stage: np.ndarray, probabilities: np.ndarray) -> Scores:
-    predicted = probabilities.argmax(axis=1)
-    limit = (stage == LIMIT_STAGE).astype(int)
-    expected = probabilities @ np.arange(STAGES)
+    folds = []
+    for name in np.unique(table.recording):
+        held = np.flatnonzero(table.recording == name)
+        train, reference = time_split(table, np.flatnonzero(table.recording != name))
+        model = build().fit(table.x[train], stage[train])
+        folds.append(
+            _fold(
+                name,
+                int(stage[held][0]),
+                model.score(table.x[held]),
+                model.score(table.x[reference]),
+                stage[reference],
+            )
+        )
+    values = [f.c_index for f in folds]
+    extremes = (int(stage.min()), int(stage.max()))
+    outer = [f.c_index for f in folds if f.held_out_stage in extremes]
     return Scores(
-        size=len(stage),
-        macro_f1=round(float(f1_score(stage, predicted, average="macro")), 4),
-        balanced_accuracy=round(float(balanced_accuracy_score(stage, predicted)), 4),
-        limit_roc_auc=round(float(roc_auc_score(limit, probabilities[:, LIMIT_STAGE])), 4),
-        limit_pr_auc=round(float(average_precision_score(limit, probabilities[:, LIMIT_STAGE])), 4),
-        c_index=round(float(concordance_index(STAGES - stage, -expected)), 4),
+        extrapolation_c_index=round(float(np.mean(outer)), 4),
+        c_index=round(float(np.mean(values)), 4),
+        worst_fold=round(float(np.min(values)), 4),
+        orders_correct=sum(f.order_correct for f in folds),
+        folds=tuple(folds),
+    )
+
+
+def _fold(
+    name: str,
+    held_stage: int,
+    held_scores: np.ndarray,
+    reference_scores: np.ndarray,
+    reference_stage: np.ndarray,
+) -> Fold:
+    expected = np.sign(held_stage - reference_stage)
+    observed = np.sign(held_scores[:, None] - reference_scores[None, :])
+    agreement = np.where(observed == 0, 0.5, (observed == expected[None, :]).astype(float))
+    held_median = float(np.median(held_scores))
+    order_correct = all(
+        np.sign(held_median - float(np.median(reference_scores[reference_stage == s])))
+        == np.sign(held_stage - s)
+        for s in np.unique(reference_stage)
+    )
+    return Fold(
+        held_out=name,
+        held_out_stage=held_stage,
+        c_index=round(float(agreement.mean()), 4),
+        pairs=int(agreement.size),
+        order_correct=bool(order_correct),
     )

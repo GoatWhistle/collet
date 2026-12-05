@@ -3,8 +3,6 @@ from scipy import stats
 
 from benchs.vibration.evaluation import Table
 
-PERMUTED_STAGE = np.array([2, 0, 1])
-
 
 def monotone_trends(table: Table, limit: int = 12) -> list[dict[str, object]]:
     trends = []
@@ -23,13 +21,3 @@ def monotone_trends(table: Table, limit: int = 12) -> list[dict[str, object]]:
         )
     trends.sort(key=lambda t: (not t["monotone"], -abs(float(t["spearman_rho"]))))  # type: ignore[arg-type]
     return trends[:limit]
-
-
-def permuted(table: Table) -> Table:
-    return Table(
-        recording=table.recording,
-        position=table.position,
-        stage=PERMUTED_STAGE[table.stage],
-        x=table.x,
-        names=table.names,
-    )
