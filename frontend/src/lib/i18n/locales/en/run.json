@@ -10,7 +10,9 @@
     "blocked": "No machine",
     "blank": "Blank",
     "close": "Close the operation",
-    "before": "Before"
+    "before": "was {{machine}}",
+    "title": "Route",
+    "move": "Transport to {{machine}}"
   },
   "step": {
     "blockedReason": "No machine fits",
@@ -104,5 +106,8 @@
   },
   "agents": {
     "description": "What each agent received, produced and handed on"
+  },
+  "station": {
+    "risk": "risk {{value}}"
   }
 }

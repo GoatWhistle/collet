@@ -2,10 +2,11 @@
 
 import { TriangleAlertIcon } from "lucide-react"
 import { useEffect, useRef } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
 import { ChangesSummary, type RunChanges } from "@/features/run/changes"
 import type { RunReport } from "@/lib/api"
 import { useT } from "@/lib/i18n"
-import { routeGroups } from "./route-groups"
+import { nextStation, routeGroups } from "./route-groups"
 import { BlankRow, MoveRow, OperationRow, type RowProps } from "./route-rows"
 import type { StageData } from "./stages"
 import { StationHeader } from "./station-header"
@@ -16,16 +17,15 @@ export interface RouteListProps {
   readonly stages: readonly StageData[]
   readonly risks: ReadonlyMap<string, Risk>
   readonly changes: RunChanges | null
+  readonly rerun: boolean
   readonly focus: number | null
   readonly machine: string | null
-  readonly hovered: number | null
   readonly onSelect: (index: number) => void
   readonly onMachine: (machine: string) => void
-  readonly onHover: (index: number | null) => void
 }
 
 export function RouteList(props: RouteListProps) {
-  const { stages, risks, changes, focus, machine, hovered, onSelect, onMachine, onHover } = props
+  const { stages, risks, changes, rerun, focus, machine, onSelect, onMachine } = props
   const { t } = useT()
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -41,21 +41,32 @@ export function RouteList(props: RouteListProps) {
       behavior: "smooth",
     })
   }, [focus])
+  const groups = routeGroups(stages)
   const row = (stage: StageData): RowProps => ({
     stage,
     active: focus === stage.index,
-    hovered: hovered === stage.index,
     before: changes?.before.get(stage.operationId),
     onSelect,
-    onHover,
   })
   return (
     <nav aria-label={t("run.pipeline.steps")} className="min-h-0">
-      {changes !== null && <ChangesSummary changes={changes} />}
+      <h2 className="px-4 pt-4 font-medium">{t("run.pipeline.title")}</h2>
+      {changes !== null ? (
+        <ChangesSummary changes={changes} />
+      ) : (
+        rerun && <Skeleton className="mx-2 mt-2 h-10 rounded-lg" />
+      )}
       <div ref={list} className="grid p-2 pb-24">
-        {routeGroups(stages).map((group) => {
+        {groups.map((group, order) => {
           if (group.kind === "blank") return <BlankRow key="blank" {...row(group.stage)} />
-          if (group.kind === "move") return <MoveRow key={group.stage.key} {...row(group.stage)} />
+          if (group.kind === "move")
+            return (
+              <MoveRow
+                key={group.stage.key}
+                {...row(group.stage)}
+                to={nextStation(groups, order)}
+              />
+            )
           if (group.kind === "blocked")
             return (
               <section key="blocked" className="grid gap-0.5">

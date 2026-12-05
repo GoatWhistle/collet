@@ -45,9 +45,8 @@ export function StationHeader({ machine, risk, active, onSelect }: StationHeader
         )}
       >
         <span className={cn("size-2 rounded-full", TONE_BG[tone])} aria-hidden="true" />
-        <span aria-hidden="true">{value}</span>
-        <span className="sr-only">
-          {t("run.step.risk", { value, hours: String(risk.horizon_h) })}
+        <span title={t("run.step.risk", { value, hours: String(risk.horizon_h) })}>
+          {t("run.station.risk", { value })}
         </span>
       </span>
     </button>

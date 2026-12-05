@@ -7,11 +7,6 @@
     "sketch": "Sketch card",
     "package": "Full package"
   },
-  "route": {
-    "kind": {
-      "transport": "Transport"
-    }
-  },
   "operations": {
     "rpm": "n",
     "feed": "F",

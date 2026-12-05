@@ -20,3 +20,8 @@ export function routeGroups(stages: readonly StageData[]): RouteGroup[] {
   }
   return groups
 }
+
+export function nextStation(groups: readonly RouteGroup[], from: number): string | null {
+  for (const group of groups.slice(from + 1)) if (group.kind === "station") return group.machine
+  return null
+}

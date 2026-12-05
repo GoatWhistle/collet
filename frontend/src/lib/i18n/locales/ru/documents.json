@@ -7,11 +7,6 @@
     "sketch": "Карта эскизов",
     "package": "Весь комплект"
   },
-  "route": {
-    "kind": {
-      "transport": "Транспорт"
-    }
-  },
   "operations": {
     "rpm": "n",
     "feed": "F",
