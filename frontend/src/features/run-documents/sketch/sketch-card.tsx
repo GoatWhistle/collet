@@ -1,15 +1,16 @@
 "use client"
 
-import { ExternalLinkIcon, ImageIcon } from "lucide-react"
+import { ArrowUpRightIcon, ExternalLinkIcon, ImageIcon } from "lucide-react"
+import { motion } from "motion/react"
 import { type ReactNode, useEffect, useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDocumentBlob, useRunDocuments } from "@/lib/api"
 import { useT } from "@/lib/i18n"
-import { Code } from "./chips"
-import { QuietEmpty } from "./pending-documents"
-import type { RunReport } from "./report"
+import { EASE_OUT } from "../motion"
+import { QuietEmpty } from "../pending-documents"
+import type { RunReport } from "../report"
 
 function usePdfViewer(): boolean | null {
   const [enabled, setEnabled] = useState<boolean | null>(null)
@@ -33,7 +34,13 @@ function useObjectUrl(blob: Blob | undefined): string | null {
   return url
 }
 
-export function SketchCard({ report }: { readonly report: RunReport }) {
+export function SketchCard({
+  report,
+  onOpen,
+}: {
+  readonly report: RunReport
+  readonly onOpen: (number: string) => void
+}) {
   const { t } = useT()
   const documents = useRunDocuments(report.run_id)
   const listed = documents.data?.documents.some((file) => file.kind === "sketch") === true
@@ -54,7 +61,12 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
   else if (url !== null)
     body = (
       <div className="space-y-3">
-        <div className="panel overflow-hidden rounded-xl">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.99 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.24, ease: EASE_OUT }}
+          className="overflow-hidden rounded-xl border border-line bg-white shadow-e2"
+        >
           <object
             data={url}
             type="application/pdf"
@@ -65,7 +77,7 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
               {t("documents.sketch.noViewer")}
             </p>
           </object>
-        </div>
+        </motion.div>
         <Button variant="ghost" size="sm" asChild>
           <a href={url} target="_blank" rel="noreferrer">
             <ExternalLinkIcon data-icon="inline-start" aria-hidden="true" />
@@ -80,14 +92,22 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
       {sketches.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("documents.sketch.references")}>
           {sketches.map((card) => (
-            <li
-              key={card.operation_id}
-              className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-md border border-line-strong bg-surface-1 px-3 py-1.5 text-sm inset-shadow-bevel"
-            >
-              <ImageIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-              <Code>{card.sketch}</Code>
-              <span className="text-xs text-muted-foreground">{card.number}</span>
-              <span className="min-w-0 truncate">{card.name}</span>
+            <li key={card.operation_id} className="max-w-full min-w-0">
+              <button
+                type="button"
+                onClick={() => onOpen(card.number)}
+                aria-label={t("documents.sketch.openCard", { number: card.number })}
+                className="group inline-flex h-10 max-w-full min-w-0 items-center gap-2.5 rounded-lg border border-line-strong bg-surface-1 px-3 text-sm outline-none transition-colors duration-150 hover:border-signal/60 hover:bg-signal/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <ImageIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                <span className="font-medium">{card.sketch}</span>
+                <span className="text-muted-foreground tabular-nums">{card.number}</span>
+                <span className="min-w-0 truncate">{card.name}</span>
+                <ArrowUpRightIcon
+                  className="size-4 shrink-0 text-signal-ink transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </button>
             </li>
           ))}
         </ul>

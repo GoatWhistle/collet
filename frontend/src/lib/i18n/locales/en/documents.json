@@ -13,7 +13,7 @@
       "full": "Inspection card"
     },
     "sketch": {
-      "short": "Sketches",
+      "short": "Sketch",
       "full": "Sketch card"
     }
   },
@@ -62,10 +62,11 @@
     },
     "range": "range {{from}}–{{to}}",
     "limited": "Limited by the machine",
-    "checks": "Verified",
     "controls": "Inspection after the operation",
     "sketch": "Sketch {{code}}",
-    "empty": "No operation cards: the route has no machining operations"
+    "empty": "No operation cards: the route has no machining operations",
+    "previous": "Previous operation {{number}}",
+    "next": "Next operation {{number}}"
   },
   "control": {
     "number": "No.",
@@ -75,20 +76,16 @@
     "instrument": "Instrument",
     "requirement": "Requirement",
     "conclusion": "Conclusion",
-    "rows": {
-      "one": "{{count}} parameter",
-      "few": "{{count}} parameters",
-      "many": "{{count}} parameters",
-      "other": "{{count}} parameters"
-    },
-    "empty": "No inspection card: the inspection operation is not in the route"
+    "empty": "No inspection card: the inspection operation is not in the route",
+    "precise": "Tight tolerance"
   },
   "sketch": {
     "frame": "Sketch card as PDF",
     "open": "Open separately",
     "references": "Sketches in operations",
     "empty": "No sketches were generated for this run",
-    "noViewer": "The browser cannot show the PDF inside the page. Download the file."
+    "noViewer": "The browser cannot show the PDF inside the page. Download the file.",
+    "openCard": "Open operation card {{number}}"
   },
   "checks": {
     "reach": "reach {{tool}} mm for depth {{need}} mm",

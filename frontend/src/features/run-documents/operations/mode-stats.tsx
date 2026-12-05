@@ -2,7 +2,7 @@
 
 import { GaugeIcon } from "lucide-react"
 import { formatNumber, useT } from "@/lib/i18n"
-import type { CuttingMode } from "./report"
+import type { CuttingMode } from "../report"
 
 interface Value {
   readonly symbol: string
@@ -39,14 +39,18 @@ export function ModeStats({ mode }: { readonly mode: CuttingMode }) {
           to: formatNumber(locale, range[1] ?? 0, 2),
         })
   return (
-    <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+    <span className="flex flex-wrap items-center gap-1.5">
       {values.map((value) => (
-        <span key={value.symbol} title={rangeOf(value.range)} className="whitespace-nowrap">
+        <span
+          key={value.symbol}
+          title={rangeOf(value.range)}
+          className="rounded-md bg-surface-2 px-2 py-0.5 whitespace-nowrap inset-shadow-bevel"
+        >
           <span className="mr-1.5 text-muted-foreground">{value.symbol}</span>
           <span className="tabular-nums">{value.text}</span>
         </span>
       ))}
-      <span className="whitespace-nowrap">
+      <span className="rounded-md bg-surface-2 px-2 py-0.5 whitespace-nowrap inset-shadow-bevel">
         {t("documents.operations.passes", { count: mode.passes })}
       </span>
       {mode.limited_by_machine && (
