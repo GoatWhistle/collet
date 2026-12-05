@@ -2,6 +2,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
 from app.domain.directive import Objective
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog, Machine, Operation
 from app.domain.route import Candidate
 
@@ -11,7 +12,7 @@ FORBIDDEN = "forbidden_by_engineer"
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Constraints:
-    nogoods: Mapping[tuple[str, str], str] = field(default_factory=dict)
+    nogoods: Mapping[tuple[str, str], Reason] = field(default_factory=dict)
     forbidden: Collection[tuple[str | None, str]] = ()
     pinned: Mapping[str, str] = field(default_factory=dict)
     objective: Objective = Objective.BALANCED
@@ -44,9 +45,11 @@ def candidates_for(
     result: list[Candidate] = []
     for machine_id, reason in hard.items():
         if reason is None and constraints.is_forbidden(operation_id, machine_id):
-            reason = FORBIDDEN
+            reason = because(FORBIDDEN)
         if reason is None and pin_holds and machine_id != pinned:
-            reason = f"pinned_by_engineer_to_{pinned}"
+            reason = because(
+                "pinned_by_engineer_to", text=f"pinned_by_engineer_to_{pinned}", machine=pinned
+            )
         result.append(
             Candidate(
                 machine_id=machine_id,
@@ -63,7 +66,7 @@ def candidates_for(
                     machine_id=machine.machine_id,
                     eligible=False,
                     risk=risks.get(machine.machine_id),
-                    rejected_because="machine_not_listed_for_operation_in_A05_02",
+                    rejected_because=because("machine_not_listed_for_operation_in_A05_02"),
                 )
             )
     return tuple(result)
@@ -74,7 +77,7 @@ def hard_rejection(
     machine: Machine | None,
     blank_mm: tuple[float, float, float],
     tolerance_mm: float | None,
-) -> str | None:
+) -> Reason | None:
     return _rejection(operation, machine, blank_mm, tolerance_mm, None)
 
 
@@ -83,22 +86,29 @@ def _rejection(
     machine: Machine | None,
     blank_mm: tuple[float, float, float],
     tolerance_mm: float | None,
-    feedback: str | None,
-) -> str | None:
+    feedback: Reason | None,
+) -> Reason | None:
     if machine is None:
-        return "machine_missing_in_catalog"
+        return because("machine_missing_in_catalog")
     if not machine.available:
-        return "machine_unavailable"
+        return because("machine_unavailable")
     if operation.operation_id not in machine.operation_ids:
-        return "operation_not_in_machine_list"
+        return because("operation_not_in_machine_list")
     capacity = machine.capacity_mm
     if any(c and size > c for size, c in zip(blank_mm, capacity, strict=True)):
-        return "blank_exceeds_work_envelope"
+        return because("blank_exceeds_work_envelope")
     limit = machine.positioning_limit_mm
     if limit and tolerance_mm is not None and limit > tolerance_mm:
-        return f"positioning_limit_{limit:g}_coarser_than_tolerance_{tolerance_mm:g}"
+        return because(
+            "positioning_coarser_than_tolerance",
+            text=f"positioning_limit_{limit:g}_coarser_than_tolerance_{tolerance_mm:g}",
+            limit=limit,
+            tolerance=tolerance_mm,
+        )
     if feedback is not None:
-        return f"transition_check_failed: {feedback}"
+        return because(
+            "transition_check_failed", feedback, text=f"transition_check_failed: {feedback}"
+        )
     return None
 
 
@@ -149,12 +159,22 @@ def _solve(
     return min(layers[-1].values(), default=(0.0, []))
 
 
-def explain_choice(chosen: str, candidates: tuple[Candidate, ...]) -> str:
+def explain_choice(chosen: str, candidates: tuple[Candidate, ...]) -> Reason:
     eligible = [c for c in candidates if c.eligible]
     if len(eligible) == 1:
-        return f"only_eligible:{chosen}"
+        return because("only_eligible", text=f"only_eligible:{chosen}", machine=chosen)
     risks = ", ".join(
         f"{c.machine_id}={c.risk:.2f}" if c.risk is not None else f"{c.machine_id}=n/a"
         for c in eligible
     )
-    return f"min_risk_and_setups:{chosen} ({risks})"
+    return because(
+        "min_risk_and_setups",
+        *(
+            because("machine_risk", machine=c.machine_id, percent=round(c.risk * 100))
+            if c.risk is not None
+            else because("machine_no_risk", machine=c.machine_id)
+            for c in eligible
+        ),
+        text=f"min_risk_and_setups:{chosen} ({risks})",
+        machine=chosen,
+    )

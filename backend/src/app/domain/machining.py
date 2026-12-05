@@ -2,6 +2,7 @@ import math
 from dataclasses import dataclass
 
 from app.domain.policy import ShopPolicy, Stage, ToolKind, TransitionTraits
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog, CuttingMode, Machine, Resource, Transition
 
 
@@ -27,13 +28,13 @@ class TransitionPlan:
     holder: Resource | None
     fixtures: tuple[Resource, ...]
     mode: Mode | None
-    checks: tuple[str, ...]
+    checks: tuple[Reason, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Infeasible:
     transition_id: str
-    reason: str
+    reason: Reason
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -55,11 +56,19 @@ def plan_transition(
 ) -> TransitionPlan | Infeasible:
     tool = catalog.resource(transition.tool_id) if transition.tool_id else None
     if transition.tool_id and tool is None:
-        return Infeasible(transition_id=transition.transition_id, reason="tool_not_in_catalog")
+        return Infeasible(
+            transition_id=transition.transition_id,
+            reason=because("tool_not_in_catalog", tool=transition.tool_id),
+        )
     if tool is not None and tool.machine_ids and machine.machine_id not in tool.machine_ids:
         return Infeasible(
             transition_id=transition.transition_id,
-            reason=f"tool_{tool.resource_id}_not_for_{machine.machine_id}",
+            reason=because(
+                "tool_not_for_machine",
+                text=f"tool_{tool.resource_id}_not_for_{machine.machine_id}",
+                tool=tool.resource_id,
+                machine=machine.machine_id,
+            ),
         )
     fixtures = tuple(r for f in transition.fixture_ids if (r := catalog.resource(f)) is not None)
     bad_fixture = next(
@@ -68,9 +77,14 @@ def plan_transition(
     if bad_fixture is not None and machine.machine_id in catalog.policy.machining_machines:
         return Infeasible(
             transition_id=transition.transition_id,
-            reason=f"fixture_{bad_fixture.resource_id}_not_for_{machine.machine_id}",
+            reason=because(
+                "fixture_not_for_machine",
+                text=f"fixture_{bad_fixture.resource_id}_not_for_{machine.machine_id}",
+                fixture=bad_fixture.resource_id,
+                machine=machine.machine_id,
+            ),
         )
-    checks: list[str] = []
+    checks: list[Reason] = []
     tool_issue = _tool_issue(tool, geometry, catalog.policy, transition, checks)
     if tool_issue is not None:
         return Infeasible(transition_id=transition.transition_id, reason=tool_issue)
@@ -78,12 +92,15 @@ def plan_transition(
     if transition.cutting_mode_id:
         reference = catalog.mode(transition.cutting_mode_id)
         if reference is None:
-            return Infeasible(transition_id=transition.transition_id, reason="mode_not_in_catalog")
+            return Infeasible(
+                transition_id=transition.transition_id,
+                reason=because("mode_not_in_catalog", mode=transition.cutting_mode_id),
+            )
         chosen = choose_mode(reference, machine, material, geometry, transition, catalog.policy)
-        if isinstance(chosen, str):
+        if isinstance(chosen, Reason):
             return Infeasible(transition_id=transition.transition_id, reason=chosen)
         mode = chosen
-        checks.append("mode_within_reference_and_machine_limits")
+        checks.append(because("mode_within_reference_and_machine_limits"))
     return TransitionPlan(
         number=f"{index:02d}",
         transition_id=transition.transition_id,
@@ -101,37 +118,92 @@ def _tool_issue(
     geometry: Geometry,
     policy: ShopPolicy,
     transition: Transition,
-    checks: list[str],
-) -> str | None:
+    checks: list[Reason],
+) -> Reason | None:
     if tool is None:
         return None
     reach = geometry.depth_mm
     if tool.work_length_mm is not None and reach is not None:
         if tool.work_length_mm < reach:
-            return f"tool_{tool.resource_id}_too_short_{tool.work_length_mm:g}<{reach:g}"
-        checks.append(f"reach_ok:{tool.work_length_mm:g}>={reach:g}")
+            return because(
+                "tool_too_short",
+                text=f"tool_{tool.resource_id}_too_short_{tool.work_length_mm:g}<{reach:g}",
+                tool=tool.resource_id,
+                length=tool.work_length_mm,
+                need=reach,
+            )
+        checks.append(
+            because(
+                "reach_ok",
+                text=f"reach_ok:{tool.work_length_mm:g}>={reach:g}",
+                tool=tool.work_length_mm,
+                need=reach,
+            )
+        )
     drilling = policy.tool_kind(tool.resource_id) == ToolKind.DRILL
     reaming = policy.tool_kind(tool.resource_id) == ToolKind.REAMER
     if geometry.diameter_mm is not None and tool.diameter_mm is not None:
+        size = {"tool": tool.diameter_mm, "hole": geometry.diameter_mm}
         if reaming and abs(tool.diameter_mm - geometry.diameter_mm) > 0.01:
-            return f"reamer_{tool.diameter_mm:g}_does_not_fit_hole_{geometry.diameter_mm:g}"
+            return because(
+                "reamer_does_not_fit_hole",
+                text=f"reamer_{tool.diameter_mm:g}_does_not_fit_hole_{geometry.diameter_mm:g}",
+                **size,
+            )
         if drilling and tool.diameter_mm > geometry.diameter_mm + 0.01:
-            return f"drill_{tool.diameter_mm:g}_larger_than_hole_{geometry.diameter_mm:g}"
+            return because(
+                "drill_larger_than_hole",
+                text=f"drill_{tool.diameter_mm:g}_larger_than_hole_{geometry.diameter_mm:g}",
+                **size,
+            )
         prep_drill = policy.traits(transition.transition_id).pre_ream
         if drilling and not prep_drill and abs(tool.diameter_mm - geometry.diameter_mm) > 0.01:
-            return f"drill_{tool.diameter_mm:g}_does_not_match_hole_{geometry.diameter_mm:g}"
-        checks.append(f"diameter_ok:{tool.diameter_mm:g}/{geometry.diameter_mm:g}")
+            return because(
+                "drill_does_not_match_hole",
+                text=f"drill_{tool.diameter_mm:g}_does_not_match_hole_{geometry.diameter_mm:g}",
+                **size,
+            )
+        checks.append(
+            because(
+                "diameter_ok",
+                text=f"diameter_ok:{tool.diameter_mm:g}/{geometry.diameter_mm:g}",
+                **size,
+            )
+        )
     if geometry.corner_radius_mm is not None and tool.diameter_mm is not None:
         if tool.diameter_mm / 2 > geometry.corner_radius_mm + 1e-6:
-            return f"tool_radius_{tool.diameter_mm / 2:g}>corner_{geometry.corner_radius_mm:g}"
-        checks.append(f"corner_ok:R{tool.diameter_mm / 2:g}<=R{geometry.corner_radius_mm:g}")
+            return because(
+                "tool_radius_above_corner",
+                text=f"tool_radius_{tool.diameter_mm / 2:g}>corner_{geometry.corner_radius_mm:g}",
+                tool=tool.diameter_mm / 2,
+                corner=geometry.corner_radius_mm,
+            )
+        checks.append(
+            because(
+                "corner_ok",
+                text=f"corner_ok:R{tool.diameter_mm / 2:g}<=R{geometry.corner_radius_mm:g}",
+                tool=tool.diameter_mm / 2,
+                corner=geometry.corner_radius_mm,
+            )
+        )
     if geometry.opening_mm is not None and tool.diameter_mm is not None:
         if tool.diameter_mm > geometry.opening_mm + 1e-6:
-            return (
-                f"tool_{tool.resource_id}_diameter_{tool.diameter_mm:g}"
-                f"_wider_than_pocket_{geometry.opening_mm:g}"
+            return because(
+                "tool_wider_than_pocket",
+                text=f"tool_{tool.resource_id}_diameter_{tool.diameter_mm:g}"
+                f"_wider_than_pocket_{geometry.opening_mm:g}",
+                tool=tool.resource_id,
+                diameter=tool.diameter_mm,
+                opening=geometry.opening_mm,
             )
-        checks.append(f"opening_ok:{tool.diameter_mm:g}<={geometry.opening_mm:g}")
+        checks.append(
+            because(
+                "opening_ok",
+                text=f"opening_ok:{tool.diameter_mm:g}<={geometry.opening_mm:g}",
+                tool=tool.diameter_mm,
+                opening=geometry.opening_mm,
+            )
+        )
     return None
 
 
@@ -142,15 +214,30 @@ def choose_mode(
     geometry: Geometry,
     transition: Transition,
     policy: ShopPolicy,
-) -> Mode | str:
+) -> Mode | Reason:
     if reference.material.strip().lower() != material.strip().lower():
-        return f"mode_{reference.cutting_mode_id}_material_{reference.material}"
+        return because(
+            "mode_material",
+            text=f"mode_{reference.cutting_mode_id}_material_{reference.material}",
+            mode=reference.cutting_mode_id,
+            material=reference.material,
+        )
     if reference.machine_ids and machine.machine_id not in reference.machine_ids:
-        return f"mode_{reference.cutting_mode_id}_not_for_{machine.machine_id}"
+        return because(
+            "mode_not_for_machine",
+            text=f"mode_{reference.cutting_mode_id}_not_for_{machine.machine_id}",
+            mode=reference.cutting_mode_id,
+            machine=machine.machine_id,
+        )
     rpm_high = min(reference.rpm[1], machine.max_spindle_rpm or reference.rpm[1])
     feed_high = min(reference.feed[1], machine.max_feed_mm_min or reference.feed[1])
     if rpm_high < reference.rpm[0] or feed_high < reference.feed[0]:
-        return f"machine_{machine.machine_id}_below_mode_{reference.cutting_mode_id}"
+        return because(
+            "machine_below_mode",
+            text=f"machine_{machine.machine_id}_below_mode_{reference.cutting_mode_id}",
+            machine=machine.machine_id,
+            mode=reference.cutting_mode_id,
+        )
     depth, passes = _depth(reference, geometry, policy.traits(transition.transition_id), policy)
     return Mode(
         mode_id=reference.cutting_mode_id,

@@ -2,6 +2,7 @@ from collections.abc import Mapping
 
 from app.domain.assignment import Constraints, assign_machines, candidates_for, explain_choice
 from app.domain.part import PartTask
+from app.domain.reasons import Reason, because
 from app.domain.reference import Catalog, Operation
 from app.domain.route import (
     BlockedOperation,
@@ -29,13 +30,20 @@ def build_route(
             operation, catalog, task.blank_mm, risks, constraints, need.tolerance_mm
         )
         if not any(c.eligible for c in candidates):
-            reasons = "; ".join(f"{c.machine_id}: {c.rejected_because}" for c in candidates)
+            rejected = tuple(
+                because("machine_rejected", c.rejected_because, machine=c.machine_id)
+                for c in candidates
+                if c.rejected_because is not None
+            )
+            text = "; ".join(f"{c.machine_id}: {c.rejected_because}" for c in candidates)
             blocked.append(
                 BlockedOperation(
                     operation_id=operation.operation_id,
                     name=operation.name,
                     element_ids=need.element_ids,
-                    reason=reasons or "no_machines_listed",
+                    reason=because("no_eligible_machine", *rejected, text=text)
+                    if rejected
+                    else because("no_machines_listed"),
                 )
             )
             continue
@@ -66,7 +74,9 @@ def _with_transport(
     previous: str | None = None
     for (operation, candidates, need), machine_id in zip(placed, chosen, strict=True):
         if previous is not None and previous != machine_id and transport and carrier:
-            steps.append(_step(len(steps), transport, carrier, (), (), "workplace_change", catalog))
+            steps.append(
+                _step(len(steps), transport, carrier, (), (), because("workplace_change"), catalog)
+            )
         steps.append(
             _step(
                 len(steps),
@@ -82,9 +92,16 @@ def _with_transport(
     return tuple(steps)
 
 
-def _reason(machine_id: str, candidates: tuple[Candidate, ...]) -> str:
-    pinned = any((c.rejected_because or "").startswith("pinned_by_engineer") for c in candidates)
-    return f"pinned_by_engineer:{machine_id}" if pinned else explain_choice(machine_id, candidates)
+def _reason(machine_id: str, candidates: tuple[Candidate, ...]) -> Reason:
+    pinned = any(
+        c.rejected_because is not None and c.rejected_because.code == "pinned_by_engineer_to"
+        for c in candidates
+    )
+    if pinned:
+        return because(
+            "pinned_by_engineer", text=f"pinned_by_engineer:{machine_id}", machine=machine_id
+        )
+    return explain_choice(machine_id, candidates)
 
 
 def _step(
@@ -93,7 +110,7 @@ def _step(
     machine_id: str,
     elements: tuple[str, ...],
     candidates: tuple[Candidate, ...],
-    reason: str,
+    reason: Reason,
     catalog: Catalog,
 ) -> RouteStep:
     machine = catalog.machine(machine_id)

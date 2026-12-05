@@ -35,7 +35,7 @@ def workbook(report: RunReport) -> bytes:
                 s.machine_id,
                 s.setup_min,
                 s.piece_min,
-                s.reason,
+                str(s.reason),
             ]
             for s in report.steps
         ],
