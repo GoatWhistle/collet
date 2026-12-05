@@ -1,4 +1,4 @@
-# CNC Route Planner — multi-agent machining route from a STEP model
+# Collet — multi-agent machining route from a STEP model
 
 Hackathon for 1st and 2nd year students, 4–6 December 2026, case «Мультиагентная система для
 станков с ЧПУ» (`data/brief/`). Deadline: the version is submitted by the end of 5 December

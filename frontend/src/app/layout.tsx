@@ -7,7 +7,7 @@ import { THEME_SCRIPT } from "@/lib/theme"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "CNC Route Planner",
+  title: "Collet",
   description: "Machining route from a STEP model",
 }
 
