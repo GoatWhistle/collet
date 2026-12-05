@@ -74,10 +74,10 @@ Planning is a deterministic plan, verify and repair loop:
   mentions), `assignment.py` and `routing.py` (candidates and the cost search), `cards.py`
   (transition cards), `verification.py` and `finding.py` (ten checks with a repair kind),
   `repair.py` (nogoods, restores, chain switches, dropped orders), `doubts.py` and `decision.py`
-  (forks the engineer decides), `outcome.py` (applied or rejected directives), `feedback.py`,
-  `feedback_patterns.py`, `feedback_schema.py` and `vocabulary.py` (chat parsing).
-- `usecase/dialog.py` (`PlanDialog`): `send` parses a message (rules, or the `LanguageModel` when
-  configured, validated against the same ids), merges directives, replans and stores a child run
+  (forks the engineer decides), `outcome.py` (applied or rejected directives), `feedback_schema.py` and `vocabulary.py` (the
+  model's chat answer and the ids it may use), `policy.py` (the shop policy read by the model).
+- `usecase/dialog.py` (`PlanDialog`): `send` parses a message with the `LanguageModel` (validated
+  against the case ids; no rule fallback), merges directives, replans and stores a child run
   when the directives change; rejected directives are not kept. `answer` applies a decision option
   and replans the same run. Messages are stored per lineage root in `run_message`.
 - Other use cases: `usecase/runs.py` (`RunQueries`, `RerunPipeline` keeps directives and mode,
