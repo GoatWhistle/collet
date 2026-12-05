@@ -30,7 +30,13 @@ export function UploadButton({
           event.target.value = ""
         }}
       />
-      <Button className="h-11 md:h-9" disabled={busy} onClick={() => input.current?.click()}>
+      <Button
+        variant="secondary"
+        size="lg"
+        className="h-11 px-4"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
         {busy ? <Spinner /> : <UploadIcon aria-hidden="true" />}
         {t("vibration.upload")}
       </Button>

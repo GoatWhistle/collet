@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { queryOptions, useMutation, useQueries, useQuery } from "@tanstack/react-query"
 import { api, type Schemas, send, unwrap } from "../client"
 import { keys } from "./keys"
 
@@ -11,18 +11,26 @@ export function useVibrationRecordings() {
   })
 }
 
-export function useVibrationRecording(name: string | null, norm: string | null) {
-  return useQuery({
-    queryKey: keys.vibrationRecording(name ?? "", norm),
+export interface VibrationRequest {
+  readonly name: string
+  readonly norm: string | null
+}
+
+function vibrationRecording({ name, norm }: VibrationRequest) {
+  return queryOptions({
+    queryKey: keys.vibrationRecording(name, norm),
     queryFn: () =>
       unwrap(
         api.GET("/api/v1/vibration/recordings/{name}", {
-          params: { path: { name: name ?? "" }, query: norm === null ? {} : { norm } },
+          params: { path: { name }, query: norm === null ? {} : { norm } },
         }),
       ),
-    enabled: name !== null,
     staleTime: Number.POSITIVE_INFINITY,
   })
+}
+
+export function useVibrationAnalyses(requests: readonly VibrationRequest[]) {
+  return useQueries({ queries: requests.map(vibrationRecording) })
 }
 
 export function useAnalyzeVibration() {
