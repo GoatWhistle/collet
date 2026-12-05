@@ -1,0 +1,87 @@
+{
+  "title": "Run {{part}}",
+  "back": "All runs",
+  "sceneLabel": "Machining route: a station per operation",
+  "status": {
+    "completed": "Ready",
+    "awaiting_decision": "Needs a decision",
+    "blocked": "Operations without a machine"
+  },
+  "tabs": {
+    "route": "Route"
+  },
+  "pipeline": {
+    "overview": "Whole route",
+    "steps": "Route operations",
+    "blocked": "No machine",
+    "empty": "The route has no operations",
+    "keys": "Arrow keys switch operations, Esc returns to the route"
+  },
+  "step": {
+    "machine": "Machine",
+    "elements": "Elements",
+    "setup": "Setup",
+    "piece": "Per piece",
+    "minutes": "{{value}} min",
+    "tools": "Tools",
+    "risk": "Failure risk",
+    "noRisk": "No forecast",
+    "why": "Why this machine",
+    "alternatives": "Other machines",
+    "rejected": "Rejected",
+    "blockedReason": "No machine fits",
+    "previous": "Previous operation",
+    "next": "Next operation"
+  },
+  "reason": {
+    "machine_unavailable": "machine unavailable",
+    "not_listed": "does not perform this operation",
+    "envelope": "the blank does not fit",
+    "forbidden": "forbidden by the engineer",
+    "pinned": "the engineer pinned another machine",
+    "missing": "not in the catalog",
+    "other": "rejected by the verifier"
+  },
+  "level": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "conditions": {
+    "open": "Machines",
+    "title": "Machine availability",
+    "description": "Switch a machine off and the agents rebuild the route.",
+    "submit": "Rebuild the route",
+    "unchanged": "Change the availability of at least one machine",
+    "done": "Route rebuilt"
+  },
+  "chat": {
+    "title": "Route agent",
+    "open": "Open the agent chat",
+    "close": "Collapse the chat",
+    "empty": "Ask to change the route: pin a machine, reorder, drop an operation.",
+    "placeholder": "For example, OP40 on M02",
+    "send": "Send",
+    "sending": "The agents are rebuilding the route",
+    "newRun": "Open the new run",
+    "outcome": {
+      "applied": "Applied",
+      "rejected": "Rejected",
+      "unused": "No change"
+    },
+    "decisions": "Needs a decision",
+    "decided": "Decided",
+    "recommended": "Recommended",
+    "by": {
+      "engineer": "Chosen by the engineer",
+      "default": "Chosen by default"
+    },
+    "briefing": {
+      "title": "Briefing",
+      "create": "Explain the route",
+      "creating": "The model is writing a briefing",
+      "attention": "Pay attention"
+    },
+    "suggestions": "Try"
+  }
+}

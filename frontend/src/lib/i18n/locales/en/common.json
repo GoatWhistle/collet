@@ -1,0 +1,44 @@
+{
+  "product": "CNC Route Planner",
+  "tagline": "a machining route from the part model",
+  "nav": {
+    "home": "Home",
+    "machines": "Machines",
+    "parts": "Parts",
+    "tools": "Tools",
+    "newRun": "New run",
+    "menu": "Menu"
+  },
+  "language": "Language",
+  "actions": {
+    "retry": "Retry",
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "add": "Add",
+    "save": "Save",
+    "close": "Close",
+    "download": "Download",
+    "open": "Open",
+    "upload": "Upload",
+    "replace": "Replace"
+  },
+  "state": {
+    "empty": "Nothing here yet",
+    "noWebgl": "This browser has no WebGL2, so the 3D scene is not shown"
+  },
+  "confirm": {
+    "title": "Delete {{name}}?",
+    "body": "This cannot be undone."
+  },
+  "units": {
+    "mm": "mm",
+    "min": "min",
+    "rpm": "rpm",
+    "feed": "mm/min",
+    "pcs": "pcs",
+    "h": "h",
+    "kb": "KB"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Risks",
+  "scene": "Route machines, the glow under each shows its failure risk",
+  "machines": "Route machines",
+  "noMachines": "The route has no machines",
+  "level": {
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk",
+    "none": "No forecast"
+  },
+  "probability": "Failure probability within {{hours}} h",
+  "below": "below {{value}}",
+  "noForecast": "The model does not forecast this machine: it has no sensor readings.",
+  "unavailable": "Machine unavailable",
+  "lastReading": "Last reading {{date}}",
+  "usedReadings": {
+    "one": "from {{count}} reading",
+    "few": "from {{count}} readings",
+    "many": "from {{count}} readings",
+    "other": "from {{count}} readings"
+  },
+  "model": "Model {{version}}",
+  "drivers": {
+    "title": "What raises the risk",
+    "hint": "Feature contribution to the model logit",
+    "empty": "No feature raises the risk",
+    "names": {
+      "spindle_temp_c": "Spindle temperature",
+      "vibration_rms_mm_s": "Vibration",
+      "warning_count": "Warnings",
+      "spindle_load_pct": "Spindle load",
+      "temp_mean_24h": "Mean temperature, 24 h",
+      "vibration_mean_24h": "Mean vibration, 24 h",
+      "warnings_mean_24h": "Warnings, 24 h",
+      "vibration_delta_24h": "Vibration rise, 24 h",
+      "temp_delta_24h": "Temperature rise, 24 h",
+      "days_since_failure": "Days since failure",
+      "days_since_maintenance": "Days since maintenance",
+      "temp_mean_12h": "Mean temperature, 12 h",
+      "vibration_mean_12h": "Mean vibration, 12 h",
+      "warnings_mean_12h": "Warnings, 12 h",
+      "vibration_min_12h": "Minimum vibration, 12 h",
+      "warnings_min_12h": "Minimum warnings, 12 h"
+    }
+  },
+  "readings": {
+    "title": "Week before the forecast",
+    "vibration": "Vibration",
+    "temperature": "Temperature",
+    "load": "Load",
+    "range": "from {{min}} to {{max}}",
+    "empty": "No readings in that week",
+    "units": {
+      "vibration": "mm/s",
+      "temperature": "°C",
+      "load": "%"
+    }
+  },
+  "checks": {
+    "title": "Route reliability",
+    "summary": "{{passed}} of {{total}}",
+    "summaryHint": "checks without remarks",
+    "empty": "Route checks did not run",
+    "noDetail": "No remarks",
+    "status": {
+      "passed": "Passed",
+      "repaired": "Repaired",
+      "warning": "Warning",
+      "failed": "Failed"
+    },
+    "names": {
+      "assignment": "Machine assignment",
+      "transitions": "Transitions and tools",
+      "magazine": "Tool magazine",
+      "modes": "Cutting modes",
+      "precedence": "Operation order",
+      "prerequisites": "Base operations",
+      "access": "Tool access",
+      "control": "Inspection",
+      "transport": "Transport",
+      "coverage": "Element coverage"
+    }
+  },
+  "repairs": {
+    "title": "What the verifier repaired",
+    "iteration": "Iteration {{count}}"
+  }
+}

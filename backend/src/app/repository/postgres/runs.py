@@ -9,8 +9,8 @@ from app.usecase.dto import DocumentFile, DocumentInfo, JsonObject, RunInputs, R
 
 INSERT_RUN = """
 INSERT INTO run (run_id, parent_run_id, created_at, part_id, source, step_name, step_text,
-    requirements, task, readings, availability, report, status, mode, directives)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    requirements, task, readings, availability, report, status, mode, directives, stored_part_id)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
 UPDATE_RUN = """
 UPDATE run SET created_at = %s, report = %s, status = %s, mode = %s, directives = %s
@@ -32,12 +32,12 @@ VALUES (%s, %s, %s, %s, %s)
 """
 SELECT_RUN = """
 SELECT run_id, parent_run_id, created_at, part_id, source, step_name, step_text, requirements,
-    task, readings, availability, report, status, mode, directives
+    task, readings, availability, report, status, mode, directives, stored_part_id
 FROM run WHERE run_id = %s
 """
 SELECT_REPORT = "SELECT report FROM run WHERE run_id = %s"
 SELECT_RECENT = """
-SELECT run_id, parent_run_id, created_at, part_id, source, status,
+SELECT run_id, parent_run_id, created_at, part_id, source, status, stored_part_id,
     jsonb_array_length(report -> 'steps') AS step_count,
     jsonb_array_length(report -> 'blocked') AS blocked_count,
     jsonb_array_length(report -> 'questions') AS question_count
@@ -77,6 +77,7 @@ class PostgresRunRepository:
                     record.status,
                     inputs.mode,
                     Jsonb(directives_to_json(inputs.directives)),
+                    inputs.stored_part_id,
                 ),
             )
             await cur.executemany(
@@ -131,6 +132,7 @@ class PostgresRunRepository:
                 availability={str(k): bool(v) for k, v in row["availability"].items()},
                 directives=directives_from_json(row["directives"]),
                 mode=row["mode"],
+                stored_part_id=row["stored_part_id"],
             ),
             report=row["report"],
             status=row["status"],
@@ -160,6 +162,7 @@ class PostgresRunRepository:
                 blocked_count=r["blocked_count"] or 0,
                 question_count=r["question_count"] or 0,
                 status=r["status"],
+                stored_part_id=r["stored_part_id"],
             )
             for r in rows
         ]

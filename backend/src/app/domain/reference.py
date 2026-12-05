@@ -1,5 +1,12 @@
+import re
 from dataclasses import dataclass
 from datetime import datetime
+
+EQUIPMENT_ID = re.compile(r"[A-Za-z0-9_-]{1,16}")
+
+
+def is_equipment_id(value: str) -> bool:
+    return EQUIPMENT_ID.fullmatch(value) is not None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

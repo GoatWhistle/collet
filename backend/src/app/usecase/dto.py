@@ -73,6 +73,7 @@ class RunInputs:
     availability: dict[str, bool]
     directives: tuple[Directive, ...] = ()
     mode: str = "auto"
+    stored_part_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -105,6 +106,43 @@ class RunSummary:
     blocked_count: int
     question_count: int
     status: str = "completed"
+    stored_part_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PartSummary:
+    part_id: str
+    designation: str
+    name: str | None
+    material: str | None
+    source: str
+    created_at: datetime
+    step_name: str
+    has_task: bool
+    size_mm: tuple[float, float, float] | None
+    element_count: int
+    run_count: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PartFiles:
+    part_id: str
+    source: str
+    step_name: str
+    step_text: str
+    requirements: bytes
+    task: bytes | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NewPart:
+    files: PartFiles
+    designation: str
+    name: str | None
+    material: str | None
+    created_at: datetime
+    size_mm: tuple[float, float, float]
+    element_count: int
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

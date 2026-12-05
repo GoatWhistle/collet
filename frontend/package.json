@@ -1,51 +1,54 @@
 {
   "name": "app-frontend",
-  "private": true,
   "version": "0.1.0",
-  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 5173",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "rules": "node scripts/rules.ts",
+    "verify": "npm run rules && npm run typecheck && npm run lint && npm run build",
+    "api:types": "openapi-typescript ${API_SCHEMA_URL:-http://localhost:8000/openapi.json} -o src/lib/api/schema.gen.ts",
+    "shots": "node scripts/shots.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tanstack/react-query": "^5.108.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.87.0",
+    "motion": "^15.0.1",
+    "next": "16.5.0",
+    "openapi-fetch": "^0.17.0",
+    "radix-ui": "^1.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.187.0",
+    "tw-animate-css": "^1.4.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
   "engines": {
     "node": ">=22.18"
   },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check .",
-    "format": "biome check --write .",
-    "rules": "node scripts/checks/index.ts",
-    "verify": "npm run rules && npm run typecheck && npm run lint && npm run build",
-    "api:types": "node scripts/apiTypes.ts",
-    "tokens:export": "node scripts/exportTokens.ts",
-    "brand:assets": "node scripts/brandAssets.ts",
-    "shots": "node scripts/shots.ts",
-    "i18n:sync": "node scripts/syncResources.ts && biome check --write src/shared/i18n/resources.ts"
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@tanstack/react-query": "^5.104.1",
-    "clsx": "^2.1.1",
-    "i18next": "^26.4.2",
-    "lucide-react": "^1.55.0",
-    "openapi-fetch": "^0.17.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-i18next": "^17.0.16",
-    "react-router": "^7.18.4",
-    "three": "^0.187.0"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.5.15",
-    "@playwright/test": "^1.64.0",
-    "@types/node": "^24.13.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.1.1",
-    "postcss": "^8.5.29",
-    "rolldown": "~1.2.12",
-    "typescript": "~6.0.2",
-    "vite": "^8.3.0"
-  }
+  "type": "module"
 }

@@ -6,9 +6,11 @@ from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from app.repository.postgres.briefings import PostgresBriefingRepository
+from app.repository.postgres.equipment import PostgresEquipmentRepository
 from app.repository.postgres.machine_data import PostgresMachineDataRepository
 from app.repository.postgres.messages import PostgresMessageRepository
 from app.repository.postgres.models import PostgresForecastModelRepository
+from app.repository.postgres.parts import PostgresPartRepository
 from app.repository.postgres.reference import PostgresReferenceRepository
 from app.repository.postgres.runs import PostgresRunRepository
 
@@ -31,6 +33,8 @@ class PostgresUnitOfWork:
     runs: PostgresRunRepository
     briefings: PostgresBriefingRepository
     messages: PostgresMessageRepository
+    parts: PostgresPartRepository
+    equipment: PostgresEquipmentRepository
 
     def __init__(self, pool: AsyncConnectionPool[AsyncConnection[DictRow]]) -> None:
         self._pool = pool
@@ -48,6 +52,8 @@ class PostgresUnitOfWork:
         self.runs = PostgresRunRepository(connection)
         self.briefings = PostgresBriefingRepository(connection)
         self.messages = PostgresMessageRepository(connection)
+        self.parts = PostgresPartRepository(connection)
+        self.equipment = PostgresEquipmentRepository(connection)
         return self
 
     async def __aexit__(self, *exc: object) -> None:

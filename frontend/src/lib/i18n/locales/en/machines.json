@@ -1,0 +1,47 @@
+{
+  "title": "Machines",
+  "lead": "The equipment the agents build the route from",
+  "add": "Add machine",
+  "count": {
+    "one": "{{count}} machine",
+    "few": "{{count}} machines",
+    "many": "{{count}} machines",
+    "other": "{{count}} machines"
+  },
+  "status": {
+    "available": "Available",
+    "unavailable": "Unavailable"
+  },
+  "toggle": "Availability of machine {{id}}",
+  "toggled": {
+    "on": "{{id}} is back in service",
+    "off": "{{id}} is out of the routes"
+  },
+  "delete": "Delete machine {{id}}",
+  "deleted": "Machine {{id}} deleted",
+  "back": "All machines",
+  "empty": {
+    "title": "No machines yet",
+    "body": "Add the first machine so the agents can build a route"
+  },
+  "facts": {
+    "envelope": "Work envelope",
+    "slots": "Tools in magazine",
+    "rpm": "Spindle",
+    "feed": "Feed",
+    "positioning": "Positioning accuracy"
+  },
+  "operations": "Operations",
+  "readings": {
+    "title": "Recent readings",
+    "vibration": "Vibration",
+    "temperature": "Spindle temperature",
+    "load": "Spindle load"
+  },
+  "units": {
+    "mmS": "mm/s",
+    "celsius": "°C",
+    "percent": "%"
+  },
+  "scene": "3D model of machine {{id}} with its work envelope"
+}

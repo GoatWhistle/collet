@@ -57,7 +57,7 @@ Ports in `usecase/interface.py` and their implementations:
 | `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
-| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
+| `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository`, `PartRepository`, `EquipmentRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
 | `LanguageModel` | `adapter/llm/claude_agent.py`, `adapter/llm/codex_agent.py` (`llm` group) | Route briefing on request and, when configured, parsing of chat messages into directives; the planner never calls it |
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
@@ -81,8 +81,15 @@ Planning is a deterministic plan, verify and repair loop:
   when the directives change; rejected directives are not kept. `answer` applies a decision option
   and replans the same run. Messages are stored per lineage root in `run_message`.
 - Other use cases: `usecase/runs.py` (`RunQueries`, `RerunPipeline` keeps directives and mode,
-  `StartDemoRun`, `PartGeometry`), `usecase/reference.py`, `usecase/forecast.py` and
+  `StartDemoRun` links a demo run to its case part, `PartGeometry`), `usecase/parts.py`
+  (`PartLibrary` validates a STEP, A02 and optional A03 with the readers before storing a part,
+  lists, deletes and seeds case parts; `StartPartRun` runs a stored part with an uploaded or
+  stored task and a machine set, recording `stored_part_id` in `RunInputs`), `usecase/equipment.py`
+  (`EquipmentEditor` adds, toggles and deletes machines and adds and deletes resources; a machine
+  added `like` another inherits its tooling), `usecase/reference.py`, `usecase/forecast.py` and
   `usecase/briefing.py` (`RouteBriefing`; without a model it raises `LanguageModelUnavailable`).
+  The forecast agent asks about every catalog machine with tool slots that has no readings and
+  gives it no risk; the planner shows `n/a` for it and adds no risk cost.
   Other pure calculations live in `domain/` (`recognition.py`, `extras.py`, `machining.py`,
   `forecast.py`).
 Domain errors live in `domain/errors.py`. Modules outside `adapter/log/`, `main.py` included, do

@@ -1,0 +1,108 @@
+{
+  "title": "Documents",
+  "tabs": {
+    "route": { "short": "Route", "full": "Route card" },
+    "operations": { "short": "Ops", "full": "Operation cards" },
+    "control": { "short": "QC", "full": "Inspection card" },
+    "sketch": { "short": "Sketches", "full": "Sketch card" }
+  },
+  "files": {
+    "title": "Run files",
+    "menu": "All files",
+    "route_card": "Route card",
+    "operation_cards": "Operation and inspection cards",
+    "summary": "Summary, forecast and questions",
+    "workbook": "Route and operation workbook",
+    "sketch": "Sketch card",
+    "package": "Full package",
+    "missing": "The file for this document was not generated",
+    "loading": "Loading the file list"
+  },
+  "meta": {
+    "batch": "Batch of {{count}}",
+    "blank": "Blank {{size}} mm"
+  },
+  "pending": {
+    "title": "Documents appear after your answers",
+    "body": "The planner is waiting for decisions on open questions. Answer them in the chat and the cards will be assembled."
+  },
+  "route": {
+    "operations": {
+      "one": "{{count}} operation",
+      "few": "{{count}} operations",
+      "many": "{{count}} operations",
+      "other": "{{count}} operations"
+    },
+    "setup": "Setup",
+    "piece": "Per piece",
+    "total": "Total",
+    "elements": "Elements",
+    "allElements": "Whole part",
+    "empty": "No operation could be assigned to a machine",
+    "kind": {
+      "machining": "Machining",
+      "transport": "Transport",
+      "control": "Inspection"
+    }
+  },
+  "blocked": {
+    "title": "No machine",
+    "hint": "These operations are not in the route",
+    "reasons": {
+      "machine_unavailable": "machine unavailable",
+      "machine_not_listed_for_operation_in_A05_02": "machine not listed for the operation in A05",
+      "machine_missing_in_catalog": "machine missing from the catalog",
+      "machine_not_found": "machine not found",
+      "no_machines_listed": "no machines listed for the operation",
+      "no_tool_for_element": "no tool for the element",
+      "transition_check_failed": "a transition failed its check"
+    }
+  },
+  "operations": {
+    "transitions": {
+      "one": "{{count}} transition",
+      "few": "{{count}} transitions",
+      "many": "{{count}} transitions",
+      "other": "{{count}} transitions"
+    },
+    "setup": "Setup",
+    "tool": "Tool",
+    "holder": "Holder",
+    "workholding": "Workholding",
+    "mode": "Cutting mode",
+    "rpm": "n",
+    "feed": "F",
+    "depth": "ap",
+    "passes": "Passes",
+    "range": "range {{from}}–{{to}}",
+    "limited": "Limited by the machine",
+    "checks": "Transition checks",
+    "controls": "Inspection after the operation",
+    "noTool": "No cutting tool",
+    "sketch": "Sketch {{code}}",
+    "empty": "No operation cards: the route has no machining operations"
+  },
+  "control": {
+    "number": "No.",
+    "element": "Element",
+    "parameter": "Parameter",
+    "criterion": "Tolerance",
+    "instrument": "Instrument",
+    "requirement": "Requirement",
+    "conclusion": "Conclusion",
+    "rows": {
+      "one": "{{count}} parameter",
+      "few": "{{count}} parameters",
+      "many": "{{count}} parameters",
+      "other": "{{count}} parameters"
+    },
+    "empty": "No inspection card: the inspection operation is not in the route"
+  },
+  "sketch": {
+    "frame": "Sketch card as PDF",
+    "open": "Open separately",
+    "references": "Sketches in operations",
+    "empty": "No sketches were generated for this run",
+    "noViewer": "The browser cannot show the PDF inside the page. Download the file."
+  }
+}

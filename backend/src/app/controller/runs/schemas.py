@@ -32,7 +32,8 @@ class RunSummarySchema(BaseModel):
     run_id: str
     parent_run_id: str | None
     created_at: datetime
-    part_id: str
+    part_id: str | None
+    designation: str
     source: str
     step_count: int
     blocked_count: int
@@ -45,7 +46,8 @@ class RunSummarySchema(BaseModel):
             run_id=summary.run_id,
             parent_run_id=summary.parent_run_id,
             created_at=summary.created_at,
-            part_id=summary.part_id,
+            part_id=summary.stored_part_id,
+            designation=summary.part_id,
             source=summary.source,
             step_count=summary.step_count,
             blocked_count=summary.blocked_count,

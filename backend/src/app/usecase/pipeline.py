@@ -118,7 +118,9 @@ class RunPipeline:
             ("part_card", "element_matches"),
         )
 
-        fc, ms = log.timed(lambda: ForecastAgent().run(stored, history, extra, task))
+        fc, ms = log.timed(
+            lambda: ForecastAgent().run(stored, history, extra, task, base_catalog.machines)
+        )
         forecast, fc_questions = fc
         questions.extend(fc_questions)
         log.add(

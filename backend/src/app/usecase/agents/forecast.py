@@ -1,7 +1,7 @@
 from app.domain.forecast import hour_gaps
 from app.domain.part import PartTask
 from app.domain.question import Question
-from app.domain.reference import Reading
+from app.domain.reference import Machine, Reading
 from app.domain.report import ForecastReport
 from app.usecase.dto import MachineHistory, StoredModel
 from app.usecase.forecast import predict_risks
@@ -16,6 +16,7 @@ class ForecastAgent:
         history: MachineHistory,
         extra: tuple[Reading, ...],
         task: PartTask,
+        machines: tuple[Machine, ...],
     ) -> tuple[ForecastReport, tuple[Question, ...]]:
         readings = (*history.readings, *extra)
         notes: list[str] = []
@@ -30,8 +31,14 @@ class ForecastAgent:
                     + ",".join(gaps)
                     + " (model does not use operating_hours; gap recorded, no correction needed)"
                 )
-        risks = predict_risks(stored, readings, task.forecast_at, task.horizon_h)
-        missing = sorted({"M01", "M02", "M03"} - {r.machine_id for r in risks})
+        listed = {m.machine_id for m in machines}
+        risks = tuple(
+            r
+            for r in predict_risks(stored, readings, task.forecast_at, task.horizon_h)
+            if r.machine_id in listed
+        )
+        machining = {m.machine_id for m in machines if m.tool_slots > 0}
+        missing = sorted(machining - {r.machine_id for r in risks})
         questions = [
             Question(
                 topic="forecast_missing",

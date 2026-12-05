@@ -4,11 +4,25 @@ from fastapi import Request
 
 from app.usecase.briefing import RouteBriefing
 from app.usecase.dialog import PlanDialog
+from app.usecase.equipment import EquipmentEditor
 from app.usecase.forecast import ForecastQueries, TrainForecast
 from app.usecase.interface import CaseFileReader
+from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
 from app.usecase.reference import ReferenceQueries
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
+
+
+def parts(request: Request) -> PartLibrary:
+    return cast(PartLibrary, request.app.state.parts)
+
+
+def part_run(request: Request) -> StartPartRun:
+    return cast(StartPartRun, request.app.state.part_run)
+
+
+def equipment(request: Request) -> EquipmentEditor:
+    return cast(EquipmentEditor, request.app.state.equipment)
 
 
 def pipeline(request: Request) -> RunPipeline:
