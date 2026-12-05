@@ -53,16 +53,16 @@ export function repairLines(
   const loose: string[] = []
   for (const repair of report.repairs) {
     if (repair.check !== check) continue
-    const action = ACTIONS.find(({ pattern }) => pattern.test(repair.action))
-    const match = action?.pattern.exec(repair.action)
+    const action = ACTIONS.find(({ pattern }) => pattern.test(repair.action.text))
+    const match = action?.pattern.exec(repair.action.text)
     if (action === undefined || match === null || match === undefined) {
-      loose.push(why(numberedText(report, repair.action)))
+      loose.push(why(numberedText(report, repair.action.text)))
       continue
     }
     entries.push({
       key: action.key,
       subject: match[1] ?? "",
-      reason: checkDetail(report, repair.problem, t, why),
+      reason: checkDetail(report, repair.problem.text, t, why),
       operation: match[2] ?? "",
     })
   }

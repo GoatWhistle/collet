@@ -11,7 +11,11 @@ import { operationNumber } from "./operation-numbers"
 type Report = RunReport
 
 function waiting(report: Report): string[] {
-  const detail = report.checks.find((check) => check.check === "prerequisites")?.detail ?? ""
+  const detail =
+    report.checks
+      .find((check) => check.check === "prerequisites")
+      ?.details.map((item) => item.text)
+      .join("; ") ?? ""
   const found = [...detail.matchAll(/([A-Z][A-Z0-9]*)_needs_base_from_blocked_/g)]
   return [...new Set(found.map((match) => match[1] ?? ""))].filter((id) => id !== "")
 }
@@ -19,7 +23,7 @@ function waiting(report: Report): string[] {
 function BlockedRow({ report }: { readonly report: Report }) {
   const { t } = useT()
   const lines = useReasonLines()
-  const reasons = lines(report.blocked.flatMap((operation) => groupReasons(operation.reason)))
+  const reasons = lines(report.blocked.flatMap((operation) => groupReasons(operation.reason.text)))
   const dependents = waiting(report).map((id) => operationNumber(report, id))
   return (
     <div className="flex gap-3">
