@@ -74,9 +74,9 @@ export interface RulerBox {
   readonly base: number
   readonly step: number
   readonly rise: number
+  readonly gap: number
 }
 
-const GAP = 0.16
 const SKIN = 0.004
 
 function tickTurn(sides: Sides, post: Group, local: Vector3): number {
@@ -98,8 +98,8 @@ export function placeParts(
   delta: number,
   first: boolean,
 ): void {
-  const z = (sides.front === true ? 1 : -1) * ((box.depth * box.scale) / 2 + GAP)
-  const x = (sides.left === true ? -1 : 1) * ((box.width * box.scale) / 2 + GAP)
+  const z = (sides.front === true ? 1 : -1) * ((box.depth * box.scale) / 2 + box.gap)
+  const x = (sides.left === true ? -1 : 1) * ((box.width * box.scale) / 2 + box.gap)
   const { row, column, post } = parts
   row.position.z = first ? z : approach(row.position.z, z, delta)
   column.position.x = first ? x : approach(column.position.x, x, delta)
