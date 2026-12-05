@@ -1,9 +1,23 @@
 from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 from app.domain.directive import Directive, DirectiveKind, Objective
-from app.domain.feedback import Interpretation
 from app.domain.inference import JsonSchema
 from app.domain.vocabulary import Vocabulary
+
+
+@dataclass(slots=True, kw_only=True)
+class Interpretation:
+    directives: list[Directive] = field(default_factory=list)
+    explain: list[str] = field(default_factory=list)
+    issues: list[str] = field(default_factory=list)
+    suggestions: list[str] = field(default_factory=list)
+    overview: bool = False
+
+    @property
+    def understood(self) -> bool:
+        return bool(self.directives or self.explain or self.overview)
+
 
 NULLABLE = {"type": ["string", "null"]}
 FEEDBACK_SCHEMA: JsonSchema = {

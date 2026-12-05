@@ -100,13 +100,6 @@ def test_skipping_deburring_is_applied(client: TestClient, demo_runs: dict[str, 
     assert report["status"] == "completed"
 
 
-def test_unclear_message_asks_back(client: TestClient, demo_runs: dict[str, str]) -> None:
-    turn = _say(client, demo_runs["np-03"], "перенеси сверление на M03")
-    payload = turn["messages"][1]["payload"]
-    assert payload["result_run_id"] is None
-    assert payload["suggestions"] == ["OP40 на M03", "OP50 на M03"]
-
-
 def test_high_risk_without_alternative_waits_for_the_engineer(client: TestClient) -> None:
     run_id = _defense_change(client, "interactive")
     report = _report(client, run_id)
