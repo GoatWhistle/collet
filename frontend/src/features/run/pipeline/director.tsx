@@ -31,7 +31,7 @@ export function Director({ grid, focus }: DirectorProps) {
     const wide = size.width >= PANEL_BREAKPOINT
     let distance = wide ? 7.6 : 8.4
     if (place === undefined) {
-      const across = (grid.width / 2 + 0.2) / (tangent * aspect) + grid.depth * 0.38
+      const across = (grid.width / 2 + 0.45) / (tangent * aspect) + grid.depth * 0.5
       const along = (PART_HEIGHT + grid.depth * Math.sin(ELEVATION) + 1.2) / (2 * tangent)
       distance = Math.max(across, along, 6)
       target.current.set(0, 0.9, -grid.depth / 2)

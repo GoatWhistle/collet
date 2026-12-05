@@ -3,7 +3,6 @@
 import { useThree } from "@react-three/fiber"
 import { useEffect, useMemo } from "react"
 import { Floor } from "@/components/three"
-import { shadowMaterial } from "@/components/three/part"
 import { Conveyor } from "./conveyor"
 import { Director } from "./director"
 import { StageItem } from "./stage-item"
@@ -34,14 +33,12 @@ export function EvolutionScene(props: EvolutionSceneProps) {
       })),
     [grid],
   )
-  const shadow = useMemo(() => shadowMaterial(0.2, 0.12, 0.7), [])
   useEffect(
     () => () => {
       for (const item of tracks) item.track.geometry.dispose()
     },
     [tracks],
   )
-  useEffect(() => () => shadow.dispose(), [shadow])
   useEffect(() => {
     document.body.style.cursor = hovered === null ? "" : "pointer"
     return () => {
@@ -61,7 +58,6 @@ export function EvolutionScene(props: EvolutionSceneProps) {
           changed={solids?.states[stage.shape]?.changed ?? false}
           mode={focus === null ? "idle" : focus === stage.index ? "focus" : "dim"}
           hovered={hovered === stage.index}
-          shadow={shadow}
           onSelect={onSelect}
           onHover={onHover}
         />

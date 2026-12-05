@@ -64,7 +64,7 @@ export class PostPipeline {
     uBloomStrength: { value: 0.8 },
     uVignette: { value: 0.34 },
     uGrain: { value: 0.03 },
-    uFringe: { value: 0.012 },
+    uFringe: { value: 0.004 },
   })
 
   constructor(float: boolean) {

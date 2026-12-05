@@ -108,8 +108,9 @@ void main() {
 
   vec3 base = mix(cutBase, rawBase, raw);
   float rough = mix(cutRough, rawRough, raw);
-  vec3 color = shadeSurface(base, n, v, rough, 1.0) * vShade;
+  vec3 color = shadeOccluded(base, n, v, rough, 1.0, vShade) * mix(0.72, 1.0, vShade);
 
+  color += base * vec3(0.05, 0.055, 0.065) * (1.0 - flatness) * vShade;
   float nv = max(dot(n, v), 0.0);
   float rim = pow(1.0 - nv, 2.0);
   float travel = fract(uTime * 0.2 - (q.x + q.y) / (uSpan * 2.0));
@@ -152,28 +153,5 @@ void main() {
   vec3 color = mix(uEdge, uSignal * 1.4, fresh);
   float alpha = mix(0.5, 0.95, fresh) * (1.0 - uDim * 0.75);
   fragColor = vec4(pow(color, vec3(1.0 / 2.2)), alpha);
-}
-`
-
-export const SHADOW_VERTEX = `
-out vec2 vUv;
-
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`
-
-export const SHADOW_FRAGMENT = `
-layout(location = 0) out highp vec4 fragColor;
-uniform float uStrength;
-uniform vec2 uHalf;
-in vec2 vUv;
-
-void main() {
-  vec2 p = abs(vUv - 0.5) - uHalf;
-  float d = length(max(p, 0.0)) + min(max(p.x, p.y), 0.0);
-  float shade = 1.0 - smoothstep(-0.02, 0.5 - max(uHalf.x, uHalf.y), d);
-  fragColor = vec4(0.0, 0.0, 0.0, shade * shade * uStrength);
 }
 `

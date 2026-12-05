@@ -3,7 +3,8 @@
 import type { ThreeEvent } from "@react-three/fiber"
 import { useFrame } from "@react-three/fiber"
 import { useEffect, useMemo, useRef } from "react"
-import { BufferGeometry, Float32BufferAttribute, type Group, type ShaderMaterial } from "three"
+import { BufferGeometry, Float32BufferAttribute, type Group } from "three"
+import { ContactShadow } from "@/components/three"
 import { createStageTone, edgeMaterial } from "@/components/three/materials/metal"
 import { type PartProfile, type StageMesh, StageModel, useStageLook } from "@/components/three/part"
 import { type Place, STAGE_FRONT, type StageData, type StageLayout } from "./stages"
@@ -19,7 +20,6 @@ export interface StageItemProps {
   readonly changed: boolean
   readonly mode: StageMode
   readonly hovered: boolean
-  readonly shadow: ShaderMaterial
   readonly onSelect: (index: number) => void
   readonly onHover: (index: number | null) => void
 }
@@ -69,8 +69,7 @@ function poseGoal(mode: StageMode, hovered: boolean) {
 }
 
 export function StageItem(props: StageItemProps) {
-  const { stage, place, layout, profile, mesh, changed, mode, hovered, shadow, onSelect, onHover } =
-    props
+  const { stage, place, layout, profile, mesh, changed, mode, hovered, onSelect, onHover } = props
   const look = useStageLook(layout.span, lookGoal(stage, changed, mode, hovered))
   const root = useRef<Group>(null)
   const pose = useRef<Group>(null)
@@ -139,9 +138,7 @@ export function StageItem(props: StageItemProps) {
       }}
       onPointerOut={() => onHover(null)}
     >
-      <mesh rotation-x={-Math.PI / 2} position-y={0.004} material={shadow} renderOrder={-2}>
-        <planeGeometry args={[half * 2 + 0.5, 1.7]} />
-      </mesh>
+      <ContactShadow size={[half * 2, 0.7]} soft={0.42} strength={0.8} />
       <lineSegments geometry={marks} material={markMaterial} position-y={0.008} renderOrder={2} />
       <group ref={pose} position-y={REST} rotation-x={LEAN}>
         {solid?.(false)}

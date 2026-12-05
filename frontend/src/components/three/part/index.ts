@@ -1,4 +1,3 @@
-export { shadowMaterial } from "../materials/metal"
 export { PartModel } from "./part-model"
 export { buildProfile, type PartProfile } from "./part-profile"
 export { type PartGeometry, partSpan } from "./part-solid"

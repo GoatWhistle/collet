@@ -91,13 +91,28 @@ history list scrolls, with faded edges.
 
 ## 3D language
 
-- Shaders: `surface` (studio lighting, fresnel, brushed metal, rotating tool flutes, dim and glow
-  uniforms for focus), `glass` (enclosure panes), `grid` (fading floor with a signal pulse),
-  `particles` (hot chips). All GLSL ES 3.00, colours in linear space, ACES-like tone map.
+- Lighting (`shaders/lighting.ts`): GGX specular with Fresnel, an analytic studio of softboxes
+  (overhead key, rim strip, signal kicker, fill), roughness-aware reflections, ACES-like finish.
+  All GLSL ES 3.00, colours in linear space.
+- Finishes are procedural, no image files: `surface` kinds (paint, cast, brushed, milled, ribs,
+  slots, coat, knurl, rubber, scale), `glass`, the HMI `screen`, `grid` floor with contact shadows,
+  `particles` (hot chips), `metal` for the part.
+- `SceneCanvas post` adds the own post pipeline: MSAA half-float target, bloom, vignette, grain
+  and a slight chromatic fringe. Shared gallery canvases stay without it.
 - Machines are procedural and kinematic: the mill moves table X, saddle Y and head Z; the lathe
   spins the chuck and feeds the turret; the drill indexes holes; the CMM bridge scans; the cart
   rolls. Kind comes from `cnc_type` (`CNC-F`, `CNC-F5`, `CNC-T`, `CNC-D`) and operations.
-- Focus: the selected object glows with the signal rim, the rest dims toward the background.
+- The part is an exact solid built from the STEP outlines and bores (`components/three/part`):
+  horizontal sections are clipped per level, walls and caps are meshed with smooth bore normals.
+  Each surface is raw stock (sawn, dark), machined (tool marks) or fresh (machined in the shown
+  operation, signal glow).
+- The route tab shows the part after every operation, from the blank (`task.blank_mm`) to the
+  finished part, in rows. Base planes trim the stock sides, the overall-size element shapes the
+  outline, pockets, steps and bores are removed when their element is machined, a drill smaller
+  than the bore leaves the smaller hole, bottom features turn the part over. Operations that do
+  not change the shape repeat the previous solid; deburring traces the edges.
+- Focus: the selected part moves forward and glows, the rest dims toward the background; the
+  operation panel opens at the right edge of the scene and the camera shifts so nothing overlaps.
 
 ## Motion
 

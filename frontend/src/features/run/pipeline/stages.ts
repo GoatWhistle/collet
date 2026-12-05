@@ -28,7 +28,7 @@ export interface StageLayout {
 
 export const PART_SIZE = 2
 const GAP = 0.55
-export const ROW_DEPTH = 3.9
+export const ROW_DEPTH = 4.4
 export const STAGE_FRONT = 2.4
 const CELL_PIXELS = 150
 

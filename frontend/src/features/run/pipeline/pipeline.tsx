@@ -113,7 +113,8 @@ export function Pipeline({ report, initialStep = null }: PipelineProps) {
     <div className="@container relative flex min-h-0 flex-1 flex-col">
       <div className="relative h-[46svh] min-h-72 @3xl:h-auto @3xl:flex-1">
         <SceneCanvas
-          camera={{ position: [0, 3.2, 16], fov: 30 }}
+          camera={{ position: [0, 9, 16], fov: 30 }}
+          post
           fallback={<NoWebgl />}
           label={t("run.sceneLabel")}
           onMissed={() => setFocus(null)}
