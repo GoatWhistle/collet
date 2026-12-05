@@ -75,7 +75,7 @@ function Spark({
         <motion.path
           d={pathOf(values)}
           fill="none"
-          className="stroke-signal"
+          className="stroke-signal-ink"
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
           strokeLinejoin="round"

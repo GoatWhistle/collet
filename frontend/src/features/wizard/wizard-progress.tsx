@@ -34,7 +34,7 @@ export function WizardProgress({ step, furthest, locked, onGo }: WizardProgressP
               >
                 <span className="relative block h-0.5 overflow-hidden rounded-full bg-line-strong">
                   <motion.span
-                    className="absolute inset-0 origin-left rounded-full bg-signal shadow-[0_0_10px_var(--signal)]"
+                    className="absolute inset-0 origin-left rounded-full bg-signal "
                     initial={false}
                     animate={{
                       scaleX: index < step ? 1 : current ? 0.5 : 0,

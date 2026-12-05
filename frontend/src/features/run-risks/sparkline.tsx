@@ -39,7 +39,7 @@ export function Sparkline({ values, className }: SparklineProps) {
       <motion.path
         d={line}
         fill="none"
-        className="stroke-signal"
+        className="stroke-signal-ink"
         strokeWidth={1.5}
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
@@ -50,7 +50,7 @@ export function Sparkline({ values, className }: SparklineProps) {
       {last !== undefined && (
         <motion.path
           d={`M${last[0]},${last[1]} l0.01,0`}
-          className="stroke-signal"
+          className="stroke-signal-ink"
           strokeWidth={5}
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"

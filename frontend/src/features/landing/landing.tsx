@@ -15,11 +15,10 @@ export function Landing() {
   useDocumentTitle(null)
   return (
     <div className="grid flex-1 lg:h-[calc(100svh-var(--header-height))] lg:min-h-0 lg:flex-none lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_460px]">
-      <section className="registration relative h-[58svh] min-h-80 overflow-hidden [--registration-inset:14px] [--registration-size:14px] lg:h-auto lg:min-h-0">
+      <section className="relative h-[58svh] min-h-80 overflow-hidden lg:h-auto lg:min-h-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_42%_38%,color-mix(in_oklch,var(--signal)_9%,transparent),transparent_62%)]" />
         <CncStage />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-canvas via-canvas/75 to-transparent" />
-        <div className="ruler-x pointer-events-none absolute inset-x-6 bottom-4 opacity-70 max-md:hidden" />
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -46,7 +45,6 @@ export function Landing() {
         <div className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="flex shrink-0 items-center gap-3 px-1">
             <h2 className="eyebrow">{t("home.history")}</h2>
-            <span className="dimension flex-1" aria-hidden="true" />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [--fade:1rem] lg:-mx-2 lg:mask-fade-y lg:px-2 lg:py-3">
             <RunHistory />

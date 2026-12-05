@@ -3,6 +3,7 @@
 import { Canvas, useFrame } from "@react-three/fiber"
 import { type ReactNode, useEffect, useState } from "react"
 import { NoToneMapping } from "three"
+import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { sceneTime } from "../materials/time"
 import { Post } from "./post"
@@ -41,6 +42,7 @@ export function SceneCanvas({
   passThrough = false,
 }: SceneCanvasProps) {
   const [ready, setReady] = useState<boolean | null>(null)
+  const { theme } = useTheme()
 
   useEffect(() => setReady(hasWebGL2()), [])
 
@@ -55,6 +57,7 @@ export function SceneCanvas({
     >
       {ready === true && (
         <Canvas
+          key={theme}
           dpr={[1, 2]}
           orthographic={orthographic}
           camera={{

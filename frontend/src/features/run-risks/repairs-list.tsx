@@ -37,7 +37,7 @@ export function RepairsList({ repairs }: { readonly repairs: Repair[] }) {
                 ))}
             </p>
             <p className="font-mono text-xs break-all text-muted-foreground">{repair.problem}</p>
-            <p className="font-mono text-xs break-all text-signal">{repair.action}</p>
+            <p className="font-mono text-xs break-all text-signal-ink">{repair.action}</p>
           </motion.li>
         ))}
       </ol>

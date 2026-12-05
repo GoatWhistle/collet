@@ -64,7 +64,7 @@ export function FileDrop({ label, accept, file, onChange, hint, invalid = false 
           {file === null ? (
             <UploadIcon className="size-4" />
           ) : (
-            <FileIcon className="size-4 text-signal" />
+            <FileIcon className="size-4 text-signal-ink" />
           )}
         </span>
         <span className="grid min-w-0 gap-0.5">

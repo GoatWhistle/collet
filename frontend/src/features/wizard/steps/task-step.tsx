@@ -30,7 +30,7 @@ export function TaskStep({ hasStored, useStored, file, onStored, onFile }: TaskS
           <span
             className={cn(
               "grid size-10 shrink-0 place-items-center rounded-lg bg-muted transition-colors duration-200",
-              useStored && "bg-signal/15 text-signal",
+              useStored && "bg-signal/15 text-signal-ink",
             )}
           >
             <FileCheckIcon className="size-4" aria-hidden="true" />

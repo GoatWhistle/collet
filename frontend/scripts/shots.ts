@@ -18,6 +18,7 @@ const base = option("base", "http://localhost:5173")
 const routes = list("routes", "/")
 const widths = list("widths", "375,1440").map(Number)
 const locales = list("locales", "ru")
+const themes = list("themes", "light") as ("light" | "dark")[]
 const wait = Number(option("wait", "2500"))
 const out = resolve(import.meta.dirname, "..", option("out", "screenshots"))
 const full = process.argv.includes("--full")
@@ -31,32 +32,42 @@ const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 })
 for (const route of routes)
-  for (const locale of locales)
-    for (const width of widths) {
-      const context = await browser.newContext({
-        viewport: { width, height: 900 },
-        colorScheme: "dark",
-      })
-      await context.addInitScript((value) => window.localStorage.setItem("locale", value), locale)
-      const page = await context.newPage()
-      const problems: string[] = []
-      page.on("pageerror", (error) => problems.push(error.message))
-      page.on("console", (message) => {
-        if (message.type() === "error") problems.push(message.text())
-      })
-      await page.goto(`${base}${route.startsWith("/") ? route : `/${route}`}`, {
-        waitUntil: "networkidle",
-      })
-      await page.waitForTimeout(wait)
-      const dir = resolve(out, folder(route))
-      mkdirSync(dir, { recursive: true })
-      await page.screenshot({ path: resolve(dir, `${width}-${locale}.png`), fullPage: full })
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      )
-      console.log(
-        `${route} ${width} ${locale} overflow=${overflow} ${problems.slice(0, 3).join(" | ") || "ok"}`,
-      )
-      await context.close()
-    }
+  for (const theme of themes)
+    for (const locale of locales)
+      for (const width of widths) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          colorScheme: theme,
+        })
+        await context.addInitScript(
+          ([language, scheme]) => {
+            window.localStorage.setItem("locale", language)
+            window.localStorage.setItem("theme", scheme)
+          },
+          [locale, theme],
+        )
+        const page = await context.newPage()
+        const problems: string[] = []
+        page.on("pageerror", (error) => problems.push(error.message))
+        page.on("console", (message) => {
+          if (message.type() === "error") problems.push(message.text())
+        })
+        await page.goto(`${base}${route.startsWith("/") ? route : `/${route}`}`, {
+          waitUntil: "networkidle",
+        })
+        await page.waitForTimeout(wait)
+        const dir = resolve(out, folder(route))
+        mkdirSync(dir, { recursive: true })
+        await page.screenshot({
+          path: resolve(dir, `${width}-${locale}-${theme}.png`),
+          fullPage: full,
+        })
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        )
+        console.log(
+          `${route} ${width} ${locale} ${theme} overflow=${overflow} ${problems.slice(0, 3).join(" | ") || "ok"}`,
+        )
+        await context.close()
+      }
 await browser.close()

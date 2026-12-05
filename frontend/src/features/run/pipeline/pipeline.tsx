@@ -79,10 +79,7 @@ function Legend({
         )}
       </AnimatePresence>
       <span className="panel-glass inline-flex h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground">
-        <span
-          className="size-2 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]"
-          aria-hidden="true"
-        />
+        <span className="size-2 rounded-full bg-signal " aria-hidden="true" />
         {t("run.pipeline.fresh")}
       </span>
     </div>

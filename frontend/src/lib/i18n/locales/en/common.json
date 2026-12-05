@@ -44,5 +44,9 @@
   "notFound": {
     "title": "Page not found",
     "body": "This address does not exist. Go back to the home page."
+  },
+  "theme": {
+    "light": "Light theme",
+    "dark": "Dark theme"
   }
 }

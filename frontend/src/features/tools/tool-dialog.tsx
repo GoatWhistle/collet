@@ -131,7 +131,7 @@ function Form({
             <ToggleGroupItem
               key={machine.machine_id}
               value={machine.machine_id}
-              className="h-11 min-w-16 font-mono data-[state=on]:border-signal data-[state=on]:bg-signal/10 data-[state=on]:text-signal"
+              className="h-11 min-w-16 font-mono data-[state=on]:border-signal data-[state=on]:bg-signal/10 data-[state=on]:text-signal-ink"
             >
               {machine.machine_id}
             </ToggleGroupItem>

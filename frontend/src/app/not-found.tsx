@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <div className="grid flex-1 place-items-center px-5 py-24">
       <div className="grid justify-items-center gap-6 text-center">
-        <p className="font-mono text-6xl font-medium tracking-tight text-signal">404</p>
+        <p className="font-mono text-6xl font-medium tracking-tight text-signal-ink">404</p>
         <div className="grid gap-2">
           <h1 className="text-headline">{t("common.notFound.title")}</h1>
           <p className="max-w-sm text-sm text-muted-foreground">{t("common.notFound.body")}</p>

@@ -33,7 +33,7 @@ export function RunRisks({ report }: RunRisksProps) {
         </p>
       ) : (
         <section className="space-y-5">
-          <div className="relative h-72 registration overflow-hidden rounded-xl border border-line bg-sunken/40 bg-[radial-gradient(ellipse_at_50%_85%,color-mix(in_oklch,var(--signal)_8%,transparent),transparent_70%)] sm:h-[26rem]">
+          <div className="relative h-72 overflow-hidden rounded-xl border border-line bg-sunken/40 bg-[radial-gradient(ellipse_at_50%_85%,color-mix(in_oklch,var(--signal)_8%,transparent),transparent_70%)] sm:h-[26rem]">
             <RiskScene machines={machines} focus={focus} onSelect={setChosen} />
           </div>
           <MachinePicker machines={machines} focus={focus} onSelect={setChosen} />

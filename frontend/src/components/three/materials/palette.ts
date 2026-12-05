@@ -34,10 +34,12 @@ function linearOf(canvas: CanvasRenderingContext2D, value: string): Color {
   return new Color().setRGB(r / 255, g / 255, b / 255).convertSRGBToLinear()
 }
 
-let cached: ScenePalette | null = null
+let cached: { readonly dark: boolean; readonly palette: ScenePalette } | null = null
 
 export function scenePalette(): ScenePalette {
-  if (cached !== null) return cached
+  const dark =
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  if (cached !== null && cached.dark === dark) return cached.palette
   const fallback = new Color(0.5, 0.5, 0.5)
   const entries = Object.keys(SCENE_TOKENS) as SceneTone[]
   if (typeof document === "undefined")
@@ -50,6 +52,6 @@ export function scenePalette(): ScenePalette {
       return [tone, canvas === null || value === "" ? fallback.clone() : linearOf(canvas, value)]
     }),
   ) as ScenePalette
-  cached = palette
+  cached = { dark, palette }
   return palette
 }

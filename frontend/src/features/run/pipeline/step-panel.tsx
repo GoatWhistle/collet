@@ -39,7 +39,7 @@ export function StepPanel(props: StepPanelProps) {
       exit={{ opacity: 0, x: 16, transition: { duration: 0.14 } }}
       transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
       aria-live="polite"
-      className="panel-glass registration pointer-events-auto flex max-h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl"
+      className="panel-glass pointer-events-auto flex max-h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl"
     >
       <header className="flex items-start gap-2 border-b border-line px-5 pt-4 pb-4">
         <div className="grid min-w-0 flex-1 gap-1.5">

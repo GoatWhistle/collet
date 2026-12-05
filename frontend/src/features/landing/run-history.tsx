@@ -29,7 +29,7 @@ const ICONS = {
 }
 const COLORS: Record<Tone, string> = {
   completed: "text-success",
-  awaiting_decision: "text-signal",
+  awaiting_decision: "text-signal-ink",
   blocked: "text-warning",
 }
 

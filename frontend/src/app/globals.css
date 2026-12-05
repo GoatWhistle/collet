@@ -31,6 +31,9 @@
   --color-signal-strong: var(--signal-strong);
   --color-signal-deep: var(--signal-deep);
   --color-signal-foreground: var(--signal-foreground);
+  --color-signal-ink: var(--signal-ink);
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);

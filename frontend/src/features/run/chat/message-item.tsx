@@ -94,7 +94,7 @@ export function MessageItem({ message, currentRunId, onSuggestion }: MessageItem
       {next !== null && next !== undefined && next !== currentRunId && (
         <Link
           href={`/runs/${next}`}
-          className="inline-flex min-h-9 items-center gap-1 px-1 text-sm text-signal hover:underline"
+          className="inline-flex min-h-9 items-center gap-1 px-1 text-sm text-signal-ink hover:underline"
         >
           {t("run.chat.newRun")}
           <ArrowUpRightIcon className="size-4" aria-hidden="true" />

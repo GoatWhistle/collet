@@ -20,7 +20,7 @@ export function DecisionCard({
   const pending = answer.isPending ? answer.variables?.option_id : undefined
   return (
     <section className="grid gap-3 rounded-xl border border-signal/40 bg-signal/6 p-4 inset-shadow-bevel shadow-e2">
-      <span className="inline-flex items-center gap-2 eyebrow text-signal">
+      <span className="inline-flex items-center gap-2 eyebrow text-signal-ink">
         <CircleHelpIcon className="size-4" aria-hidden="true" />
         {t("run.chat.decisions")}
       </span>

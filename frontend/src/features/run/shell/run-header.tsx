@@ -13,7 +13,7 @@ type Tone = "completed" | "awaiting_decision" | "blocked"
 
 const TONE: Record<Tone, { icon: typeof CircleCheckIcon; color: string }> = {
   completed: { icon: CircleCheckIcon, color: "text-success" },
-  awaiting_decision: { icon: CircleHelpIcon, color: "text-signal" },
+  awaiting_decision: { icon: CircleHelpIcon, color: "text-signal-ink" },
   blocked: { icon: TriangleAlertIcon, color: "text-warning" },
 }
 
