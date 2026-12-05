@@ -1,9 +1,12 @@
+import { type DocumentTab, documentTab } from "@/features/run/documents"
 import type { RunReport } from "@/lib/api"
 
 export interface RunLocation {
   readonly step: number | null
   readonly machine: string | null
   readonly agents: boolean
+  readonly document: DocumentTab | null
+  readonly operation: string | null
 }
 
 function stepIndex(report: RunReport, params: URLSearchParams): number | null {
@@ -22,5 +25,7 @@ export function readLocation(params: URLSearchParams, report: RunReport): RunLoc
     step: machine === null ? stepIndex(report, params) : null,
     machine,
     agents: params.get("agents") === "1",
+    document: documentTab(params.get("doc")),
+    operation: params.get("op"),
   }
 }

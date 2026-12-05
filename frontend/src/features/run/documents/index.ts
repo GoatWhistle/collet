@@ -1,3 +1,6 @@
 export { ControlTable } from "./control/control-table"
+export { DocumentTabs } from "./document-tabs"
 export { DownloadMenu } from "./download-menu"
 export { TransitionItem } from "./operations/transition-item"
+export { RunDocument } from "./run-document"
+export { type DocumentTab, documentTab } from "./tabs"

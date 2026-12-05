@@ -3,13 +3,13 @@
 import { useSearchParams } from "next/navigation"
 import { ErrorState } from "@/components/states/error-state"
 import { Skeleton } from "@/components/ui/skeleton"
-import { DownloadMenu } from "@/features/run/documents"
-import { useRun, useRunDocuments } from "@/lib/api"
+import { useRun } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { Pipeline } from "../pipeline/pipeline"
 import { AgentsSheet } from "./agents-sheet"
 import { AttentionBar } from "./attention-bar"
 import { ChatFloat } from "./chat-float"
+import { DocumentsSheet } from "./documents-sheet"
 import { RunHeader } from "./run-header"
 import { readLocation } from "./run-route"
 
@@ -19,18 +19,6 @@ function Loading() {
       <Skeleton className="h-10 w-64 rounded-lg" />
       <Skeleton className="h-[60svh] rounded-xl" />
     </div>
-  )
-}
-
-function Files({ runId }: { readonly runId: string }) {
-  const documents = useRunDocuments(runId)
-  return (
-    <DownloadMenu
-      runId={runId}
-      files={documents.data?.documents ?? []}
-      error={documents.error}
-      onRetry={() => documents.refetch()}
-    />
   )
 }
 
@@ -54,7 +42,11 @@ export function RunPage({ runId }: { readonly runId: string }) {
         actions={
           <>
             <AgentsSheet report={report} initialOpen={location.agents} />
-            <Files runId={report.run_id} />
+            <DocumentsSheet
+              report={report}
+              initialTab={location.document}
+              initialOperation={location.operation}
+            />
           </>
         }
       />

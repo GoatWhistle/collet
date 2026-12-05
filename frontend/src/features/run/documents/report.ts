@@ -9,3 +9,4 @@ export type Resource = TransitionPlan["workholding"][number]
 export type DocumentInfo = NonNullable<
   ReturnType<typeof useRunDocuments>["data"]
 >["documents"][number]
+export type RouteStepData = RunReport["steps"][number]
