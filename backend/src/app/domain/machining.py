@@ -1,9 +1,8 @@
 import math
 from dataclasses import dataclass
 
+from app.domain.policy import ShopPolicy, Stage, ToolKind, TransitionTraits
 from app.domain.reference import Catalog, CuttingMode, Machine, Resource, Transition
-
-FINISH_ALLOWANCE_MM = 0.3
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -66,13 +65,13 @@ def plan_transition(
     bad_fixture = next(
         (f for f in fixtures if f.machine_ids and machine.machine_id not in f.machine_ids), None
     )
-    if bad_fixture is not None and machine.machine_id.startswith("M"):
+    if bad_fixture is not None and machine.machine_id in catalog.policy.machining_machines:
         return Infeasible(
             transition_id=transition.transition_id,
             reason=f"fixture_{bad_fixture.resource_id}_not_for_{machine.machine_id}",
         )
     checks: list[str] = []
-    tool_issue = _tool_issue(tool, geometry, transition, checks)
+    tool_issue = _tool_issue(tool, geometry, catalog.policy, transition, checks)
     if tool_issue is not None:
         return Infeasible(transition_id=transition.transition_id, reason=tool_issue)
     mode: Mode | None = None
@@ -80,7 +79,7 @@ def plan_transition(
         reference = catalog.mode(transition.cutting_mode_id)
         if reference is None:
             return Infeasible(transition_id=transition.transition_id, reason="mode_not_in_catalog")
-        chosen = choose_mode(reference, machine, material, geometry, transition)
+        chosen = choose_mode(reference, machine, material, geometry, transition, catalog.policy)
         if isinstance(chosen, str):
             return Infeasible(transition_id=transition.transition_id, reason=chosen)
         mode = chosen
@@ -98,7 +97,11 @@ def plan_transition(
 
 
 def _tool_issue(
-    tool: Resource | None, geometry: Geometry, transition: Transition, checks: list[str]
+    tool: Resource | None,
+    geometry: Geometry,
+    policy: ShopPolicy,
+    transition: Transition,
+    checks: list[str],
 ) -> str | None:
     if tool is None:
         return None
@@ -107,14 +110,14 @@ def _tool_issue(
         if tool.work_length_mm < reach:
             return f"tool_{tool.resource_id}_too_short_{tool.work_length_mm:g}<{reach:g}"
         checks.append(f"reach_ok:{tool.work_length_mm:g}>={reach:g}")
-    drilling = tool.category.startswith("Режущий") and "Сверло" in tool.description
-    reaming = "развёртка" in tool.description.lower()
+    drilling = policy.tool_kind(tool.resource_id) == ToolKind.DRILL
+    reaming = policy.tool_kind(tool.resource_id) == ToolKind.REAMER
     if geometry.diameter_mm is not None and tool.diameter_mm is not None:
         if reaming and abs(tool.diameter_mm - geometry.diameter_mm) > 0.01:
             return f"reamer_{tool.diameter_mm:g}_does_not_fit_hole_{geometry.diameter_mm:g}"
         if drilling and tool.diameter_mm > geometry.diameter_mm + 0.01:
             return f"drill_{tool.diameter_mm:g}_larger_than_hole_{geometry.diameter_mm:g}"
-        prep_drill = "под развёрт" in transition.action.lower()
+        prep_drill = policy.traits(transition.transition_id).pre_ream
         if drilling and not prep_drill and abs(tool.diameter_mm - geometry.diameter_mm) > 0.01:
             return f"drill_{tool.diameter_mm:g}_does_not_match_hole_{geometry.diameter_mm:g}"
         checks.append(f"diameter_ok:{tool.diameter_mm:g}/{geometry.diameter_mm:g}")
@@ -138,6 +141,7 @@ def choose_mode(
     material: str,
     geometry: Geometry,
     transition: Transition,
+    policy: ShopPolicy,
 ) -> Mode | str:
     if reference.material.strip().lower() != material.strip().lower():
         return f"mode_{reference.cutting_mode_id}_material_{reference.material}"
@@ -147,7 +151,7 @@ def choose_mode(
     feed_high = min(reference.feed[1], machine.max_feed_mm_min or reference.feed[1])
     if rpm_high < reference.rpm[0] or feed_high < reference.feed[0]:
         return f"machine_{machine.machine_id}_below_mode_{reference.cutting_mode_id}"
-    depth, passes = _depth(reference, geometry, transition)
+    depth, passes = _depth(reference, geometry, policy.traits(transition.transition_id), policy)
     return Mode(
         mode_id=reference.cutting_mode_id,
         rpm=_round_to(reference.rpm[0] + (rpm_high - reference.rpm[0]) / 2, 50),
@@ -162,29 +166,29 @@ def choose_mode(
 
 
 def _depth(
-    reference: CuttingMode, geometry: Geometry, transition: Transition
+    reference: CuttingMode, geometry: Geometry, traits: TransitionTraits, policy: ShopPolicy
 ) -> tuple[float | None, int]:
     if reference.depth is None:
         return None, 1
     low, high = reference.depth
-    if transition.transition_id.endswith("B") and high <= 0.5:
-        return round(min(max(FINISH_ALLOWANCE_MM, low), high), 2), 1
+    allowance = policy.finish_allowance_mm if policy.finish_allowance_mm is not None else low
+    if traits.stage == Stage.FINISH:
+        return round(min(max(allowance, low), high), 2), 1
     total = geometry.stock_mm if geometry.depth_mm is None else geometry.depth_mm
-    if "черн" in transition.action.lower():
-        total = max(total - FINISH_ALLOWANCE_MM, low)
+    if traits.stage == Stage.ROUGH:
+        total = max(total - allowance, low)
     passes = max(1, math.ceil(total / high - 1e-9))
     return round(max(total / passes, low), 2), passes
 
 
 def _holder(catalog: Catalog, tool: Resource | None, machine: Machine) -> Resource | None:
-    if tool is None or not tool.resource_id.startswith("T") or tool.category.startswith("Ручной"):
+    if tool is None:
         return None
     return next(
         (
             r
-            for r in catalog.resources
-            if r.resource_id.startswith("AH")
-            and tool.resource_id in r.note
+            for holder_id in catalog.policy.holder_of(tool.resource_id)
+            if (r := catalog.resource(holder_id)) is not None
             and (not r.machine_ids or machine.machine_id in r.machine_ids)
         ),
         None,

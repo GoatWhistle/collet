@@ -1,17 +1,15 @@
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 
-from app.domain.part import Element, Strategy
+from app.domain.part import Element, Measure, Strategy
 from app.domain.question import Question
 from app.domain.reference import Catalog
 from app.domain.route import (
     OperationNeed,
-    operation_order,
 )
 
-DIAMETER = "Диаметр"
 DIAMETER_MATCH_MM = 0.01
-TOOL_DEFINED = ("Диаметр", "Радиус")
+TOOL_DEFINED = (Measure.DIAMETER, Measure.CORNER_RADIUS, Measure.ROUGHNESS)
 AGENT_RULE = "llm"
 
 
@@ -96,13 +94,13 @@ def build_needs(
     for operation_id in mandatory:
         if catalog.operation(operation_id) is not None and operation_id not in skipped_operations:
             _merge(found, operation_id, "*", always, None)
-    return tuple(sorted(found.values(), key=lambda n: operation_order(n.operation_id)))
+    return tuple(sorted(found.values(), key=lambda n: catalog.policy.rank(n.operation_id)))
 
 
 def _hole_tool_gap(
     element: Element, operation_ids: tuple[str, ...], catalog: Catalog
 ) -> str | None:
-    diameter = element.value(DIAMETER)
+    diameter = element.value(Measure.DIAMETER)
     if diameter is None or element.strategy != Strategy.HOLE:
         return None
     available: list[float] = []
@@ -126,10 +124,7 @@ def _tolerance(element: Element) -> float | None:
     bands = [
         band / 2
         for r in element.requirements
-        if not r.parameter.startswith(TOOL_DEFINED)
-        and r.unit != "um"
-        and (band := r.tolerance) is not None
-        and band > 0
+        if r.measure not in TOOL_DEFINED and (band := r.tolerance) is not None and band > 0
     ]
     return min(bands) if bands else None
 

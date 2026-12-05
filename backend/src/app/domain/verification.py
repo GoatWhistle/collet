@@ -8,8 +8,6 @@ from app.domain.part import PartTask
 from app.domain.precedence import PrecedenceKind, prerequisites, violations
 from app.domain.reference import Catalog
 
-RESETUP = "ереустан"
-BASE_SOURCES = ("N06 base", "base ")
 CHECKS = (
     "assignment",
     "transitions",
@@ -138,7 +136,7 @@ def _prerequisites(draft: Draft, catalog: Catalog) -> Iterable[Finding]:
                 other_operation_id=edge.before,
             )
     for edge in draft.ordering.edges:
-        on_base = edge.source.startswith(BASE_SOURCES)
+        on_base = edge.datum
         if on_base and edge.before in needed - placed and edge.after in placed:
             yield Finding(
                 check="prerequisites",
@@ -157,7 +155,10 @@ def _access(draft: Draft, catalog: Catalog, matches: tuple[ElementMatch, ...]) -
         operation = catalog.operation(step.operation_id)
         if operation is None or step.kind != "machining":
             continue
-        resetup = any(RESETUP in t.action for t in catalog.transitions_of(operation))
+        resetup = any(
+            catalog.policy.traits(t.transition_id).resetup
+            for t in catalog.transitions_of(operation)
+        )
         for element_id in step.element_ids:
             if element_id not in bottom or resetup:
                 continue

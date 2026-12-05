@@ -128,9 +128,13 @@ size, axis, neighbours) to the model with a JSON schema; the model picks a strat
 `envelope`, `hole`, `pocket`, `step`, `absent`) and the faces of each element. The faces are then
 measured and checked against the A02 limits in code, so a wrong pick shows up as `mismatch` or
 `missing`, never as a silent match. The answer is cached per STEP and A02 in the backend process.
-The route, the cards and the forecast are computed without the model. Chat messages are parsed by
-the model too; its directives are checked against the case ids and the verifier like any other,
-and the built-in rules take over when the model fails.
+The A03 task is read by the model as well (part, material, blank and part sizes, batch, forecast
+moment). Chat messages are parsed only by the model; its directives are checked against the case
+ids and the verifier like any other, and a model failure answers 503 instead of a guess. The shop
+policy also classifies every A06_01 resource (drill, reamer, mill, holder, fixture and so on),
+marks rough and finishing transitions, re-setups and drilling before reaming, names the machines
+that cut metal, gives the operation numbering order and the finishing allowance; the transition
+plans, cutting depths and the access check use these instead of words in the texts.
 
 With `LANGUAGE_MODEL=claude` the Claude Agent SDK starts its bundled Claude CLI. Behind an HTTPS
 proxy with its own CA and an OAuth token in a file, set `CLAUDE_PROXY`, `CLAUDE_CA_FILE` and

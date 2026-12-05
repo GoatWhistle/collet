@@ -1,7 +1,7 @@
 import json
 
 from app.domain.inference import JsonSchema
-from app.domain.policy import OrderKind
+from app.domain.policy import OrderKind, Stage, ToolKind
 from app.domain.reference import Catalog
 from app.usecase.process_prompt import NORM_TOPICS
 
@@ -22,8 +22,16 @@ SYSTEM = (
     "earlier one (a rule chain, a note such as after OP50); kind order means the earlier one "
     "must come first when both are in the route (bases first, deburring after machining, final "
     "control last). Expand a rule that speaks about groups of operations into pairs of "
-    "operation ids. source names the norm id, rule id or the operation whose note says it; "
-    "reason is one short Russian sentence. Use only operation ids from the input."
+    "operation ids. datum is true when the ordering exists because the earlier operation "
+    "produces a datum surface. source names the norm id, rule id or the operation whose note "
+    "says it; reason is one short Russian sentence. tools: every resource (A06_01) with its "
+    "kind; holds lists the tool ids a holder carries. transitions: every transition with its "
+    "stage (rough, finish or single pass), resetup when the part is turned over or re-clamped "
+    "on another face during it, pre_ream when it drills a hole that a reamer finishes later. "
+    "machining_machines: the machines that cut metal (not benches, carts or inspection). "
+    "sequence: every operation id in the order the shop numbers them. finish_allowance_mm: the "
+    "stock the norms leave for a finishing pass, null when they give none. Use only ids from "
+    "the input."
 )
 
 
@@ -34,7 +42,18 @@ def _nullable(kind: str) -> JsonSchema:
 SHOP_POLICY_SCHEMA: JsonSchema = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["norms", "rules", "roles", "precision", "order"],
+    "required": [
+        "norms",
+        "rules",
+        "roles",
+        "precision",
+        "order",
+        "tools",
+        "transitions",
+        "machining_machines",
+        "sequence",
+        "finish_allowance_mm",
+    ],
     "properties": {
         "norms": {
             "type": "array",
@@ -95,16 +114,47 @@ SHOP_POLICY_SCHEMA: JsonSchema = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["before", "after", "kind", "source", "reason"],
+                "required": ["before", "after", "kind", "datum", "source", "reason"],
                 "properties": {
                     "before": {"type": "string"},
                     "after": {"type": "string"},
                     "kind": {"type": "string", "enum": [k.value for k in OrderKind]},
+                    "datum": {"type": "boolean"},
                     "source": {"type": "string"},
                     "reason": {"type": "string"},
                 },
             },
         },
+        "tools": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["resource_id", "kind", "holds"],
+                "properties": {
+                    "resource_id": {"type": "string"},
+                    "kind": {"type": "string", "enum": [k.value for k in ToolKind]},
+                    "holds": {"type": "array", "items": {"type": "string"}},
+                },
+            },
+        },
+        "transitions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["transition_id", "stage", "resetup", "pre_ream"],
+                "properties": {
+                    "transition_id": {"type": "string"},
+                    "stage": {"type": "string", "enum": [s.value for s in Stage]},
+                    "resetup": {"type": "boolean"},
+                    "pre_ream": {"type": "boolean"},
+                },
+            },
+        },
+        "machining_machines": {"type": "array", "items": {"type": "string"}},
+        "sequence": {"type": "array", "items": {"type": "string"}},
+        "finish_allowance_mm": _nullable("number"),
     },
 }
 
@@ -122,11 +172,39 @@ def shop_policy_prompt(norms_text: str, rules_text: str, catalog: Catalog) -> st
                     "control": o.control,
                     "note": o.note,
                     "transitions": [
-                        {"transition_id": t.transition_id, "action": t.action}
+                        {
+                            "transition_id": t.transition_id,
+                            "action": t.action,
+                            "tool_id": t.tool_id,
+                            "fixture_ids": t.fixture_ids,
+                            "cutting_mode_id": t.cutting_mode_id,
+                        }
                         for t in catalog.transitions_of(o)
                     ],
                 }
                 for o in catalog.operations
+            ],
+            "resources": [
+                {
+                    "resource_id": r.resource_id,
+                    "category": r.category,
+                    "description": r.description,
+                    "note": r.note,
+                }
+                for r in catalog.resources
+            ],
+            "machines": [
+                {
+                    "machine_id": m.machine_id,
+                    "model": m.model,
+                    "equipment_type": m.equipment_type,
+                    "cnc_type": m.cnc_type,
+                }
+                for m in catalog.machines
+            ],
+            "cutting_modes": [
+                {"cutting_mode_id": m.cutting_mode_id, "depth": m.depth, "note": m.note}
+                for m in catalog.modes
             ],
         },
         ensure_ascii=False,

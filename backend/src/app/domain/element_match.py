@@ -58,7 +58,7 @@ def match_result(
 def fits(element: Element, measured: tuple[tuple[str, float], ...]) -> bool:
     for name, value in measured:
         for requirement in element.requirements:
-            if requirement.parameter != name or requirement.is_upper_limit:
+            if requirement.measure != name or requirement.is_upper_limit:
                 continue
             low, high = requirement.limits
             if low is not None and not low - SIZE_TOLERANCE_MM <= value <= high + SIZE_TOLERANCE_MM:

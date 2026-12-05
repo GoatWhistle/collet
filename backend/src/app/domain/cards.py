@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from app.domain.element_match import ElementMatch
 from app.domain.machining import Geometry, Infeasible, TransitionPlan, plan_transition
-from app.domain.part import Element, PartTask, Strategy
+from app.domain.part import Element, Measure, PartTask, Strategy
 from app.domain.reference import Catalog
 from app.domain.report import ControlRow, OperationCard
 from app.domain.route import Route, RouteStep
@@ -91,13 +91,13 @@ def _geometry(
     own = _elements_of(step, elements)
     own_matches = [m for m in matches if m.element_id in step.element_ids]
     depths = [m.depth_mm for m in own_matches if m.depth_mm is not None]
-    diameters = [d for e in own if (d := e.value("Диаметр")) is not None]
-    corners = [r for e in own if (r := e.value("Радиус_скруглений")) is not None]
+    diameters = [d for e in own if (d := e.value(Measure.DIAMETER)) is not None]
+    corners = [r for e in own if (r := e.value(Measure.CORNER_RADIUS)) is not None]
     openings = [
         min(sizes)
         for m in own_matches
         if m.strategy == Strategy.POCKET
-        and (sizes := [v for name, v in m.measured if name in ("Ширина_X", "Длина_Y")])
+        and (sizes := [v for name, v in m.measured if name in (Measure.WIDTH_X, Measure.LENGTH_Y)])
     ]
     if any(e.is_base and e.anchor[2] is not None for e in own):
         depths = []

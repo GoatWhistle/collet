@@ -3,9 +3,8 @@ from dataclasses import dataclass, replace
 
 from app.domain.decision import answer_directives
 from app.domain.directive import merge_directives
-from app.domain.errors import ModelFailure, OptionNotFound, RunNotFound
-from app.domain.feedback import Interpretation, interpret
-from app.domain.feedback_schema import FEEDBACK_SCHEMA, interpretation_from_output
+from app.domain.errors import LanguageModelUnavailable, OptionNotFound, RunNotFound
+from app.domain.feedback_schema import FEEDBACK_SCHEMA, Interpretation, interpretation_from_output
 from app.domain.inference import Effort, StructuredRequest, Tier
 from app.domain.vocabulary import Vocabulary, vocabulary
 from app.usecase.dialog_reply import changes, compose, describe, explain_step, items, route_of
@@ -161,7 +160,7 @@ class PlanDialog:
 
     async def _interpret(self, text: str, vocab: Vocabulary) -> tuple[Interpretation, str]:
         if self._model is None:
-            return interpret(text, vocab), "rules"
+            raise LanguageModelUnavailable()
         context = {
             "operations": vocab.operations,
             "machines": list(vocab.machines),
@@ -169,19 +168,15 @@ class PlanDialog:
             "route": [{"operation_id": op, "machine_id": m} for op, m in vocab.route.items()],
             "message": text,
         }
-        try:
-            completion = await self._model.complete(
-                StructuredRequest(
-                    system=SYSTEM,
-                    prompt=json.dumps(context, ensure_ascii=False),
-                    schema=FEEDBACK_SCHEMA,
-                    tier=Tier.FAST,
-                    effort=Effort.LOW,
-                )
+        completion = await self._model.complete(
+            StructuredRequest(
+                system=SYSTEM,
+                prompt=json.dumps(context, ensure_ascii=False),
+                schema=FEEDBACK_SCHEMA,
+                tier=Tier.FAST,
+                effort=Effort.LOW,
             )
-        except ModelFailure as error:
-            self._logger.warning("feedback_model_failed", detail=error.message)
-            return interpret(text, vocab), "rules"
+        )
         return interpretation_from_output(
             completion.output, vocab, text[:200]
         ), completion.usage.model

@@ -1,5 +1,7 @@
 import json
+from dataclasses import asdict
 from datetime import datetime
+from typing import Any
 
 from psycopg import AsyncConnection, AsyncCursor
 from psycopg.rows import DictRow
@@ -12,6 +14,10 @@ from app.domain.policy import (
     PolicySources,
     Precision,
     ShopPolicy,
+    Stage,
+    ToolKind,
+    ToolRole,
+    TransitionTraits,
 )
 from app.domain.reference import Catalog
 
@@ -83,57 +89,33 @@ async def read_policy(db: AsyncConnection[DictRow]) -> tuple[ShopPolicy, PolicyS
 
 
 def _document(policy: ShopPolicy) -> dict[str, object]:
-    return {
-        "roles": {
-            "transport": policy.roles.transport,
-            "deburr": policy.roles.deburr,
-            "control": policy.roles.control,
-        },
-        "precision": {
-            "diameter_tolerance_mm": policy.precision.diameter_tolerance_mm,
-            "roughness_um": policy.precision.roughness_um,
-        },
-        "order": [
-            {
-                "before": o.before,
-                "after": o.after,
-                "kind": o.kind.value,
-                "source": o.source,
-                "reason": o.reason,
-            }
-            for o in policy.order
-        ],
-        "norm_topics": [list(pair) for pair in policy.norm_topics],
-    }
+    document = asdict(policy)
+    document.pop("model")
+    return document
 
 
-def _policy(document: dict[str, object], model: str) -> ShopPolicy:
-    roles = document.get("roles")
-    precision = document.get("precision")
-    order = document.get("order")
-    topics = document.get("norm_topics")
-    assert isinstance(roles, dict) and isinstance(precision, dict)
-    assert isinstance(order, list) and isinstance(topics, list)
+def _policy(document: dict[str, Any], model: str) -> ShopPolicy:
+    roles = document.get("roles") or {}
+    precision = document.get("precision") or {}
     return ShopPolicy(
-        roles=OperationRoles(
-            transport=roles.get("transport"),
-            deburr=roles.get("deburr"),
-            control=roles.get("control"),
-        ),
-        precision=Precision(
-            diameter_tolerance_mm=precision.get("diameter_tolerance_mm"),
-            roughness_um=precision.get("roughness_um"),
-        ),
+        roles=OperationRoles(**roles),
+        precision=Precision(**precision),
         order=tuple(
-            OrderRule(
-                before=o["before"],
-                after=o["after"],
-                kind=OrderKind(o["kind"]),
-                source=o["source"],
-                reason=o["reason"],
-            )
-            for o in order
+            OrderRule(**{**o, "kind": OrderKind(o["kind"])}) for o in document.get("order") or ()
         ),
-        norm_topics=tuple((str(n), str(t)) for n, t in topics),
+        norm_topics=tuple((str(n), str(t)) for n, t in document.get("norm_topics") or ()),
+        tools=tuple(
+            ToolRole(
+                resource_id=t["resource_id"], kind=ToolKind(t["kind"]), holds=tuple(t["holds"])
+            )
+            for t in document.get("tools") or ()
+        ),
+        transitions=tuple(
+            TransitionTraits(**{**t, "stage": Stage(t["stage"])})
+            for t in document.get("transitions") or ()
+        ),
+        machining_machines=tuple(document.get("machining_machines") or ()),
+        sequence=tuple(document.get("sequence") or ()),
+        finish_allowance_mm=document.get("finish_allowance_mm"),
         model=model,
     )

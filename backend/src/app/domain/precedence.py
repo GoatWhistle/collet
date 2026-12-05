@@ -3,9 +3,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
-from app.domain.policy import OrderKind, OrderRule
+from app.domain.policy import OrderKind, OrderRule, ShopPolicy
 from app.domain.reference import Catalog
-from app.domain.route import OperationNeed, operation_order
+from app.domain.route import OperationNeed
 
 
 class PrecedenceKind(StrEnum):
@@ -19,6 +19,7 @@ class Precedence:
     after: str
     kind: PrecedenceKind
     source: str
+    datum: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -53,14 +54,17 @@ def precedence(
     )
 
 
-def order_needs(needs: tuple[OperationNeed, ...], edges: tuple[Precedence, ...]) -> Ordering:
+def order_needs(
+    needs: tuple[OperationNeed, ...], edges: tuple[Precedence, ...], policy: ShopPolicy
+) -> Ordering:
+    rank = policy.rank
     by_id = {n.operation_id: n for n in needs}
     incoming: dict[str, set[str]] = {n: set() for n in by_id}
     outgoing: dict[str, set[str]] = {n: set() for n in by_id}
     for edge in edges:
         incoming[edge.after].add(edge.before)
         outgoing[edge.before].add(edge.after)
-    ready = [(operation_order(n), n) for n, before in incoming.items() if not before]
+    ready = [(rank(n), n) for n, before in incoming.items() if not before]
     heapq.heapify(ready)
     result: list[str] = []
     while ready:
@@ -69,10 +73,10 @@ def order_needs(needs: tuple[OperationNeed, ...], edges: tuple[Precedence, ...])
         for after in sorted(outgoing[current]):
             incoming[after].discard(current)
             if not incoming[after]:
-                heapq.heappush(ready, (operation_order(after), after))
+                heapq.heappush(ready, (rank(after), after))
     if len(result) < len(by_id):
-        cycle = tuple(sorted((n for n in by_id if n not in result), key=operation_order))
-        numeric = sorted(by_id, key=operation_order)
+        cycle = tuple(sorted((n for n in by_id if n not in result), key=rank))
+        numeric = sorted(by_id, key=rank)
         return Ordering(needs=tuple(by_id[n] for n in numeric), edges=edges, cycle=cycle)
     return Ordering(needs=tuple(by_id[n] for n in result), edges=edges, cycle=())
 
@@ -88,7 +92,9 @@ def violations(sequence: Iterable[str], edges: Iterable[Precedence]) -> tuple[Pr
 
 def _edge(rule: OrderRule) -> Precedence:
     kind = PrecedenceKind.REQUIRES if rule.kind == OrderKind.REQUIRES else PrecedenceKind.ORDER
-    return Precedence(before=rule.before, after=rule.after, kind=kind, source=rule.source)
+    return Precedence(
+        before=rule.before, after=rule.after, kind=kind, source=rule.source, datum=rule.datum
+    )
 
 
 def _order(before: str, after: str, source: str) -> Precedence:

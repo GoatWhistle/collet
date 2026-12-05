@@ -5,7 +5,7 @@ from typing import Protocol, Self
 from app.domain.forecast import Sample
 from app.domain.geometry import Shape
 from app.domain.inference import Completion, StructuredRequest
-from app.domain.part import PartTask, Requirement
+from app.domain.part import Requirement
 from app.domain.policy import PolicySources
 from app.domain.reference import (
     Catalog,
@@ -58,8 +58,6 @@ class StepModelReader(Protocol):
 
 class CaseFileReader(Protocol):
     def requirements(self, data: bytes) -> tuple[Requirement, ...]: ...
-
-    def task(self, data: bytes) -> PartTask: ...
 
     def readings(self, data: bytes) -> tuple[Reading, ...]: ...
 

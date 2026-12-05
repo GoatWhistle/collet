@@ -4,7 +4,7 @@ from xml.etree.ElementTree import ParseError
 
 from app.adapter.casefiles import documents, tables
 from app.domain.errors import InvalidCaseFile
-from app.domain.part import PartTask, Requirement
+from app.domain.part import Requirement
 from app.domain.reference import (
     CuttingMode,
     Machine,
@@ -28,9 +28,6 @@ def _read[T](label: str, parse: Callable[[bytes], T], data: bytes) -> T:
 class CaseFiles:
     def requirements(self, data: bytes) -> tuple[Requirement, ...]:
         return _read("requirements", tables.requirements, data)
-
-    def task(self, data: bytes) -> PartTask:
-        return _read("task", documents.task, data)
 
     def readings(self, data: bytes) -> tuple[Reading, ...]:
         return _read("readings", tables.readings, data)
