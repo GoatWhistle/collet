@@ -89,7 +89,18 @@
     "riskOnly": {
       "one": "Only {{machine}} can run operation {{operations}}, and the forecast gives it a {{value}} failure risk within {{hours}} h.",
       "other": "Only {{machine}} can run operations {{operations}}, and the forecast gives it a {{value}} failure risk within {{hours}} h."
-    }
+    },
+    "missing": "{{ids}} not found in the model.",
+    "mismatch": {
+      "one": "{{ids}} differs from the model.",
+      "other": "{{ids}} differ from the model."
+    },
+    "noRule": "{{ids}}: no shop rule, operations chosen by the agent.",
+    "byA02": "Machined per A02.",
+    "agentKept": "Agent's operations kept.",
+    "keepA02": "Machine per A02",
+    "confirm": "Confirm",
+    "exclude": "Exclude"
   },
   "agents": {
     "description": "What each agent received, produced and handed on"

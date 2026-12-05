@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n"
 import { useReasonLines } from "../pipeline/rejections"
 import { groupReasons } from "../pipeline/step-facts"
 import { DecisionRow } from "./decision-row"
+import { DoubtRow, doubtGroups, isElementDoubt } from "./element-doubts"
 import { operationNumber } from "./operation-numbers"
 
 type Report = RunReport
@@ -45,14 +46,20 @@ export function AttentionBar({ report }: { readonly report: Report }) {
       decision.chosen === null || (decision.chosen_by === "default" && decision.blocking),
   )
   if (decisions.length === 0 && report.blocked.length === 0) return null
+  const groups = doubtGroups(report, decisions)
   return (
     <section
       aria-label={t("run.attention.title")}
       className="mx-4 mt-3 grid gap-3 rounded-xl border border-line-strong bg-surface-1 px-4 py-3 md:mx-6"
     >
-      {decisions.map((decision) => (
-        <DecisionRow key={decision.decision_id} report={report} decision={decision} />
+      {groups.map((group) => (
+        <DoubtRow key={group.kind} report={report} group={group} />
       ))}
+      {decisions
+        .filter((decision) => !isElementDoubt(decision))
+        .map((decision) => (
+          <DecisionRow key={decision.decision_id} report={report} decision={decision} />
+        ))}
       {report.blocked.length > 0 && <BlockedRow report={report} />}
     </section>
   )
