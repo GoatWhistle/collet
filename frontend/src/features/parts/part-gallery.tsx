@@ -6,10 +6,10 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ErrorState } from "@/components/states/error-state"
 import { GalleryPort } from "@/components/three"
-import { useDeletePart, useParts } from "@/lib/api"
+import { useDeletePart, useParts, useRuns } from "@/lib/api"
 import { errorKey, useDocumentTitle, useT } from "@/lib/i18n"
 import { GallerySkeleton } from "./gallery-skeleton"
-import { PartCard } from "./part-card"
+import { PartRow } from "./part-row"
 import { UploadDialog } from "./upload-dialog"
 import { useFresh, useStagger } from "./use-fresh"
 import { useWebgl } from "./use-webgl"
@@ -22,7 +22,17 @@ export function PartGallery() {
   const parts = useParts()
   const remove = useDeletePart()
   const webgl = useWebgl()
+  const runs = useRuns(100)
   const [hovered, setHovered] = useState<string | null>(null)
+  const lastRuns = useMemo(() => {
+    const latest = new Map<string, string>()
+    for (const run of runs.data?.runs ?? []) {
+      const known = latest.get(run.part_id ?? "")
+      if (run.part_id !== null && (known === undefined || known < run.created_at))
+        latest.set(run.part_id, run.created_at)
+    }
+    return latest
+  }, [runs.data])
   const list = useMemo(() => parts.data?.parts ?? [], [parts.data])
   const ids = useMemo(() => list.map((part) => part.part_id), [list])
   const [fresh, setFresh] = useFresh("part", ids)
@@ -52,16 +62,16 @@ export function PartGallery() {
         </div>
       )}
       {list.length > 0 && (
-        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="panel grid divide-y divide-line overflow-hidden rounded-xl">
           <AnimatePresence mode="popLayout">
             {list.map((part, index) => (
               <motion.li
                 key={part.part_id}
                 id={`part-${part.part_id}`}
                 layout
-                initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.16 } }}
                 transition={{
                   duration: 0.28,
                   ease: EASE,
@@ -69,12 +79,12 @@ export function PartGallery() {
                   layout: { duration: 0.28, ease: EASE },
                 }}
               >
-                <PartCard
+                <PartRow
                   part={part}
+                  lastRun={lastRuns.get(part.part_id)}
                   webgl={webgl === true}
                   flat={webgl === false}
                   hot={hovered === part.part_id || fresh === part.part_id}
-                  dim={hovered !== null && hovered !== part.part_id}
                   fresh={fresh === part.part_id}
                   delay={delay(part.part_id, index) * 2}
                   onHover={setHovered}

@@ -22,7 +22,7 @@ const SCALE: Record<MachineKind, number> = {
 }
 
 function Scene({ kind, phase, hot, dim, running }: MachineTileProps) {
-  const kit = useKit(dim ? 0.45 : running ? 0 : 0.55, hot ? 0.7 : 0)
+  const kit = useKit(dim ? 0.45 : running ? 0 : 0.75, hot ? 0.7 : 0)
   const height = MACHINE_HEIGHT[kind] * SCALE[kind]
   return (
     <>

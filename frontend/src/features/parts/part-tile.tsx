@@ -11,9 +11,10 @@ export interface PartTileProps {
   readonly hot: boolean
   readonly dim: boolean
   readonly delay: number
+  readonly floor?: boolean
 }
 
-function Scene({ geometry, hot, dim, delay }: PartTileProps) {
+function Scene({ geometry, hot, dim, delay, floor = true }: PartTileProps) {
   const kit = usePartKit(dim ? 0.45 : 0, hot ? 0.55 : 0)
   return (
     <>
@@ -21,7 +22,7 @@ function Scene({ geometry, hot, dim, delay }: PartTileProps) {
       <Turntable speed={hot ? 0.9 : 0.22} delay={delay}>
         <PartModel geometry={geometry} kit={kit} size={2.3} />
       </Turntable>
-      <Floor size={8} cell={0.2} />
+      {floor && <Floor size={8} cell={0.2} />}
     </>
   )
 }

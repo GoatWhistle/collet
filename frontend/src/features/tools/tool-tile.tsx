@@ -16,9 +16,9 @@ export interface ToolTileProps {
   readonly phase: number
 }
 
-const FIT: Partial<Record<ToolShape, number>> = {
+export const TOOL_FIT: Partial<Record<ToolShape, number>> = {
   caliper: 0.78,
-  vise: 0.86,
+  vise: 0.74,
   boreGauge: 0.84,
   scraper: 1.25,
   tray: 0.9,
@@ -69,7 +69,7 @@ function Scene({ shape, diameter, length, hot, dim, phase }: ToolTileProps) {
       />
       <group rotation-z={cutter ? 0.16 : 0}>
         <Spin hot={hot} phase={phase}>
-          <group scale={FIT[shape] ?? 1}>
+          <group scale={TOOL_FIT[shape] ?? 1}>
             <ToolModel shape={shape} kit={kit} diameter={diameter} length={length} />
           </group>
         </Spin>
