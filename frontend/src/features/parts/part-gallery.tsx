@@ -72,6 +72,7 @@ export function PartGallery() {
                 <PartCard
                   part={part}
                   webgl={webgl === true}
+                  flat={webgl === false}
                   hot={hovered === part.part_id || fresh === part.part_id}
                   dim={hovered !== null && hovered !== part.part_id}
                   fresh={fresh === part.part_id}
