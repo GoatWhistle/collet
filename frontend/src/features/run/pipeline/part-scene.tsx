@@ -6,7 +6,7 @@ import { useRef } from "react"
 import { type Group, PerspectiveCamera } from "three"
 import { ContactShadow, Floor } from "@/components/three"
 import { profileSpan, StageModel, useStageLook } from "@/components/three/part"
-import { PartRuler } from "./part-ruler"
+import { PartRuler } from "../ruler/part-ruler"
 import type { StageData, StageLayout } from "./stages"
 import type { StageSolids } from "./use-stage-solids"
 
