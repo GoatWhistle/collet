@@ -9,7 +9,6 @@ import {
   LineBasicMaterial,
   Vector3,
 } from "three"
-import { LabelBoard, scaleLabels } from "./ruler-board"
 import {
   chooseSides,
   fadeParts,
@@ -23,19 +22,31 @@ import {
 } from "./ruler-frame"
 import { innerValues, type RulerMark, stepOf } from "./ruler-layout"
 import { RulerScale } from "./ruler-scale"
-import { useRulerTexts } from "./ruler-texts"
+import { RulerFades } from "./ruler-text"
 
 export interface RulerProps {
   readonly width: number
   readonly depth: number
   readonly height: number
   readonly base: number
+  readonly gap: number
   readonly scale: number
   readonly unit: string
   readonly marks: readonly RulerMark[]
   readonly levels: readonly number[]
   readonly flipped: boolean
   readonly format: (value: number) => string
+}
+
+function materialsOf(): RulerMaterials {
+  const steel = () => new LineBasicMaterial({ transparent: true })
+  return {
+    along: steel(),
+    across: steel(),
+    height: steel(),
+    signal: new LineBasicMaterial(),
+    guide: new LineBasicMaterial({ transparent: true, opacity: 0.6 }),
+  }
 }
 
 function partsOf(
@@ -50,22 +61,21 @@ function partsOf(
   return { root, row, column, post, stem }
 }
 
-function materialsOf(): RulerMaterials {
-  const steel = () => new LineBasicMaterial({ transparent: true })
-  return {
-    along: steel(),
-    across: steel(),
-    height: steel(),
-    signal: new LineBasicMaterial(),
-    guide: new LineBasicMaterial({ transparent: true, opacity: 0.6 }),
-  }
+function useGuides(count: number): BufferGeometry {
+  const guides = useMemo(() => {
+    const geometry = new BufferGeometry()
+    const room = new Float32Array(Math.max(count, 1) * 36)
+    geometry.setAttribute("position", new Float32BufferAttribute(room, 3))
+    return geometry
+  }, [count])
+  useEffect(() => () => guides.dispose(), [guides])
+  return guides
 }
 
 export function Ruler(props: RulerProps) {
-  const { width, depth, height, base, scale, unit, marks, levels, flipped, format } = props
+  const { width, depth, height, base, gap, scale, unit, marks, levels, flipped, format } = props
   const camera = useThree((state) => state.camera)
   const size = useThree((state) => state.size)
-  const board = useMemo(() => new LabelBoard(), [])
   const fades = useMemo(() => new Map<string, number>(), [])
   const probe = useMemo(() => new Vector3(), [])
   const root = useRef<Group>(null)
@@ -76,7 +86,7 @@ export function Ruler(props: RulerProps) {
   const sides = useRef<Sides>({ front: null, left: null, tick: null })
   const step = stepOf(Math.max(width, depth))
   const rise = stepOf(height)
-  const box: RulerBox = { width, depth, height, scale, base, step, rise }
+  const box: RulerBox = { width, depth, height, scale, base, step, rise, gap }
   const points = useMemo(
     () =>
       marks.map((mark) => [(mark.x - width / 2) * scale, (depth / 2 - mark.y) * scale] as const),
@@ -99,37 +109,8 @@ export function Ruler(props: RulerProps) {
     [marks, depth],
   )
   const levelMarks = useMemo(() => innerValues(levels, height), [levels, height])
-  const specs = useMemo(() => {
-    const list = [
-      { name: "along", length: width, step, marks: alongMarks, zero: true, unit },
-      { name: "across", length: depth, step, marks: acrossMarks, zero: false },
-      { name: "height", length: height, step: rise, marks: levelMarks, zero: false },
-    ].flatMap((item) => scaleLabels({ ...item, scale, format }))
-    board.setSpecs(list)
-    return list
-  }, [
-    board,
-    width,
-    depth,
-    height,
-    step,
-    rise,
-    alongMarks,
-    acrossMarks,
-    levelMarks,
-    unit,
-    scale,
-    format,
-  ])
-  useRulerTexts(board, specs)
-  const guides = useMemo(() => {
-    const geometry = new BufferGeometry()
-    const room = new Float32Array(Math.max(points.length, 1) * 36)
-    geometry.setAttribute("position", new Float32BufferAttribute(room, 3))
-    return geometry
-  }, [points])
+  const guides = useGuides(points.length)
   const materials = useMemo(materialsOf, [])
-  useEffect(() => () => guides.dispose(), [guides])
   useEffect(
     () => () => {
       for (const material of Object.values(materials)) material.dispose()
@@ -147,46 +128,52 @@ export function Ruler(props: RulerProps) {
     parts.root.updateWorldMatrix(true, true)
     fadeParts(parts, box, fades, camera, size, delta, first)
     paint(materials, fades)
-    board.layout(
-      { along: parts.row, across: parts.column, height: parts.stem },
-      camera,
-      size,
-      fades,
-    )
   })
-  const shared = { scale, signal: materials.signal }
+  const shared = { scale, format, signal: materials.signal }
   return (
-    <group ref={root}>
-      <lineSegments geometry={guides} material={materials.guide} />
-      <group ref={row}>
-        <RulerScale
-          {...shared}
-          length={width}
-          step={step}
-          marks={alongMarks}
-          steel={materials.along}
-        />
-      </group>
-      <group ref={column} rotation-y={Math.PI / 2}>
-        <RulerScale
-          {...shared}
-          length={depth}
-          step={step}
-          marks={acrossMarks}
-          steel={materials.across}
-        />
-      </group>
-      <group ref={post}>
-        <group ref={stem} rotation-z={flipped ? -Math.PI / 2 : Math.PI / 2}>
+    <RulerFades value={fades}>
+      <group ref={root}>
+        <lineSegments geometry={guides} material={materials.guide} />
+        <group ref={row}>
           <RulerScale
             {...shared}
-            length={height}
-            step={rise}
-            marks={levelMarks}
-            steel={materials.height}
+            name="along"
+            length={width}
+            step={step}
+            marks={alongMarks}
+            zero
+            unit={unit}
+            flat
+            steel={materials.along}
           />
         </group>
+        <group ref={column} rotation-y={Math.PI / 2}>
+          <RulerScale
+            {...shared}
+            name="across"
+            length={depth}
+            step={step}
+            marks={acrossMarks}
+            zero={false}
+            flat
+            steel={materials.across}
+          />
+        </group>
+        <group ref={post}>
+          <group ref={stem} rotation-z={flipped ? -Math.PI / 2 : Math.PI / 2}>
+            <RulerScale
+              {...shared}
+              name="height"
+              length={height}
+              step={rise}
+              marks={levelMarks}
+              zero={false}
+              flat={false}
+              steel={materials.height}
+            />
+          </group>
+        </group>
       </group>
-    </group>
+    </RulerFades>
   )
 }

@@ -27,11 +27,25 @@ export function labelsOf(
   step: number,
   marks: readonly number[],
   zero: boolean,
+  gap: number,
 ): number[] {
+  const room = Math.max(step * 0.4, gap)
   return ticksOf(length, step)
     .filter((value) => Math.abs(value / step - Math.round(value / step)) < 1e-6)
     .filter((value) => zero || value > 0)
-    .filter((value) => marks.every((mark) => Math.abs(mark - value) > step * 0.4))
+    .filter((value) => marks.every((mark) => Math.abs(mark - value) > room))
+}
+
+export function spacedValues(values: readonly number[], gap: number): number[] {
+  const kept: number[] = []
+  for (const value of values)
+    if (kept.every((other) => Math.abs(other - value) >= gap)) kept.push(value)
+  return kept
+}
+
+export function axisLine(length: number, scale: number): number[] {
+  const half = (length * scale) / 2
+  return [-half, 0, 0, half, 0, 0]
 }
 
 export function tickLines(length: number, step: number, scale: number, major: number): number[] {

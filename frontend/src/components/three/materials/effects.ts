@@ -21,6 +21,8 @@ export function gridMaterial(cell: number, fade: number): ShaderMaterial {
       uHaze: { value: palette.haze },
       uCell: { value: cell },
       uFade: { value: fade },
+      uOrigin: { value: new Vector2() },
+      uMajor: { value: 5 },
     },
   })
 }

@@ -14,6 +14,8 @@ uniform vec3 uLine;
 uniform vec3 uBackground;
 uniform float uCell;
 uniform float uFade;
+uniform vec2 uOrigin;
+uniform float uMajor;
 in vec3 vWorld;
 
 float gridLine(vec2 p, float cell, float width) {
@@ -22,11 +24,11 @@ float gridLine(vec2 p, float cell, float width) {
 }
 
 void main() {
-  vec2 p = vWorld.xz;
+  vec2 p = vWorld.xz - uOrigin;
   vec3 v = normalize(cameraPosition - vWorld);
   float minor = gridLine(p, uCell, 1.0) * 0.3;
-  float major = gridLine(p, uCell * 5.0, 1.25) * 0.72;
-  float d = length(p);
+  float major = gridLine(p, uCell * uMajor, 1.25) * 0.72;
+  float d = length(vWorld.xz);
   float fade = 1.0 - smoothstep(uFade * 0.2, uFade, d);
   vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
   float graze = pow(1.0 - max(v.y, 0.0), 4.0);

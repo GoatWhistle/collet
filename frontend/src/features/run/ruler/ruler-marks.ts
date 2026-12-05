@@ -24,8 +24,12 @@ function chosen(profile: PartProfile, faces: readonly string[] | null): Placed[]
   return items.filter((item) => item.feature.faces.some((face) => wanted.has(face)))
 }
 
-export function rulerMarks(profile: PartProfile, faces: readonly string[] | null): RulerMark[] {
-  const [x0, y0] = profile.bounds
+export function rulerMarks(
+  profile: PartProfile,
+  faces: readonly string[] | null,
+  x0: number,
+  y0: number,
+): RulerMark[] {
   const marks = chosen(profile, faces).flatMap(({ feature, bounds: [a, b, c, d] }) =>
     feature.radius !== null
       ? [{ x: (a + c) / 2 - x0, y: (b + d) / 2 - y0 }]
@@ -39,9 +43,13 @@ export function rulerMarks(profile: PartProfile, faces: readonly string[] | null
   return [...seen.values()]
 }
 
-export function rulerLevels(profile: PartProfile, faces: readonly string[] | null): number[] {
+export function rulerLevels(
+  profile: PartProfile,
+  faces: readonly string[] | null,
+  z0: number,
+): number[] {
   if (faces === null) return []
   return chosen(profile, faces)
-    .map((item) => item.feature.low - profile.base)
+    .map((item) => item.feature.low - z0)
     .filter((level) => Number.isFinite(level))
 }

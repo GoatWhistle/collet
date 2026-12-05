@@ -16,6 +16,8 @@ export const SCENE_TOKENS = {
   stop: "--scene-stop",
   haze: "--scene-haze",
   signal: "--signal",
+  signalInk: "--signal-ink",
+  muted: "--muted-foreground",
   success: "--success",
   warning: "--warning",
   danger: "--danger",
