@@ -37,6 +37,15 @@ def test_model_is_evaluated_after_split(client: TestClient) -> None:
     assert not features & {"days_since_failure", "days_since_maintenance"}
 
 
+def test_day_ahead_forecast_is_checked_week_by_week(client: TestClient) -> None:
+    day_ahead = client.get("/api/v1/forecast/model").json()["metrics"]["day_ahead"]
+    assert (day_ahead["lead_h"], day_ahead["span_h"]) == (24, 24)
+    assert len(day_ahead["folds"]) >= 2
+    assert sum(f["test_size"] for f in day_ahead["folds"]) == day_ahead["test_size"]
+    assert day_ahead["prevalence"] < day_ahead["permutation_p95"] < 1
+    assert 0 <= day_ahead["schedule_pr_auc"] <= 1 and 0 <= day_ahead["pr_auc"] <= 1
+
+
 def test_readings_filter_by_machine(client: TestClient) -> None:
     body = client.get("/api/v1/forecast/readings", params={"machine": "M02"}).json()
     assert body["readings"]

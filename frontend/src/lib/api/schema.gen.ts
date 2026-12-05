@@ -965,6 +965,12 @@ export interface components {
             baseline_value: number;
             /** Test Period */
             test_period: string;
+            /** Day Ahead Pr Auc */
+            day_ahead_pr_auc?: number | null;
+            /** Day Ahead Prevalence */
+            day_ahead_prevalence?: number | null;
+            /** Day Ahead Schedule Pr Auc */
+            day_ahead_schedule_pr_auc?: number | null;
             /** Risks */
             risks: components["schemas"]["MachineRiskSchema"][];
             /** Hour Gaps */

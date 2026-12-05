@@ -57,6 +57,7 @@ class ForecastAgent:
         if stale:
             notes.append("stale_readings:" + ",".join(stale))
         metrics = stored.metrics
+        day_ahead = metrics.day_ahead
         report = ForecastReport(
             model_version=stored.version,
             metric_name=metrics.metric_name,
@@ -66,5 +67,8 @@ class ForecastAgent:
             risks=risks,
             hour_gaps=gaps,
             notes=tuple(notes),
+            day_ahead_pr_auc=day_ahead.pr_auc if day_ahead else None,
+            day_ahead_prevalence=day_ahead.prevalence if day_ahead else None,
+            day_ahead_schedule_pr_auc=day_ahead.schedule_pr_auc if day_ahead else None,
         )
         return report, tuple(questions)

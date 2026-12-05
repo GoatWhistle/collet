@@ -107,6 +107,9 @@ class ForecastReportSchema(BaseModel):
     metric_value: float
     baseline_value: float
     test_period: str
+    day_ahead_pr_auc: float | None = None
+    day_ahead_prevalence: float | None = None
+    day_ahead_schedule_pr_auc: float | None = None
     risks: list[MachineRiskSchema]
     hour_gaps: list[str]
     notes: list[str]

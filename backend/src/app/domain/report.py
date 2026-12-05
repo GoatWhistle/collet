@@ -53,6 +53,9 @@ class ForecastReport:
     risks: tuple[MachineRisk, ...]
     hour_gaps: tuple[str, ...]
     notes: tuple[str, ...]
+    day_ahead_pr_auc: float | None = None
+    day_ahead_prevalence: float | None = None
+    day_ahead_schedule_pr_auc: float | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

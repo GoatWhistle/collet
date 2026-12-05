@@ -108,6 +108,7 @@
     "logreg": "Logistic regression",
     "baseline": "Vibration threshold",
     "data": "{{kind}}, A08 features, 24 h failure labels from A09",
-    "check": "Test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}"
+    "check": "Test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}",
+    "dayAhead": "Next-day forecast (failure in 24–48 h): {{metric}} {{value}} at a failure share of {{prevalence}}, failure schedule alone {{schedule}}"
   }
 }

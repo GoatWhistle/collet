@@ -30,6 +30,30 @@ class ReferenceFiles:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class DayAheadFold:
+    test_from: str
+    test_size: int
+    test_positive: int
+    pr_auc: float
+    roc_auc: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DayAheadMetrics:
+    lead_h: int
+    span_h: int
+    pr_auc: float
+    roc_auc: float
+    prevalence: float
+    permutation_p95: float
+    schedule_pr_auc: float
+    schedule_roc_auc: float
+    test_size: int
+    test_positive: int
+    folds: tuple[DayAheadFold, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ModelMetrics:
     metric_name: str
     metric_value: float
@@ -44,6 +68,7 @@ class ModelMetrics:
     test_positive: int
     train_period: str
     test_period: str
+    day_ahead: DayAheadMetrics | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

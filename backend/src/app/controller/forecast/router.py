@@ -17,6 +17,28 @@ ERRORS: dict[int | str, dict[str, object]] = {
 }
 
 
+class DayAheadFoldSchema(BaseModel):
+    test_from: str
+    test_size: int
+    test_positive: int
+    pr_auc: float
+    roc_auc: float
+
+
+class DayAheadSchema(BaseModel):
+    lead_h: int
+    span_h: int
+    pr_auc: float
+    roc_auc: float
+    prevalence: float
+    permutation_p95: float
+    schedule_pr_auc: float
+    schedule_roc_auc: float
+    test_size: int
+    test_positive: int
+    folds: list[DayAheadFoldSchema]
+
+
 class MetricsSchema(BaseModel):
     metric_name: str
     metric_value: float
@@ -31,6 +53,7 @@ class MetricsSchema(BaseModel):
     test_positive: int
     train_period: str
     test_period: str
+    day_ahead: DayAheadSchema | None
 
 
 class WeightSchema(BaseModel):

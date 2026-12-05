@@ -31,6 +31,16 @@ export function ModelLine({ report }: { readonly report: RunReport }) {
           })}
         </p>
       )}
+      {forecast.day_ahead_pr_auc != null && (
+        <p className="tabular-nums">
+          {t("risks.model.dayAhead", {
+            metric: forecast.metric_name.replace("_", "-").toUpperCase(),
+            value: formatNumber(locale, forecast.day_ahead_pr_auc, 2, true),
+            prevalence: formatNumber(locale, forecast.day_ahead_prevalence ?? 0, 2, true),
+            schedule: formatNumber(locale, forecast.day_ahead_schedule_pr_auc ?? 0, 2, true),
+          })}
+        </p>
+      )}
     </div>
   )
 }

@@ -1,12 +1,13 @@
 from dataclasses import asdict
 from datetime import datetime
+from typing import Any
 
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 
 from app.domain.forecast import LogisticModel
-from app.usecase.dto import ModelMetrics, StoredModel
+from app.usecase.dto import DayAheadFold, DayAheadMetrics, ModelMetrics, StoredModel
 
 INSERT_MODEL = """
 INSERT INTO forecast_model (version, trained_at, model, metrics, test_points)
@@ -54,9 +55,19 @@ class PostgresForecastModelRepository:
                 weights=tuple(raw["weights"]),
                 bias=float(raw["bias"]),
             ),
-            metrics=ModelMetrics(**row["metrics"]),
+            metrics=_metrics(row["metrics"]),
             test_points=tuple(
                 (str(m), datetime.fromisoformat(at), float(p), int(label))
                 for m, at, p, label in row["test_points"]
             ),
         )
+
+
+def _metrics(raw: dict[str, Any]) -> ModelMetrics:
+    fields = {k: v for k, v in raw.items() if k != "day_ahead"}
+    day_ahead = raw.get("day_ahead")
+    if not isinstance(day_ahead, dict):
+        return ModelMetrics(**fields)
+    folds = tuple(DayAheadFold(**f) for f in day_ahead["folds"])
+    rest = {k: v for k, v in day_ahead.items() if k != "folds"}
+    return ModelMetrics(**fields, day_ahead=DayAheadMetrics(**rest, folds=folds))

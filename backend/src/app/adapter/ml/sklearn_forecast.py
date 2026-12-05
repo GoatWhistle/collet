@@ -1,23 +1,90 @@
 import asyncio
 from collections.abc import Sequence
+from datetime import datetime, timedelta
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
+from app.domain.day_ahead import LEAD, SPAN, DayAheadSample
 from app.domain.errors import ForecastNotTrained
 from app.domain.forecast import FEATURE_NAMES, LogisticModel, Sample
-from app.usecase.dto import ModelMetrics, TrainedModel
+from app.usecase.dto import DayAheadFold, DayAheadMetrics, ModelMetrics, TrainedModel
 
 THRESHOLD = 0.5
 INVERSE_REGULARIZATION = 10.0
 VIBRATION_FEATURE = FEATURE_NAMES.index("vibration_rms_mm_s")
 
 
+DAY_AHEAD_C = 1.0
+FOLD_LENGTH = timedelta(days=7)
+PERMUTATIONS = 1000
+
+
 class SklearnForecastTrainer:
     async def fit(self, train: Sequence[Sample], test: Sequence[Sample]) -> TrainedModel:
         return await asyncio.to_thread(_fit, list(train), list(test))
+
+    async def walk_forward(
+        self, samples: Sequence[DayAheadSample], test_starts: Sequence[datetime]
+    ) -> DayAheadMetrics:
+        return await asyncio.to_thread(_walk_forward, list(samples), list(test_starts))
+
+
+def _walk_forward(samples: list[DayAheadSample], starts: list[datetime]) -> DayAheadMetrics:
+    x = np.array([s.features for s in samples], dtype=float)
+    y = np.array([s.label for s in samples])
+    since = np.array([s.hours_since_failure for s in samples])
+    taken = np.array([s.taken_at.timestamp() for s in samples])
+    horizon = (LEAD + SPAN).total_seconds()
+    folds: list[DayAheadFold] = []
+    predicted: list[np.ndarray] = []
+    tested: list[np.ndarray] = []
+    for start in starts:
+        begin = start.timestamp()
+        train = taken + horizon <= begin
+        test = (taken >= begin) & (taken < begin + FOLD_LENGTH.total_seconds())
+        if len(set(y[train].tolist())) < 2 or len(set(y[test].tolist())) < 2:
+            continue
+        scaler = StandardScaler().fit(x[train])
+        classifier = LogisticRegression(C=DAY_AHEAD_C, class_weight="balanced", max_iter=5000)
+        classifier.fit(scaler.transform(x[train]), y[train])
+        probabilities = classifier.predict_proba(scaler.transform(x[test]))[:, 1]
+        folds.append(
+            DayAheadFold(
+                test_from=start.isoformat(),
+                test_size=int(test.sum()),
+                test_positive=int(y[test].sum()),
+                pr_auc=round(float(average_precision_score(y[test], probabilities)), 4),
+                roc_auc=round(float(roc_auc_score(y[test], probabilities)), 4),
+            )
+        )
+        predicted.append(probabilities)
+        tested.append(np.flatnonzero(test))
+    if not folds:
+        raise ForecastNotTrained("No day-ahead fold has both failure and normal windows")
+    scores = np.concatenate(predicted)
+    index = np.concatenate(tested)
+    labels = y[index]
+    pr_auc = float(average_precision_score(labels, scores))
+    generator = np.random.default_rng(0)
+    null = [
+        average_precision_score(generator.permutation(labels), scores) for _ in range(PERMUTATIONS)
+    ]
+    return DayAheadMetrics(
+        lead_h=int(LEAD.total_seconds() // 3600),
+        span_h=int(SPAN.total_seconds() // 3600),
+        pr_auc=round(pr_auc, 4),
+        roc_auc=round(float(roc_auc_score(labels, scores)), 4),
+        prevalence=round(float(labels.mean()), 4),
+        permutation_p95=round(float(np.percentile(null, 95)), 4),
+        schedule_pr_auc=round(float(average_precision_score(labels, since[index])), 4),
+        schedule_roc_auc=round(float(roc_auc_score(labels, since[index])), 4),
+        test_size=len(labels),
+        test_positive=int(labels.sum()),
+        folds=tuple(folds),
+    )
 
 
 def _fit(train: list[Sample], test: list[Sample]) -> TrainedModel:

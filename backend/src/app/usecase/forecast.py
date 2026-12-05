@@ -1,6 +1,8 @@
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
+from app.domain.day_ahead import day_ahead_samples
 from app.domain.errors import ForecastNotTrained
 from app.domain.forecast import (
     build_samples,
@@ -15,6 +17,7 @@ from app.usecase.interface import Clock, ForecastTrainer, Logger, UnitOfWorkFact
 
 SPLIT_AT = datetime(2026, 11, 19, tzinfo=timezone(timedelta(hours=3)))
 HORIZON = timedelta(hours=24)
+DAY_AHEAD_FOLDS = tuple(SPLIT_AT - timedelta(days=7 * n) for n in (3, 2, 1, 0))
 
 
 class TrainForecast:
@@ -36,12 +39,15 @@ class TrainForecast:
         train = [s for s in samples if s.label is not None and s.taken_at + HORIZON <= SPLIT_AT]
         test = [s for s in samples if s.label is not None and s.taken_at >= SPLIT_AT]
         trained = await self._trainer.fit(train, test)
+        day_ahead = await self._trainer.walk_forward(
+            day_ahead_samples(history.readings, history.events, known_until), DAY_AHEAD_FOLDS
+        )
         now = self._clock()
         stored = StoredModel(
             version=f"logreg-{now:%Y%m%d%H%M%S}",
             trained_at=now,
             model=trained.model,
-            metrics=trained.metrics,
+            metrics=replace(trained.metrics, day_ahead=day_ahead),
             test_points=trained.test_points,
         )
         async with self._uow() as uow:

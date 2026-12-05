@@ -2,6 +2,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Protocol, Self
 
+from app.domain.day_ahead import DayAheadSample
 from app.domain.forecast import Sample
 from app.domain.geometry import Shape
 from app.domain.inference import Completion, StructuredRequest
@@ -20,6 +21,7 @@ from app.domain.reference import (
 from app.domain.report import RunReport
 from app.usecase.dto import (
     CaseFile,
+    DayAheadMetrics,
     DocumentFile,
     DocumentInfo,
     JsonObject,
@@ -80,6 +82,10 @@ class CaseFileReader(Protocol):
 
 class ForecastTrainer(Protocol):
     async def fit(self, train: Sequence[Sample], test: Sequence[Sample]) -> TrainedModel: ...
+
+    async def walk_forward(
+        self, samples: Sequence[DayAheadSample], test_starts: Sequence[datetime]
+    ) -> DayAheadMetrics: ...
 
 
 class DocumentRenderer(Protocol):

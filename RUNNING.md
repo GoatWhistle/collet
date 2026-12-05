@@ -60,7 +60,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /parts/{id}/task` | Stored A03 task of a part parsed like a run reads it (material, blank and part size, batch, elements, forecast moment and horizon); 404 `task_not_found` when the part has none |
 | `POST /parts`, `DELETE /parts/{id}` | Store a part (multipart: `step`, `requirements`, optional `task`, `designation`); files are read before storing. Delete a part; its runs keep their own inputs |
 | `POST /parts/{id}/runs` | Run a stored part (multipart: optional `task`, else the stored one; repeated `machine_ids`: listed machines available, all others not; `mode`) |
-| `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09 |
+| `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09. `metrics.day_ahead` holds the week-by-week check of a second model for failures 24–48 h ahead, with the permutation and failure-schedule baselines |
 | `GET /forecast/readings?machine=M01` | Machine readings and events for the charts |
 | `GET /runs/demo`, `POST /runs/demo/{part}` | Case parts in `data/parts/`; run one with an availability override and `mode` (`auto` or `interactive`) |
 | `POST /runs` | Run on uploaded files (multipart: `step`, `requirements`, `task`, optional `readings`, `availability`, `mode`) |
