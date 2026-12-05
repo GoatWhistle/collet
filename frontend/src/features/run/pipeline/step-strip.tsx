@@ -5,17 +5,17 @@ import { motion } from "motion/react"
 import { useEffect, useRef } from "react"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { StationData } from "./stations"
+import type { StageData } from "./stages"
 
 export interface StepStripProps {
-  readonly stations: readonly StationData[]
+  readonly stages: readonly StageData[]
   readonly focus: number | null
   readonly hovered: number | null
   readonly onSelect: (index: number) => void
   readonly onHover: (index: number | null) => void
 }
 
-export function StepStrip({ stations, focus, hovered, onSelect, onHover }: StepStripProps) {
+export function StepStrip({ stages, focus, hovered, onSelect, onHover }: StepStripProps) {
   const { t } = useT()
   const list = useRef<HTMLOListElement>(null)
   useEffect(() => {
@@ -30,8 +30,8 @@ export function StepStrip({ stations, focus, hovered, onSelect, onHover }: StepS
         ref={list}
         className="flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-6"
       >
-        {stations.map((station, index) => {
-          const blocked = station.kind === null
+        {stages.map((station, index) => {
+          const blocked = station.kind === "blocked"
           const active = focus === station.index
           return (
             <motion.li
@@ -69,12 +69,14 @@ export function StepStrip({ stations, focus, hovered, onSelect, onHover }: StepS
                     </>
                   ) : (
                     <>
-                      {station.number}
+                      {station.kind === "blank" ? t("run.pipeline.start") : station.number}
                       <span className="ml-auto">{station.machineId}</span>
                     </>
                   )}
                 </span>
-                <span className="truncate text-sm">{station.name}</span>
+                <span className="truncate text-sm">
+                  {station.kind === "blank" ? t("run.pipeline.blank") : station.name}
+                </span>
               </button>
             </motion.li>
           )

@@ -1,31 +1,43 @@
 "use client"
 
-import { ChevronLeftIcon, ChevronRightIcon, TriangleAlertIcon } from "lucide-react"
-import { motion } from "motion/react"
+import { TriangleAlertIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import type { CatalogMachine, RunReport } from "@/lib/api"
-import { formatNumber, useT } from "@/lib/i18n"
+import { formatNumber, formatSize, useT } from "@/lib/i18n"
 import { RiskBadge } from "./risk-badge"
-import { alternatives, blockedReasons, machineRisk, type Rejection, stepTools } from "./step-facts"
+import { alternatives, blockedReasons, machineRisk, type Rejection } from "./step-facts"
 
 type Report = RunReport
+type Step = Report["steps"][number]
 
-export interface StepDetailProps {
-  readonly report: Report
-  readonly index: number
-  readonly machines: readonly CatalogMachine[]
-  readonly onStep: (index: number) => void
+function Section({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
+        {label}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
+function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <div className="grid content-start gap-1 rounded-lg border bg-background/40 px-3 py-2">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-sm tabular-nums">{children}</span>
+    </div>
+  )
 }
 
 function Rejections({ items }: { readonly items: readonly Rejection[] }) {
   const { t } = useT()
-  if (items.length === 0) return null
   return (
-    <ul className="grid gap-1 text-sm">
+    <ul className="grid gap-1.5 text-sm">
       {items.map((item) => (
-        <li key={item.machineId} className="flex gap-2">
-          <span className="font-mono text-muted-foreground">{item.machineId}</span>
+        <li key={item.machineId} className="flex gap-3">
+          <span className="w-12 shrink-0 font-mono text-muted-foreground">{item.machineId}</span>
           <span>{t(item.reason)}</span>
         </li>
       ))}
@@ -33,116 +45,154 @@ function Rejections({ items }: { readonly items: readonly Rejection[] }) {
   )
 }
 
-function Fact({ label, children }: { readonly label: string; readonly children: React.ReactNode }) {
+function Elements({ report, ids }: { readonly report: Report; readonly ids: readonly string[] }) {
+  const { t, locale } = useT()
+  if (ids.includes("*")) return <p className="text-sm">{t("run.step.allElements")}</p>
   return (
-    <div className="grid content-start gap-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-sm">{children}</span>
-    </div>
+    <ul className="grid gap-1.5">
+      {ids.map((id) => {
+        const match = report.geometry.matches.find((item) => item.element_id === id)
+        return (
+          <li key={id} className="flex items-baseline gap-3 text-sm">
+            <Badge variant="secondary" className="shrink-0 font-mono">
+              {id}
+            </Badge>
+            <span className="min-w-0 flex-1 text-pretty">{match?.feature_type}</span>
+            {match?.depth_mm != null && (
+              <span className="shrink-0 text-muted-foreground tabular-nums">
+                {t("run.step.depth", { value: formatNumber(locale, match.depth_mm, 2) })}
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-function RoutedBody({ report, index, machines }: Omit<StepDetailProps, "onStep">) {
+function Transitions({ report, step }: { readonly report: Report; readonly step: Step }) {
   const { t, locale } = useT()
-  const step = report.steps[index]
-  if (step === undefined) return null
+  const card = report.cards.find(
+    (item) => item.operation_id === step.operation_id && item.number === step.number,
+  )
+  if (card === undefined || card.transitions.length === 0) return null
+  return (
+    <Section label={t("run.step.transitions")}>
+      <ol className="grid gap-3">
+        {card.transitions.map((transition) => (
+          <li key={transition.number} className="flex gap-3 text-sm">
+            <span className="w-5 shrink-0 font-mono text-muted-foreground">
+              {transition.number}
+            </span>
+            <div className="grid min-w-0 gap-1">
+              <span className="text-pretty">{transition.action}</span>
+              {transition.tool !== null && (
+                <span className="text-muted-foreground">{transition.tool.description}</span>
+              )}
+              {transition.mode?.rpm != null && transition.mode.feed != null && (
+                <span className="flex flex-wrap gap-x-3 font-mono text-xs text-muted-foreground">
+                  <span>
+                    {t("run.step.rpm", { value: formatNumber(locale, transition.mode.rpm) })}
+                  </span>
+                  <span>
+                    {t("run.step.feed", { value: formatNumber(locale, transition.mode.feed) })}
+                  </span>
+                </span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )
+}
+
+export interface RoutedBodyProps {
+  readonly report: Report
+  readonly step: Step
+  readonly machines: readonly CatalogMachine[]
+  readonly changed: boolean
+}
+
+export function RoutedBody({ report, step, machines, changed }: RoutedBodyProps) {
+  const { t, locale } = useT()
   const machine = machines.find((item) => item.machine_id === step.machine_id)
-  const tools = stepTools(report, step.operation_id, step.number)
+  const rejected = alternatives(step)
   const minutes = (value: number) =>
     t("run.step.minutes", { value: formatNumber(locale, value, 1) })
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="font-mono text-sm">{step.machine_id}</span>
-        <span className="text-sm text-muted-foreground">{machine?.model ?? step.workplace}</span>
+    <>
+      <Section label={t("run.step.machine")}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="font-mono text-sm">{step.machine_id}</span>
+          <span className="text-sm text-muted-foreground">{machine?.model ?? step.workplace}</span>
+        </div>
         <RiskBadge risk={machineRisk(report, step.machine_id)} />
-      </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      </Section>
+      <div className="grid grid-cols-2 gap-2">
         <Fact label={t("run.step.setup")}>{minutes(step.setup_min)}</Fact>
         <Fact label={t("run.step.piece")}>{minutes(step.piece_min)}</Fact>
-        <div className="col-span-2">
-          <Fact label={t("run.step.elements")}>
-            <span className="flex flex-wrap gap-1">
-              {step.element_ids.map((id) => (
-                <Badge key={id} variant="secondary" className="font-mono">
-                  {id}
-                </Badge>
-              ))}
-            </span>
-          </Fact>
-        </div>
       </div>
-      {tools.length > 0 && <Fact label={t("run.step.tools")}>{tools.slice(0, 4).join(", ")}</Fact>}
-      <Rejections items={alternatives(step)} />
-    </div>
+      {step.element_ids.length > 0 && (
+        <Section label={t("run.step.elements")}>
+          <Elements report={report} ids={step.element_ids} />
+          {!changed && <p className="text-sm text-muted-foreground">{t("run.step.unchanged")}</p>}
+        </Section>
+      )}
+      <Transitions report={report} step={step} />
+      {rejected.length > 0 && (
+        <Section label={t("run.step.alternatives")}>
+          <Rejections items={rejected} />
+        </Section>
+      )}
+    </>
   )
 }
 
-function BlockedBody({ report, index }: Omit<StepDetailProps, "onStep" | "machines">) {
+export function BlockedBody({
+  report,
+  operation,
+}: {
+  readonly report: Report
+  readonly operation: Report["blocked"][number]
+}) {
   const { t } = useT()
-  const operation = report.blocked[index - report.steps.length]
-  if (operation === undefined) return null
   return (
-    <div className="grid gap-3">
+    <>
       <span className="inline-flex items-center gap-2 text-sm text-warning">
         <TriangleAlertIcon className="size-4" aria-hidden="true" />
         {t("run.step.blockedReason")}
       </span>
-      <Rejections items={blockedReasons(operation.reason)} />
-    </div>
+      <Section label={t("run.step.alternatives")}>
+        <Rejections items={blockedReasons(operation.reason)} />
+      </Section>
+      {operation.element_ids.length > 0 && (
+        <Section label={t("run.step.elements")}>
+          <Elements report={report} ids={operation.element_ids} />
+        </Section>
+      )}
+    </>
   )
 }
 
-export function StepDetail({ report, index, machines, onStep }: StepDetailProps) {
-  const { t } = useT()
-  const total = report.steps.length + report.blocked.length
-  const routed = index < report.steps.length
-  const step = routed ? report.steps[index] : undefined
-  const name = step?.name ?? report.blocked[index - report.steps.length]?.name ?? ""
+export function BlankBody({ report }: { readonly report: Report }) {
+  const { t, locale } = useT()
+  const { task } = report
+  const size = (value: readonly number[]) =>
+    t("run.step.millimetres", { value: formatSize(locale, value) })
   return (
-    <motion.section
-      key={index}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8, transition: { duration: 0.14 } }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      aria-live="polite"
-      className="pointer-events-auto grid w-full max-w-xl gap-4 rounded-2xl border bg-card/85 p-5 shadow-2xl backdrop-blur-xl"
-    >
-      <header className="flex items-start gap-3">
-        <div className="grid min-w-0 flex-1 gap-1">
-          <span className="font-mono text-xs text-muted-foreground">
-            {step?.number ?? ""}{" "}
-            {step?.operation_id ?? report.blocked[index - report.steps.length]?.operation_id}
-          </span>
-          <h2 className="text-lg font-medium text-balance">{name}</h2>
-        </div>
-        <div className="flex gap-1">
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label={t("run.step.previous")}
-            disabled={index === 0}
-            onClick={() => onStep(index - 1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label={t("run.step.next")}
-            disabled={index >= total - 1}
-            onClick={() => onStep(index + 1)}
-          >
-            <ChevronRightIcon />
-          </Button>
-        </div>
-      </header>
-      {routed ? (
-        <RoutedBody report={report} index={index} machines={machines} />
-      ) : (
-        <BlockedBody report={report} index={index} />
-      )}
-    </motion.section>
+    <>
+      <div className="grid grid-cols-2 gap-2">
+        <Fact label={t("run.step.material")}>{task.material}</Fact>
+        <Fact label={t("run.step.batch")}>
+          {t("run.step.pieces", { value: formatNumber(locale, task.batch) })}
+        </Fact>
+        <Fact label={t("run.step.blankSize")}>{size(task.blank_mm)}</Fact>
+        <Fact label={t("run.step.partSize")}>{size(task.part_mm)}</Fact>
+      </div>
+      <Section label={t("run.step.elements")}>
+        <p className="text-sm text-pretty">{task.elements}</p>
+      </Section>
+    </>
   )
 }

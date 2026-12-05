@@ -1,8 +1,7 @@
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Vector3 } from "three"
-import type { StationData } from "./stations"
 
-export const LANE_Z = 1.55
-const WIDTH = 0.7
+export const LANE_Z = 1.15
+const WIDTH = 0.42
 const SAMPLES_PER_STATION = 24
 
 export interface Track {
@@ -13,14 +12,18 @@ export interface Track {
   readonly stationAlong: readonly number[]
 }
 
-export function buildTrack(stations: readonly StationData[]): Track {
+export interface TrackStop {
+  readonly position: readonly [number, number, number]
+}
+
+export function buildTrack(stations: readonly TrackStop[]): Track {
   const fronts = stations.map((s) => new Vector3(s.position[0], 0.012, s.position[2] + LANE_Z))
   const first = fronts[0] ?? new Vector3()
   const last = fronts.at(-1) ?? first
   const points = [
-    first.clone().add(new Vector3(-2.4, 0, 0)),
+    first.clone().add(new Vector3(-1.6, 0, 0)),
     ...fronts,
-    last.clone().add(new Vector3(2.4, 0, 0)),
+    last.clone().add(new Vector3(1.6, 0, 0)),
   ]
   const curve = new CatmullRomCurve3(points, false, "centripetal")
   const samples = Math.max(2, points.length * SAMPLES_PER_STATION)
