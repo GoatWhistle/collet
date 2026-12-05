@@ -140,6 +140,15 @@ export function planStages(
   return states
 }
 
+export function finishedState(profile: PartProfile): StageState {
+  return {
+    stock: finalBox(profile),
+    shaped: true,
+    removals: profile.features.map((feature) => ({ feature, region: feature.region })),
+    changed: false,
+  }
+}
+
 export function stageLevels(profile: PartProfile, state: StageState): number[] {
   const { z0, z1 } = state.stock
   const raw = [

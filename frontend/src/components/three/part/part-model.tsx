@@ -1,58 +1,56 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
-import { Color, LineBasicMaterial } from "three"
 import type { MaterialKit } from "../materials/kit"
-import { scenePalette } from "../materials/palette"
-import { surfaceMaterial } from "../materials/surfaces"
-import { buildPartSolid, disposeSolid, type PartGeometry, partSpan } from "./part-solid"
+import { edgeMaterial, metalMaterial } from "../materials/metal"
+import { buildProfile } from "./part-profile"
+import { type PartGeometry, partSpan } from "./part-solid"
+import { buildStageMesh } from "./stage-mesh"
+import { type StageLook, StageModel } from "./stage-model"
+import { blankBox, finishedState } from "./stage-plan"
 
 export interface PartModelProps {
   readonly geometry: PartGeometry
   readonly kit: MaterialKit
   readonly size: number
-  readonly faces?: ReadonlySet<string>
   readonly lift?: number
 }
 
-const NO_FACES: ReadonlySet<string> = new Set()
-
-export function PartModel({ geometry, kit, size, faces = NO_FACES, lift = 0 }: PartModelProps) {
-  const feature = useMemo(
-    () => surfaceMaterial(kit.tone, "signal", { rough: 0.3, metal: 0.4, emissive: 0.45 }),
-    [kit],
-  )
-  const edge = useMemo(() => {
-    const palette = scenePalette()
-    return new LineBasicMaterial({
-      color: new Color(palette.background),
-      transparent: true,
-      opacity: 0.55,
-    })
-  }, [])
-  const solid = useMemo(
-    () => buildPartSolid(geometry, faces, { body: kit.aluminum, feature, edge }),
-    [geometry, faces, kit, feature, edge],
-  )
-  useEffect(() => () => disposeSolid(solid), [solid])
+export function PartModel({ geometry, kit, size, lift = 0 }: PartModelProps) {
+  const profile = useMemo(() => buildProfile(geometry), [geometry])
+  const mesh = useMemo(() => {
+    const state = finishedState(profile)
+    return buildStageMesh(profile, state, state, blankBox(profile, null))
+  }, [profile])
+  const span = partSpan(geometry)
+  const look = useMemo((): StageLook => {
+    const tone = {
+      dim: kit.tone.dim,
+      glow: kit.tone.glow,
+      fresh: { value: 0 },
+      trace: { value: 0 },
+    }
+    const metal = metalMaterial(tone, span)
+    return { tone, metal, mirror: metal, edge: edgeMaterial(tone) }
+  }, [kit, span])
   useEffect(
     () => () => {
-      feature.dispose()
-      edge.dispose()
+      mesh.solid.dispose()
+      mesh.edges.dispose()
     },
-    [feature, edge],
+    [mesh],
   )
-  const scale = size / partSpan(geometry)
-  const low = geometry.box.low
-  const high = geometry.box.high
-  const center: [number, number, number] = [
-    -((low[0] ?? 0) + (high[0] ?? 0)) / 2,
-    -((low[1] ?? 0) + (high[1] ?? 0)) / 2,
-    -(low[2] ?? 0),
-  ]
+  useEffect(
+    () => () => {
+      look.metal.dispose()
+      look.edge.dispose()
+    },
+    [look],
+  )
+  const height = ((profile.top - profile.base) / span) * size
   return (
-    <group position-y={lift} scale={scale} rotation-x={-Math.PI / 2}>
-      <primitive object={solid} position={center} />
+    <group position-y={lift + height / 2}>
+      <StageModel mesh={mesh} profile={profile} look={look} size={size} />
     </group>
   )
 }
