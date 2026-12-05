@@ -105,8 +105,10 @@ uv run uvicorn app.main:create_app --factory --reload
 In `frontend/`: `npm ci` and `npm run dev` (port 5173). The Next.js route handler
 `src/app/api/[...path]/route.ts` forwards `/api` to `API_UPSTREAM` (default
 `http://localhost:8000`). After a backend schema change run `npm run api:types` with the backend
-running. The 3D scenes need a browser with WebGL2; without it each scene shows a short notice and
-the pages keep their lists, cards and documents.
+running. The 3D scenes need a browser with WebGL2. The header button switches the whole app to a
+flat view (`localStorage` key `scene`): the part becomes a dimensioned top-view drawing, machines
+and tools become images from `public/flat/`, and no WebGL context is created. Without WebGL2, or
+with at most two CPU cores or 2 GB of memory, the flat view is the default.
 
 ### Route briefing with Codex
 
@@ -155,7 +157,8 @@ npm run shots -- --routes "/,/runs/new,/machines,/parts,/tools" --out ../.local/
 dictionaries, requests only through `src/lib/api`, folder size, RU and EN key parity), types,
 Biome and the production build. `npm run shots` renders 375px and 1440px PNGs of the given routes
 from the running dev server (`--base`, default `http://localhost:5173`; `--locales ru,en`,
-`--themes light,dark` (default light), `--wait` for 3D scenes, `--full` for whole pages). Files are
+`--themes light,dark` (default light), `--scene 3d` or `flat` (default the device choice),
+`--wait` for 3D scenes, `--full` for whole pages). Files are
 named `<width>-<locale>-<theme>.png`. Run pages need a run id, for example
 `--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation's card, `?op=OP30` the
 card of an operation by number or id, `?machine=M02` a machine forecast, `?agents=1` the agents
