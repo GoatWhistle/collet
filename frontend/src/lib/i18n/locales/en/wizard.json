@@ -27,7 +27,8 @@
     "empty": "No parts in the database yet",
     "stageEmpty": "Pick a part",
     "uploaded": "uploaded",
-    "size": "{{x}} × {{y}} × {{z}} mm"
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "drawing": "Part drawing"
   },
   "upload": {
     "title": "New part",
@@ -45,7 +46,20 @@
     "title": "Technical task",
     "stored": "Use the task from the database",
     "file": "Task file",
-    "fileHint": ".docx"
+    "fileHint": ".docx",
+    "view": "View",
+    "hide": "Hide",
+    "fields": {
+      "material": "Material",
+      "blank": "Blank",
+      "part": "Part",
+      "batch": "Batch",
+      "elements": "Elements",
+      "forecast": "Failure forecast"
+    },
+    "size": "{{size}} mm",
+    "pieces": "{{value}} pcs",
+    "horizon": "{{hours}} h from {{at}}"
   },
   "machines": {
     "title": "Which machines?",

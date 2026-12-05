@@ -57,6 +57,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `POST /reference/machines`, `PATCH /reference/machines/{id}`, `DELETE /reference/machines/{id}` | Add a machine (JSON `MachineInput`; `like_machine_id` copies the tooling and cutting modes of that machine; the new id is listed on its `operation_ids`), switch `{available}`, delete a machine and its id from operations, resources and modes (readings and events stay) |
 | `POST /reference/resources`, `DELETE /reference/resources/{id}` | Add a tool or other A06_01 resource; delete one |
 | `GET /parts`, `GET /parts/{id}`, `GET /parts/{id}/geometry` | Stored parts (case parts by id, then uploads newest first) with designation, name, material, size, A02 element and run counts; STEP geometry of a part |
+| `GET /parts/{id}/task` | Stored A03 task of a part parsed like a run reads it (material, blank and part size, batch, elements, forecast moment and horizon); 404 `task_not_found` when the part has none |
 | `POST /parts`, `DELETE /parts/{id}` | Store a part (multipart: `step`, `requirements`, optional `task`, `designation`); files are read before storing. Delete a part; its runs keep their own inputs |
 | `POST /parts/{id}/runs` | Run a stored part (multipart: optional `task`, else the stored one; repeated `machine_ids`: listed machines available, all others not; `mode`) |
 | `GET /forecast/model`, `POST /forecast/train` | Stored failure model with metrics; retrain from A08 and A09 |
@@ -106,8 +107,10 @@ uv run uvicorn app.main:create_app --factory --reload
 In `frontend/`: `npm ci` and `npm run dev` (port 5173). The Next.js route handler
 `src/app/api/[...path]/route.ts` forwards `/api` to `API_UPSTREAM` (default
 `http://localhost:8000`). After a backend schema change run `npm run api:types` with the backend
-running. The 3D scenes need a browser with WebGL2; without it each scene shows a short notice and
-the pages keep their lists, cards and documents.
+running. The 3D scenes need a browser with WebGL2. The header button switches the whole app to a
+flat view (`localStorage` key `scene`): the part becomes a dimensioned top-view drawing, machines
+and tools become images from `public/flat/`, and no WebGL context is created. Without WebGL2, or
+with at most two CPU cores or 2 GB of memory, the flat view is the default.
 
 ### Language model
 
@@ -177,11 +180,13 @@ npm run shots -- --routes "/,/runs/new,/machines,/parts,/tools" --out ../.local/
 dictionaries, requests only through `src/lib/api`, folder size, RU and EN key parity), types,
 Biome and the production build. `npm run shots` renders 375px and 1440px PNGs of the given routes
 from the running dev server (`--base`, default `http://localhost:5173`; `--locales ru,en`,
-`--themes light,dark` (default light), `--wait` for 3D scenes, `--full` for whole pages). Files are
+`--themes light,dark` (default light), `--scene 3d` or `flat` (default the device choice),
+`--wait` for 3D scenes, `--full` for whole pages). Files are
 named `<width>-<locale>-<theme>.png`. Run pages need a run id, for example
 `--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation's card, `?op=OP30` the
-card of an operation by number or id, `?machine=M02` a machine forecast and `?agents=1` the agents
-sheet.
+card of an operation by number or id, `?machine=M02` a machine forecast, `?agents=1` the agents
+sheet and `?doc=route`, `operations`, `control` or `sketch` the documents sheet on the route card,
+operation cards, inspection card or sketch card (with `?op=`, the card of that operation).
 
 | Command or setting | When to use it |
 | --- | --- |

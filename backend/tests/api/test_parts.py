@@ -130,3 +130,26 @@ def test_unknown_part_and_machine(client: TestClient) -> None:
     response = client.post("/api/v1/parts/np-01/runs", data={"machine_ids": ["M01", "X99"]})
     assert response.status_code == 422
     assert response.json()["code"] == "machine_not_found"
+
+
+def test_stored_task_is_read(client: TestClient) -> None:
+    response = client.get("/api/v1/parts/np-03/task")
+    assert response.status_code == 200, response.text
+    task = response.json()
+    assert task["part_id"] == "NP-03" and task["name"] and task["material"]
+    assert task["blank_mm"] == [106, 76, 20] and task["part_mm"] == [102, 72, 16]
+    assert task["batch"] > 0 and task["horizon_h"] > 0
+    assert task["elements"] and task["forecast_at"]
+
+
+def test_part_without_task_has_no_stored_task(client: TestClient) -> None:
+    response = client.post("/api/v1/parts", files=_files(False))
+    assert response.status_code == 201, response.text
+    part_id = response.json()["part_id"]
+    try:
+        missing = client.get(f"/api/v1/parts/{part_id}/task")
+        assert missing.status_code == 404
+        assert missing.json()["code"] == "task_not_found"
+    finally:
+        client.delete(f"/api/v1/parts/{part_id}")
+    assert client.get("/api/v1/parts/nope/task").json()["code"] == "part_not_found"

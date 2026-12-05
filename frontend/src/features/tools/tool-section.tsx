@@ -12,6 +12,7 @@ export interface ToolSectionProps {
   readonly family: Family
   readonly tools: readonly CatalogResource[]
   readonly webgl: boolean
+  readonly flat: boolean
   readonly hovered: string | null
   readonly fresh: string | null
   readonly delay: (id: string, index: number) => number
@@ -23,6 +24,7 @@ export function ToolSection({
   family,
   tools,
   webgl,
+  flat,
   hovered,
   fresh,
   delay,
@@ -59,6 +61,7 @@ export function ToolSection({
                 family={family}
                 index={index}
                 webgl={webgl}
+                flat={flat}
                 hot={hovered === tool.resource_id}
                 dim={hovered !== null && hovered !== tool.resource_id}
                 fresh={fresh === tool.resource_id}

@@ -21,7 +21,7 @@ function Scene({ geometry, hot, dim, delay }: PartTileProps) {
       <Turntable speed={hot ? 0.9 : 0.22} delay={delay}>
         <PartModel geometry={geometry} kit={kit} size={2.3} />
       </Turntable>
-      <Floor size={8} cell={0.2} pulse={hot ? 1 : 0} />
+      <Floor size={8} cell={0.2} />
     </>
   )
 }

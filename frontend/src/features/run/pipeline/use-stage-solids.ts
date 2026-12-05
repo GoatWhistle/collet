@@ -42,6 +42,7 @@ function extend(plan: Plan, meshes: StageMesh[], budget: number): void {
 export function useStageSolids(
   geometry: PartGeometry | null,
   report: RunReport,
+  build: boolean,
 ): StageSolids | null {
   const plan = useMemo((): Plan | null => {
     if (geometry === null) return null
@@ -60,7 +61,7 @@ export function useStageSolids(
   }>({ plan: null, meshes: [] })
 
   useEffect(() => {
-    if (plan === null) return
+    if (plan === null || !build) return
     const meshes: StageMesh[] = []
     let timer = 0
     const next = () => {
@@ -76,7 +77,7 @@ export function useStageSolids(
         mesh.edges.dispose()
       }
     }
-  }, [plan])
+  }, [plan, build])
 
   if (plan === null) return null
   return {

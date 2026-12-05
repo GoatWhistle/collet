@@ -8,21 +8,6 @@
     "verifier": "Проверка",
     "documents": "Документы"
   },
-  "items": {
-    "norms": "нормы",
-    "part_card": "карта детали",
-    "element_matches": "элементы",
-    "machine_risks": "риски станков",
-    "route": "маршрут",
-    "operation_cards": "ОК",
-    "verified_route": "проверенный маршрут",
-    "route_card": "МК",
-    "summary": "сводка",
-    "workbook": "книга",
-    "sketch": "КЭ",
-    "package": "архив",
-    "directives": "указания технолога"
-  },
   "metrics": {
     "norms": {
       "one": "{{count}} правило",
@@ -74,8 +59,15 @@
     "other": "{{count}} круга"
   },
   "trace": {
-    "title": "Путь значения {{element}} от модели до карты",
+    "title": "{{element}} от модели до карты",
     "cylinder": "Цилиндр Ø{{diameter}}, ось ({{x}}; {{y}}), z {{from}}–{{to}}",
-    "risk": "{{machine}}: риск {{value}} на {{date}}, горизонт {{hours}} ч"
+    "risk": "{{machine}}: риск {{value}} за {{hours}} ч",
+    "stages": {
+      "step_model": "Модель",
+      "requirement": "Требования",
+      "route": "Маршрут",
+      "forecast": "Прогноз",
+      "transition": "Переходы"
+    }
   }
 }

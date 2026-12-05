@@ -7,7 +7,7 @@ import { scenePalette } from "./palette"
 import type { Tone } from "./surfaces"
 import { sceneTime } from "./time"
 
-export function gridMaterial(cell: number, fade: number, pulse = 0): ShaderMaterial {
+export function gridMaterial(cell: number, fade: number): ShaderMaterial {
   const palette = scenePalette()
   return new ShaderMaterial({
     glslVersion: GLSL3,
@@ -17,13 +17,12 @@ export function gridMaterial(cell: number, fade: number, pulse = 0): ShaderMater
     depthWrite: false,
     uniforms: {
       uLine: { value: palette.grid },
-      uSignal: { value: palette.signal },
       uBackground: { value: palette.background },
       uHaze: { value: palette.haze },
       uCell: { value: cell },
       uFade: { value: fade },
-      uPulse: { value: pulse },
-      uTime: sceneTime,
+      uOrigin: { value: new Vector2() },
+      uMajor: { value: 5 },
     },
   })
 }

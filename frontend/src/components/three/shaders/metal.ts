@@ -112,6 +112,9 @@ void main() {
   vec3 color = shadeOccluded(base, n, v, rough, 1.0, vShade) * mix(0.72, 1.0, vShade);
 
   color += base * vec3(0.05, 0.055, 0.065) * (1.0 - flatness) * vShade;
+  float bright = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  float over = max(bright - 0.16, 0.0);
+  color *= (0.16 + over / (1.0 + over / 0.12)) / max(bright, 0.16);
   float nv = max(dot(n, v), 0.0);
   float rim = pow(1.0 - nv, 2.0);
   float travel = fract(uTime * 0.2 - (q.x + q.y) / (uSpan * 2.0));

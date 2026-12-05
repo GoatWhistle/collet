@@ -3,11 +3,15 @@
 import { CircleCheckIcon } from "lucide-react"
 import { useReasonText, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import { type Check, checkName, STATUS, statusWord } from "./check-status"
+import { checkDetail } from "./check-detail"
+import { checkName, STATUS, statusWord } from "./check-status"
+import { repairLines } from "./repair-lines"
+import type { RunReport } from "./report"
 
-export function ChecksSection({ checks }: { readonly checks: readonly Check[] }) {
+export function ChecksSection({ report }: { readonly report: RunReport }) {
   const { t } = useT()
   const why = useReasonText()
+  const checks = report.checks
   const issues = checks.filter((check) => check.status !== "passed")
   return (
     <section className="grid gap-3">
@@ -23,11 +27,18 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
               total: checks.length,
             })}
           </p>
-          <ul className="grid gap-3">
+          <ul className="grid gap-4">
             {issues.map((check) => {
               const Icon = STATUS[check.status].icon
+              const repaired = repairLines(report, check.check, t, why)
+              const lines =
+                repaired.length > 0
+                  ? repaired
+                  : check.detail === ""
+                    ? []
+                    : [checkDetail(report, check.detail, t, why)]
               return (
-                <li key={check.check} className="grid gap-0.5">
+                <li key={check.check} className="grid gap-1">
                   <p className="flex items-center gap-2">
                     <Icon
                       className={cn("size-4 shrink-0", STATUS[check.status].text)}
@@ -38,11 +49,11 @@ export function ChecksSection({ checks }: { readonly checks: readonly Check[] })
                       {t(statusWord(check.status))}
                     </span>
                   </p>
-                  {check.detail !== "" && (
-                    <p className="pl-6 text-sm text-pretty text-muted-foreground">
-                      {why(check.detail).replaceAll("; ", ", ")}
+                  {lines.map((line) => (
+                    <p key={line} className="pl-6 text-sm text-pretty text-muted-foreground">
+                      {line}
                     </p>
-                  )}
+                  ))}
                 </li>
               )
             })}

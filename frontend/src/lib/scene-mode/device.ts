@@ -10,3 +10,10 @@ export function hasWebGL2(): boolean {
   }
   return supported
 }
+
+export function weakDevice(): boolean {
+  const device = navigator as Navigator & { readonly deviceMemory?: number }
+  const cores = device.hardwareConcurrency ?? 8
+  const memory = device.deviceMemory ?? 8
+  return cores <= 2 || memory <= 2
+}

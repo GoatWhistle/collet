@@ -16,15 +16,16 @@ export interface StepPanelProps {
   readonly machines: readonly CatalogMachine[]
   readonly onStep: (index: number) => void
   readonly onClose: () => void
+  readonly onCard: (number: string) => void
 }
 
-function Body({ report, stage, machines }: Omit<StepPanelProps, "onStep" | "onClose">) {
+function Body({ report, stage, machines, onCard }: Omit<StepPanelProps, "onStep" | "onClose">) {
   const step = report.steps[stage.index - 1]
   const blocked = report.blocked[stage.index - 1 - report.steps.length]
   if (stage.kind === "blank") return <BlankBody report={report} />
   if (stage.kind === "blocked" && blocked !== undefined) return <BlockedBody operation={blocked} />
   if (step === undefined) return null
-  return <OperationBody report={report} step={step} machines={machines} />
+  return <OperationBody report={report} step={step} machines={machines} onCard={onCard} />
 }
 
 export function StepPanel(props: StepPanelProps) {
@@ -36,14 +37,12 @@ export function StepPanel(props: StepPanelProps) {
       contentKey={stage.key}
       onClose={onClose}
       title={
-        <>
-          {!blank && (
-            <span className="text-sm text-muted-foreground tabular-nums">{stage.number}</span>
+        <h2 className="text-title text-balance">
+          {!blank && stage.number !== "" && (
+            <span className="mr-2 text-muted-foreground tabular-nums">{stage.number}</span>
           )}
-          <h2 className="text-title text-balance">
-            {blank ? t("run.pipeline.blank") : stage.name}
-          </h2>
-        </>
+          {blank ? t("run.pipeline.blank") : stage.name}
+        </h2>
       }
       actions={
         <>

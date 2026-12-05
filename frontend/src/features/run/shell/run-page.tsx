@@ -1,15 +1,15 @@
 "use client"
 
 import { useSearchParams } from "next/navigation"
+import { useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
 import { Skeleton } from "@/components/ui/skeleton"
-import { DownloadMenu } from "@/features/run/documents"
-import { useRun, useRunDocuments } from "@/lib/api"
+import { useRun } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { Pipeline } from "../pipeline/pipeline"
 import { AgentsSheet } from "./agents-sheet"
 import { AttentionBar } from "./attention-bar"
-import { ChatFloat } from "./chat-float"
+import { type CardRequest, DocumentsSheet } from "./documents-sheet"
 import { RunHeader } from "./run-header"
 import { readLocation } from "./run-route"
 
@@ -22,22 +22,11 @@ function Loading() {
   )
 }
 
-function Files({ runId }: { readonly runId: string }) {
-  const documents = useRunDocuments(runId)
-  return (
-    <DownloadMenu
-      runId={runId}
-      files={documents.data?.documents ?? []}
-      error={documents.error}
-      onRetry={() => documents.refetch()}
-    />
-  )
-}
-
 export function RunPage({ runId }: { readonly runId: string }) {
   const { t } = useT()
   const run = useRun(runId)
   const params = useSearchParams()
+  const [request, setRequest] = useState<CardRequest | null>(null)
   useDocumentTitle(
     null,
     run.data === undefined ? undefined : t("run.title", { part: run.data.task.part_id }),
@@ -47,6 +36,12 @@ export function RunPage({ runId }: { readonly runId: string }) {
   if (run.data === undefined) return <Loading />
   const report = run.data
   const location = readLocation(new URLSearchParams(params.toString()), report)
+  const openCard = (number: string) =>
+    setRequest((previous) => ({
+      operation: number,
+      tab: report.cards.some((card) => card.number === number) ? "operations" : "control",
+      at: (previous?.at ?? 0) + 1,
+    }))
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-3.5rem)] lg:flex-none">
       <RunHeader
@@ -54,7 +49,12 @@ export function RunPage({ runId }: { readonly runId: string }) {
         actions={
           <>
             <AgentsSheet report={report} initialOpen={location.agents} />
-            <Files runId={report.run_id} />
+            <DocumentsSheet
+              report={report}
+              initialTab={location.document}
+              initialOperation={location.operation}
+              request={request}
+            />
           </>
         }
       />
@@ -65,9 +65,9 @@ export function RunPage({ runId }: { readonly runId: string }) {
           report={report}
           initialStep={location.step}
           initialMachine={location.machine}
+          onCard={openCard}
         />
       </div>
-      <ChatFloat report={report} />
     </div>
   )
 }

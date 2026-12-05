@@ -1,14 +1,16 @@
 "use client"
 
-import { NoWebgl } from "@/components/states/no-webgl"
 import { SceneCanvas } from "@/components/three"
 import { type RiskMachine, RiskScene } from "@/features/run/risks"
+import type { RunReport } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { PartScene } from "./part-scene"
+import { RunDrawing } from "./run-drawing"
 import type { StageData, StageLayout } from "./stages"
 import type { StageSolids } from "./use-stage-solids"
 
 export interface RunSceneProps {
+  readonly report: RunReport
   readonly machines: readonly RiskMachine[]
   readonly chosen: RiskMachine | undefined
   readonly onMachine: (id: string) => void
@@ -20,7 +22,7 @@ export interface RunSceneProps {
 }
 
 export function RunScene(props: RunSceneProps) {
-  const { machines, chosen, onMachine, stage, finished, layout, solids, inset } = props
+  const { report, machines, chosen, onMachine, stage, finished, layout, solids, inset } = props
   const { t } = useT()
   if (chosen !== undefined)
     return <RiskScene machines={machines} focus={chosen.id} onSelect={onMachine} inset={inset} />
@@ -28,7 +30,15 @@ export function RunScene(props: RunSceneProps) {
     <SceneCanvas
       camera={{ position: [3.6, 3.4, 5.2], fov: 34 }}
       post
-      fallback={<NoWebgl />}
+      fallback={
+        <RunDrawing
+          report={report}
+          stage={stage}
+          finished={finished}
+          solids={solids}
+          inset={inset}
+        />
+      }
       label={t("run.sceneLabel")}
     >
       <PartScene

@@ -83,6 +83,11 @@ class TaskRequired(DomainError):
     message = "The part has no stored task; upload an A03 task"
 
 
+class TaskNotFound(DomainError):
+    code = "task_not_found"
+    message = "The part has no stored task"
+
+
 class MachineNotFound(DomainError):
     code = "machine_not_found"
     message = "Machine not found"

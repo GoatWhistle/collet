@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from app.controller import state
 from app.controller.errors import ErrorResponse
 from app.controller.parts.schemas import PartListResponse, PartSummarySchema
+from app.controller.runs.report_schema import TaskSchema
 from app.controller.runs.schemas import PartGeometryResponse, RunCreated
 from app.controller.uploads import read_upload
 from app.usecase.parts import PartLibrary, PartUpload, StartPartRun
@@ -54,6 +55,13 @@ async def get_part_geometry(
     part_id: str, library: Annotated[PartLibrary, Depends(state.parts)]
 ) -> PartGeometryResponse:
     return PartGeometryResponse.of(await library.geometry(part_id))
+
+
+@router.get("/parts/{part_id}/task", response_model=TaskSchema, responses=ERRORS)
+async def get_part_task(
+    part_id: str, library: Annotated[PartLibrary, Depends(state.parts)]
+) -> TaskSchema:
+    return TaskSchema.model_validate(await library.task(part_id), from_attributes=True)
 
 
 @router.delete("/parts/{part_id}", status_code=204, response_class=Response, responses=ERRORS)

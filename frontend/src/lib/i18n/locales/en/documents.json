@@ -1,4 +1,24 @@
 {
+  "open": "Documents",
+  "description": "Route card, operation cards, inspection and sketches of the run",
+  "tabs": {
+    "route": {
+      "short": "Route card",
+      "full": "Route card"
+    },
+    "operations": {
+      "short": "Operations",
+      "full": "Operation cards"
+    },
+    "control": {
+      "short": "Inspection",
+      "full": "Inspection card"
+    },
+    "sketch": {
+      "short": "Sketches",
+      "full": "Sketch card"
+    }
+  },
   "files": {
     "route_card": "Route card",
     "operation_cards": "Operation and inspection cards",
@@ -6,6 +26,22 @@
     "workbook": "Route and operation workbook",
     "sketch": "Sketch card",
     "package": "Full package"
+  },
+  "pending": {
+    "title": "Documents appear after your answers",
+    "body": "Answer the questions above the route and the cards will be assembled."
+  },
+  "route": {
+    "setup": "Setup",
+    "piece": "Per piece",
+    "total": "Total",
+    "elements": "Elements",
+    "empty": "No operation could be assigned to a machine",
+    "kind": {
+      "machining": "Machining",
+      "transport": "Transport",
+      "control": "Inspection"
+    }
   },
   "operations": {
     "rpm": "n",
@@ -19,10 +55,22 @@
     },
     "range": "range {{from}}–{{to}}",
     "limited": "Limited by the machine",
-    "controls": "Inspection after the operation"
+    "controls": "Inspection after the operation",
+    "empty": "No operation cards: the route has no machining operations",
+    "previous": "Previous operation {{number}}",
+    "next": "Next operation {{number}}"
   },
   "control": {
-    "precise": "Tight tolerance"
+    "precise": "Tight tolerance",
+    "empty": "No inspection card: the inspection operation is not in the route"
+  },
+  "sketch": {
+    "frame": "Sketch card as PDF",
+    "open": "Open separately",
+    "references": "Sketches in operations",
+    "empty": "No sketches were generated for this run",
+    "noViewer": "The browser cannot show the PDF inside the page. Download the file.",
+    "openCard": "Open operation card {{number}}"
   },
   "checks": {
     "reach": "reach {{tool}} mm for depth {{need}} mm",

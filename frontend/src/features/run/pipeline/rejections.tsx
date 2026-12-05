@@ -29,7 +29,7 @@ export function Rejections({ items }: { readonly items: readonly Reason[] }) {
   const lines = useReasonLines()
   if (items.length === 0) return null
   return (
-    <ul className="grid gap-1 text-sm text-muted-foreground">
+    <ul className="grid gap-1 text-muted-foreground">
       {lines(items).map((line) => (
         <li key={line} className="text-pretty">
           {line}

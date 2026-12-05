@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { NoWebgl } from "@/components/states/no-webgl"
 import { Floor, type MachineKind, type PartGeometry, SceneCanvas } from "@/components/three"
 import { ROUTE_ORDER } from "../coverage"
 import { StageCamera } from "./stage-camera"
@@ -9,6 +8,7 @@ import { arcSlots } from "./stage-layout"
 import { StageMachine, type Travel } from "./stage-machine"
 import type { Station } from "./stage-motion"
 import { StagePart } from "./stage-part"
+import { WizardFlat } from "./wizard-flat"
 
 export interface StageMachineInput {
   readonly id: string
@@ -60,7 +60,11 @@ export function WizardStage({
   }, [machines, slots])
 
   return (
-    <SceneCanvas camera={{ position: [0, 5, 16], fov: 35 }} fallback={<NoWebgl />} post>
+    <SceneCanvas
+      camera={{ position: [0, 5, 16], fov: 35 }}
+      fallback={<WizardFlat step={step} geometry={geometry} machines={machines} focus={focus} />}
+      post
+    >
       <StageCamera step={step} count={machines.length} building={building} />
       {machines.map((machine, index) => {
         const slot = slots[index]
@@ -90,7 +94,7 @@ export function WizardStage({
           calm={calm}
         />
       )}
-      <Floor size={48} cell={0.5} pulse={building ? 1 : 0} />
+      <Floor size={48} cell={0.5} />
     </SceneCanvas>
   )
 }

@@ -27,6 +27,7 @@ from app.domain.errors import (
     ResourceExists,
     ResourceNotFound,
     RunNotFound,
+    TaskNotFound,
     TaskRequired,
     UnknownMachine,
 )
@@ -47,6 +48,7 @@ STATUS_BY_ERROR: dict[type[DomainError], HTTPStatus] = {
     OptionNotFound: HTTPStatus.UNPROCESSABLE_ENTITY,
     PartNotFound: HTTPStatus.NOT_FOUND,
     TaskRequired: HTTPStatus.UNPROCESSABLE_ENTITY,
+    TaskNotFound: HTTPStatus.NOT_FOUND,
     MachineExists: HTTPStatus.CONFLICT,
     MachineNotFound: HTTPStatus.NOT_FOUND,
     UnknownMachine: HTTPStatus.UNPROCESSABLE_ENTITY,

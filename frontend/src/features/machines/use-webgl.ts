@@ -1,12 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { hasWebGL2 } from "@/components/three"
+import { useSceneMode } from "@/lib/scene-mode"
 
 export function useWebgl(): boolean | null {
-  const [ready, setReady] = useState<boolean | null>(null)
-  useEffect(() => setReady(hasWebGL2()), [])
-  return ready
+  const { flat } = useSceneMode()
+  return flat === null ? null : !flat
 }
 
 export function useDelayed(active: boolean, delay = 180): boolean {

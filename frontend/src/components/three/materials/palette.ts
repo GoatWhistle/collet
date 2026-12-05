@@ -16,6 +16,9 @@ export const SCENE_TOKENS = {
   stop: "--scene-stop",
   haze: "--scene-haze",
   signal: "--signal",
+  signalInk: "--signal-ink",
+  muted: "--muted-foreground",
+  ink: "--foreground",
   success: "--success",
   warning: "--warning",
   danger: "--danger",
@@ -35,11 +38,14 @@ function linearOf(canvas: CanvasRenderingContext2D, value: string): Color {
   return new Color().setRGB(r / 255, g / 255, b / 255).convertSRGBToLinear()
 }
 
+export function sceneDark(): boolean {
+  return typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+}
+
 let cached: { readonly dark: boolean; readonly palette: ScenePalette } | null = null
 
 export function scenePalette(): ScenePalette {
-  const dark =
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  const dark = sceneDark()
   if (cached !== null && cached.dark === dark) return cached.palette
   const fallback = new Color(0.5, 0.5, 0.5)
   const entries = Object.keys(SCENE_TOKENS) as SceneTone[]

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { useChanges } from "@/features/run/changes"
 import { type RiskMachine, routeMachines } from "@/features/run/risks"
 import { type CatalogMachine, type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
+import { useSceneMode } from "@/lib/scene-mode"
 import { MachineAside } from "./machine-aside"
 import { RouteList } from "./route-list"
 import { RunScene } from "./run-scene"
@@ -18,6 +19,7 @@ export interface PipelineProps {
   readonly report: RunReport
   readonly initialStep?: number | null
   readonly initialMachine?: string | null
+  readonly onCard: (number: string) => void
 }
 
 interface SideProps {
@@ -28,9 +30,11 @@ interface SideProps {
   readonly machines: readonly CatalogMachine[]
   readonly onMachineClose: () => void
   readonly onStep: (index: number | null) => void
+  readonly onCard: (number: string) => void
 }
 
-function sideOf({ report, chosen, stage, total, machines, onMachineClose, onStep }: SideProps) {
+function sideOf(props: SideProps) {
+  const { report, chosen, stage, total, machines, onMachineClose, onStep, onCard } = props
   if (chosen !== undefined)
     return (
       <MachineAside
@@ -50,17 +54,24 @@ function sideOf({ report, chosen, stage, total, machines, onMachineClose, onStep
       machines={machines}
       onStep={onStep}
       onClose={() => onStep(null)}
+      onCard={onCard}
     />
   )
 }
 
-export function Pipeline({ report, initialStep = null, initialMachine = null }: PipelineProps) {
+export function Pipeline({
+  report,
+  initialStep = null,
+  initialMachine = null,
+  onCard,
+}: PipelineProps) {
   const catalog = useCatalog()
   const geometry = useRunGeometry(report.run_id)
   const machines = catalog.data?.machines ?? []
   const stages = useMemo(() => buildStages(report), [report])
   const layout = useMemo(() => layoutOf(report), [report])
-  const solids = useStageSolids(geometry.data ?? null, report)
+  const { flat } = useSceneMode()
+  const solids = useStageSolids(geometry.data ?? null, report, flat === false)
   const { focus, machine, setFocus, setMachine, toggle, chooseMachine } = useSelection(
     stages.length,
     initialStep === null ? null : Math.min(initialStep + 1, stages.length - 1),
@@ -91,6 +102,7 @@ export function Pipeline({ report, initialStep = null, initialMachine = null }: 
     machines,
     onMachineClose: () => setMachine(null),
     onStep: setFocus,
+    onCard,
   })
 
   return (
@@ -98,6 +110,7 @@ export function Pipeline({ report, initialStep = null, initialMachine = null }: 
       <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
         <div className="relative order-1 h-[46svh] min-h-72 @3xl:order-2 @3xl:h-auto @3xl:min-w-0 @3xl:flex-1">
           <RunScene
+            report={report}
             machines={riskMachines}
             chosen={chosen}
             onMachine={chooseMachine}
@@ -108,7 +121,7 @@ export function Pipeline({ report, initialStep = null, initialMachine = null }: 
             inset={wide && aside !== null ? PANEL_INSET : 0}
           />
           {wide && (
-            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem]">
+            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem] items-start">
               <AnimatePresence mode="popLayout" initial={false}>
                 {aside}
               </AnimatePresence>

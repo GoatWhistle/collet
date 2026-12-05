@@ -80,6 +80,7 @@ export function MachineGallery() {
                   machine={machine}
                   index={index}
                   webgl={webgl === true}
+                  flat={webgl === false}
                   hot={hovered === machine.machine_id}
                   dim={hovered !== null && hovered !== machine.machine_id}
                   fresh={fresh === machine.machine_id}
