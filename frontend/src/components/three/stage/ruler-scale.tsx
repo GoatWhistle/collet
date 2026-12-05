@@ -1,12 +1,12 @@
 "use client"
 
-import { Html } from "@react-three/drei"
-import { type ReactNode, type Ref, useEffect, useMemo } from "react"
-import { BufferGeometry, Float32BufferAttribute, type Group, type LineBasicMaterial } from "three"
+import { useEffect, useMemo } from "react"
+import { BufferGeometry, Float32BufferAttribute, type LineBasicMaterial } from "three"
+import { RulerLabel } from "./ruler-label"
 import { labelsOf, markLines, tickLines } from "./ruler-layout"
 
-export const RULER_MAJOR = 0.1
-const LABEL = 0.3
+const MAJOR = 0.1
+const LABEL = 0.28
 
 function linesOf(points: readonly number[]): BufferGeometry {
   const geometry = new BufferGeometry()
@@ -14,46 +14,21 @@ function linesOf(points: readonly number[]): BufferGeometry {
   return geometry
 }
 
-function Label({
-  at,
-  signal,
-  children,
-}: {
-  readonly at: [number, number, number]
-  readonly signal?: boolean
-  readonly children: ReactNode
-}) {
-  return (
-    <Html position={at} center zIndexRange={[1, 0]} style={{ pointerEvents: "none" }}>
-      <span
-        className={
-          signal === true
-            ? "ruler-label text-xs font-medium whitespace-nowrap text-signal-ink tabular-nums"
-            : "ruler-label text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-        }
-      >
-        {children}
-      </span>
-    </Html>
-  )
-}
-
 export interface RulerScaleProps {
-  readonly ref: Ref<Group>
+  readonly name: string
   readonly length: number
   readonly scale: number
   readonly step: number
   readonly marks: readonly number[]
-  readonly zero: boolean
+  readonly zero?: boolean
   readonly unit?: string
   readonly format: (value: number) => string
-  readonly rotation: number
   readonly steel: LineBasicMaterial
   readonly signal: LineBasicMaterial
 }
 
 export function RulerScale({
-  ref,
+  name,
   length,
   scale,
   step,
@@ -61,16 +36,12 @@ export function RulerScale({
   zero,
   unit,
   format,
-  rotation,
   steel,
   signal,
 }: RulerScaleProps) {
-  const ticks = useMemo(
-    () => linesOf(tickLines(length, step, scale, RULER_MAJOR)),
-    [length, step, scale],
-  )
+  const ticks = useMemo(() => linesOf(tickLines(length, step, scale, MAJOR)), [length, step, scale])
   const marked = useMemo(
-    () => linesOf(markLines(marks, length, scale, RULER_MAJOR * 1.6)),
+    () => linesOf(markLines(marks, length, scale, MAJOR * 1.6)),
     [marks, length, scale],
   )
   useEffect(() => () => ticks.dispose(), [ticks])
@@ -78,20 +49,30 @@ export function RulerScale({
   const half = (length * scale) / 2
   const x = (value: number) => value * scale - half
   return (
-    <group ref={ref} rotation-y={rotation}>
+    <>
       <lineSegments geometry={ticks} material={steel} />
       <lineSegments geometry={marked} material={signal} />
-      {labelsOf(length, step, marks, zero).map((value) => (
-        <Label key={value} at={[x(value), 0, LABEL]}>
+      {labelsOf(length, step, marks, zero === true).map((value) => (
+        <RulerLabel key={value} at={[x(value), 0, LABEL]} priority={1} scale={name}>
           {format(value)}
-        </Label>
+        </RulerLabel>
       ))}
       {marks.map((value) => (
-        <Label key={`mark-${value}`} at={[x(value), 0, LABEL + 0.04]} signal>
+        <RulerLabel
+          key={`mark-${value}`}
+          at={[x(value), 0, LABEL]}
+          priority={2}
+          scale={name}
+          signal
+        >
           {format(value)}
-        </Label>
+        </RulerLabel>
       ))}
-      {unit !== undefined && <Label at={[half + 0.3, 0, LABEL]}>{unit}</Label>}
-    </group>
+      {unit !== undefined && (
+        <RulerLabel at={[half + 0.32, 0, LABEL]} priority={0} scale={name}>
+          {unit}
+        </RulerLabel>
+      )}
+    </>
   )
 }

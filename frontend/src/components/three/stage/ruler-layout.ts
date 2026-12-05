@@ -15,9 +15,11 @@ export function ticksOf(length: number, step: number): number[] {
   return list
 }
 
-export function uniqueValues(values: readonly number[]): number[] {
+export function innerValues(values: readonly number[], length: number): number[] {
   const rounded = values.map((value) => Math.round(value * 10) / 10)
-  return [...new Set(rounded)].sort((a, b) => a - b)
+  return [...new Set(rounded)]
+    .filter((value) => value > 0.5 && value < length - 0.5)
+    .sort((a, b) => a - b)
 }
 
 export function labelsOf(

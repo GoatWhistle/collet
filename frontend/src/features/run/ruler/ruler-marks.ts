@@ -17,15 +17,16 @@ function placed(profile: PartProfile): Placed[] {
   })
 }
 
+function chosen(profile: PartProfile, faces: readonly string[] | null): Placed[] {
+  const items = placed(profile)
+  if (faces === null) return items.filter((item) => item.feature.radius !== null)
+  const wanted = new Set(faces)
+  return items.filter((item) => item.feature.faces.some((face) => wanted.has(face)))
+}
+
 export function rulerMarks(profile: PartProfile, faces: readonly string[] | null): RulerMark[] {
   const [x0, y0] = profile.bounds
-  const items = placed(profile)
-  const wanted = new Set(faces ?? [])
-  const chosen =
-    faces === null
-      ? items.filter((item) => item.feature.radius !== null)
-      : items.filter((item) => item.feature.faces.some((face) => wanted.has(face)))
-  const marks = chosen.flatMap(({ feature, bounds: [a, b, c, d] }) =>
+  const marks = chosen(profile, faces).flatMap(({ feature, bounds: [a, b, c, d] }) =>
     feature.radius !== null
       ? [{ x: (a + c) / 2 - x0, y: (b + d) / 2 - y0 }]
       : [
@@ -36,4 +37,11 @@ export function rulerMarks(profile: PartProfile, faces: readonly string[] | null
   const seen = new Map<string, RulerMark>()
   for (const mark of marks) seen.set(`${mark.x.toFixed(1)}:${mark.y.toFixed(1)}`, mark)
   return [...seen.values()]
+}
+
+export function rulerLevels(profile: PartProfile, faces: readonly string[] | null): number[] {
+  if (faces === null) return []
+  return chosen(profile, faces)
+    .map((item) => item.feature.low - profile.base)
+    .filter((level) => Number.isFinite(level))
 }
