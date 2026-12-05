@@ -11,6 +11,7 @@ from app.domain.feedback_patterns import (
     NEGATION,
     OBJECTIVES,
     ORDER_PAIR,
+    OVERVIEW,
     RELEASE,
     RESET,
     RESTORE,
@@ -33,10 +34,11 @@ class Interpretation:
     explain: list[str] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     suggestions: list[str] = field(default_factory=list)
+    overview: bool = False
 
     @property
     def understood(self) -> bool:
-        return bool(self.directives or self.explain)
+        return bool(self.directives or self.explain or self.overview)
 
 
 def interpret(text: str, vocab: Vocabulary) -> Interpretation:
@@ -80,7 +82,11 @@ def _clause(clause: str, vocab: Vocabulary, result: Interpretation) -> None:
     if RESET.search(clause):
         result.directives.append(Directive(kind=DirectiveKind.CLEAR))
         return
-    if EXPLAIN.search(clause):
+    asks_why = bool(EXPLAIN.search(clause))
+    if (asks_why or OVERVIEW.search(clause)) and not operations and not machines:
+        result.overview = True
+        return
+    if asks_why:
         on_machines = [op for op, m in vocab.route.items() if m in {x for x, _ in machines}]
         result.explain.extend(operations or on_machines or list(vocab.route))
         return

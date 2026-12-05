@@ -8,7 +8,11 @@ NEGATION = re.compile(
     r"ненуж|игнор|\bavoid\b|\bwithout\b|\bexclude\b|\bdon'?t\b|\bnot\b|\bno\b|\bskip\b|\bremove\b"
 )
 RESET = re.compile(r"сбрось|сбросить|отмени\s+вс|отменить\s+вс|\breset\b|с\s+нуля|начни\s+заново")
-EXPLAIN = re.compile(r"почему|зачем|\bwhy\b|объясни|обоснуй|\bexplain\b")
+EXPLAIN = re.compile(r"почему|зачем|\bwhy\b|об[ъь]?ясн|обоснуй|\bexplain\b")
+OVERVIEW = re.compile(
+    r"происход|расскаж|опиши|сводк|кратко|\bсуть\b|что\s+(?:это|тут|здесь)\b|"
+    r"\bwhat\b|\boverview\b|\bsummar|\bhelp\b|помоги|помощь"
+)
 RELEASE = re.compile(
     r"отмени|сними\s+запрет|разреши|снова\s+можно|можно\s+использ|\ballow\b|\bundo\b"
 )

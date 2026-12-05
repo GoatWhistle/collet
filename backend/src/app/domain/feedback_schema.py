@@ -9,7 +9,7 @@ NULLABLE = {"type": ["string", "null"]}
 FEEDBACK_SCHEMA: JsonSchema = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["directives", "explain", "issues"],
+    "required": ["directives", "explain", "overview", "issues"],
     "properties": {
         "directives": {
             "type": "array",
@@ -35,6 +35,7 @@ FEEDBACK_SCHEMA: JsonSchema = {
             },
         },
         "explain": {"type": "array", "items": {"type": "string"}},
+        "overview": {"type": "boolean"},
         "issues": {"type": "array", "items": {"type": "string"}},
     },
 }
@@ -56,6 +57,7 @@ def interpretation_from_output(
     result.explain = [
         op for op in _list(output.get("explain")) if isinstance(op, str) and op in vocab.operations
     ]
+    result.overview = output.get("overview") is True
     result.issues.extend(
         text.strip()
         for text in _list(output.get("issues"))
