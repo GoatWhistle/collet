@@ -9,125 +9,161 @@ import {
   LineBasicMaterial,
   Vector3,
 } from "three"
-import { scenePalette } from "../materials/palette"
-import { type RulerMark, stepOf, uniqueValues } from "./ruler-layout"
+import { BoardContext, LabelBoard } from "./ruler-board"
+import {
+  chooseSides,
+  fadeParts,
+  paint,
+  placeParts,
+  type RulerBox,
+  type RulerMaterials,
+  type RulerParts,
+  type Sides,
+  writeGuides,
+} from "./ruler-frame"
+import { innerValues, type RulerMark, stepOf } from "./ruler-layout"
 import { RulerScale } from "./ruler-scale"
 
 export interface RulerProps {
   readonly width: number
   readonly depth: number
+  readonly height: number
+  readonly base: number
   readonly scale: number
   readonly unit: string
   readonly marks: readonly RulerMark[]
+  readonly levels: readonly number[]
+  readonly flipped: boolean
   readonly format: (value: number) => string
 }
 
-const GAP = 0.16
-const MARGIN = 0.4
-
-function approach(current: number, goal: number, delta: number): number {
-  return current + (goal - current) * (1 - Math.exp(-10 * Math.min(delta, 0.05)))
+function partsOf(
+  root: Group | null,
+  row: Group | null,
+  column: Group | null,
+  post: Group | null,
+  stem: Group | null,
+): RulerParts | null {
+  if (root === null || row === null || column === null || post === null || stem === null)
+    return null
+  return { root, row, column, post, stem }
 }
 
-interface Sides {
-  front: boolean | null
-  left: boolean | null
+function materialsOf(): RulerMaterials {
+  const steel = () => new LineBasicMaterial({ transparent: true })
+  return {
+    along: steel(),
+    across: steel(),
+    height: steel(),
+    signal: new LineBasicMaterial(),
+    guide: new LineBasicMaterial({ transparent: true, opacity: 0.6 }),
+  }
 }
 
-function chooseSides(sides: Sides, local: Vector3): void {
-  sides.front = sides.front === null ? local.z >= 0 : local.z > (sides.front ? -MARGIN : MARGIN)
-  sides.left = sides.left === null ? local.x < 0 : local.x < (sides.left ? MARGIN : -MARGIN)
-}
-
-export function Ruler({ width, depth, scale, unit, marks, format }: RulerProps) {
+export function Ruler(props: RulerProps) {
+  const { width, depth, height, base, scale, unit, marks, levels, flipped, format } = props
   const camera = useThree((state) => state.camera)
-  const root = useRef<Group>(null)
-  const along = useRef<Group>(null)
-  const across = useRef<Group>(null)
-  const sides = useRef<Sides>({ front: null, left: null })
+  const size = useThree((state) => state.size)
+  const board = useMemo(() => new LabelBoard(), [])
+  const fades = useMemo(() => new Map<string, number>(), [])
   const probe = useMemo(() => new Vector3(), [])
+  const root = useRef<Group>(null)
+  const row = useRef<Group>(null)
+  const column = useRef<Group>(null)
+  const post = useRef<Group>(null)
+  const stem = useRef<Group>(null)
+  const sides = useRef<Sides>({ front: null, left: null, tick: null })
   const step = stepOf(Math.max(width, depth))
+  const rise = stepOf(height)
+  const box: RulerBox = { width, depth, height, scale, base, step, rise }
   const points = useMemo(
-    () => marks.map((mark) => [(mark.x - width / 2) * scale, (depth / 2 - mark.y) * scale]),
+    () =>
+      marks.map((mark) => [(mark.x - width / 2) * scale, (depth / 2 - mark.y) * scale] as const),
     [marks, width, depth, scale],
   )
-  const alongMarks = useMemo(() => uniqueValues(marks.map((mark) => mark.x)), [marks])
-  const acrossMarks = useMemo(() => uniqueValues(marks.map((mark) => mark.y)), [marks])
+  const alongMarks = useMemo(
+    () =>
+      innerValues(
+        marks.map((mark) => mark.x),
+        width,
+      ),
+    [marks, width],
+  )
+  const acrossMarks = useMemo(
+    () =>
+      innerValues(
+        marks.map((mark) => mark.y),
+        depth,
+      ),
+    [marks, depth],
+  )
+  const levelMarks = useMemo(() => innerValues(levels, height), [levels, height])
   const guides = useMemo(() => {
     const geometry = new BufferGeometry()
-    geometry.setAttribute(
-      "position",
-      new Float32BufferAttribute(new Float32Array(Math.max(points.length, 1) * 12), 3),
-    )
+    const room = new Float32Array(Math.max(points.length, 1) * 36)
+    geometry.setAttribute("position", new Float32BufferAttribute(room, 3))
     return geometry
   }, [points])
-  const steel = useMemo(() => new LineBasicMaterial({ transparent: true, opacity: 0.9 }), [])
-  const signal = useMemo(() => new LineBasicMaterial(), [])
-  const guide = useMemo(() => new LineBasicMaterial({ transparent: true, opacity: 0.6 }), [])
+  const materials = useMemo(materialsOf, [])
   useEffect(() => () => guides.dispose(), [guides])
   useEffect(
     () => () => {
-      steel.dispose()
-      signal.dispose()
-      guide.dispose()
+      for (const material of Object.values(materials)) material.dispose()
     },
-    [steel, signal, guide],
+    [materials],
   )
   useFrame((_, delta) => {
-    const node = root.current
-    const row = along.current
-    const column = across.current
-    if (node === null || row === null || column === null) return
-    const palette = scenePalette()
-    steel.color.copy(palette.steel)
-    signal.color.copy(palette.signal)
-    guide.color.copy(palette.signal)
+    const parts = partsOf(root.current, row.current, column.current, post.current, stem.current)
+    if (parts === null) return
     const first = sides.current.front === null
-    chooseSides(sides.current, node.worldToLocal(probe.copy(camera.position)))
-    const z = (sides.current.front ? 1 : -1) * ((depth * scale) / 2 + GAP)
-    const x = (sides.current.left ? -1 : 1) * ((width * scale) / 2 + GAP)
-    row.position.z = first ? z : approach(row.position.z, z, delta)
-    column.position.x = first ? x : approach(column.position.x, x, delta)
-    row.scale.z = row.position.z >= 0 ? 1 : -1
-    column.scale.z = column.position.x >= 0 ? 1 : -1
-    const position = guides.getAttribute("position")
-    points.forEach(([px = 0, pz = 0], index) => {
-      position.setXYZ(index * 4, px, 0, pz)
-      position.setXYZ(index * 4 + 1, px, 0, row.position.z)
-      position.setXYZ(index * 4 + 2, px, 0, pz)
-      position.setXYZ(index * 4 + 3, column.position.x, 0, pz)
-    })
-    position.needsUpdate = true
-    guides.setDrawRange(0, points.length * 4)
+    const local = parts.root.worldToLocal(probe.copy(camera.position))
+    chooseSides(sides.current, local)
+    placeParts(parts, sides.current, local, box, delta, first)
+    writeGuides(guides, points, box, parts)
+    fadeParts(parts, box, fades, camera, size, delta, first)
+    paint(materials, fades)
+    board.layout(camera, size.width, size.height, fades)
   })
+  const shared = { scale, format, signal: materials.signal }
   return (
-    <group ref={root}>
-      <lineSegments geometry={guides} material={guide} />
-      <RulerScale
-        ref={along}
-        length={width}
-        scale={scale}
-        step={step}
-        marks={alongMarks}
-        zero
-        unit={unit}
-        format={format}
-        rotation={0}
-        steel={steel}
-        signal={signal}
-      />
-      <RulerScale
-        ref={across}
-        length={depth}
-        scale={scale}
-        step={step}
-        marks={acrossMarks}
-        zero={false}
-        format={format}
-        rotation={Math.PI / 2}
-        steel={steel}
-        signal={signal}
-      />
-    </group>
+    <BoardContext value={board}>
+      <group ref={root}>
+        <lineSegments geometry={guides} material={materials.guide} />
+        <group ref={row}>
+          <RulerScale
+            {...shared}
+            name="along"
+            zero
+            length={width}
+            step={step}
+            marks={alongMarks}
+            unit={unit}
+            steel={materials.along}
+          />
+        </group>
+        <group ref={column} rotation-y={Math.PI / 2}>
+          <RulerScale
+            {...shared}
+            name="across"
+            length={depth}
+            step={step}
+            marks={acrossMarks}
+            steel={materials.across}
+          />
+        </group>
+        <group ref={post}>
+          <group ref={stem} rotation-z={flipped ? -Math.PI / 2 : Math.PI / 2}>
+            <RulerScale
+              {...shared}
+              name="height"
+              length={height}
+              step={rise}
+              marks={levelMarks}
+              steel={materials.height}
+            />
+          </group>
+        </group>
+      </group>
+    </BoardContext>
   )
 }
