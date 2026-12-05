@@ -23,7 +23,7 @@ export function DriverBars({ drivers, tone }: DriverBarsProps) {
   return (
     <section className="space-y-4">
       <div className="space-y-0.5">
-        <h3 className="text-sm font-medium">{t("risks.drivers.title")}</h3>
+        <h3 className="eyebrow">{t("risks.drivers.title")}</h3>
         <p className="text-xs text-muted-foreground">{t("risks.drivers.hint")}</p>
       </div>
       {rows.length === 0 ? (
@@ -41,7 +41,7 @@ export function DriverBars({ drivers, tone }: DriverBarsProps) {
                   {formatNumber(locale, weight, 3)}
                 </span>
               </p>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-1.5 overflow-hidden rounded-full bg-sunken inset-shadow-groove">
                 <motion.div
                   className={cn("h-full rounded-full opacity-80", TONE_BG[tone])}
                   initial={{ width: 0 }}

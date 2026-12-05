@@ -12,9 +12,10 @@ export interface ConveyorProps {
 }
 
 export function Conveyor({ track, routed, focus }: ConveyorProps) {
+  const open = Math.max(routed, 0)
   const blockedFrom =
-    routed < track.stationAlong.length
-      ? (track.stationAlong[routed] ?? track.length) - 1.2
+    open < track.stationAlong.length
+      ? (track.stationAlong[open] ?? track.length) - 1.2
       : track.length + 10
   const material = useMemo(() => flowMaterial(track.length, blockedFrom), [track, blockedFrom])
   useEffect(() => () => material.dispose(), [material])
@@ -24,7 +25,7 @@ export function Conveyor({ track, routed, focus }: ConveyorProps) {
     if (uniforms.uFocusOn !== undefined)
       uniforms.uFocusOn.value += ((focus === null ? 0 : 1) - uniforms.uFocusOn.value) * step
     if (focus !== null && uniforms.uFocus !== undefined) {
-      const goal = track.stationAlong[focus] ?? 0
+      const goal = track.stationAlong[focus] ?? -100
       uniforms.uFocus.value += (goal - uniforms.uFocus.value) * step
     }
   })

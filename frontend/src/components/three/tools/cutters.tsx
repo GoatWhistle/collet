@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
+import type { Material } from "three"
 import type { MaterialKit } from "../materials/kit"
 import { Rod } from "../models/primitives"
 import { type Twist, twistGeometry } from "./twist"
@@ -14,17 +15,17 @@ export interface CutterProps {
 }
 
 function Flutes({
-  kit,
+  material,
   spec,
   at,
 }: {
-  readonly kit: MaterialKit
+  readonly material: Material
   readonly spec: Twist
   readonly at: number
 }) {
   const geometry = useMemo(() => twistGeometry(spec), [spec])
   useEffect(() => () => geometry.dispose(), [geometry])
-  return <mesh geometry={geometry} material={kit.aluminum} position-y={at} />
+  return <mesh geometry={geometry} material={material} position-y={at} dispose={null} />
 }
 
 function useSpec(spec: Twist): Twist {
@@ -53,14 +54,20 @@ export function EndMill({ kit, diameter, length }: CutterProps) {
   })
   return (
     <group position-y={-(shank + flute) / 2}>
-      <Rod radius={radius} length={shank} at={[0, shank / 2, 0]} material={kit.graphite} />
+      <Rod radius={radius} length={shank} at={[0, shank / 2, 0]} material={kit.ground} />
+      <Rod
+        radius={radius * 1.015}
+        length={shank * 0.05}
+        at={[0, shank * 0.55, 0]}
+        material={kit.oxide}
+      />
       <Rod
         radius={radius * 1.02}
         length={shank * 0.04}
         at={[0, shank * 0.98, 0]}
-        material={kit.steel}
+        material={kit.coated}
       />
-      <Flutes kit={kit} spec={spec} at={shank} />
+      <Flutes material={kit.coated} spec={spec} at={shank} />
     </group>
   )
 }
@@ -79,8 +86,8 @@ export function TwistDrill({ kit, diameter, length }: CutterProps) {
   })
   return (
     <group position-y={-(shank + flute) / 2}>
-      <Rod radius={radius} length={shank} at={[0, shank / 2, 0]} material={kit.steel} />
-      <Flutes kit={kit} spec={spec} at={shank} />
+      <Rod radius={radius} length={shank} at={[0, shank / 2, 0]} material={kit.ground} />
+      <Flutes material={kit.coated} spec={spec} at={shank} />
     </group>
   )
 }
@@ -93,14 +100,14 @@ export function Reamer({ kit, diameter, length }: CutterProps) {
   const spec = useSpec({ radius, length: flute, flutes: 6, depth: 0.16, turns: 0.35, lead: 0.06 })
   return (
     <group position-y={-(shank + neck + flute) / 2}>
-      <Rod radius={radius * 0.92} length={shank} at={[0, shank / 2, 0]} material={kit.graphite} />
+      <Rod radius={radius * 0.92} length={shank} at={[0, shank / 2, 0]} material={kit.oxide} />
       <Rod
         radius={radius * 0.62}
         length={neck}
         at={[0, shank + neck / 2, 0]}
-        material={kit.steel}
+        material={kit.ground}
       />
-      <Flutes kit={kit} spec={spec} at={shank + neck} />
+      <Flutes material={kit.ground} spec={spec} at={shank + neck} />
     </group>
   )
 }
@@ -114,14 +121,14 @@ export function FaceMill({ kit, diameter, length }: CutterProps) {
   const insert = Math.max(length, 6) * TOOL_MM
   return (
     <group position-y={-(hub + body) / 2}>
-      <Rod radius={radius * 0.42} length={hub} at={[0, hub / 2, 0]} material={kit.graphite} />
-      <Rod radius={radius * 0.5} length={hub * 0.08} at={[0, hub * 0.6, 0]} material={kit.steel} />
+      <Rod radius={radius * 0.42} length={hub} at={[0, hub / 2, 0]} material={kit.ground} />
+      <Rod radius={radius * 0.5} length={hub * 0.08} at={[0, hub * 0.6, 0]} material={kit.oxide} />
       <Rod
         radius={radius * 0.92}
         length={body}
         top={radius * 0.98}
         at={[0, hub + body / 2, 0]}
-        material={kit.paint}
+        material={kit.oxide}
         segments={48}
       />
       <Rod
@@ -144,7 +151,7 @@ export function FaceMill({ kit, diameter, length }: CutterProps) {
             <mesh
               position={[radius * 0.97, hub + body - insert * 0.4, insert * 0.22]}
               rotation={[0.25, 0, 0.12]}
-              material={kit.aluminum}
+              material={kit.coated}
             >
               <boxGeometry args={[insert * 0.25, insert * 0.9, insert * 0.06]} />
             </mesh>

@@ -22,9 +22,7 @@ export function DocumentHeader({ report, tab }: DocumentHeaderProps) {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-1.5">
-        <h2 className="text-xl font-semibold tracking-tight text-balance">
-          {t(documentTabTitle[tab])}
-        </h2>
+        <h2 className="text-title text-[1.375rem] text-balance">{t(documentTabTitle[tab])}</h2>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <span className="text-foreground">{report.task.name}</span>
           <span className="font-mono">{report.task.part_id}</span>

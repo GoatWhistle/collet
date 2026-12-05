@@ -36,11 +36,11 @@ export function ReadingsPanel({ machineId, until }: ReadingsPanelProps) {
     .sort((a, b) => a.taken_at.localeCompare(b.taken_at))
   return (
     <section className="space-y-4">
-      <h3 className="text-sm font-medium">{t("risks.readings.title")}</h3>
+      <h3 className="eyebrow">{t("risks.readings.title")}</h3>
       {readings.isPending && (
         <div className="grid gap-3 sm:grid-cols-3">
           {SERIES.map((series) => (
-            <Skeleton key={series.key} className="h-28 rounded-xl" />
+            <Skeleton key={series.key} className="h-28 rounded-lg" />
           ))}
         </div>
       )}
@@ -57,7 +57,7 @@ export function ReadingsPanel({ machineId, until }: ReadingsPanelProps) {
             const last = values[values.length - 1] ?? 0
             const unit = t(`risks.readings.units.${series.key}` as MessageKey)
             return (
-              <div key={series.key} className="space-y-2 rounded-xl bg-muted/30 p-3.5">
+              <div key={series.key} className="well space-y-2 rounded-md p-3.5">
                 <p className="flex items-baseline justify-between gap-2">
                   <span className="text-xs text-muted-foreground">
                     {t(`risks.readings.${series.key}` as MessageKey)}

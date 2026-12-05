@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className="grid justify-items-center gap-6 text-center">
         <p className="font-mono text-6xl font-medium tracking-tight text-signal">404</p>
         <div className="grid gap-2">
-          <h1 className="text-2xl font-medium tracking-tight">{t("common.notFound.title")}</h1>
+          <h1 className="text-headline">{t("common.notFound.title")}</h1>
           <p className="max-w-sm text-sm text-muted-foreground">{t("common.notFound.body")}</p>
         </div>
         <Button asChild variant="outline" size="lg">

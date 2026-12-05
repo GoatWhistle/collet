@@ -51,7 +51,7 @@ export function SummaryRail({ wizard, locked }: SummaryRailProps) {
               type="button"
               disabled={locked}
               onClick={() => wizard.go(chip.step)}
-              className="flex h-9 max-w-full items-center gap-2 rounded-full border border-border bg-card/60 px-3 text-xs text-muted-foreground outline-none transition-colors hover:border-signal/50 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:h-11"
+              className="flex h-9 max-w-full items-center gap-2 rounded-md border border-line-strong bg-surface-1 px-3 inset-shadow-bevel text-xs text-muted-foreground outline-none transition-colors hover:border-signal/50 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:h-11"
             >
               <chip.icon className="size-3.5 shrink-0 text-signal" aria-hidden="true" />
               <span className="truncate">{chip.text}</span>

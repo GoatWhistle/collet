@@ -97,7 +97,7 @@ export function ReadingsChart({ readings }: { readonly readings: readonly Readin
   if (recent.length < 2) return null
   return (
     <section className="grid gap-4">
-      <h2 className="text-sm font-medium">{t("machines.readings.title")}</h2>
+      <h2 className="eyebrow">{t("machines.readings.title")}</h2>
       {SERIES.map((series, index) => (
         <Spark key={series.key} series={series} readings={recent} delay={0.2 + index * 0.15} />
       ))}

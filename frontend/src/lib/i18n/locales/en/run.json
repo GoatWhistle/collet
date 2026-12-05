@@ -1,7 +1,7 @@
 {
   "title": "Run {{part}}",
   "back": "All runs",
-  "sceneLabel": "Machining route: a station per operation",
+  "sceneLabel": "The part after each route operation",
   "status": {
     "completed": "Ready",
     "awaiting_decision": "Needs a decision",
@@ -15,7 +15,11 @@
     "steps": "Route operations",
     "blocked": "No machine",
     "empty": "The route has no operations",
-    "keys": "Arrow keys switch operations, Esc returns to the route"
+    "keys": "Arrow keys switch operations, Esc returns to the route",
+    "blank": "Blank",
+    "start": "Start",
+    "close": "Close the operation",
+    "fresh": "Machined in this operation"
   },
   "step": {
     "machine": "Machine",
@@ -31,7 +35,19 @@
     "rejected": "Rejected",
     "blockedReason": "No machine fits",
     "previous": "Previous operation",
-    "next": "Next operation"
+    "next": "Next operation",
+    "transitions": "Transitions",
+    "rpm": "{{value}} rpm",
+    "feed": "{{value}} mm/min",
+    "depth": "depth {{value}} mm",
+    "allElements": "All part elements",
+    "unchanged": "The part shape does not change in this operation",
+    "material": "Material",
+    "batch": "Batch",
+    "pieces": "{{value}} pcs",
+    "blankSize": "Blank",
+    "partSize": "Part",
+    "millimetres": "{{value}} mm"
   },
   "reason": {
     "machine_unavailable": "machine unavailable",

@@ -35,10 +35,10 @@ export function PartCard({ part, selected, order, stagger, onSelect }: PartCardP
         aria-pressed={selected}
         onClick={onSelect}
         className={cn(
-          "group relative grid min-h-24 w-full content-between gap-3 rounded-xl border bg-card/40 p-4 text-left outline-none",
+          "group relative grid min-h-24 w-full content-between gap-3 rounded-lg border border-line-strong bg-surface-1 inset-shadow-bevel shadow-e1 p-4 text-left outline-none",
           "transition-[border-color,background-color,box-shadow] duration-200",
-          "hover:border-foreground/20 hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50",
-          selected && "border-signal/70 bg-signal/5 shadow-[0_0_0_1px_var(--signal)]",
+          "hover:border-line-loud hover:bg-surface-2 focus-visible:ring-3 focus-visible:ring-ring/50",
+          selected && "border-signal/70 bg-signal/5 shadow-glow",
         )}
       >
         <span className="flex items-start justify-between gap-2">

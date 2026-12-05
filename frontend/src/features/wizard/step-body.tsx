@@ -102,7 +102,7 @@ export function StepBody(props: StepBodyProps) {
             id="wizard-step-title"
             ref={heading}
             tabIndex={-1}
-            className="text-2xl font-medium tracking-tight outline-none text-balance md:text-3xl"
+            className="text-headline outline-none text-balance"
           >
             {t(id === "launch" ? "wizard.launch.building" : `wizard.${id}.title`)}
           </h1>

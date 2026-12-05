@@ -7,7 +7,7 @@ import { Drill } from "./drill"
 import { Inspection } from "./inspection"
 import { Lathe } from "./lathe"
 import type { MachineKind } from "./machine-kind"
-import { MILL_TABLE_TOP, Mill } from "./mill"
+import { MILL_TABLE_TOP, Mill, VISE_OPENING } from "./mill"
 import { Block } from "./primitives"
 
 export interface MachineModelProps {
@@ -35,7 +35,12 @@ export function MachineModel({ kind, kit, animate = true, phase = 0, stock }: Ma
   return (
     <Mill kit={kit} animate={animate} phase={phase} trunnion={kind === "mill5"}>
       {stock ?? (
-        <Block size={[0.3, 0.1, 0.18]} at={[0, MILL_TABLE_TOP + 0.1, 0]} material={kit.aluminum} />
+        <Block
+          size={[VISE_OPENING, 0.11, 0.2]}
+          at={[0, MILL_TABLE_TOP + 0.105, 0]}
+          material={kit.aluminum}
+          radius={0.003}
+        />
       )}
     </Mill>
   )

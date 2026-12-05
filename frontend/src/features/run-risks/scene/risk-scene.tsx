@@ -26,6 +26,7 @@ export function RiskScene({ machines, focus, onSelect }: RiskSceneProps) {
       camera={{ position: [0, 6, halfWidth * 3.2], fov: 36 }}
       fallback={<NoWebgl />}
       label={t("risks.scene")}
+      post
     >
       <FocusCamera halfWidth={halfWidth} focusX={focusIndex === -1 ? null : xOf(focusIndex)} />
       {machines.map((machine, index) => (

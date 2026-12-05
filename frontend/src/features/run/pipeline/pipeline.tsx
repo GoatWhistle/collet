@@ -8,10 +8,12 @@ import { SceneCanvas } from "@/components/three"
 import { Button } from "@/components/ui/button"
 import { type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
 import { useT } from "@/lib/i18n"
-import { PipelineScene } from "./pipeline-scene"
-import { buildStations } from "./stations"
-import { StepDetail } from "./step-detail"
+import { cn } from "@/lib/utils"
+import { EvolutionScene } from "./evolution-scene"
+import { buildStages, layoutOf } from "./stages"
+import { StepPanel } from "./step-panel"
 import { StepStrip } from "./step-strip"
+import { useStageSolids } from "./use-stage-solids"
 
 export interface PipelineProps {
   readonly report: RunReport
@@ -45,25 +47,45 @@ function useArrowKeys(
   }, [total, focus, setFocus])
 }
 
-function OverviewButton({ onClick }: { readonly onClick: () => void }) {
+function Legend({
+  focused,
+  onOverview,
+}: {
+  readonly focused: boolean
+  readonly onOverview: () => void
+}) {
   const { t } = useT()
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -8 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, transition: { duration: 0.12 } }}
-      className="absolute top-4 left-4 md:left-6"
-    >
-      <Button
-        variant="secondary"
-        size="lg"
-        className="h-11 rounded-xl backdrop-blur-md"
-        onClick={onClick}
-      >
-        <ArrowLeftIcon />
-        {t("run.pipeline.overview")}
-      </Button>
-    </motion.div>
+    <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap items-center gap-2 @3xl:left-6">
+      <AnimatePresence initial={false}>
+        {focused && (
+          <motion.div
+            key="overview"
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            className="pointer-events-auto"
+          >
+            <Button
+              variant="secondary"
+              size="lg"
+              className="h-10 rounded-xl backdrop-blur-md"
+              onClick={onOverview}
+            >
+              <ArrowLeftIcon />
+              {t("run.pipeline.overview")}
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <span className="panel-glass inline-flex h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground">
+        <span
+          className="size-2 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]"
+          aria-hidden="true"
+        />
+        {t("run.pipeline.fresh")}
+      </span>
+    </div>
   )
 }
 
@@ -72,65 +94,73 @@ export function Pipeline({ report, initialStep = null }: PipelineProps) {
   const catalog = useCatalog()
   const geometry = useRunGeometry(report.run_id)
   const machines = catalog.data?.machines ?? []
-  const stations = useMemo(
-    () => buildStations(report, catalog.data?.machines ?? []),
-    [report, catalog.data],
+  const stages = useMemo(() => buildStages(report), [report])
+  const layout = useMemo(() => layoutOf(report), [report])
+  const solids = useStageSolids(geometry.data ?? null, report)
+  const [focus, setFocusState] = useState<number | null>(
+    initialStep === null ? null : Math.min(initialStep + 1, stages.length - 1),
   )
-  const [focus, setFocusState] = useState<number | null>(initialStep)
   const [hovered, setHovered] = useState<number | null>(null)
   const setFocus = useCallback((value: number | null) => setFocusState(value), [])
   const toggle = useCallback(
     (index: number) => setFocusState((current) => (current === index ? null : index)),
     [],
   )
-  useArrowKeys(stations.length, focus, setFocus)
+  useArrowKeys(stages.length, focus, setFocus)
+  const stage = focus === null ? undefined : stages[focus]
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="relative h-[46svh] min-h-72 md:h-auto md:flex-1">
-        {catalog.data !== undefined && (
-          <SceneCanvas
-            camera={{ position: [0, 9, 22], fov: 32 }}
-            fallback={<NoWebgl />}
-            label={t("run.sceneLabel")}
-            onMissed={() => setFocus(null)}
-          >
-            <PipelineScene
-              stations={stations}
-              routed={report.steps.length}
-              geometry={geometry.data ?? null}
-              focus={focus}
-              hovered={hovered}
-              onSelect={toggle}
-              onHover={setHovered}
-            />
-          </SceneCanvas>
-        )}
-        <AnimatePresence>
-          {focus !== null && <OverviewButton onClick={() => setFocus(null)} />}
-        </AnimatePresence>
+    <div className="@container relative flex min-h-0 flex-1 flex-col">
+      <div className="relative h-[46svh] min-h-72 @3xl:h-auto @3xl:flex-1">
+        <SceneCanvas
+          camera={{ position: [0, 9, 16], fov: 30 }}
+          post
+          fallback={<NoWebgl />}
+          label={t("run.sceneLabel")}
+          onMissed={() => setFocus(null)}
+        >
+          <EvolutionScene
+            stages={stages}
+            layout={layout}
+            solids={solids}
+            routed={report.steps.length}
+            focus={focus}
+            hovered={hovered}
+            onSelect={toggle}
+            onHover={setHovered}
+          />
+        </SceneCanvas>
+        <Legend focused={focus !== null} onOverview={() => setFocus(null)} />
       </div>
-      <div className="pointer-events-none z-10 flex flex-col items-center gap-3 pt-3 pb-20 md:absolute md:inset-x-0 md:bottom-0 md:pb-6">
-        <div className="w-full px-4 md:flex md:justify-center md:px-6">
-          <AnimatePresence mode="wait">
-            {focus !== null && (
-              <StepDetail
-                key={focus}
-                report={report}
-                index={focus}
-                machines={machines}
-                onStep={setFocus}
-              />
-            )}
-          </AnimatePresence>
-        </div>
+      <div
+        className={cn(
+          "pointer-events-none z-10 pt-3 pb-3 transition-[right] duration-300 ease-out @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:pb-5",
+          stage !== undefined && "@3xl:right-[27rem]",
+        )}
+      >
         <StepStrip
-          stations={stations}
+          stages={stages}
           focus={focus}
           hovered={hovered}
           onSelect={toggle}
           onHover={setHovered}
         />
+      </div>
+      <div className="pointer-events-none z-20 px-4 pb-20 @3xl:absolute @3xl:top-4 @3xl:right-4 @3xl:bottom-4 @3xl:flex @3xl:w-[26rem] @3xl:px-0 @3xl:pb-0">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {stage !== undefined && (
+            <StepPanel
+              key="panel"
+              report={report}
+              stage={stage}
+              total={stages.length}
+              changed={solids?.states[stage.shape]?.changed ?? true}
+              machines={machines}
+              onStep={setFocus}
+              onClose={() => setFocus(null)}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )

@@ -57,6 +57,7 @@ export function MachineStage({ label, ...props }: MachineStageProps) {
       camera={{ position: [4.6, 2.9, 5.6], fov: 34 }}
       fallback={<NoWebgl />}
       label={label}
+      post
     >
       <Scene {...props} />
     </SceneCanvas>

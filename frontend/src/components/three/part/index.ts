@@ -1,2 +1,6 @@
 export { PartModel } from "./part-model"
+export { buildProfile, type PartProfile } from "./part-profile"
 export { type PartGeometry, partSpan } from "./part-solid"
+export { buildStageMesh, type StageMesh } from "./stage-mesh"
+export { profileSpan, type StageLook, StageModel, useStageLook } from "./stage-model"
+export { blankBox, planStages, type StageCut, type StageState } from "./stage-plan"

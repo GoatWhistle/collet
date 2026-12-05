@@ -1,7 +1,7 @@
 {
   "title": "Documents",
   "tabs": {
-    "route": { "short": "Route", "full": "Route card" },
+    "route": { "short": "Card", "full": "Route card" },
     "operations": { "short": "Ops", "full": "Operation cards" },
     "control": { "short": "QC", "full": "Inspection card" },
     "sketch": { "short": "Sketches", "full": "Sketch card" }

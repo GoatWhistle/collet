@@ -13,7 +13,7 @@ export function ControlTable({ rows, label }: ControlTableProps) {
   const { t } = useT()
   return (
     <section aria-label={label}>
-      <ul className="divide-y rounded-xl border sm:hidden">
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface-1 sm:hidden">
         {rows.map((row) => (
           <li key={`${row.number}-${row.requirement_id}`} className="space-y-1.5 px-4 py-3">
             <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -29,9 +29,9 @@ export function ControlTable({ rows, label }: ControlTableProps) {
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto overscroll-x-contain rounded-xl border sm:block">
+      <div className="hidden overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-surface-1 inset-shadow-bevel sm:block">
         <table className="w-full min-w-[44rem] text-left text-sm">
-          <thead className="bg-muted/40 text-xs text-muted-foreground">
+          <thead className="eyebrow border-b border-line-strong bg-sunken/70">
             <tr>
               <th scope="col" className="w-12 px-4 py-2.5 font-normal">
                 {t("documents.control.number")}
@@ -50,11 +50,11 @@ export function ControlTable({ rows, label }: ControlTableProps) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-line">
             {rows.map((row) => (
               <tr
                 key={`${row.number}-${row.requirement_id}`}
-                className="align-top hover:bg-muted/30"
+                className="align-top transition-colors duration-(--duration-fast) hover:bg-surface-2/60"
               >
                 <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{row.number}</td>
                 <td className="px-3 py-3">

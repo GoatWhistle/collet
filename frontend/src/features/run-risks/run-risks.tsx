@@ -28,12 +28,12 @@ export function RunRisks({ report }: RunRisksProps) {
   return (
     <div className="flex min-w-0 flex-col gap-12">
       {machines.length === 0 ? (
-        <p className="rounded-2xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-line-strong bg-sunken/40 px-6 py-12 text-center text-sm text-muted-foreground">
           {t("risks.noMachines")}
         </p>
       ) : (
         <section className="space-y-5">
-          <div className="relative h-72 overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_50%_85%,color-mix(in_oklch,var(--signal)_8%,transparent),transparent_70%)] sm:h-[26rem]">
+          <div className="relative h-72 registration overflow-hidden rounded-xl border border-line bg-sunken/40 bg-[radial-gradient(ellipse_at_50%_85%,color-mix(in_oklch,var(--signal)_8%,transparent),transparent_70%)] sm:h-[26rem]">
             <RiskScene machines={machines} focus={focus} onSelect={setChosen} />
           </div>
           <MachinePicker machines={machines} focus={focus} onSelect={setChosen} />

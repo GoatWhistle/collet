@@ -12,9 +12,9 @@ export function PendingDocuments() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: EASE_OUT }}
-      className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed px-6 py-16 text-center"
+      className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-line-strong bg-sunken/40 px-6 py-16 text-center"
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-muted">
+      <span className="flex size-12 items-center justify-center rounded-full border border-line-strong bg-surface-2 inset-shadow-bevel">
         <HourglassIcon className="size-5 text-signal" aria-hidden="true" />
       </span>
       <div className="max-w-sm space-y-2">
@@ -27,7 +27,7 @@ export function PendingDocuments() {
 
 export function QuietEmpty({ text }: { readonly text: string }) {
   return (
-    <p className="rounded-2xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+    <p className="rounded-lg border border-dashed border-line-strong bg-sunken/40 px-6 py-12 text-center text-sm text-muted-foreground">
       {text}
     </p>
   )

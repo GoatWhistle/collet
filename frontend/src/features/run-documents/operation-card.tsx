@@ -25,8 +25,10 @@ export function OperationCard({ card, index, open, onToggle }: OperationCardProp
     <motion.li
       {...rise(index)}
       className={cn(
-        "rounded-2xl border transition-colors duration-200",
-        open ? "border-border bg-card" : "border-transparent hover:bg-muted/30",
+        "rounded-xl border transition-[background-color,border-color,box-shadow] duration-200",
+        open
+          ? "border-line bg-surface-1 inset-shadow-bevel shadow-e2"
+          : "border-transparent hover:bg-surface-2/50",
       )}
     >
       <button
@@ -34,7 +36,7 @@ export function OperationCard({ card, index, open, onToggle }: OperationCardProp
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-5"
+        className="flex min-h-14 w-full items-center gap-4 rounded-xl px-4 py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-5"
       >
         <span className="w-8 shrink-0 font-mono text-xs text-muted-foreground">{card.number}</span>
         <span className="min-w-0 flex-1">

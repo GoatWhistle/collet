@@ -47,7 +47,7 @@ export function PartFacts({ part }: { readonly part: Part }) {
           variants={ITEM}
           className={fact.wide === true ? "col-span-2 grid gap-1" : "grid gap-1"}
         >
-          <dt className="text-xs text-muted-foreground">{t(fact.key)}</dt>
+          <dt className="eyebrow">{t(fact.key)}</dt>
           <dd className={fact.mono === true ? "font-mono text-2xl tracking-tight" : "text-xl"}>
             {fact.value}
             {fact.unit !== undefined && (

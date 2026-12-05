@@ -60,7 +60,7 @@ export function WizardStage({
   }, [machines, slots])
 
   return (
-    <SceneCanvas camera={{ position: [0, 5, 16], fov: 35 }} fallback={<NoWebgl />}>
+    <SceneCanvas camera={{ position: [0, 5, 16], fov: 35 }} fallback={<NoWebgl />} post>
       <StageCamera step={step} count={machines.length} building={building} />
       {machines.map((machine, index) => {
         const slot = slots[index]

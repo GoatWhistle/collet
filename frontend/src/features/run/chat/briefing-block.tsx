@@ -17,7 +17,7 @@ export function BriefingBlock({ runId }: { readonly runId: string }) {
       <div className="grid gap-2">
         <Button
           variant="outline"
-          className="h-11 justify-start rounded-xl"
+          className="h-11 justify-start"
           disabled={create.isPending}
           aria-busy={create.isPending}
           onClick={() => create.mutate()}
@@ -33,8 +33,8 @@ export function BriefingBlock({ runId }: { readonly runId: string }) {
       </div>
     )
   return (
-    <section className="grid gap-3 rounded-2xl bg-muted/60 p-4">
-      <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+    <section className="grid gap-3 panel rounded-xl p-4">
+      <span className="inline-flex items-center gap-2 eyebrow">
         <SparklesIcon className="size-4" aria-hidden="true" />
         {t("run.chat.briefing.title")}
       </span>

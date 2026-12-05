@@ -37,7 +37,7 @@ function Forecast({ machine, modelVersion }: MachinePanelProps) {
         </p>
         <p
           className={cn(
-            "text-6xl font-light tracking-tight tabular-nums sm:text-7xl",
+            "font-heading text-6xl font-light tracking-[-0.04em] tabular-nums sm:text-7xl",
             TONE_TEXT[machine.tone],
           )}
         >

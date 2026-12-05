@@ -49,7 +49,7 @@ export function WizardNav({ canBack, canNext, last, onBack, onNext }: WizardNavP
       >
         {last && <SparklesIcon />}
         {last ? t("wizard.launch.submit") : t("wizard.nav.next")}
-        <Kbd className="hidden bg-primary-foreground/10 text-primary-foreground/70 lg:inline-flex">
+        <Kbd className="hidden border-signal-foreground/20 bg-signal-foreground/10 text-signal-foreground/75 inset-shadow-none lg:inline-flex">
           {t("wizard.nav.shortcut")}
         </Kbd>
         {!last && <ArrowRightIcon />}

@@ -9,7 +9,7 @@ function ResourceLine({ label, items }: { readonly label: string; readonly items
   if (items.length === 0) return null
   return (
     <div className="grid gap-1 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-xs text-muted-foreground sm:pt-1">{label}</dt>
+      <dt className="eyebrow sm:pt-1">{label}</dt>
       <dd className="space-y-1">
         {items.map((item) => (
           <p key={item.resource_id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -50,7 +50,7 @@ export function TransitionItem({ transition }: { readonly transition: Transition
             {transition.checks.map((check) => (
               <li
                 key={check}
-                className="max-w-full rounded-full border px-2 py-0.5 font-mono text-[0.7rem] break-all text-muted-foreground"
+                className="max-w-full rounded-xs border border-line-strong bg-sunken px-2 py-0.5 font-mono text-[0.7rem] break-all text-muted-foreground"
               >
                 {check}
               </li>

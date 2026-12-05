@@ -66,8 +66,10 @@ Features do not import each other; pages wire them. Shared pieces move to `compo
 
 ## 5. Visual system
 
-See `DESIGN.md`. Dark only, shadcn neutral tokens with one signal accent (`--signal`) for
-selection and live state, `--success`, `--warning`, `--danger` for status. Colours only through
+See `DESIGN.md` (revision r3, the instrument system). Dark only: a graphite surface ladder
+(`bg-canvas`, `bg-sunken`, `bg-surface-1..4`), bevel and elevation tokens, `panel`, `panel-glass`,
+`well`, `eyebrow` and the other utilities in `src/app/styles/`, headings in Geologica. One signal
+accent (`--signal`) for selection and live state, `--success`, `--warning`, `--danger` for status. Colours only through
 CSS variables and Tailwind theme classes; 3D colours come from `--scene-*` tokens via
 `scenePalette()`. Status is never colour alone: icon plus word.
 
