@@ -8,7 +8,6 @@
   "nav": {
     "back": "Назад",
     "next": "Далее",
-    "shortcut": "Ctrl Enter",
     "progress": "Шаги нового прогона",
     "step": "Шаг {{index}} из {{total}}: {{name}}"
   },

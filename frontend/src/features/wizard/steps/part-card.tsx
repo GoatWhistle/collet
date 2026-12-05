@@ -56,7 +56,7 @@ export function PartCard({ part, selected, order, stagger, onSelect }: PartCardP
           </span>
         </span>
         <span className="grid gap-0.5">
-          <span className="truncate text-xs text-muted-foreground">
+          <span className="line-clamp-2 text-sm text-muted-foreground">
             {part.source === "upload" ? t("wizard.part.uploaded") : (part.name ?? part.step_name)}
           </span>
           {part.size_mm !== null && (

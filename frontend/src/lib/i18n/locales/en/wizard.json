@@ -8,7 +8,6 @@
   "nav": {
     "back": "Back",
     "next": "Next",
-    "shortcut": "Ctrl Enter",
     "progress": "New run steps",
     "step": "Step {{index}} of {{total}}: {{name}}"
   },
