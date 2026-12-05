@@ -9,6 +9,7 @@ import {
   LineBasicMaterial,
   Vector3,
 } from "three"
+import { LineMaterial } from "three/addons/lines/LineMaterial.js"
 import {
   chooseSides,
   fadeParts,
@@ -39,12 +40,12 @@ export interface RulerProps {
 }
 
 function materialsOf(): RulerMaterials {
-  const steel = () => new LineBasicMaterial({ transparent: true })
+  const steel = () => new LineMaterial({ transparent: true, linewidth: 1 })
   return {
     along: steel(),
     across: steel(),
     height: steel(),
-    signal: new LineBasicMaterial(),
+    signal: new LineMaterial({ linewidth: 1.25 }),
     guide: new LineBasicMaterial({ transparent: true, opacity: 0.6 }),
   }
 }
@@ -127,7 +128,7 @@ export function Ruler(props: RulerProps) {
     writeGuides(guides, points, box, parts)
     parts.root.updateWorldMatrix(true, true)
     fadeParts(parts, box, fades, camera, size, delta, first)
-    paint(materials, fades)
+    paint(materials, fades, size.width, size.height)
   })
   const shared = { scale, format, signal: materials.signal }
   return (
