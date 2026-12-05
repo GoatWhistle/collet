@@ -10,6 +10,40 @@ type Rule = readonly [RegExp, (match: string[], t: Translate, locale: Locale) =>
 
 const ID = "([A-Z][A-Z0-9-]*)"
 
+interface Risk {
+  readonly id: string
+  readonly value: number | null
+}
+
+function riskList(list: string): Risk[] {
+  return [...list.matchAll(/([A-Z][A-Z0-9-]*)=([\d.]+|n\/a)/g)].map((found) => ({
+    id: found[1] ?? "",
+    value: found[2] === "n/a" ? null : Number(found[2]),
+  }))
+}
+
+function chosenRisk(chosen: string, list: string, t: Translate, locale: Locale): string {
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
+  const entries = riskList(list)
+  const own = entries.find((entry) => entry.id === chosen)?.value
+  if (own === undefined || own === null)
+    return t("run.why.minRisk", { risks: risks(list, t, locale) })
+  const others = entries.filter((entry) => entry.id !== chosen && entry.value !== null)
+  const best = others.reduce<Risk | null>(
+    (low, entry) => (low === null || (entry.value ?? 1) < (low.value ?? 1) ? entry : low),
+    null,
+  )
+  const risk = percent.format(own)
+  if (best === null || best.value === null) return t("run.why.riskAlone", { risk })
+  const otherRisk = percent.format(best.value)
+  if (percent.format(best.value) === risk) {
+    const same = others.filter((entry) => percent.format(entry.value ?? 0) === risk)
+    return t("run.why.riskSame", { risk, others: same.map((entry) => entry.id).join(", ") })
+  }
+  const key = own < best.value ? "run.why.riskLower" : "run.why.riskHigher"
+  return t(key, { risk, other: best.id, otherRisk })
+}
+
 function risks(list: string, t: Translate, locale: Locale): string {
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
   return list.replace(/([A-Z][A-Z0-9-]*)=([\d.]+|n\/a)/g, (_, id: string, value: string) =>
@@ -43,7 +77,7 @@ const RULES: readonly Rule[] = [
   [/operation_not_in_machine_list/g, (_, t) => t("run.why.notListed")],
   [
     new RegExp(`min_risk_and_setups:${ID} \\(([^)]*)\\)`, "g"),
-    (m, t, locale) => t("run.why.minRisk", { risks: risks(m[2] ?? "", t, locale) }),
+    (m, t, locale) => chosenRisk(m[1] ?? "", m[2] ?? "", t, locale),
   ],
   [new RegExp(`only_eligible:${ID}`, "g"), (_, t) => t("run.why.onlyEligible")],
   [

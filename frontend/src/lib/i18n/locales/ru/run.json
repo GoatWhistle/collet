@@ -23,7 +23,10 @@
     "sizes": "{{blank}} → {{part}} мм",
     "matched": "{{file}}: найдено {{found}} из {{total}} элементов",
     "blank": "{{material}}, {{pieces}} шт.",
-    "card": "Открыть ОК"
+    "card": "Открыть ОК",
+    "rpm": "{{value}} об/мин",
+    "feed": "{{value}} мм/мин",
+    "depth": "глубина резания {{value}} мм"
   },
   "conditions": {
     "open": "Сменить условия",
@@ -61,7 +64,11 @@
     "modeMaterial": "режим не подходит к материалу",
     "modeMachine": "режим не подходит к станку",
     "positioning": "точность {{limit}} мм грубее допуска {{tolerance}} мм",
-    "line": "{{machines}}: {{reason}}"
+    "line": "{{machines}}: {{reason}}",
+    "riskLower": "риск отказа {{risk}}, у {{other}} {{otherRisk}}",
+    "riskSame": "риск отказа {{risk}}, как у {{others}}, зато меньше смен рабочего места",
+    "riskHigher": "меньше смен рабочего места, хотя риск отказа {{risk}}, у {{other}} {{otherRisk}}",
+    "riskAlone": "риск отказа {{risk}}"
   },
   "attention": {
     "title": "Требует внимания",
