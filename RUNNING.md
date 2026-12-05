@@ -2,8 +2,9 @@
 
 The stand is a Next.js frontend, a FastAPI backend and PostgreSQL 16. Compose applies the dbmate
 migrations, seeds the reference tables and machine history from `data/reference/`, trains the
-failure model and then starts the backend. The main scenario runs without network access to
-providers and without paid keys.
+failure model and then starts the backend. The seed and every new part call the language model
+(`LANGUAGE_MODEL=claude` through the token proxy); without it the seed and planning stop with
+503 `language_model_unavailable`.
 
 ## Start the stand
 
@@ -52,6 +53,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /health` | Process liveness |
 | `GET /reference/catalog` | Machines, operations, transitions, resources, modes, norms, feature rules |
 | `GET /reference/links` | Column links between the case tables |
+| `PUT /reference/norms`, `PUT /reference/rules` | Multipart `file`: a new norms document (A04 DOCX or text) or feature rules (CSV or text); the model reads it into norms, rules, operation roles, precision limits and ordering rules, stores them and returns the catalog; 422 for an empty file |
 | `POST /reference/machines`, `PATCH /reference/machines/{id}`, `DELETE /reference/machines/{id}` | Add a machine (JSON `MachineInput`; `like_machine_id` copies the tooling and cutting modes of that machine; the new id is listed on its `operation_ids`), switch `{available}`, delete a machine and its id from operations, resources and modes (readings and events stay) |
 | `POST /reference/resources`, `DELETE /reference/resources/{id}` | Add a tool or other A06_01 resource; delete one |
 | `GET /parts`, `GET /parts/{id}`, `GET /parts/{id}/geometry` | Stored parts (case parts by id, then uploads newest first) with designation, name, material, size, A02 element and run counts; STEP geometry of a part |
@@ -108,6 +110,15 @@ running. The 3D scenes need a browser with WebGL2; without it each scene shows a
 the pages keep their lists, cards and documents.
 
 ### Language model
+
+The shop rule books are read by the model too. At seed time, and on `PUT /reference/norms` or
+`PUT /reference/rules`, the text of A04 and of the feature rules goes to the model together with
+A05_02 and A05_03; it returns the norms with their topics, the rules, the transport, deburring
+and control operations, the precision limits and every ordering the documents state, each with
+its norm or rule id. The result is stored in `shop_policy` with the source texts, so planning
+does not call the model for it again. For each part the model adds the part's own orderings
+(the operation producing a datum before the operations measured from it, mentions of elements
+in transitions); the code drops ids absent from the reference and resolves cycles.
 
 Planning needs a provider. The geometry agent sends the A02 elements and the STEP faces (type,
 size, axis, neighbours) to the model with a JSON schema; the model picks a strategy (`base`,
