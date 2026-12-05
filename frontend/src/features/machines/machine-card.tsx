@@ -50,6 +50,7 @@ export function MachineCard({
         "hover:border-signal/45 hover:shadow-e3 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
         fresh && "border-signal ring-2 ring-signal/40",
         dim && "opacity-80",
+        !machine.available && "bg-sunken",
       )}
     >
       <div className="relative aspect-[4/3] bg-[radial-gradient(ellipse_at_50%_70%,var(--color-muted),transparent_70%)]">
@@ -74,30 +75,36 @@ export function MachineCard({
           )
         )}
       </div>
-      <div className="flex items-end justify-between gap-4 px-5 pt-1 pb-4">
+      <div className="flex items-center justify-between gap-4 px-5 pt-1 pb-3">
         <div className="min-w-0">
           <Link
             href={`/machines/${encodeURIComponent(id)}`}
-            className="text-xl font-medium tracking-tight outline-none after:absolute after:inset-0"
+            className={cn(
+              "text-xl font-medium tracking-tight outline-none after:absolute after:inset-0",
+              !machine.available && "text-muted-foreground",
+            )}
           >
             {id}
           </Link>
           <p className="truncate text-sm text-muted-foreground">{machine.model}</p>
         </div>
+        <Availability
+          id={id}
+          available={machine.available}
+          onChange={onToggle}
+          className="relative z-10 shrink-0"
+        />
       </div>
-      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-line bg-sunken/50 px-5 py-1.5">
-        <Availability id={id} available={machine.available} onChange={onToggle} />
-        <ConfirmDelete name={id} onConfirm={onDelete}>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            className="size-11 text-muted-foreground hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
-            aria-label={t("machines.delete", { id })}
-          >
-            <Trash2Icon />
-          </Button>
-        </ConfirmDelete>
-      </div>
+      <ConfirmDelete name={id} onConfirm={onDelete}>
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          className="absolute top-2 right-2 z-10 size-11 text-muted-foreground hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          aria-label={t("machines.delete", { id })}
+        >
+          <Trash2Icon />
+        </Button>
+      </ConfirmDelete>
     </article>
   )
 }

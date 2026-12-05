@@ -26,7 +26,10 @@ export function Availability({ id, available, onChange, className }: Availabilit
       />
       <label
         htmlFor={control}
-        className={cn("cursor-pointer text-sm text-muted-foreground", available && "sr-only")}
+        className={cn(
+          "cursor-pointer text-sm",
+          available ? "text-muted-foreground" : "font-medium text-foreground",
+        )}
       >
         {t(available ? "machines.status.available" : "machines.status.unavailable")}
       </label>
