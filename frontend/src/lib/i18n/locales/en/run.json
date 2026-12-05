@@ -63,7 +63,9 @@
       "creating": "The model is writing a briefing",
       "attention": "Pay attention"
     },
-    "suggestions": "Try"
+    "suggestions": "Try",
+    "shrink": "Shrink chat",
+    "grow": "Enlarge chat"
   },
   "why": {
     "minRisk": "lower failure risk and fewer workplace changes (risk {{risks}})",
