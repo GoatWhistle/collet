@@ -4,8 +4,9 @@ import { OrbitControls } from "@react-three/drei"
 import { useFrame, useThree } from "@react-three/fiber"
 import { useRef } from "react"
 import { type Group, PerspectiveCamera } from "three"
-import { ContactShadow, Floor } from "@/components/three"
+import { ContactShadow, Floor, Ruler } from "@/components/three"
 import { profileSpan, StageModel, useStageLook } from "@/components/three/part"
+import { useT } from "@/lib/i18n"
 import type { StageData, StageLayout } from "./stages"
 import type { StageSolids } from "./use-stage-solids"
 
@@ -49,6 +50,7 @@ export interface PartSceneProps {
 }
 
 export function PartScene({ stage, layout, solids, focused, inset }: PartSceneProps) {
+  const { t } = useT()
   const changed = stage === undefined ? false : (solids?.states[stage.shape]?.changed ?? false)
   const look = useStageLook(layout.span, {
     dim: stage?.kind === "blocked" ? 0.5 : 0,
@@ -81,6 +83,16 @@ export function PartScene({ stage, layout, solids, focused, inset }: PartScenePr
               <StageModel mesh={mesh} profile={profile} look={look} size={SIZE} />
             </group>
           </group>
+        </group>
+      )}
+      {profile !== undefined && (
+        <group rotation-y={layout.turned ? Math.PI / 2 : 0}>
+          <Ruler
+            width={profile.bounds[2] - profile.bounds[0]}
+            depth={profile.bounds[3] - profile.bounds[1]}
+            scale={scale}
+            unit={t("common.units.mm")}
+          />
         </group>
       )}
       <ContactShadow size={[SIZE * 1.3, SIZE * 1.3]} soft={0.5} strength={0.7} />
