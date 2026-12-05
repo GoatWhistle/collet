@@ -57,7 +57,7 @@ function Row({ run, index }: { readonly run: Run; readonly index: number }) {
           strokeWidth={1.75}
           aria-hidden="true"
         />
-        <span className="font-mono font-medium">{run.designation}</span>
+        <span className="font-medium">{run.designation}</span>
         <span className="sr-only">{status}</span>
         <span className="ml-auto text-sm text-muted-foreground tabular-nums">
           {formatDateTime(locale, run.created_at)}

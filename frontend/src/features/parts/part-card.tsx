@@ -58,7 +58,7 @@ export function PartCard(props: PartCardProps) {
         <div className="grid min-w-0 gap-0.5">
           <Link
             href={`/parts/${encodeURIComponent(id)}`}
-            className="truncate font-mono text-xl font-medium tracking-tight outline-none after:absolute after:inset-0"
+            className="truncate text-xl font-medium tracking-tight outline-none after:absolute after:inset-0"
           >
             {part.designation}
           </Link>
@@ -66,7 +66,7 @@ export function PartCard(props: PartCardProps) {
             <p className="truncate text-sm text-muted-foreground">{part.name}</p>
           )}
           {part.size_mm !== null && (
-            <p className="font-mono text-xs text-muted-foreground/80">
+            <p className="text-xs text-muted-foreground/80">
               {formatSize(locale, part.size_mm)} {t("common.units.mm")}
             </p>
           )}

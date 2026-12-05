@@ -73,7 +73,7 @@ function Form({
           <FieldLabel htmlFor="tool-code">{t("tools.dialog.code")}</FieldLabel>
           <Input
             id="tool-code"
-            className="h-11 font-mono"
+            className="h-11"
             value={draft.code}
             aria-invalid={errors.has("code")}
             onChange={(e) => set({ code: e.target.value })}
@@ -98,7 +98,7 @@ function Form({
             <Input
               id="tool-diameter"
               inputMode="decimal"
-              className="h-11 font-mono"
+              className="h-11"
               value={draft.diameter}
               aria-invalid={errors.has("diameter")}
               onChange={(e) => set({ diameter: e.target.value })}
@@ -109,7 +109,7 @@ function Form({
             <Input
               id="tool-length"
               inputMode="decimal"
-              className="h-11 font-mono"
+              className="h-11"
               value={draft.length}
               aria-invalid={errors.has("length")}
               onChange={(e) => set({ length: e.target.value })}
@@ -131,7 +131,7 @@ function Form({
             <ToggleGroupItem
               key={machine.machine_id}
               value={machine.machine_id}
-              className="h-11 min-w-16 font-mono data-[state=on]:border-signal data-[state=on]:bg-signal/10 data-[state=on]:text-signal-ink"
+              className="h-11 min-w-16 data-[state=on]:border-signal data-[state=on]:bg-signal/10 data-[state=on]:text-signal-ink"
             >
               {machine.machine_id}
             </ToggleGroupItem>

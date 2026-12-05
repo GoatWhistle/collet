@@ -61,7 +61,7 @@ function Spark({
     <div className="grid gap-2">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-muted-foreground">{t(series.key)}</span>
-        <span className="font-mono">
+        <span>
           {formatNumber(locale, last, series.digits)}{" "}
           <span className="text-muted-foreground">{t(series.unit)}</span>
         </span>

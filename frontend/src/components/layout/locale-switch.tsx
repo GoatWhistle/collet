@@ -25,7 +25,7 @@ export function LocaleSwitch() {
             aria-checked={active}
             onClick={() => setLocale(item)}
             className={cn(
-              "relative inline-flex h-full min-w-10 items-center justify-center rounded-sm px-2 font-mono text-xs font-medium tracking-[0.06em] transition-colors duration-(--duration-fast)",
+              "relative inline-flex h-full min-w-10 items-center justify-center rounded-sm px-2 text-xs font-medium tracking-[0.06em] transition-colors duration-(--duration-fast)",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >

@@ -49,9 +49,7 @@ function Panel({ part }: { readonly part: Part }) {
       className="grid content-start gap-9 border-line px-5 py-8 md:px-8 lg:border-l lg:bg-sunken/40 lg:py-10"
     >
       <motion.header variants={ITEM} className="grid gap-1">
-        <h1 className="font-mono text-4xl font-medium tracking-tight break-all">
-          {part.designation}
-        </h1>
+        <h1 className="text-4xl font-medium tracking-tight break-all">{part.designation}</h1>
         {part.name !== null && <p className="text-lg">{part.name}</p>}
         <p className="text-sm text-muted-foreground">{t(`parts.source.${part.source}`)}</p>
       </motion.header>

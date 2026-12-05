@@ -27,7 +27,7 @@ export function ControlTable({ rows, label }: ControlTableProps) {
         {view.map((row) => (
           <li key={row.key} className="space-y-1 px-4 py-3">
             <p className="flex items-baseline gap-2">
-              <span className="font-mono text-sm text-muted-foreground">{row.element}</span>
+              <span className="text-sm text-muted-foreground">{row.element}</span>
               <span>{row.parameter}</span>
             </p>
             <p className="font-medium tabular-nums">{row.criterion}</p>
@@ -61,18 +61,16 @@ export function ControlTable({ rows, label }: ControlTableProps) {
           <tbody className="divide-y divide-line">
             {view.map((row) => (
               <tr key={row.key} className="align-top">
-                <td className="px-4 py-2.5 font-mono text-muted-foreground">{row.number}</td>
+                <td className="px-4 py-2.5 text-muted-foreground">{row.number}</td>
                 <td className="px-3 py-2.5">
-                  <span className="mr-2 font-mono text-muted-foreground">{row.element}</span>
+                  <span className="mr-2 text-muted-foreground">{row.element}</span>
                   {row.parameter}
                 </td>
                 <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">{row.criterion}</td>
                 <td className="px-3 py-2.5 text-muted-foreground" title={row.instrumentFull}>
                   {row.instrument}
                 </td>
-                <td className="px-4 py-2.5 text-right font-mono text-muted-foreground">
-                  {row.requirement}
-                </td>
+                <td className="px-4 py-2.5 text-right text-muted-foreground">{row.requirement}</td>
               </tr>
             ))}
           </tbody>

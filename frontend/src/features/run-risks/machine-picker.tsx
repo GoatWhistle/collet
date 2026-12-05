@@ -34,7 +34,7 @@ export function MachinePicker({ machines, focus, onSelect }: MachinePickerProps)
               )}
             >
               <LevelIcon tone={machine.tone} />
-              <span className="font-mono">{machine.id}</span>
+              <span>{machine.id}</span>
               {percent !== null && (
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {percent.below ? t("risks.below", { value: percent.value }) : percent.value}

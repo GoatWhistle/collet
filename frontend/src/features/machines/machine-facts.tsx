@@ -56,7 +56,7 @@ export function MachineFacts({ machine }: { readonly machine: CatalogMachine }) 
           className={index === 0 ? "col-span-2 grid gap-1" : "grid gap-1"}
         >
           <dt className="eyebrow">{t(fact.key)}</dt>
-          <dd className="font-mono text-2xl tracking-tight">
+          <dd className="text-2xl tracking-tight">
             {fact.value}
             {fact.unit !== null && (
               <span className="ml-1.5 text-sm text-muted-foreground">{t(fact.unit)}</span>
@@ -89,7 +89,7 @@ export function OperationChips({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-7 items-center rounded-sm border border-line-strong bg-surface-2 px-2 font-mono text-xs inset-shadow-bevel transition-colors duration-(--duration-fast) hover:border-line-loud outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-7 items-center rounded-sm border border-line-strong bg-surface-2 px-2 text-xs inset-shadow-bevel transition-colors duration-(--duration-fast) hover:border-line-loud outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {id}
                   </button>

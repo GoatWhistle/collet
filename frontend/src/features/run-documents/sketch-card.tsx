@@ -86,7 +86,7 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
             >
               <ImageIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               <Code>{card.sketch}</Code>
-              <span className="font-mono text-xs text-muted-foreground">{card.number}</span>
+              <span className="text-xs text-muted-foreground">{card.number}</span>
               <span className="min-w-0 truncate">{card.name}</span>
             </li>
           ))}

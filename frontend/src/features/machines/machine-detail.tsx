@@ -50,7 +50,7 @@ function Panel({
       className="grid content-start gap-9 border-line px-5 py-8 md:px-8 lg:border-l lg:bg-sunken/40 lg:py-10"
     >
       <motion.header variants={FACT_ITEM} className="grid gap-1">
-        <h1 className="font-mono text-4xl font-medium tracking-tight">{id}</h1>
+        <h1 className="text-4xl font-medium tracking-tight">{id}</h1>
         <p className="text-lg">{machine.model}</p>
         <p className="text-sm text-muted-foreground">{machine.equipment_type}</p>
       </motion.header>

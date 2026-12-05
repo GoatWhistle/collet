@@ -51,7 +51,7 @@ export function MachineTile({
         )}
       >
         <span className="flex items-center justify-between gap-2">
-          <span className="font-mono text-sm font-medium tracking-tight text-foreground">
+          <span className="text-sm font-medium tracking-tight text-foreground">
             {machine.machine_id}
           </span>
           <span

@@ -42,7 +42,7 @@ export function ModeStats({ mode }: { readonly mode: CuttingMode }) {
     <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
       {values.map((value) => (
         <span key={value.symbol} title={rangeOf(value.range)} className="whitespace-nowrap">
-          <span className="mr-1.5 font-mono text-muted-foreground">{value.symbol}</span>
+          <span className="mr-1.5 text-muted-foreground">{value.symbol}</span>
           <span className="tabular-nums">{value.text}</span>
         </span>
       ))}

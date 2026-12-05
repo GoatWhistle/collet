@@ -8,16 +8,7 @@ export function Code({
   readonly children: ReactNode
   readonly className?: string
 }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-xs bg-surface-3 px-1.5 py-px font-mono text-sm text-foreground",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
+  return <span className={cn("font-medium text-foreground", className)}>{children}</span>
 }
 
 export function Minutes({ value, unit }: { readonly value: string; readonly unit: string }) {

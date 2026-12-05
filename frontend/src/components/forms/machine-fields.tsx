@@ -22,14 +22,14 @@ export function CapacityField({ draft, errors, onChange }: DraftFieldsProps) {
       <div className="grid grid-cols-3 gap-2">
         {(["X", "Y", "Z"] as const).map((axis, index) => (
           <div key={axis} className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-xs text-muted-foreground">
+            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-muted-foreground">
               {axis}
             </span>
             <Input
               inputMode="decimal"
               aria-label={`${t("forms.machine.capacity")} ${axis}`}
               aria-invalid={errors.has("capacity")}
-              className="h-10 pl-8 font-mono"
+              className="h-10 pl-8"
               value={draft.capacity[index]}
               onChange={(event) => {
                 const capacity = [...draft.capacity] as [string, string, string]
@@ -69,9 +69,7 @@ export function OperationsField({ draft, errors, operations, onChange }: DraftFi
               htmlFor={`op-${operation.operation_id}`}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-2"
             >
-              <span className="font-mono text-xs text-muted-foreground">
-                {operation.operation_id}
-              </span>
+              <span className="text-xs text-muted-foreground">{operation.operation_id}</span>
               <span className="truncate">{operation.name}</span>
             </label>
           </div>

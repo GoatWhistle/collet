@@ -73,7 +73,7 @@ function Form({ onDone }: { readonly onDone: (id: string) => void }) {
         <FieldLabel htmlFor="part-designation">{t("parts.upload.designation")}</FieldLabel>
         <Input
           id="part-designation"
-          className="h-11 font-mono"
+          className="h-11"
           value={designation}
           onChange={(event) => setDesignation(event.target.value)}
         />

@@ -22,7 +22,7 @@ export function ControlCard({ report }: { readonly report: RunReport }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-2">
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-mono text-xs text-muted-foreground">{card.number}</span>
+            <span className="text-xs text-muted-foreground">{card.number}</span>
             <span className="font-medium">{card.name}</span>
             <Code>{card.machine_id}</Code>
           </p>
@@ -41,7 +41,7 @@ export function ControlCard({ report }: { readonly report: RunReport }) {
               {...rise(index)}
               className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 text-sm"
             >
-              <span className="font-mono text-xs text-muted-foreground">{transition.number}</span>
+              <span className="text-xs text-muted-foreground">{transition.number}</span>
               <span className="text-pretty">{transition.action}</span>
             </motion.li>
           ))}

@@ -59,7 +59,7 @@ export function DownloadMenu({ runId, files }: DownloadMenuProps) {
                 <span className="min-w-0 flex-1 truncate">
                   {label === null ? file.filename : t(label)}
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {extension} {kilobytes(locale, file.size_bytes)} {t("common.units.kb")}
                 </span>
               </a>
