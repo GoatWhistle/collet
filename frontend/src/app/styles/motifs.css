@@ -1,0 +1,110 @@
+@keyframes shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}
+
+@keyframes pulse-signal {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--signal) 45%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--signal) 0%, transparent);
+  }
+}
+
+@layer base {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 1px 1px, oklch(0.92 0.02 258 / 7%) 1px, transparent 1.5px),
+      linear-gradient(oklch(0.92 0.02 258 / 2.2%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0.92 0.02 258 / 2.2%) 1px, transparent 1px);
+    background-size:
+      24px 24px,
+      120px 120px,
+      120px 120px;
+    background-position:
+      -1px -1px,
+      -1px -1px,
+      -1px -1px;
+    mask-image: radial-gradient(ellipse 110% 80% at 50% 0%, black 30%, transparent 95%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@utility blueprint {
+  background-image:
+    radial-gradient(circle at 1px 1px, oklch(0.92 0.02 258 / 9%) 1px, transparent 1.5px),
+    linear-gradient(oklch(0.92 0.02 258 / 3%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.92 0.02 258 / 3%) 1px, transparent 1px);
+  background-size:
+    16px 16px,
+    80px 80px,
+    80px 80px;
+  background-position: -1px -1px;
+}
+
+@utility registration {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: var(--registration-inset, 6px);
+    z-index: 1;
+    pointer-events: none;
+    --mark: var(--registration-size, 9px);
+    --mark-ink: var(--registration-color, var(--line-loud));
+    background:
+      linear-gradient(var(--mark-ink), var(--mark-ink)) top left / var(--mark) 1px no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) top left / 1px var(--mark) no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) top right / var(--mark) 1px no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) top right / 1px var(--mark) no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) bottom left / var(--mark) 1px no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) bottom left / 1px var(--mark) no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) bottom right / var(--mark) 1px no-repeat,
+      linear-gradient(var(--mark-ink), var(--mark-ink)) bottom right / 1px var(--mark) no-repeat;
+  }
+}
+
+@utility dimension {
+  height: 7px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(var(--line-loud), var(--line-loud)) left center / 1px 7px no-repeat,
+    linear-gradient(var(--line-loud), var(--line-loud)) right center / 1px 7px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat;
+}
+
+@utility ruler-x {
+  height: 6px;
+  background-image:
+    repeating-linear-gradient(90deg, var(--line-loud) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 8px);
+  background-size:
+    100% 6px,
+    100% 3px;
+  background-repeat: no-repeat;
+  background-position: left bottom;
+}
+
+@utility hairline-signal {
+  background-image: linear-gradient(90deg, transparent, var(--signal-line), transparent);
+}

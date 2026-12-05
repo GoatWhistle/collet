@@ -10,7 +10,7 @@ export function RepairsList({ repairs }: { readonly repairs: Repair[] }) {
   if (repairs.length === 0) return null
   return (
     <section className="space-y-4">
-      <h3 className="text-sm font-medium">{t("risks.repairs.title")}</h3>
+      <h3 className="eyebrow">{t("risks.repairs.title")}</h3>
       <ol className="space-y-3">
         {repairs.map((repair, index) => (
           <motion.li
@@ -28,7 +28,10 @@ export function RepairsList({ repairs }: { readonly repairs: Repair[] }) {
               {[repair.operation_id, repair.machine_id, repair.element_id]
                 .filter((code): code is string => code !== null)
                 .map((code) => (
-                  <span key={code} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
+                  <span
+                    key={code}
+                    className="rounded-xs border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-xs text-foreground/90 inset-shadow-bevel"
+                  >
                     {code}
                   </span>
                 ))}

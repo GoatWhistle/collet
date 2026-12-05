@@ -46,7 +46,7 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
   if (documents.isError)
     body = <ErrorState error={documents.error} onRetry={() => void documents.refetch()} />
   else if (documents.isPending || (listed && blob.isPending))
-    body = <Skeleton className="aspect-[1.414] w-full rounded-2xl" />
+    body = <Skeleton className="aspect-[1.414] w-full rounded-xl" />
   else if (!listed) body = <QuietEmpty text={t("documents.sketch.empty")} />
   else if (blob.isError)
     body = <ErrorState error={blob.error} onRetry={() => void blob.refetch()} />
@@ -54,7 +54,7 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
   else if (url !== null)
     body = (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-2xl border bg-muted/30">
+        <div className="panel overflow-hidden rounded-xl">
           <object
             data={url}
             type="application/pdf"
@@ -82,7 +82,7 @@ export function SketchCard({ report }: { readonly report: RunReport }) {
           {sketches.map((card) => (
             <li
               key={card.operation_id}
-              className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm"
+              className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-md border border-line-strong bg-surface-1 px-3 py-1.5 text-sm inset-shadow-bevel"
             >
               <ImageIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               <Code>{card.sketch}</Code>

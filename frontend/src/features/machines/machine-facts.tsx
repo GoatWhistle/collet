@@ -55,7 +55,7 @@ export function MachineFacts({ machine }: { readonly machine: CatalogMachine }) 
           variants={ITEM}
           className={index === 0 ? "col-span-2 grid gap-1" : "grid gap-1"}
         >
-          <dt className="text-xs text-muted-foreground">{t(fact.key)}</dt>
+          <dt className="eyebrow">{t(fact.key)}</dt>
           <dd className="font-mono text-2xl tracking-tight">
             {fact.value}
             {fact.unit !== null && (
@@ -79,7 +79,7 @@ export function OperationChips({
   const sorted = [...ids].sort()
   return (
     <motion.section variants={ITEM} className="grid gap-3">
-      <h2 className="text-xs text-muted-foreground">{t("machines.operations")}</h2>
+      <h2 className="eyebrow">{t("machines.operations")}</h2>
       <ul className="flex flex-wrap gap-1.5">
         {sorted.map((id) => {
           const name = operations.find((operation) => operation.operation_id === id)?.name
@@ -89,7 +89,7 @@ export function OperationChips({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-7 items-center rounded-md bg-muted px-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-7 items-center rounded-sm border border-line-strong bg-surface-2 px-2 font-mono text-xs inset-shadow-bevel transition-colors duration-(--duration-fast) hover:border-line-loud outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {id}
                   </button>

@@ -32,9 +32,9 @@ export function WizardProgress({ step, furthest, locked, onGo }: WizardProgressP
                   "focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default",
                 )}
               >
-                <span className="relative block h-0.5 overflow-hidden rounded-full bg-border">
+                <span className="relative block h-0.5 overflow-hidden rounded-full bg-line-strong">
                   <motion.span
-                    className="absolute inset-0 origin-left rounded-full bg-signal"
+                    className="absolute inset-0 origin-left rounded-full bg-signal shadow-[0_0_10px_var(--signal)]"
                     initial={false}
                     animate={{
                       scaleX: index < step ? 1 : current ? 0.5 : 0,

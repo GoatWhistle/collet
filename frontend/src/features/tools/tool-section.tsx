@@ -33,7 +33,7 @@ export function ToolSection({
   if (tools.length === 0) return null
   return (
     <section className="grid gap-5" aria-labelledby={`family-${family}`}>
-      <h2 id={`family-${family}`} className="flex items-baseline gap-3 text-lg font-medium">
+      <h2 id={`family-${family}`} className="text-title flex items-baseline gap-3">
         {t(`tools.family.${family}`)}
         <span className="font-mono text-sm text-muted-foreground">
           {formatNumber(locale, tools.length)}

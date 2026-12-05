@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  ChevronRightIcon,
   CircleCheckIcon,
   CircleHelpIcon,
   CornerDownRightIcon,
@@ -49,13 +50,20 @@ function Row({ run, index }: { readonly run: Run; readonly index: number }) {
     >
       <Link
         href={`/runs/${run.run_id}`}
-        className="group flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-accent/60 focus-visible:bg-accent/60"
+        className="group flex min-h-14 items-center gap-3 rounded-md border border-transparent px-2.5 py-2 transition-[background-color,border-color] duration-(--duration-fast) hover:border-line-strong hover:bg-surface-2/70 focus-visible:border-line-strong focus-visible:bg-surface-2/70"
       >
-        <Icon className={cn("size-4 shrink-0", COLORS[tone])} aria-hidden="true" />
+        <span
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-sm border border-line-strong bg-surface-2 inset-shadow-bevel",
+            COLORS[tone],
+          )}
+        >
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
         <span className="sr-only">{t(`home.status.${tone}` as MessageKey)}</span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="flex items-center gap-2">
-            <span className="font-mono text-sm">{run.designation}</span>
+            <span className="text-data text-sm font-medium">{run.designation}</span>
             {run.parent_run_id !== null && (
               <CornerDownRightIcon
                 className="size-3.5 text-muted-foreground"
@@ -70,6 +78,10 @@ function Row({ run, index }: { readonly run: Run; readonly index: number }) {
         <span className="text-xs text-muted-foreground tabular-nums">
           {formatDateTime(locale, run.created_at)}
         </span>
+        <ChevronRightIcon
+          className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,transform] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+          aria-hidden="true"
+        />
       </Link>
     </motion.li>
   )
@@ -84,7 +96,7 @@ export function RunHistory() {
     return (
       <div className="grid gap-2" aria-busy="true">
         {SKELETONS.map((key) => (
-          <Skeleton key={key} className="h-14 rounded-xl" />
+          <Skeleton key={key} className="h-14 rounded-md" />
         ))}
       </div>
     )

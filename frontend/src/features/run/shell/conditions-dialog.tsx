@@ -60,7 +60,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className="h-10 rounded-xl">
+        <Button variant="outline" className="h-10">
           <ServerCogIcon />
           {t("run.conditions.open")}
         </Button>
@@ -75,7 +75,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
             <li key={id}>
               <label
                 htmlFor={`available-${id}`}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 hover:bg-accent"
+                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-3 transition-colors duration-(--duration-fast) hover:bg-surface-3/70"
               >
                 <span className="font-mono text-sm">{id}</span>
                 <span className="truncate text-sm text-muted-foreground">{models.get(id)}</span>
@@ -97,7 +97,7 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
         <DialogFooter>
           <Button
             size="lg"
-            className="h-11 w-full rounded-xl"
+            className="h-11 w-full"
             disabled={Object.keys(changed).length === 0 || rerun.isPending}
             aria-busy={rerun.isPending}
             onClick={submit}

@@ -111,7 +111,7 @@ export function UploadDialog({ onCreated }: { readonly onCreated: (id: string) =
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="h-11 px-4">
+        <Button variant="secondary" size="lg" className="h-11 px-4">
           <UploadIcon />
           {t("parts.upload.open")}
         </Button>

@@ -38,13 +38,13 @@ export function RunHeader({
       <Link
         href="/"
         aria-label={t("run.back")}
-        className="grid size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
         <ArrowLeftIcon className="size-4" />
       </Link>
       <div className="grid min-w-0 gap-0.5">
         <h1 className="flex items-baseline gap-3">
-          <span className="font-mono text-lg">{report.task.part_id}</span>
+          <span className="text-data text-lg font-medium">{report.task.part_id}</span>
           <span lang="ru" className="truncate text-sm text-muted-foreground">
             {report.task.name}
           </span>

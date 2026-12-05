@@ -18,7 +18,7 @@ export function RouteCard({ report }: { readonly report: RunReport }) {
         <QuietEmpty text={t("documents.route.empty")} />
       ) : (
         <div>
-          <div className="hidden grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem] gap-x-4 border-b pb-3 text-xs text-muted-foreground sm:grid">
+          <div className="hidden grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem] gap-x-4 border-b border-line-strong pb-3 eyebrow sm:grid">
             <span />
             <span>{t("documents.route.operations", { count: report.steps.length })}</span>
             <span className="text-right">{t("documents.route.setup")}</span>
@@ -27,13 +27,13 @@ export function RouteCard({ report }: { readonly report: RunReport }) {
           <ol className="relative">
             <span
               aria-hidden="true"
-              className="absolute top-8 bottom-8 left-[1.125rem] w-px bg-gradient-to-b from-border via-border to-transparent"
+              className="absolute top-8 bottom-8 left-[1.125rem] w-px bg-linear-to-b from-line-loud via-line-strong to-transparent"
             />
             {report.steps.map((step, index) => (
               <RouteStep key={`${step.number}-${step.operation_id}`} step={step} index={index} />
             ))}
           </ol>
-          <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 border-t pt-4 text-sm sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem]">
+          <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 border-t border-line-strong pt-4 text-sm sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem]">
             <span />
             <span className="text-muted-foreground">{t("documents.route.total")}</span>
             <span className="hidden text-right font-medium sm:block">

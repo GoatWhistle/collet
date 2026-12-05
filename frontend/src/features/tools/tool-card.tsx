@@ -53,8 +53,8 @@ export function ToolCard({
       onPointerEnter={() => onHover(id)}
       onPointerLeave={() => onHover(null)}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card/40 transition-[border-color,background-color,box-shadow,opacity] duration-300",
-        "hover:border-signal/40 hover:bg-card",
+        "group relative flex h-full flex-col overflow-hidden rounded-lg panel transition-[border-color,background-color,box-shadow,opacity] duration-300",
+        "hover:border-signal/45 hover:shadow-e3",
         fresh && "border-signal ring-2 ring-signal/40",
         dim && "opacity-80",
       )}

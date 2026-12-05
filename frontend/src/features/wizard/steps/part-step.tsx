@@ -28,7 +28,7 @@ export function PartStep({ partId, stagger, uploading, onUploading, onChoose }: 
       <ul className="grid grid-cols-2 gap-3" aria-busy="true">
         {[0, 1, 2, 3].map((key) => (
           <li key={key}>
-            <Skeleton className="h-24 rounded-xl" />
+            <Skeleton className="h-24 rounded-lg" />
           </li>
         ))}
       </ul>
@@ -78,7 +78,7 @@ export function PartStep({ partId, stagger, uploading, onUploading, onChoose }: 
                 type="button"
                 onClick={() => onUploading(true)}
                 className={cn(
-                  "grid min-h-24 w-full place-content-center justify-items-center gap-2 rounded-xl border border-dashed p-4 text-sm text-muted-foreground outline-none",
+                  "grid min-h-24 w-full place-content-center justify-items-center gap-2 rounded-lg border border-dashed p-4 text-sm text-muted-foreground outline-none",
                   "transition-colors duration-200 hover:border-signal/60 hover:bg-signal/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
                 )}
               >

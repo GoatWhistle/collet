@@ -23,9 +23,11 @@ export function ErrorState({ error, onRetry, className, compact = false }: Error
         className,
       )}
     >
-      <TriangleAlertIcon className="size-8 text-warning" aria-hidden="true" />
+      <span className="grid size-12 place-items-center rounded-md border border-warning/30 bg-warning/10 text-warning inset-shadow-bevel">
+        <TriangleAlertIcon className="size-5" aria-hidden="true" />
+      </span>
       <div className="space-y-1">
-        <p className="font-medium">{t("errors.title")}</p>
+        <p className="text-subtitle">{t("errors.title")}</p>
         <p className="max-w-sm text-sm text-muted-foreground">{t(errorKey(error))}</p>
       </div>
       {onRetry !== undefined && (

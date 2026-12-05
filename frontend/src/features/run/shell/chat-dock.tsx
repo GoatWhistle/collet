@@ -29,7 +29,7 @@ export function ChatAside({
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 24, transition: { duration: 0.14 } }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden w-[380px] shrink-0 border-l bg-background/60 lg:block"
+          className="hidden w-[380px] shrink-0 border-l border-line bg-sunken/55 lg:block"
         >
           <ChatPanel report={report} onClose={() => onOpenChange(false)} />
         </motion.aside>
@@ -41,7 +41,7 @@ export function ChatAside({
 export function ChatToggle({ onOpen }: { readonly onOpen: () => void }) {
   const { t } = useT()
   return (
-    <Button variant="outline" className="hidden h-10 rounded-xl lg:inline-flex" onClick={onOpen}>
+    <Button variant="outline" className="hidden h-10 lg:inline-flex" onClick={onOpen}>
       <MessageSquareIcon />
       {t("run.chat.title")}
     </Button>
@@ -57,7 +57,7 @@ export function ChatSheet({ report }: { readonly report: Report }) {
       <SheetTrigger asChild>
         <Button
           size="lg"
-          className="fixed right-4 bottom-4 z-30 h-12 rounded-full px-5 shadow-2xl lg:hidden"
+          className="fixed right-4 bottom-4 z-30 h-12 rounded-full px-5 shadow-e3 lg:hidden"
           aria-label={t("run.chat.open")}
         >
           <MessageSquareIcon />
@@ -68,7 +68,7 @@ export function ChatSheet({ report }: { readonly report: Report }) {
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="h-[85svh] gap-0 rounded-t-2xl p-0"
+        className="h-[85svh] gap-0 rounded-t-xl p-0"
       >
         <SheetTitle className="sr-only">{t("run.chat.title")}</SheetTitle>
         <ChatPanel report={report} onClose={() => setOpen(false)} />

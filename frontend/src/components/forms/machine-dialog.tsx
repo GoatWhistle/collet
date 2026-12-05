@@ -64,7 +64,7 @@ function Form({
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="relative hidden aspect-square overflow-hidden rounded-xl bg-muted/30 md:block">
+      <div className="relative hidden aspect-square well registration overflow-hidden rounded-lg md:block">
         <MachinePreview kind={draft.kind} />
       </div>
       <div className="grid content-start gap-4">

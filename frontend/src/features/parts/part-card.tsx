@@ -45,8 +45,8 @@ export function PartCard(props: PartCardProps) {
       onFocus={() => onHover(id)}
       onBlur={() => onHover(null)}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-card/50 transition-[border-color,background-color,box-shadow,opacity] duration-300",
-        "hover:border-signal/40 hover:bg-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
+        "group relative overflow-hidden rounded-lg panel transition-[border-color,background-color,box-shadow,opacity] duration-300",
+        "hover:border-signal/45 hover:shadow-e3 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
         fresh && "border-signal ring-2 ring-signal/40",
         dim && "opacity-80",
       )}

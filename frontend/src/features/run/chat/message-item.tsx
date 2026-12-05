@@ -59,8 +59,10 @@ export function MessageItem({ message, currentRunId, onSuggestion }: MessageItem
       <p
         lang="ru"
         className={cn(
-          "rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-wrap",
-          mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted",
+          "rounded-xl px-3.5 py-2.5 text-sm whitespace-pre-wrap",
+          mine
+            ? "rounded-br-xs border border-signal/35 bg-signal/14"
+            : "rounded-bl-xs border border-line bg-surface-2 inset-shadow-bevel",
         )}
       >
         {message.body}
@@ -80,7 +82,7 @@ export function MessageItem({ message, currentRunId, onSuggestion }: MessageItem
               type="button"
               lang="ru"
               onClick={() => onSuggestion(suggestion)}
-              className="min-h-9 rounded-full border px-3 text-xs transition-colors hover:border-signal/60 hover:bg-signal/10"
+              className="min-h-9 rounded-md border border-line-strong bg-surface-1 px-3 text-xs inset-shadow-bevel transition-colors duration-(--duration-fast) hover:border-signal/60 hover:bg-signal/10"
             >
               {suggestion}
             </button>

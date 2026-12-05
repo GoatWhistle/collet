@@ -11,7 +11,7 @@ export function Code({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground/85",
+        "inline-flex items-center rounded-xs border border-line-strong bg-surface-2 px-1.5 py-px font-mono text-xs text-foreground/90 inset-shadow-bevel",
         className,
       )}
     >

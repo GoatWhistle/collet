@@ -23,7 +23,7 @@ export function TaskStep({ hasStored, useStored, file, onStored, onFile }: TaskS
         <label
           htmlFor="wizard-stored-task"
           className={cn(
-            "flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border bg-card/40 px-4 py-3 transition-colors duration-200",
+            "flex min-h-16 cursor-pointer items-center gap-4 rounded-lg border border-line-strong bg-surface-1 inset-shadow-bevel shadow-e1 px-4 py-3 transition-colors duration-200",
             useStored && "border-signal/60 bg-signal/5",
           )}
         >

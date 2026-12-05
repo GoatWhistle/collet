@@ -47,11 +47,11 @@ export function BlockedList({ blocked }: { readonly blocked: BlockedOperation[] 
   const { t } = useT()
   if (blocked.length === 0) return null
   return (
-    <section className="space-y-4 rounded-2xl border border-warning/25 bg-warning/5 p-5 sm:p-6">
+    <section className="space-y-4 rounded-xl border border-warning/25 bg-warning/5 p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <TriangleAlertIcon className="mt-0.5 size-5 text-warning" aria-hidden="true" />
         <div>
-          <h3 className="font-medium">{t("documents.blocked.title")}</h3>
+          <h3 className="text-subtitle">{t("documents.blocked.title")}</h3>
           <p className="text-sm text-muted-foreground">{t("documents.blocked.hint")}</p>
         </div>
       </div>

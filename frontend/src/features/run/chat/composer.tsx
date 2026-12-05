@@ -37,7 +37,7 @@ export function Composer({ value, pending, onChange, onSend }: ComposerProps) {
         placeholder={t("run.chat.placeholder")}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKey}
-        className="max-h-40 min-h-14 resize-none rounded-2xl pr-14"
+        className="max-h-40 min-h-14 resize-none rounded-lg pr-14"
       />
       <Button
         type="submit"
@@ -45,7 +45,7 @@ export function Composer({ value, pending, onChange, onSend }: ComposerProps) {
         aria-label={t("run.chat.send")}
         aria-busy={pending}
         disabled={value.trim() === "" || pending}
-        className="absolute right-2 bottom-2 rounded-full"
+        className="absolute right-2 bottom-2"
       >
         {pending ? <Spinner /> : <ArrowUpIcon />}
       </Button>

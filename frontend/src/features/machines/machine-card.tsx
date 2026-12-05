@@ -43,8 +43,8 @@ export function MachineCard({
       onFocus={() => onHover(id)}
       onBlur={() => onHover(null)}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-card/50 transition-[border-color,background-color,box-shadow,opacity] duration-300",
-        "hover:border-signal/40 hover:bg-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
+        "group relative overflow-hidden rounded-lg panel transition-[border-color,background-color,box-shadow,opacity] duration-300",
+        "hover:border-signal/45 hover:shadow-e3 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
         fresh && "border-signal ring-2 ring-signal/40",
         dim && "opacity-80",
       )}
@@ -75,7 +75,7 @@ export function MachineCard({
           <p className="truncate text-sm text-muted-foreground">{machine.model}</p>
         </div>
       </div>
-      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-border/60 px-5 py-1.5">
+      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-line bg-sunken/50 px-5 py-1.5">
         <Availability id={id} available={machine.available} onChange={onToggle} />
         <ConfirmDelete name={id} onConfirm={onDelete}>
           <Button
