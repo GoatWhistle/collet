@@ -12,12 +12,8 @@ export interface Track {
   readonly stationAlong: readonly number[]
 }
 
-export interface TrackStop {
-  readonly position: readonly [number, number, number]
-}
-
-export function buildTrack(stations: readonly TrackStop[]): Track {
-  const fronts = stations.map((s) => new Vector3(s.position[0], 0.012, s.position[2] + LANE_Z))
+export function buildTrack(places: readonly (readonly [number, number, number])[]): Track {
+  const fronts = places.map((place) => new Vector3(place[0], 0.012, place[2] + LANE_Z))
   const first = fronts[0] ?? new Vector3()
   const last = fronts.at(-1) ?? first
   const points = [

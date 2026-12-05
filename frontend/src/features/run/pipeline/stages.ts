@@ -17,7 +17,6 @@ export interface StageData {
   readonly shape: number
   readonly traced: boolean
   readonly flipped: boolean
-  readonly position: readonly [number, number, number]
 }
 
 export interface StageLayout {
@@ -28,8 +27,10 @@ export interface StageLayout {
 }
 
 export const PART_SIZE = 2
-const GAP = 0.6
-const BLOCKED_GAP = 0.8
+const GAP = 0.55
+export const ROW_DEPTH = 3.9
+export const STAGE_FRONT = 2.4
+const CELL_PIXELS = 150
 
 export function layoutOf(report: Report): StageLayout {
   const [x = 1, y = 1, z = 1] = report.task.part_mm
@@ -63,15 +64,7 @@ function kindOf(value: string): StageKind {
 }
 
 export function buildStages(report: Report): StageData[] {
-  const { pitch } = layoutOf(report)
   const routed = report.steps.length
-  const count = 1 + routed + report.blocked.length
-  const width = (count - 1) * pitch + (report.blocked.length > 0 ? BLOCKED_GAP : 0)
-  const place = (index: number): readonly [number, number, number] => [
-    index * pitch + (index > routed ? BLOCKED_GAP : 0) - width / 2,
-    0,
-    0,
-  ]
   const blank: StageData = {
     key: "blank",
     index: 0,
@@ -84,7 +77,6 @@ export function buildStages(report: Report): StageData[] {
     shape: 0,
     traced: false,
     flipped: false,
-    position: place(0),
   }
   const steps = report.steps.map((step, order): StageData => {
     const matches = matchesOf(report, step.element_ids).filter((match) => match.face_ids.length > 0)
@@ -101,7 +93,6 @@ export function buildStages(report: Report): StageData[] {
       shape: order + 1,
       traced: kind === "machining" && step.element_ids.includes("*"),
       flipped: matches.length > 0 && matches.every((match) => match.side === "bottom"),
-      position: place(order + 1),
     }
   })
   const blocked = report.blocked.map(
@@ -117,7 +108,6 @@ export function buildStages(report: Report): StageData[] {
       shape: routed,
       traced: false,
       flipped: false,
-      position: place(routed + 1 + order),
     }),
   )
   return [blank, ...steps, ...blocked]
@@ -148,8 +138,30 @@ export function stageCuts(report: Report): {
   return { cuts, reserved }
 }
 
-export function stageSpan(stages: readonly StageData[], layout: StageLayout): number {
-  const first = stages[0]?.position[0] ?? 0
-  const last = stages.at(-1)?.position[0] ?? 0
-  return Math.abs(last - first) + layout.pitch
+export type Place = readonly [number, number, number]
+
+export interface StageGrid {
+  readonly columns: number
+  readonly rows: readonly (readonly number[])[]
+  readonly places: readonly Place[]
+  readonly width: number
+  readonly depth: number
+}
+
+export function gridOf(count: number, layout: StageLayout, widthPixels: number): StageGrid {
+  const fitting = Math.max(4, Math.floor(widthPixels / CELL_PIXELS))
+  const rowCount = Math.max(1, Math.ceil(count / fitting))
+  const columns = Math.ceil(count / rowCount)
+  const depth = (rowCount - 1) * ROW_DEPTH
+  const places = Array.from({ length: count }, (_, index): Place => {
+    const row = Math.floor(index / columns)
+    const column = index % columns
+    return [(column - (columns - 1) / 2) * layout.pitch, 0, row * ROW_DEPTH - depth]
+  })
+  const rows = Array.from({ length: rowCount }, (_, row) =>
+    Array.from({ length: count }, (_, index) => index).filter(
+      (index) => Math.floor(index / columns) === row,
+    ),
+  )
+  return { columns, rows, places, width: columns * layout.pitch, depth }
 }

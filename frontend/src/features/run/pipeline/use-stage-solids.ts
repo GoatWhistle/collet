@@ -20,11 +20,30 @@ export interface StageSolids {
   readonly meshes: readonly (StageMesh | undefined)[]
 }
 
+interface Plan {
+  readonly profile: PartProfile
+  readonly blank: ReturnType<typeof blankBox>
+  readonly states: readonly StageState[]
+}
+
+function extend(plan: Plan, meshes: StageMesh[], budget: number): void {
+  const started = performance.now()
+  while (meshes.length < plan.states.length && performance.now() - started < budget) {
+    const index = meshes.length
+    const state = plan.states[index]
+    if (state === undefined) return
+    const reused = state.changed ? undefined : meshes[index - 1]
+    meshes.push(
+      reused ?? buildStageMesh(plan.profile, state, plan.states[index - 1] ?? null, plan.blank),
+    )
+  }
+}
+
 export function useStageSolids(
   geometry: PartGeometry | null,
   report: RunReport,
 ): StageSolids | null {
-  const plan = useMemo(() => {
+  const plan = useMemo((): Plan | null => {
     if (geometry === null) return null
     const profile = buildProfile(geometry)
     const { cuts, reserved } = stageCuts(report)
@@ -36,7 +55,7 @@ export function useStageSolids(
     }
   }, [geometry, report])
   const [built, setBuilt] = useState<{
-    readonly plan: typeof plan
+    readonly plan: Plan | null
     readonly meshes: readonly (StageMesh | undefined)[]
   }>({ plan: null, meshes: [] })
 
@@ -45,14 +64,9 @@ export function useStageSolids(
     const meshes: StageMesh[] = []
     let timer = 0
     const next = () => {
-      const index = meshes.length
-      const state = plan.states[index]
-      if (state === undefined) return
-      const previous = plan.states[index - 1] ?? null
-      const reused = state.changed ? undefined : meshes[index - 1]
-      meshes.push(reused ?? buildStageMesh(plan.profile, state, previous, plan.blank))
+      extend(plan, meshes, 10)
       setBuilt({ plan, meshes: [...meshes] })
-      timer = window.setTimeout(next, 0)
+      if (meshes.length < plan.states.length) timer = window.setTimeout(next, 0)
     }
     timer = window.setTimeout(next, 0)
     return () => {

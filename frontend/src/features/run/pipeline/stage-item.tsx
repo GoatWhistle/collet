@@ -6,12 +6,13 @@ import { useEffect, useMemo, useRef } from "react"
 import { BufferGeometry, Float32BufferAttribute, type Group, type ShaderMaterial } from "three"
 import { createStageTone, edgeMaterial } from "@/components/three/materials/metal"
 import { type PartProfile, type StageMesh, StageModel, useStageLook } from "@/components/three/part"
-import type { StageData, StageLayout } from "./stages"
+import { type Place, STAGE_FRONT, type StageData, type StageLayout } from "./stages"
 
 export type StageMode = "idle" | "focus" | "dim"
 
 export interface StageItemProps {
   readonly stage: StageData
+  readonly place: Place
   readonly layout: StageLayout
   readonly profile: PartProfile | null
   readonly mesh: StageMesh | undefined
@@ -23,8 +24,8 @@ export interface StageItemProps {
   readonly onHover: (index: number | null) => void
 }
 
-const LEAN = 1.08
-const FOCUS_LEAN = 1.2
+const LEAN = 0.97
+const FOCUS_LEAN = 1.22
 const REST = 1.12
 
 function approach(current: number, goal: number, delta: number, rate = 6): number {
@@ -68,8 +69,10 @@ function poseGoal(mode: StageMode, hovered: boolean) {
 }
 
 export function StageItem(props: StageItemProps) {
-  const { stage, layout, profile, mesh, changed, mode, hovered, shadow, onSelect, onHover } = props
+  const { stage, place, layout, profile, mesh, changed, mode, hovered, shadow, onSelect, onHover } =
+    props
   const look = useStageLook(layout.span, lookGoal(stage, changed, mode, hovered))
+  const root = useRef<Group>(null)
   const pose = useRef<Group>(null)
   const echo = useRef<Group>(null)
   const reveal = useRef(0)
@@ -87,7 +90,10 @@ export function StageItem(props: StageItemProps) {
 
   useFrame(({ clock }, delta) => {
     const node = pose.current
-    if (node === null) return
+    if (node === null || root.current === null) return
+    const home = mode === "focus" ? STAGE_FRONT : place[2]
+    root.current.position.x = approach(root.current.position.x, place[0], delta, 5)
+    root.current.position.z = approach(root.current.position.z, home, delta, 5)
     reveal.current = approach(reveal.current, mesh === undefined ? 0 : 1, delta, 5)
     const sway = Math.sin(clock.elapsedTime * 0.55 + stage.index * 0.7)
     const goal = poseGoal(mode, hovered)
@@ -124,7 +130,8 @@ export function StageItem(props: StageItemProps) {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a three.js group, its keyboard equivalent is the step strip
     <group
-      position={[...stage.position]}
+      ref={root}
+      position={[...place]}
       onClick={select}
       onPointerOver={(event) => {
         event.stopPropagation()

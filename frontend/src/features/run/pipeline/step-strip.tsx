@@ -30,12 +30,12 @@ export function StepStrip({ stages, focus, hovered, onSelect, onHover }: StepStr
         ref={list}
         className="flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-6"
       >
-        {stages.map((station, index) => {
-          const blocked = station.kind === "blocked"
-          const active = focus === station.index
+        {stages.map((stage, index) => {
+          const blocked = stage.kind === "blocked"
+          const active = focus === stage.index
           return (
             <motion.li
-              key={station.key}
+              key={stage.key}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
@@ -48,20 +48,20 @@ export function StepStrip({ stages, focus, hovered, onSelect, onHover }: StepStr
               <button
                 type="button"
                 aria-current={active ? "step" : undefined}
-                onClick={() => onSelect(station.index)}
-                onPointerEnter={() => onHover(station.index)}
+                onClick={() => onSelect(stage.index)}
+                onPointerEnter={() => onHover(stage.index)}
                 onPointerLeave={() => onHover(null)}
-                onFocus={() => onHover(station.index)}
+                onFocus={() => onHover(stage.index)}
                 onBlur={() => onHover(null)}
                 className={cn(
-                  "grid min-h-14 w-40 gap-0.5 rounded-xl border bg-card/70 px-3 py-2 text-left backdrop-blur-md transition-[background-color,border-color,transform] duration-200 active:scale-[0.98]",
-                  "hover:border-signal/50 hover:bg-card",
-                  hovered === station.index && "border-signal/50 bg-card",
-                  active && "border-signal bg-signal/10",
+                  "panel-glass grid min-h-14 w-40 gap-0.5 rounded-xl px-3 py-2 text-left transition-[background-color,border-color,transform] duration-200 active:scale-[0.98]",
+                  "hover:border-signal/50",
+                  hovered === stage.index && "border-signal/50",
+                  active && "selected-signal",
                   blocked && "border-warning/40",
                 )}
               >
-                <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                <span className="eyebrow flex items-center gap-1.5">
                   {blocked ? (
                     <>
                       <TriangleAlertIcon className="size-3.5 text-warning" aria-hidden="true" />
@@ -69,13 +69,13 @@ export function StepStrip({ stages, focus, hovered, onSelect, onHover }: StepStr
                     </>
                   ) : (
                     <>
-                      {station.kind === "blank" ? t("run.pipeline.start") : station.number}
-                      <span className="ml-auto">{station.machineId}</span>
+                      {stage.kind === "blank" ? t("run.pipeline.start") : stage.number}
+                      <span className="ml-auto">{stage.machineId}</span>
                     </>
                   )}
                 </span>
                 <span className="truncate text-sm">
-                  {station.kind === "blank" ? t("run.pipeline.blank") : station.name}
+                  {stage.kind === "blank" ? t("run.pipeline.blank") : stage.name}
                 </span>
               </button>
             </motion.li>

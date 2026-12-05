@@ -78,7 +78,7 @@ function Legend({
           </motion.div>
         )}
       </AnimatePresence>
-      <span className="inline-flex h-10 items-center gap-2 rounded-xl border bg-card/60 px-3 text-xs text-muted-foreground backdrop-blur-md">
+      <span className="panel-glass inline-flex h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground">
         <span
           className="size-2 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]"
           aria-hidden="true"

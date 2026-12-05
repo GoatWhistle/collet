@@ -73,9 +73,17 @@ export function scaleRing(ring: Ring, factor: number): Ring {
   return ringOf(ring.map(([x, y]) => [cx + (x - cx) * factor, cy + (y - cy) * factor]))
 }
 
+function opened(ring: Ring): Ring {
+  const first = ring[0]
+  const last = ring.at(-1)
+  const closed =
+    ring.length > 1 && first !== undefined && first[0] === last?.[0] && first[1] === last?.[1]
+  return closed ? ring.slice(0, -1) : ring
+}
+
 function attempt(run: () => Region, fallback: Region): Region {
   try {
-    return run()
+    return run().map((poly) => poly.map(opened))
   } catch {
     return fallback
   }

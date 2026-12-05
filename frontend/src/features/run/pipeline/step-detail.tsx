@@ -14,9 +14,7 @@ type Step = Report["steps"][number]
 function Section({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
     <section className="grid gap-2">
-      <h3 className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
-        {label}
-      </h3>
+      <h3 className="eyebrow">{label}</h3>
       {children}
     </section>
   )
@@ -24,7 +22,7 @@ function Section({ label, children }: { readonly label: string; readonly childre
 
 function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
-    <div className="grid content-start gap-1 rounded-lg border bg-background/40 px-3 py-2">
+    <div className="well grid content-start gap-1 rounded-lg px-3 py-2">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-sm tabular-nums">{children}</span>
     </div>
