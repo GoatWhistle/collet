@@ -67,10 +67,15 @@
       "other": "{{count}} вопроса технологу"
     }
   },
-  "iterations": "{{count}} круга",
+  "iterations": {
+    "one": "{{count}} круг",
+    "few": "{{count}} круга",
+    "many": "{{count}} кругов",
+    "other": "{{count}} круга"
+  },
   "trace": {
     "title": "Путь значения {{element}} от модели до карты",
-    "cylinder": "Цилиндр {{face}} Ø{{diameter}}, ось ({{x}}; {{y}}), z {{from}}–{{to}}",
+    "cylinder": "Цилиндр Ø{{diameter}}, ось ({{x}}; {{y}}), z {{from}}–{{to}}",
     "risk": "{{machine}}: риск {{value}} на {{date}}, горизонт {{hours}} ч"
   }
 }

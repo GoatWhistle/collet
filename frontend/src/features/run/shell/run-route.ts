@@ -1,35 +1,26 @@
-import { DOCUMENT_TABS, type DocumentTab } from "@/features/run-documents"
-
-export type RunTabId = "route" | "docs" | "forecast" | "agents"
+import type { RunReport } from "@/lib/api"
 
 export interface RunLocation {
-  readonly tab: RunTabId
-  readonly doc: DocumentTab
-  readonly operation: string | null
+  readonly step: number | null
+  readonly machine: string | null
+  readonly agents: boolean
 }
 
-const LEGACY: Record<string, RunTabId> = { risks: "forecast", changes: "route" }
-
-function docOf(value: string | null): DocumentTab | null {
-  return DOCUMENT_TABS.find((item) => item === value) ?? null
+function stepIndex(report: RunReport, params: URLSearchParams): number | null {
+  const raw = params.get("step")
+  const number = Number(raw)
+  if (raw !== null && Number.isInteger(number) && number >= 0) return number
+  const op = params.get("op")
+  if (op === null) return null
+  const index = report.steps.findIndex((step) => step.number === op || step.operation_id === op)
+  return index === -1 ? null : index
 }
 
-export function readLocation(params: URLSearchParams): RunLocation {
-  const raw = params.get("tab") ?? "route"
-  const operation = params.get("op")
-  if (raw.startsWith("card-"))
-    return { tab: "docs", doc: docOf(raw.slice(5)) ?? "route", operation }
-  const tab: RunTabId =
-    raw === "docs" || raw === "forecast" || raw === "agents" ? raw : (LEGACY[raw] ?? "route")
-  return { tab, doc: docOf(params.get("doc")) ?? "route", operation }
-}
-
-export function locationQuery(location: Partial<RunLocation> & { tab: RunTabId }): string {
-  const query = new URLSearchParams()
-  if (location.tab !== "route") query.set("tab", location.tab)
-  if (location.tab === "docs" && location.doc !== undefined && location.doc !== "route")
-    query.set("doc", location.doc)
-  if (location.tab === "docs" && location.operation != null) query.set("op", location.operation)
-  const text = query.toString()
-  return text === "" ? "" : `?${text}`
+export function readLocation(params: URLSearchParams, report: RunReport): RunLocation {
+  const machine = params.get("machine")
+  return {
+    step: machine === null ? stepIndex(report, params) : null,
+    machine,
+    agents: params.get("agents") === "1",
+  }
 }

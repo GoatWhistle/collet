@@ -1,9 +1,10 @@
 "use client"
 
 import { TriangleAlertIcon } from "lucide-react"
-import { groupReasons } from "@/features/run-documents"
 import type { RunReport } from "@/lib/api"
-import { useReasonText, useT } from "@/lib/i18n"
+import { useT } from "@/lib/i18n"
+import { useReasonLines } from "../pipeline/rejections"
+import { groupReasons } from "../pipeline/step-facts"
 import { DecisionRow } from "./decision-row"
 import { operationNumber } from "./operation-numbers"
 
@@ -17,23 +18,8 @@ function waiting(report: Report): string[] {
 
 function BlockedRow({ report }: { readonly report: Report }) {
   const { t } = useT()
-  const why = useReasonText()
-  const reasons = [
-    ...new Set(
-      report.blocked.flatMap((operation) =>
-        groupReasons(operation.reason).map((reason) =>
-          [
-            reason.machines.join(", "),
-            reason.detail === "machine_unavailable" && reason.machines.length > 1
-              ? t("run.why.unavailableMany")
-              : why(reason.detail),
-          ]
-            .filter((part) => part !== "")
-            .join(" — "),
-        ),
-      ),
-    ),
-  ]
+  const lines = useReasonLines()
+  const reasons = lines(report.blocked.flatMap((operation) => groupReasons(operation.reason)))
   const dependents = waiting(report).map((id) => operationNumber(report, id))
   return (
     <div className="flex gap-3">
@@ -43,7 +29,7 @@ function BlockedRow({ report }: { readonly report: Report }) {
           {t("run.attention.blocked", { count: report.blocked.length })}
         </span>{" "}
         <span className="text-muted-foreground">
-          {reasons.join("; ")}.
+          {reasons.join(". ")}.
           {dependents.length > 0 &&
             ` ${t("run.attention.waiting", { ids: dependents.join(", ") })}`}
         </span>

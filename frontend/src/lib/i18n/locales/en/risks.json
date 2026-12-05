@@ -1,17 +1,13 @@
 {
   "scene": "Route machines, the glow under each shows its failure risk",
-  "machines": "Route machines",
-  "noMachines": "The route has no machines",
   "level": {
     "low": "Low risk",
     "medium": "Medium risk",
     "high": "High risk",
     "none": "No forecast"
   },
-  "probability": "Failure probability within {{hours}} h",
-  "below": "below {{value}}",
+  "probability": "Failure probability within {{hours}} h after {{time}}",
   "noForecast": "The model does not forecast this machine: it has no sensor readings.",
-  "unavailable": "Machine unavailable",
   "drivers": {
     "title": "What raises the risk",
     "empty": "No feature raises the risk",
@@ -39,7 +35,6 @@
     "vibration": "Vibration",
     "temperature": "Temperature",
     "load": "Load",
-    "range": "from {{min}} to {{max}}",
     "empty": "No readings in that week",
     "units": {
       "vibration": "mm/s",
@@ -49,9 +44,8 @@
   },
   "checks": {
     "title": "Route checks",
-    "summary": "{{passed}} of {{total}}",
+    "summary": "{{passed}} of {{total}} passed",
     "empty": "Route checks did not run",
-    "noDetail": "No remarks",
     "status": {
       "passed": "Passed",
       "repaired": "Repaired",
@@ -75,11 +69,10 @@
     "title": "What the verifier repaired"
   },
   "avoided": "Because of the risk, operations {{operations}} went to another machine.",
-  "moment": "Forecast for {{date}}, horizon {{hours}} h",
   "model": {
     "logreg": "Logistic regression",
     "baseline": "Vibration threshold",
-    "data": "A08 features, 24 h failure labels from A09",
-    "check": "test {{from}} – {{to}}: {{metric}} {{value}}, baseline {{baseline}}"
+    "data": "{{kind}}, A08 features, 24 h failure labels from A09",
+    "check": "Test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}"
   }
 }

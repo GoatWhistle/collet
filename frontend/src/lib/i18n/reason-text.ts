@@ -17,7 +17,30 @@ function risks(list: string, t: Translate, locale: Locale): string {
   )
 }
 
+const FAILURES: readonly (readonly [RegExp, MessageKey])[] = [
+  [/^machine_\S+_below_mode_/, "run.why.belowMode"],
+  [/^tool_\S+_too_short_/, "run.why.toolShort"],
+  [/^(reamer|drill)_\S+_hole_/, "run.why.holeTool"],
+  [/^tool_radius_/, "run.why.cornerTool"],
+  [/^mode_\S+_material_/, "run.why.modeMaterial"],
+  [/^mode_\S+_not_for_/, "run.why.modeMachine"],
+]
+
+function failure(code: string, t: Translate): string {
+  const known = FAILURES.find(([pattern]) => pattern.test(code))
+  return t(known?.[1] ?? "run.why.checkFailed")
+}
+
 const RULES: readonly Rule[] = [
+  [
+    /transition_check_failed:\s*[A-Z0-9]+:\s*(\S+)/g,
+    (m, t) => failure((m[1] ?? "").replace(/;$/, ""), t),
+  ],
+  [
+    /positioning_limit_([\d.]+)_coarser_than_tolerance_([\d.]+)/g,
+    (m, t) => t("run.why.positioning", { limit: m[1] ?? "", tolerance: m[2] ?? "" }),
+  ],
+  [/operation_not_in_machine_list/g, (_, t) => t("run.why.notListed")],
   [
     new RegExp(`min_risk_and_setups:${ID} \\(([^)]*)\\)`, "g"),
     (m, t, locale) => t("run.why.minRisk", { risks: risks(m[2] ?? "", t, locale) }),

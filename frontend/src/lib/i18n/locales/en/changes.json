@@ -1,25 +1,6 @@
 {
   "machineOn": "{{machine}} on",
   "machineOff": "{{machine}} off",
-  "sameConditions": "Same conditions",
-  "moved": {
-    "one": "{{count}} operation moved to another machine",
-    "few": "{{count}} operations moved to another machine",
-    "many": "{{count}} operations moved to another machine",
-    "other": "{{count}} operations moved to another machine"
-  },
-  "lost": {
-    "one": "{{count}} lost its machine",
-    "few": "{{count}} lost their machine",
-    "many": "{{count}} lost their machine",
-    "other": "{{count}} lost their machine"
-  },
-  "added": {
-    "one": "{{count}} got a machine",
-    "few": "{{count}} got a machine",
-    "many": "{{count}} got a machine",
-    "other": "{{count}} got a machine"
-  },
   "none": "The route did not change",
   "previous": "Previous run"
 }

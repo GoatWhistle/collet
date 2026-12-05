@@ -1,6 +1,6 @@
 "use client"
 
-import { CircleHelpIcon, InfoIcon } from "lucide-react"
+import { CircleHelpIcon, TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { type RunReport, useAnswerDecision } from "@/lib/api"
@@ -66,7 +66,7 @@ export function DecisionRow({
   const pending = answer.isPending ? answer.variables?.option_id : undefined
   const options =
     chosen === undefined ? decision.options : decision.options.filter((option) => option !== chosen)
-  const Icon = chosen === undefined ? CircleHelpIcon : InfoIcon
+  const Icon = chosen === undefined ? CircleHelpIcon : TriangleAlertIcon
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
       <div className="flex min-w-0 flex-1 gap-3">
@@ -74,19 +74,17 @@ export function DecisionRow({
           className={
             chosen === undefined
               ? "mt-0.5 size-5 shrink-0 text-signal-ink"
-              : "mt-0.5 size-5 shrink-0 text-muted-foreground"
+              : "mt-0.5 size-5 shrink-0 text-warning"
           }
           aria-hidden="true"
         />
         <p className="text-pretty">
-          <span className="font-medium">
+          <span className="font-medium">{question(decision)}</span>{" "}
+          <span className="text-muted-foreground">
             {chosen === undefined
               ? t("run.attention.decide")
               : t("run.attention.defaulted", { choice: labelOf(chosen) })}
           </span>
-          {chosen === undefined && (
-            <span className="text-muted-foreground"> {question(decision)}</span>
-          )}
         </p>
       </div>
       <div className="flex min-w-0 flex-wrap gap-2 pl-8 lg:pl-0">
@@ -103,9 +101,7 @@ export function DecisionRow({
             }
           >
             {pending === option.option_id && <Spinner />}
-            {chosen === undefined
-              ? capitalize(labelOf(option))
-              : t("run.attention.change", { choice: labelOf(option) })}
+            {capitalize(labelOf(option))}
           </Button>
         ))}
       </div>

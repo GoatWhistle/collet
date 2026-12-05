@@ -60,9 +60,9 @@ export function ConditionsDialog({ report }: { readonly report: Report }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className="h-10">
-          <ServerCogIcon />
-          {t("run.conditions.open")}
+        <Button variant="outline" className="h-10 max-sm:size-11 max-sm:px-0">
+          <ServerCogIcon data-icon="inline-start" aria-hidden="true" />
+          <span className="max-sm:sr-only">{t("run.conditions.open")}</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

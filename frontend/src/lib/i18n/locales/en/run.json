@@ -2,38 +2,25 @@
   "title": "Run {{part}}",
   "back": "All runs",
   "sceneLabel": "The part after each route operation",
-  "status": {
-    "completed": "Ready",
-    "awaiting_decision": "Needs a decision",
-    "blocked": "Operations without a machine"
-  },
   "tabs": {
-    "route": "Route",
-    "docs": "Documents",
-    "forecast": "Forecast",
     "agents": "Agents"
   },
   "pipeline": {
-    "overview": "Whole route",
     "steps": "Route operations",
     "blocked": "No machine",
-    "empty": "The route has no operations",
-    "keys": "Arrow keys switch operations, Esc returns to the route",
     "blank": "Blank",
-    "close": "Close the operation"
+    "close": "Close the operation",
+    "before": "Before"
   },
   "step": {
     "blockedReason": "No machine fits",
     "previous": "Previous operation",
     "next": "Next operation",
     "risk": "risk {{value}} in {{hours}} h",
-    "rpm": "{{value}} rpm",
-    "feed": "{{value}} mm/min",
-    "times": "setup {{setup}} min · {{piece}} min per piece",
-    "openCard": "Operation card",
-    "pieces": "{{value}} pcs",
+    "times": "setup {{setup}} min, {{piece}} min per piece",
     "sizes": "{{blank}} → {{part}} mm",
-    "matched": "{{file}}: {{found}} of {{total}} elements found"
+    "matched": "{{file}}: {{found}} of {{total}} elements found",
+    "blank": "{{material}}, {{pieces}} pcs"
   },
   "conditions": {
     "open": "Change conditions",
@@ -87,16 +74,23 @@
     "magazine": "needs {{tools}} tools, the magazine holds {{slots}}",
     "toolMissing": "tool not in the catalog",
     "modeMissing": "cutting mode not in the catalog",
-    "unavailableMany": "switched off"
+    "unavailableMany": "switched off",
+    "belowMode": "cutting mode exceeds the machine",
+    "toolShort": "tool is shorter than the reach",
+    "holeTool": "tool does not fit the hole",
+    "cornerTool": "cutter is larger than the corner",
+    "modeMaterial": "mode does not suit the material",
+    "modeMachine": "mode does not suit the machine",
+    "positioning": "accuracy {{limit}} mm is coarser than the {{tolerance}} mm tolerance",
+    "line": "{{machines}}: {{reason}}"
   },
   "attention": {
     "title": "Needs attention",
-    "decide": "Decision needed.",
-    "defaulted": "By default: {{choice}}.",
-    "change": "Change: {{choice}}",
+    "decide": "Choose an option.",
+    "defaulted": "Default: {{choice}}.",
     "blocked": {
-      "one": "{{count}} operation without a machine:",
-      "other": "{{count}} operations without a machine:"
+      "one": "{{count}} operation without a machine.",
+      "other": "{{count}} operations without a machine."
     },
     "waiting": "{{ids}} will lose their bases.",
     "option": {
@@ -107,5 +101,8 @@
       "exclude": "exclude element {{element}}"
     },
     "riskOnly": "{{operations}} run only on {{machine}}, and its failure risk is {{value}} in {{hours}} h."
+  },
+  "agents": {
+    "description": "What each agent received, produced and handed on"
   }
 }

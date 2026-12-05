@@ -55,10 +55,15 @@
       "other": "{{count}} questions for the engineer"
     }
   },
-  "iterations": "{{count}} rounds",
+  "iterations": {
+    "one": "{{count}} round",
+    "few": "{{count}} rounds",
+    "many": "{{count}} rounds",
+    "other": "{{count}} rounds"
+  },
   "trace": {
     "title": "Value {{element}} from model to card",
-    "cylinder": "Cylinder {{face}} Ø{{diameter}}, axis ({{x}}; {{y}}), z {{from}}–{{to}}",
+    "cylinder": "Cylinder Ø{{diameter}}, axis ({{x}}; {{y}}), z {{from}}–{{to}}",
     "risk": "{{machine}}: risk {{value}} at {{date}}, horizon {{hours}} h"
   }
 }

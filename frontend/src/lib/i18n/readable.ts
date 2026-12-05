@@ -5,8 +5,6 @@ export interface CheckText {
   readonly vars: Readonly<Record<string, number>>
 }
 
-const MODE_CHECK = "mode_within_reference_and_machine_limits"
-
 const CHECKS: readonly (readonly [RegExp, MessageKey, readonly string[]])[] = [
   [/^reach_ok:([\d.]+)>=([\d.]+)$/, "documents.checks.reach", ["tool", "need"]],
   [/^diameter_ok:([\d.]+)\/([\d.]+)$/, "documents.checks.diameter", ["tool", "hole"]],
@@ -15,7 +13,6 @@ const CHECKS: readonly (readonly [RegExp, MessageKey, readonly string[]])[] = [
 ]
 
 export function checkText(code: string): CheckText | null {
-  if (code === MODE_CHECK) return { key: "documents.checks.mode", vars: {} }
   for (const [pattern, key, names] of CHECKS) {
     const match = pattern.exec(code)
     if (match !== null)

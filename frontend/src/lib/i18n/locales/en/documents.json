@@ -1,25 +1,5 @@
 {
-  "tabs": {
-    "route": {
-      "short": "Card",
-      "full": "Route card"
-    },
-    "operations": {
-      "short": "Ops",
-      "full": "Operation cards"
-    },
-    "control": {
-      "short": "QC",
-      "full": "Inspection card"
-    },
-    "sketch": {
-      "short": "Sketch",
-      "full": "Sketch card"
-    }
-  },
   "files": {
-    "title": "Run files",
-    "menu": "All files",
     "route_card": "Route card",
     "operation_cards": "Operation and inspection cards",
     "summary": "Summary, forecast and questions",
@@ -27,30 +7,12 @@
     "sketch": "Sketch card",
     "package": "Full package"
   },
-  "pending": {
-    "title": "Documents appear after your answers",
-    "body": "The planner is waiting for decisions on open questions. Answer them in the chat and the cards will be assembled."
-  },
   "route": {
-    "setup": "Setup",
-    "piece": "Per piece",
-    "total": "Total",
-    "elements": "Elements",
-    "empty": "No operation could be assigned to a machine",
     "kind": {
-      "machining": "Machining",
-      "transport": "Transport",
-      "control": "Inspection"
+      "transport": "Transport"
     }
   },
-  "blocked": {
-    "title": "No machine"
-  },
   "operations": {
-    "setup": "Setup",
-    "tool": "Tool",
-    "holder": "Holder",
-    "mode": "Mode",
     "rpm": "n",
     "feed": "F",
     "depth": "ap",
@@ -62,36 +24,15 @@
     },
     "range": "range {{from}}–{{to}}",
     "limited": "Limited by the machine",
-    "controls": "Inspection after the operation",
-    "sketch": "Sketch {{code}}",
-    "empty": "No operation cards: the route has no machining operations",
-    "previous": "Previous operation {{number}}",
-    "next": "Next operation {{number}}"
+    "controls": "Inspection after the operation"
   },
   "control": {
-    "number": "No.",
-    "element": "Element",
-    "parameter": "Parameter",
-    "criterion": "Tolerance",
-    "instrument": "Instrument",
-    "requirement": "Requirement",
-    "conclusion": "Conclusion",
-    "empty": "No inspection card: the inspection operation is not in the route",
     "precise": "Tight tolerance"
-  },
-  "sketch": {
-    "frame": "Sketch card as PDF",
-    "open": "Open separately",
-    "references": "Sketches in operations",
-    "empty": "No sketches were generated for this run",
-    "noViewer": "The browser cannot show the PDF inside the page. Download the file.",
-    "openCard": "Open operation card {{number}}"
   },
   "checks": {
     "reach": "reach {{tool}} mm for depth {{need}} mm",
     "diameter": "diameter {{tool}} mm for a {{hole}} mm hole",
     "corner": "cutter radius {{tool}} mm fits the {{corner}} mm corner",
-    "opening": "cutter {{tool}} mm fits the {{opening}} mm opening",
-    "mode": "mode within the reference and machine limits"
+    "opening": "cutter {{tool}} mm fits the {{opening}} mm opening"
   }
 }
