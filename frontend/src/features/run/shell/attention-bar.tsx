@@ -26,8 +26,8 @@ function BlockedRow({ report }: { readonly report: Report }) {
   const reasons = lines(report.blocked.flatMap((operation) => groupReasons(operation.reason)))
   const dependents = waiting(report).map((id) => operationNumber(report, id))
   return (
-    <div className="flex gap-3">
-      <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+    <div className="flex min-h-8 items-start gap-2.5 py-1.5">
+      <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
       <p className="text-pretty">
         <span className="font-medium">
           {t("run.attention.blocked", { count: report.blocked.length })}
@@ -69,9 +69,9 @@ export function AttentionBar({ report }: { readonly report: Report }) {
         >
           <section
             aria-label={t("run.attention.title")}
-            className="mx-4 mt-3 flex items-start gap-3 rounded-xl border border-line-strong bg-surface-1 py-3 pr-2 pl-4 md:mx-6"
+            className="mx-4 mt-2 flex items-start gap-2 rounded-lg border border-line bg-surface-1 py-1.5 pr-1.5 pl-3 text-sm md:mx-6"
           >
-            <div className="grid min-w-0 flex-1 gap-3">
+            <div className="grid min-w-0 flex-1 gap-1.5">
               {groups.map((group) => (
                 <DoubtRow key={group.kind} report={report} group={group} />
               ))}
@@ -84,7 +84,7 @@ export function AttentionBar({ report }: { readonly report: Report }) {
             </div>
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               className="shrink-0"
               aria-label={t("common.actions.close")}
               title={t("common.actions.close")}

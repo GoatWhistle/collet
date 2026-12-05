@@ -1,6 +1,6 @@
 "use client"
 
-import { CircleHelpIcon, TriangleAlertIcon } from "lucide-react"
+import { CircleHelpIcon, InfoIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { type RunReport, useAnswerDecision } from "@/lib/api"
@@ -68,15 +68,15 @@ export function DecisionRow({
   const pending = answer.isPending ? answer.variables?.option_id : undefined
   const options =
     chosen === undefined ? decision.options : decision.options.filter((option) => option !== chosen)
-  const Icon = chosen === undefined ? CircleHelpIcon : TriangleAlertIcon
+  const Icon = chosen === undefined ? CircleHelpIcon : InfoIcon
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
-      <div className="flex min-w-0 flex-1 gap-3">
+    <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-4">
+      <div className="flex min-w-0 flex-1 items-start gap-2.5 py-1.5">
         <Icon
           className={
             chosen === undefined
-              ? "mt-0.5 size-5 shrink-0 text-signal-ink"
-              : "mt-0.5 size-5 shrink-0 text-warning"
+              ? "mt-0.5 size-4 shrink-0 text-signal-ink"
+              : "mt-0.5 size-4 shrink-0 text-warning"
           }
           aria-hidden="true"
         />
@@ -89,12 +89,13 @@ export function DecisionRow({
           </span>
         </p>
       </div>
-      <div className="flex min-w-0 flex-wrap gap-2 pl-8 lg:pl-0">
+      <div className="flex min-w-0 flex-wrap gap-1.5 pl-6.5 lg:pl-0">
         {options.map((option) => (
           <Button
             key={option.option_id}
             variant={chosen === undefined && option.recommended ? "default" : "outline"}
-            className="h-auto min-h-9 max-w-full shrink py-2 text-left whitespace-normal"
+            size="sm"
+            className="h-auto min-h-8 max-w-full shrink py-1.5 text-left whitespace-normal"
             title={why(numberedText(report, option.label))}
             disabled={answer.isPending}
             aria-busy={pending === option.option_id}

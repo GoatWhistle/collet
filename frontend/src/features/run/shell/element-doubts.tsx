@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDownIcon, CircleHelpIcon, TriangleAlertIcon } from "lucide-react"
+import { ChevronDownIcon, CircleHelpIcon, InfoIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -83,15 +83,15 @@ export function DoubtRow({
     }
   }
   const [single] = group.doubts
-  const Icon = open.length > 0 ? CircleHelpIcon : TriangleAlertIcon
+  const Icon = open.length > 0 ? CircleHelpIcon : InfoIcon
   return (
-    <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-6">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+    <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-4">
+      <div className="flex min-w-0 flex-1 items-start gap-2.5 py-1.5">
         <Icon
           className={
             open.length > 0
-              ? "mt-0.5 size-5 shrink-0 text-signal-ink"
-              : "mt-0.5 size-5 shrink-0 text-warning"
+              ? "mt-0.5 size-4 shrink-0 text-signal-ink"
+              : "mt-0.5 size-4 shrink-0 text-warning"
           }
           aria-hidden="true"
         />
@@ -107,21 +107,21 @@ export function DoubtRow({
           )}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2 pl-8 lg:pl-0">
+      <div className="flex flex-wrap items-center gap-1.5 pl-6.5 lg:pl-0">
         {busy && <Spinner />}
         {open.length > 0 && (
-          <Button disabled={busy} onClick={() => keepAll().catch(() => undefined)}>
+          <Button size="sm" disabled={busy} onClick={() => keepAll().catch(() => undefined)}>
             {t(group.kind === "noRule" ? "run.attention.confirm" : "run.attention.keepA02")}
           </Button>
         )}
         {group.doubts.length === 1 && single !== undefined ? (
-          <Button variant="outline" disabled={busy} onClick={() => exclude(single)}>
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => exclude(single)}>
             {t("run.attention.exclude")} {single.element}
           </Button>
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" disabled={busy}>
+              <Button variant="outline" size="sm" disabled={busy}>
                 {t("run.attention.exclude")}
                 <ChevronDownIcon data-icon="inline-end" />
               </Button>
