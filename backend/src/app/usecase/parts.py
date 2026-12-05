@@ -7,11 +7,12 @@ from app.domain.errors import (
     InvalidStepModel,
     PartNotFound,
     ReferenceNotSeeded,
+    TaskNotFound,
     TaskRequired,
     UnknownMachine,
 )
 from app.domain.geometry import Shape
-from app.domain.part import group_elements
+from app.domain.part import PartTask, group_elements
 from app.usecase.dto import NewPart, PartFiles, PartSummary, RunInputs
 from app.usecase.interface import (
     CaseFileReader,
@@ -73,6 +74,15 @@ class PartLibrary:
         if files is None:
             raise PartNotFound()
         return self._step_reader.read(files.step_text)
+
+    async def task(self, part_id: str) -> PartTask:
+        async with self._uow() as uow:
+            files = await uow.parts.files(part_id)
+        if files is None:
+            raise PartNotFound()
+        if files.task is None:
+            raise TaskNotFound()
+        return self._files.task(files.task)
 
     async def upload(self, upload: PartUpload) -> PartSummary:
         part = self._prepare(self._ids(), UPLOAD, upload)
