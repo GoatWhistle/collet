@@ -6,12 +6,11 @@ import { gridMaterial, shadowMaterial } from "../materials/effects"
 export interface FloorProps {
   readonly size?: number
   readonly cell?: number
-  readonly pulse?: number
   readonly y?: number
 }
 
-export function Floor({ size = 60, cell = 0.5, pulse = 0, y = 0 }: FloorProps) {
-  const material = useMemo(() => gridMaterial(cell, size * 0.42, pulse), [cell, size, pulse])
+export function Floor({ size = 60, cell = 0.5, y = 0 }: FloorProps) {
+  const material = useMemo(() => gridMaterial(cell, size * 0.42), [cell, size])
   useEffect(() => () => material.dispose(), [material])
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={y} material={material} renderOrder={-2}>

@@ -26,7 +26,7 @@ function Scene({ geometry }: { readonly geometry: PartGeometry }) {
       <Turntable speed={0}>
         <PartModel geometry={geometry} kit={kit} size={2.5} />
       </Turntable>
-      <Floor size={22} cell={0.2} pulse={1} />
+      <Floor size={22} cell={0.2} />
       <OrbitControls
         target={[0, 0.15, 0]}
         enableDamping

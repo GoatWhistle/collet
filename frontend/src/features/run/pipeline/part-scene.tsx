@@ -84,7 +84,7 @@ export function PartScene({ stage, layout, solids, focused, inset }: PartScenePr
         </group>
       )}
       <ContactShadow size={[SIZE * 1.3, SIZE * 1.3]} soft={0.5} strength={0.7} />
-      <Floor size={24} cell={0.25} pulse={0.3} />
+      <Floor size={24} cell={0.25} />
       <OrbitControls
         target={[0, lift, 0]}
         enableDamping

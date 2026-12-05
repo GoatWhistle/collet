@@ -34,7 +34,7 @@ function Scene({ kind, capacity, running }: Omit<MachineStageProps, "label">) {
     <>
       <MachineModel kind={kind} kit={kit} animate={running} />
       <Envelope kind={kind} capacity={capacity} />
-      <Floor size={24} cell={0.25} pulse={running ? 1 : 0} />
+      <Floor size={24} cell={0.25} />
       <OrbitControls
         target={[0, target, 0]}
         enableDamping

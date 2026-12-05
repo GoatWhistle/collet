@@ -19,15 +19,15 @@ export function TraceChain({ trace }: { readonly trace: readonly TraceEntry[] })
   return (
     <section className="grid gap-3">
       <h2 className="text-title">{t("agents.trace.title", { element })}</h2>
-      <ol className="relative grid gap-3 border-l border-line-strong pl-5">
+      <ol className="relative grid gap-3 before:absolute before:inset-y-2 before:left-[3.5px] before:w-px before:bg-line-strong">
         {rows.map(({ stage, lines }) => (
           <li
             key={stage}
-            className="relative grid gap-x-4 gap-y-0.5 @lg:grid-cols-[7rem_minmax(0,1fr)]"
+            className="relative grid gap-x-4 gap-y-0.5 pl-6 @lg:grid-cols-[7rem_minmax(0,1fr)]"
           >
             <span
               aria-hidden="true"
-              className="absolute top-2 -left-[1.4rem] size-2 rounded-full bg-signal"
+              className="absolute top-[7px] left-0 size-2 rounded-full bg-signal"
             />
             <span className="text-sm text-muted-foreground">
               {t(`agents.trace.stages.${stage}` as MessageKey)}

@@ -11,12 +11,9 @@ void main() {
 export const GRID_FRAGMENT = `
 layout(location = 0) out highp vec4 fragColor;
 uniform vec3 uLine;
-uniform vec3 uSignal;
 uniform vec3 uBackground;
 uniform float uCell;
 uniform float uFade;
-uniform float uTime;
-uniform float uPulse;
 in vec3 vWorld;
 
 float gridLine(vec2 p, float cell, float width) {
@@ -31,7 +28,6 @@ void main() {
   float major = gridLine(p, uCell * 5.0, 1.25) * 0.72;
   float d = length(p);
   float fade = 1.0 - smoothstep(uFade * 0.2, uFade, d);
-  float ring = smoothstep(0.07, 0.0, abs(d - mod(uTime * 2.2, uFade * 1.4))) * uPulse;
   vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
   float graze = pow(1.0 - max(v.y, 0.0), 4.0);
   float sky = smoothstep(0.0, 0.5, r.y);
@@ -40,15 +36,14 @@ void main() {
   float pool = exp(-d * d / (uFade * uFade * 0.06));
   float lines = max(minor, major);
   float lineAlpha = lines * 0.55 * fade;
-  float ringAlpha = ring * 0.45 * fade;
   float poolAlpha = pool * 0.085 * fade;
   float glossAlpha = gloss * 0.6;
-  vec3 pre = pow(uLine, vec3(1.0 / 2.2)) * lineAlpha + pow(uSignal, vec3(1.0 / 2.2)) * ringAlpha;
+  vec3 pre = pow(uLine, vec3(1.0 / 2.2)) * lineAlpha;
   float dark = 1.0 - step(0.5, uBackground.g);
   glossAlpha *= dark;
   poolAlpha *= dark;
   pre += vec3(0.72, 0.78, 0.88) * (glossAlpha + poolAlpha);
-  float alpha = clamp(lineAlpha + ringAlpha + glossAlpha + poolAlpha, 0.0, 1.0);
+  float alpha = clamp(lineAlpha + glossAlpha + poolAlpha, 0.0, 1.0);
   fragColor = vec4(pre / max(alpha, 0.0001), alpha);
 }
 `
