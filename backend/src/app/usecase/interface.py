@@ -6,13 +6,12 @@ from app.domain.forecast import Sample
 from app.domain.geometry import Shape
 from app.domain.inference import Completion, StructuredRequest
 from app.domain.part import PartTask, Requirement
+from app.domain.policy import PolicySources
 from app.domain.reference import (
     Catalog,
     CuttingMode,
-    FeatureRule,
     Machine,
     MachineEvent,
-    Norm,
     Operation,
     Reading,
     Resource,
@@ -78,9 +77,7 @@ class CaseFileReader(Protocol):
 
     def modes(self, data: bytes) -> tuple[CuttingMode, ...]: ...
 
-    def norms(self, data: bytes) -> tuple[Norm, ...]: ...
-
-    def feature_rules(self, data: bytes) -> tuple[FeatureRule, ...]: ...
+    def document_text(self, data: bytes) -> str: ...
 
 
 class ForecastTrainer(Protocol):
@@ -98,7 +95,15 @@ class CaseLibrary(Protocol):
 
 
 class ReferenceRepository(Protocol):
-    async def replace_catalog(self, catalog: Catalog) -> None: ...
+    async def replace_catalog(
+        self, catalog: Catalog, sources: PolicySources, at: datetime
+    ) -> None: ...
+
+    async def replace_shop_rules(
+        self, catalog: Catalog, sources: PolicySources, at: datetime
+    ) -> None: ...
+
+    async def policy_sources(self) -> PolicySources | None: ...
 
     async def catalog(self) -> Catalog | None: ...
 

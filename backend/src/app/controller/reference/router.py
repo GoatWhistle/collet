@@ -1,14 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 
 from app.controller import state
 from app.controller.errors import ErrorResponse
 from app.controller.runs.report_schema import ResourceSchema
+from app.controller.uploads import read_upload
 from app.domain.links import LINKS, TABLES
 from app.domain.reference import Catalog
-from app.usecase.reference import ReferenceQueries
+from app.usecase.reference import ReferenceQueries, RuleBook, ShopRulesEditor
 
 router = APIRouter(tags=["reference"])
 
@@ -114,6 +115,31 @@ async def catalog(
     reference: Annotated[ReferenceQueries, Depends(state.reference)],
 ) -> CatalogResponse:
     return CatalogResponse.of(await reference.catalog())
+
+
+UPLOAD_ERRORS: dict[int | str, dict[str, object]] = {
+    422: {"model": ErrorResponse},
+    503: {"model": ErrorResponse},
+}
+
+
+@router.put("/reference/norms", response_model=CatalogResponse, responses=UPLOAD_ERRORS)
+async def replace_norms(
+    editor: Annotated[ShopRulesEditor, Depends(state.shop_rules)],
+    file: Annotated[UploadFile, File()],
+) -> CatalogResponse:
+    data = await read_upload(file, "norms")
+    return CatalogResponse.of(await editor.replace(RuleBook.NORMS, file.filename or "A04", data))
+
+
+@router.put("/reference/rules", response_model=CatalogResponse, responses=UPLOAD_ERRORS)
+async def replace_rules(
+    editor: Annotated[ShopRulesEditor, Depends(state.shop_rules)],
+    file: Annotated[UploadFile, File()],
+) -> CatalogResponse:
+    data = await read_upload(file, "rules")
+    name = file.filename or "feature_rules"
+    return CatalogResponse.of(await editor.replace(RuleBook.RULES, name, data))
 
 
 @router.get("/reference/links", response_model=LinksResponse)

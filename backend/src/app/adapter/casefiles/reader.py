@@ -7,10 +7,8 @@ from app.domain.errors import InvalidCaseFile
 from app.domain.part import PartTask, Requirement
 from app.domain.reference import (
     CuttingMode,
-    FeatureRule,
     Machine,
     MachineEvent,
-    Norm,
     Operation,
     Reading,
     Resource,
@@ -58,8 +56,5 @@ class CaseFiles:
     def modes(self, data: bytes) -> tuple[CuttingMode, ...]:
         return _read("modes", tables.modes, data)
 
-    def norms(self, data: bytes) -> tuple[Norm, ...]:
-        return _read("norms", documents.norms, data)
-
-    def feature_rules(self, data: bytes) -> tuple[FeatureRule, ...]:
-        return _read("feature_rules", tables.feature_rules, data)
+    def document_text(self, data: bytes) -> str:
+        return _read("document", documents.document_text, data)

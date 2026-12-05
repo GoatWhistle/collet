@@ -1,9 +1,20 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import StrEnum
 
 from app.domain.errors import ReferenceNotSeeded
+from app.domain.policy import PolicySources
 from app.domain.reference import Catalog, Reading
 from app.usecase.dto import MachineHistory, ReferenceFiles
-from app.usecase.interface import CaseFileReader, Logger, UnitOfWorkFactory
+from app.usecase.interface import CaseFileReader, Clock, Logger, UnitOfWorkFactory
+from app.usecase.shop_policy import ShopPolicyReader
+
+NORMS_NAME = "A04"
+RULES_NAME = "feature_rules"
+
+
+class RuleBook(StrEnum):
+    NORMS = "norms"
+    RULES = "rules"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -20,25 +31,41 @@ class SeedResult:
 
 
 class SeedReference:
-    def __init__(self, uow: UnitOfWorkFactory, files: CaseFileReader, logger: Logger) -> None:
+    def __init__(
+        self,
+        uow: UnitOfWorkFactory,
+        files: CaseFileReader,
+        policy: ShopPolicyReader,
+        clock: Clock,
+        logger: Logger,
+    ) -> None:
         self._uow = uow
         self._files = files
+        self._policy = policy
+        self._clock = clock
         self._logger = logger
 
     async def execute(self, source: ReferenceFiles) -> SeedResult:
-        catalog = Catalog(
+        base = Catalog(
             machines=self._files.machines(source.machines),
             operations=self._files.operations(source.operations),
             transitions=self._files.transitions(source.transitions),
             resources=self._files.resources(source.resources),
             modes=self._files.modes(source.modes),
-            norms=self._files.norms(source.norms),
-            rules=self._files.feature_rules(source.feature_rules),
+            norms=(),
+            rules=(),
         )
+        sources = PolicySources(
+            norms_name=NORMS_NAME,
+            norms_text=self._files.document_text(source.norms),
+            rules_name=RULES_NAME,
+            rules_text=self._files.document_text(source.feature_rules),
+        )
+        catalog = (await self._policy.read(base, sources)).catalog
         readings = self._files.readings(source.readings)
         events = self._files.events(source.events)
         async with self._uow() as uow:
-            await uow.reference.replace_catalog(catalog)
+            await uow.reference.replace_catalog(catalog, sources, self._clock())
             added_readings = await uow.machine_data.add_readings(readings)
             added_events = await uow.machine_data.add_events(events)
             await uow.commit()
@@ -54,6 +81,38 @@ class SeedReference:
             readings=added_readings,
             events=added_events,
         )
+
+
+class ShopRulesEditor:
+    def __init__(
+        self,
+        uow: UnitOfWorkFactory,
+        files: CaseFileReader,
+        policy: ShopPolicyReader,
+        clock: Clock,
+    ) -> None:
+        self._uow = uow
+        self._files = files
+        self._policy = policy
+        self._clock = clock
+
+    async def replace(self, kind: RuleBook, name: str, data: bytes) -> Catalog:
+        async with self._uow() as uow:
+            catalog = await uow.reference.catalog()
+            current = await uow.reference.policy_sources()
+        if catalog is None or current is None:
+            raise ReferenceNotSeeded()
+        text = self._files.document_text(data)
+        sources = (
+            replace(current, norms_name=name, norms_text=text)
+            if kind is RuleBook.NORMS
+            else replace(current, rules_name=name, rules_text=text)
+        )
+        parsed = (await self._policy.read(catalog, sources)).catalog
+        async with self._uow() as uow:
+            await uow.reference.replace_shop_rules(parsed, sources, self._clock())
+            await uow.commit()
+        return parsed
 
 
 class ReferenceQueries:

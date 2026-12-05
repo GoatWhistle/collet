@@ -123,6 +123,7 @@ class RunPipeline:
                 directives=inputs.directives,
                 chains=process.chains,
                 setups=process.setups,
+                part_order=process.order,
             ),
             log,
         )

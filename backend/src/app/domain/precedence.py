@@ -1,17 +1,11 @@
 import heapq
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-from itertools import pairwise
 
-from app.domain.part import Element
+from app.domain.policy import OrderKind, OrderRule
 from app.domain.reference import Catalog
 from app.domain.route import OperationNeed, operation_order
-
-AFTER_NOTE = re.compile(r"после\s+(OP\d+)", re.IGNORECASE)
-BASE_WORDS = re.compile(r"(?:[Пп]оверхност|[Пп]лоскост)\w*\s+([ABCА](?:\s*(?:,|и)\s*[ABCА])*)\b")
-ELEMENT_ID = re.compile(r"\b([A-Z]\d{2})\b")
 
 
 class PrecedenceKind(StrEnum):
@@ -36,84 +30,20 @@ class Ordering:
 
 def prerequisites(catalog: Catalog) -> dict[str, tuple[Precedence, ...]]:
     found: dict[str, list[Precedence]] = {}
-    for rule in catalog.rules:
-        for before, after in pairwise(rule.operation_ids):
-            found.setdefault(after, []).append(
-                Precedence(
-                    before=before, after=after, kind=PrecedenceKind.REQUIRES, source=rule.rule_id
-                )
-            )
-    for operation in catalog.operations:
-        for before in AFTER_NOTE.findall(operation.note):
-            found.setdefault(operation.operation_id, []).append(
-                Precedence(
-                    before=before.upper(),
-                    after=operation.operation_id,
-                    kind=PrecedenceKind.REQUIRES,
-                    source=f"A05_02 {operation.operation_id}",
-                )
-            )
+    for rule in catalog.policy.order:
+        if rule.kind == OrderKind.REQUIRES:
+            found.setdefault(rule.after, []).append(_edge(rule))
     return {k: tuple(_unique(v)) for k, v in found.items()}
-
-
-def base_producers(catalog: Catalog) -> dict[str, str]:
-    producers: dict[str, str] = {}
-    for operation in sorted(catalog.operations, key=lambda o: operation_order(o.operation_id)):
-        texts = [operation.control, *(t.action for t in catalog.transitions_of(operation))]
-        for text in texts:
-            for group in BASE_WORDS.findall(text):
-                for letter in re.findall(r"[ABCА]", group.upper()):
-                    producers.setdefault(letter.replace("А", "A"), operation.operation_id)
-    return producers
 
 
 def precedence(
     needs: tuple[OperationNeed, ...],
     catalog: Catalog,
-    elements: tuple[Element, ...],
+    part_order: Iterable[OrderRule],
     ordered_by_engineer: Iterable[tuple[str, str]],
 ) -> tuple[Precedence, ...]:
     present = {n.operation_id for n in needs}
-    roles = catalog.roles
-    machining = [n.operation_id for n in needs if n.operation_id not in roles.finishing]
-    owners = _owners(needs)
-    edges: list[Precedence] = []
-    for chain in prerequisites(catalog).values():
-        edges.extend(chain)
-    bases = base_producers(catalog)
-    first = bases.get("A")
-    for operation_id in machining:
-        if first is not None and operation_id != first:
-            edges.append(_order(first, operation_id, "N06 base A first"))
-    by_id = {e.element_id: e for e in elements}
-    for need in needs:
-        for element_id in need.element_ids:
-            element = by_id.get(element_id)
-            if element is None or element.is_base:
-                continue
-            for base in _bases_of(element):
-                producer = bases.get(base)
-                if producer is not None and producer != need.operation_id:
-                    edges.append(
-                        _order(producer, need.operation_id, f"base {base} of {element_id}")
-                    )
-        operation = catalog.operation(need.operation_id)
-        for transition in catalog.transitions_of(operation) if operation else ():
-            for mentioned in ELEMENT_ID.findall(transition.action):
-                for producer in owners.get(mentioned, ()):
-                    if producer != need.operation_id:
-                        edges.append(
-                            _order(
-                                producer, need.operation_id, f"A05_03 {transition.transition_id}"
-                            )
-                        )
-    for operation_id in machining:
-        if roles.deburr:
-            edges.append(_order(operation_id, roles.deburr, "deburr after machining"))
-        if roles.control:
-            edges.append(_order(operation_id, roles.control, "N04 control after machining"))
-    if roles.deburr and roles.control:
-        edges.append(_order(roles.deburr, roles.control, "N04 control is last"))
+    edges = [_edge(rule) for rule in (*catalog.policy.order, *part_order)]
     for before, after in ordered_by_engineer:
         edges.append(_order(before, after, "engineer"))
     return tuple(
@@ -156,16 +86,9 @@ def violations(sequence: Iterable[str], edges: Iterable[Precedence]) -> tuple[Pr
     )
 
 
-def _owners(needs: tuple[OperationNeed, ...]) -> dict[str, tuple[str, ...]]:
-    owners: dict[str, list[str]] = {}
-    for need in needs:
-        for element_id in need.element_ids:
-            owners.setdefault(element_id, []).append(need.operation_id)
-    return {k: tuple(v) for k, v in owners.items()}
-
-
-def _bases_of(element: Element) -> set[str]:
-    return {b for r in element.requirements for b in r.reference_bases if b != element.element_id}
+def _edge(rule: OrderRule) -> Precedence:
+    kind = PrecedenceKind.REQUIRES if rule.kind == OrderKind.REQUIRES else PrecedenceKind.ORDER
+    return Precedence(before=rule.before, after=rule.after, kind=kind, source=rule.source)
 
 
 def _order(before: str, after: str, source: str) -> Precedence:

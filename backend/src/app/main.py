@@ -32,8 +32,9 @@ from app.usecase.part_analysis import PartAnalysis
 from app.usecase.parts import PartLibrary, StartPartRun
 from app.usecase.pipeline import RunPipeline
 from app.usecase.process_plan import ProcessPlanner
-from app.usecase.reference import ReferenceQueries, SeedReference
+from app.usecase.reference import ReferenceQueries, SeedReference, ShopRulesEditor
 from app.usecase.runs import PartGeometry, RerunPipeline, RunQueries, StartDemoRun
+from app.usecase.shop_policy import ShopPolicyReader
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +42,7 @@ class Services:
     pool: AsyncConnectionPool[AsyncConnection[DictRow]]
     files: CaseFiles
     seed: SeedReference
+    shop_rules: ShopRulesEditor
     reference: ReferenceQueries
     train: TrainForecast
     forecast: ForecastQueries
@@ -118,6 +120,7 @@ async def build_services(settings: Settings) -> Services:
     step_reader = OcctStepReader()
     train = TrainForecast(uow, SklearnForecastTrainer(), utc_now, logger)
     language_model = build_language_model(settings)
+    shop_policy = ShopPolicyReader(language_model, logger)
     pipeline = RunPipeline(
         uow=uow,
         analysis=PartAnalysis(
@@ -136,7 +139,8 @@ async def build_services(settings: Settings) -> Services:
     return Services(
         pool=pool,
         files=files,
-        seed=SeedReference(uow, files, logger),
+        seed=SeedReference(uow, files, shop_policy, utc_now, logger),
+        shop_rules=ShopRulesEditor(uow, files, shop_policy, utc_now),
         reference=ReferenceQueries(uow),
         train=train,
         forecast=ForecastQueries(uow),
@@ -175,6 +179,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "parts",
             "part_run",
             "equipment",
+            "shop_rules",
         ):
             setattr(app.state, name, getattr(services, name))
         try:

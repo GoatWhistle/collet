@@ -2,8 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-PRECISION_TOLERANCE_MM = 0.03
-PRECISION_ROUGHNESS_UM = 1.6
+from app.domain.policy import Precision
 
 
 class Strategy(StrEnum):
@@ -76,6 +75,7 @@ class Element:
     feature_type: str
     requirements: tuple[Requirement, ...]
     strategy: Strategy = Strategy.ABSENT
+    precise: bool = False
 
     @property
     def anchor(self) -> tuple[float | None, float | None, float | None]:
@@ -86,24 +86,28 @@ class Element:
         return next((r.nominal for r in self.requirements if r.parameter == parameter), None)
 
     @property
-    def is_precise(self) -> bool:
-        for requirement in self.requirements:
-            tolerance = requirement.tolerance
-            if (
-                requirement.parameter == "Диаметр"
-                and tolerance is not None
-                and tolerance <= PRECISION_TOLERANCE_MM
-            ):
-                return True
-            if requirement.parameter.startswith("Ra") and requirement.nominal <= (
-                PRECISION_ROUGHNESS_UM
-            ):
-                return True
-        return False
-
-    @property
     def is_base(self) -> bool:
         return self.strategy == Strategy.BASE
+
+
+def is_precise(element: Element, precision: Precision) -> bool:
+    band, roughness = precision.diameter_tolerance_mm, precision.roughness_um
+    for requirement in element.requirements:
+        tolerance = requirement.tolerance
+        if (
+            band is not None
+            and requirement.parameter.startswith("Диаметр")
+            and tolerance is not None
+            and tolerance <= band
+        ):
+            return True
+        if (
+            roughness is not None
+            and requirement.parameter.startswith("Ra")
+            and requirement.nominal <= roughness
+        ):
+            return True
+    return False
 
 
 def group_elements(requirements: tuple[Requirement, ...]) -> tuple[Element, ...]:

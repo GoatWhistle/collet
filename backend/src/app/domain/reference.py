@@ -1,6 +1,8 @@
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
+
+from app.domain.policy import OperationRoles, ShopPolicy
 
 EQUIPMENT_ID = re.compile(r"[A-Za-z0-9_-]{1,16}")
 
@@ -111,21 +113,6 @@ class MachineEvent:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class OperationRoles:
-    transport: str | None = None
-    deburr: str | None = None
-    control: str | None = None
-
-    @property
-    def finishing(self) -> tuple[str, ...]:
-        return tuple(o for o in (self.deburr, self.control, self.transport) if o)
-
-    @property
-    def mandatory(self) -> tuple[str, ...]:
-        return tuple(o for o in (self.deburr, self.control) if o)
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
 class Catalog:
     machines: tuple[Machine, ...]
     operations: tuple[Operation, ...]
@@ -134,7 +121,11 @@ class Catalog:
     modes: tuple[CuttingMode, ...]
     norms: tuple[Norm, ...]
     rules: tuple[FeatureRule, ...]
-    roles: OperationRoles = OperationRoles()
+    policy: ShopPolicy = field(default_factory=ShopPolicy)
+
+    @property
+    def roles(self) -> OperationRoles:
+        return self.policy.roles
 
     def machine(self, machine_id: str) -> Machine | None:
         return next((m for m in self.machines if m.machine_id == machine_id), None)

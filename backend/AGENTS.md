@@ -53,12 +53,12 @@ Ports in `usecase/interface.py` and their implementations:
 | Port | Implementation | Purpose |
 | --- | --- | --- |
 | `StepModelReader` | `adapter/step/occt_reader.py` (OpenCascade through `cadquery-ocp-novtk`) | Planes, cylinders, cones, tori, spheres and freeform faces with parameters, neighbours, outlines and box; face ids `F<n>` follow OCCT face order |
-| `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 and A04 DOCX |
+| `CaseFileReader` | `adapter/casefiles/reader.py` (`CaseFiles`) | A02 to A10 CSV, A03 DOCX, plain text of A04 and of the feature rules for the model |
 | `CaseLibrary` | `adapter/casefiles/library.py` (`FolderCaseLibrary`) | Demo parts in `DATA_DIR/parts` |
 | `ForecastTrainer` | `adapter/ml/sklearn_forecast.py` | Logistic regression and the vibration baseline |
 | `DocumentRenderer` | `adapter/office/renderer.py` | DOCX, XLSX, PDF and ZIP of a run |
 | `UnitOfWork` with `ReferenceRepository`, `MachineDataRepository`, `ForecastModelRepository`, `RunRepository`, `BriefingRepository`, `MessageRepository`, `PartRepository`, `EquipmentRepository` | `repository/postgres/` | psycopg 3 with SQL constants |
-| `LanguageModel` | `adapter/llm/claude_agent.py` (`llm` group), `adapter/llm/codex_agent.py` (`codex` group), `adapter/llm/deepseek.py` | Matching of A02 elements to STEP faces (`usecase/matching.py`, required for planning), route briefing on request and parsing of chat messages into directives; the route search never calls it |
+| `LanguageModel` | `adapter/llm/claude_agent.py` (`llm` group), `adapter/llm/codex_agent.py` (`codex` group), `adapter/llm/deepseek.py` | Reading A04 and the feature rules into the shop policy at seed and upload (`usecase/shop_policy.py`), matching A02 elements to STEP faces (`usecase/matching.py`), operation chains, setups and part orderings (`usecase/process_plan.py`), decisions on chamfers and fillets (`usecase/blend_plan.py`), route briefing and chat parsing; the route search and the verifier never call it |
 | `Logger` | `adapter/log/stdlib.py` | Structured events over `logging` |
 
 Planning is a deterministic plan, verify and repair loop:

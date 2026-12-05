@@ -1,7 +1,11 @@
+from datetime import datetime
+
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 
+from app.domain.policy import PolicySources, ShopPolicy
 from app.domain.reference import Catalog, Norm
+from app.repository.postgres.policy import read_policy, write_shop_rules
 from app.repository.postgres.reference_rows import (
     machine_row,
     mode_row,
@@ -17,8 +21,6 @@ CLEAR = (
     "DELETE FROM transition",
     "DELETE FROM resource",
     "DELETE FROM cutting_mode",
-    "DELETE FROM norm",
-    "DELETE FROM feature_rule",
 )
 INSERT_MACHINE = """
 INSERT INTO machine (machine_id, position, model, equipment_type, cnc_type, available,
@@ -45,11 +47,6 @@ INSERT_MODE = """
 INSERT INTO cutting_mode (cutting_mode_id, position, material, tool_id, machine_ids, rpm_min,
     rpm_max, feed_min, feed_max, depth_min, depth_max, note)
 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-"""
-INSERT_NORM = "INSERT INTO norm (norm_id, position, section, body) VALUES (%s, %s, %s, %s)"
-INSERT_RULE = """
-INSERT INTO feature_rule (rule_id, position, feature_type, precision_only, operation_ids, rationale)
-VALUES (%s, %s, %s, %s, %s, %s)
 """
 SELECT_MACHINES = """
 SELECT machine_id, model, equipment_type, cnc_type, available, operation_ids, capacity_x_mm,
@@ -86,7 +83,7 @@ class PostgresReferenceRepository:
     def __init__(self, connection: AsyncConnection[DictRow]) -> None:
         self._db = connection
 
-    async def replace_catalog(self, catalog: Catalog) -> None:
+    async def replace_catalog(self, catalog: Catalog, sources: PolicySources, at: datetime) -> None:
         async with self._db.cursor() as cur:
             for statement in CLEAR:
                 await cur.execute(statement)
@@ -178,24 +175,7 @@ class PostgresReferenceRepository:
                     for i, m in enumerate(catalog.modes)
                 ],
             )
-            await cur.executemany(
-                INSERT_NORM,
-                [(n.norm_id, i, n.section, n.text) for i, n in enumerate(catalog.norms)],
-            )
-            await cur.executemany(
-                INSERT_RULE,
-                [
-                    (
-                        r.rule_id,
-                        i,
-                        r.feature_type,
-                        r.precision_only,
-                        list(r.operation_ids),
-                        r.rationale,
-                    )
-                    for i, r in enumerate(catalog.rules)
-                ],
-            )
+            await write_shop_rules(cur, catalog, sources, at)
 
     async def catalog(self) -> Catalog | None:
         machines = await self._all(SELECT_MACHINES)
@@ -212,7 +192,18 @@ class PostgresReferenceRepository:
                 for r in await self._all(SELECT_NORMS)
             ),
             rules=tuple(rule_row(r) for r in await self._all(SELECT_RULES)),
+            policy=stored[0] if (stored := await read_policy(self._db)) else ShopPolicy(),
         )
+
+    async def replace_shop_rules(
+        self, catalog: Catalog, sources: PolicySources, at: datetime
+    ) -> None:
+        async with self._db.cursor() as cur:
+            await write_shop_rules(cur, catalog, sources, at)
+
+    async def policy_sources(self) -> PolicySources | None:
+        stored = await read_policy(self._db)
+        return stored[1] if stored else None
 
     async def _all(self, query: str) -> list[DictRow]:
         async with self._db.cursor() as cur:

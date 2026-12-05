@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from app.domain.element_match import ElementMatch
-from app.domain.part import Element
+from app.domain.part import Element, Strategy
 from app.domain.report import ForecastReport, OperationCard, TraceLink
 from app.domain.route import Route
 
@@ -12,7 +12,7 @@ class DocumentAgent:
     def assign_sketch(
         self, cards: tuple[OperationCard, ...], elements: tuple[Element, ...], route: Route
     ) -> tuple[OperationCard, ...]:
-        precise = {e.element_id for e in elements if e.is_precise}
+        precise = {e.element_id for e in elements if e.precise}
         steps = [s for s in route.steps if s.kind == "machining"]
         chosen = next((s for s in reversed(steps) if precise & set(s.element_ids)), None)
         chosen = chosen or next((s for s in steps if s.element_ids), None)
@@ -30,7 +30,7 @@ class DocumentAgent:
         cards: tuple[OperationCard, ...],
         forecast: ForecastReport,
     ) -> tuple[TraceLink, ...]:
-        element = next((e for e in elements if e.is_precise and "отверст" in e.feature_type), None)
+        element = next((e for e in elements if e.precise and e.strategy == Strategy.HOLE), None)
         element = element or next((e for e in elements if "отверст" in e.feature_type), None)
         if element is None:
             return ()

@@ -1,14 +1,14 @@
+import io
 import re
+import zipfile
 from datetime import datetime, timedelta, timezone
 
 from app.adapter.casefiles.docx_text import paragraphs, table_rows
 from app.domain.errors import InvalidCaseFile
 from app.domain.part import PartTask
-from app.domain.reference import Norm
 
 MOSCOW = timezone(timedelta(hours=3))
 NUMBER = r"(\d+(?:[.,]\d+)?)"
-NORM_LINE = re.compile(r"^([NU]\d{2})\.\s*(.+)$")
 
 
 def task(data: bytes) -> PartTask:
@@ -37,19 +37,12 @@ def task(data: bytes) -> PartTask:
     )
 
 
-def norms(data: bytes) -> tuple[Norm, ...]:
-    section = ""
-    result: list[Norm] = []
-    for line in paragraphs(data):
-        match = NORM_LINE.match(line)
-        if match is None:
-            if len(line) < 60 and not line.startswith("Материал"):
-                section = line
-            continue
-        result.append(Norm(norm_id=match.group(1), section=section, text=match.group(2)))
-    if not result:
-        raise InvalidCaseFile("norms: no N/U items found")
-    return tuple(result)
+def document_text(data: bytes) -> str:
+    if not zipfile.is_zipfile(io.BytesIO(data)):
+        return data.decode("utf-8-sig")
+    lines = paragraphs(data)
+    lines.extend(" | ".join(cell for cell in row if cell) for row in table_rows(data))
+    return "\n".join(line for line in lines if line)
 
 
 def _dims(text: str) -> tuple[float, float, float]:

@@ -6,19 +6,20 @@ from app.domain.errors import LanguageModelUnavailable, ModelFailure
 from app.domain.inference import Effort, StructuredRequest, Tier
 from app.domain.needs import AGENT_RULE, ElementChain
 from app.domain.part import Element
-from app.domain.reference import Catalog, OperationRoles
+from app.domain.policy import OrderKind, OrderRule
+from app.domain.reference import Catalog
 from app.usecase.interface import LanguageModel, Logger
-from app.usecase.process_prompt import NORM_TOPICS, PROCESS_SCHEMA, SYSTEM, process_prompt
+from app.usecase.process_prompt import PROCESS_SCHEMA, SYSTEM, process_prompt
 
 FIXTURE = "Приспособление"
+PART_SOURCE = "part"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ProcessPlan:
-    roles: OperationRoles
     chains: dict[str, tuple[ElementChain, ...]]
     setups: dict[str, str]
-    norm_topics: dict[str, str]
+    order: tuple[OrderRule, ...]
     model: str
     cached: bool = False
     dropped: tuple[str, ...] = ()
@@ -38,10 +39,9 @@ class ProcessPlanner:
         stored = self._cache.get(key)
         if stored is not None:
             return ProcessPlan(
-                roles=stored.roles,
                 chains=stored.chains,
                 setups=stored.setups,
-                norm_topics=stored.norm_topics,
+                order=stored.order,
                 model=stored.model,
                 cached=True,
                 dropped=stored.dropped,
@@ -82,14 +82,6 @@ def _validated(
         dropped.append(str(value))
         return None
 
-    roles_out = output.get("roles")
-    if not isinstance(roles_out, dict):
-        raise ModelFailure("Language model failed: process plan has no roles")
-    roles = OperationRoles(
-        transport=known(roles_out.get("transport"), operations),
-        deburr=known(roles_out.get("deburr"), operations),
-        control=known(roles_out.get("control"), operations),
-    )
     chains: dict[str, tuple[ElementChain, ...]] = {}
     for item in _list(output, "elements"):
         found: list[ElementChain] = []
@@ -116,16 +108,23 @@ def _validated(
         text = str(item.get("text") or "").strip().rstrip(".")
         missing = [f for f in held if f not in text]
         setups[operation_id] = f"{text} ({', '.join(missing)})" if missing else text
-    topics = {
-        str(item.get("norm_id")): str(item.get("topic"))
-        for item in _list(output, "norms")
-        if item.get("topic") in NORM_TOPICS
-    }
+    order = tuple(
+        OrderRule(
+            before=before,
+            after=after,
+            kind=OrderKind.ORDER,
+            source=PART_SOURCE,
+            reason=str(item.get("reason") or ""),
+        )
+        for item in _list(output, "order")
+        if (before := known(item.get("before"), operations))
+        and (after := known(item.get("after"), operations))
+        and before != after
+    )
     return ProcessPlan(
-        roles=roles,
         chains={e.element_id: chains.get(e.element_id, ()) for e in elements},
         setups=setups,
-        norm_topics=topics,
+        order=order,
         model=model,
         dropped=tuple(dropped),
     )

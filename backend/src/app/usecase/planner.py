@@ -11,6 +11,7 @@ from app.domain.finding import Draft, Finding
 from app.domain.needs import ElementChain, ElementPlan, build_needs
 from app.domain.outcome import directive_outcomes
 from app.domain.part import Element, PartTask
+from app.domain.policy import OrderRule
 from app.domain.precedence import Ordering, order_needs, precedence
 from app.domain.question import Question
 from app.domain.reference import Catalog
@@ -33,6 +34,7 @@ class PlanningInput:
     directives: tuple[Directive, ...]
     chains: Mapping[str, tuple[ElementChain, ...]]
     setups: Mapping[str, str]
+    part_order: tuple[OrderRule, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -161,8 +163,7 @@ class RoutePlanner:
         dropped_all = ("*", "*") in state.dropped_orders
         orders = [] if dropped_all else [o for o in wanted.orders if o not in state.dropped_orders]
         needs = build_needs(plans, state.chain_choice, wanted.excluded, skipped, data.catalog)
-        kept = tuple(e for e in data.elements if e.element_id not in wanted.excluded)
-        ordering = order_needs(needs, precedence(needs, data.catalog, kept, orders))
+        ordering = order_needs(needs, precedence(needs, data.catalog, data.part_order, orders))
         constraints = Constraints(
             nogoods=dict(state.nogoods),
             forbidden=wanted.forbidden,

@@ -3,7 +3,7 @@ import time
 from dataclasses import dataclass, replace
 
 from app.domain.geometry import Shape
-from app.domain.part import Element, PartTask, Requirement, group_elements
+from app.domain.part import Element, PartTask, Requirement, group_elements, is_precise
 from app.domain.question import Question
 from app.domain.reference import Catalog
 from app.domain.report import GeometryReport, NormUse
@@ -50,24 +50,30 @@ class PartAnalysis:
         log: StepLog,
     ) -> AnalyzedPart:
         shape, read_ms = log.timed(lambda: self._step_reader.read(inputs.step_text))
-        elements = group_elements(requirements)
+        elements = tuple(
+            replace(e, precise=is_precise(e, catalog.policy.precision))
+            for e in group_elements(requirements)
+        )
         started = time.perf_counter()
         match_plan, process = await asyncio.gather(
             self._matcher.plan(elements, shape), self._process.plan(elements, catalog)
         )
         agents_ms = int((time.perf_counter() - started) * 1000)
-        catalog = replace(catalog, roles=process.roles)
         elements = tuple(
             replace(e, strategy=match_plan.elements[e.element_id].strategy) for e in elements
         )
 
-        norms, ms = log.timed(lambda: RequirementsAgent().run(catalog.norms, process.norm_topics))
+        norms, ms = log.timed(
+            lambda: RequirementsAgent().run(catalog.norms, dict(catalog.policy.norm_topics))
+        )
         log.add(
             "requirements",
             ms + agents_ms,
             {
                 "norms": len(norms),
                 "model": process.model + (" (cache)" if process.cached else ""),
+                "shop_policy": catalog.policy.model,
+                "shop_order": len(catalog.policy.order),
                 "rejected_ids": len(process.dropped),
             },
             ("A02", "A04", "A05_02", "A05_03", "A06_01"),

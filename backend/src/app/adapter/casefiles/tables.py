@@ -5,7 +5,6 @@ from app.domain.errors import InvalidCaseFile
 from app.domain.part import Requirement
 from app.domain.reference import (
     CuttingMode,
-    FeatureRule,
     Machine,
     MachineEvent,
     Operation,
@@ -147,20 +146,6 @@ def modes(data: bytes) -> tuple[CuttingMode, ...]:
             )
         )
     return tuple(result)
-
-
-def feature_rules(data: bytes) -> tuple[FeatureRule, ...]:
-    needed = ("rule_id", "feature_type", "precision_only", "operation_ids", "rationale")
-    return tuple(
-        FeatureRule(
-            rule_id=r["rule_id"],
-            feature_type=r["feature_type"],
-            precision_only=r["precision_only"] == "yes",
-            operation_ids=ids(r["operation_ids"]),
-            rationale=r["rationale"],
-        )
-        for r in rows(data, needed, "feature rules")
-    )
 
 
 def readings(data: bytes) -> tuple[Reading, ...]:
