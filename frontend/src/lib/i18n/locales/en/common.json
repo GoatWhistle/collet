@@ -49,5 +49,9 @@
   "theme": {
     "light": "Light theme",
     "dark": "Dark theme"
+  },
+  "scene": {
+    "flat": "Flat view without 3D",
+    "solid": "3D view"
   }
 }

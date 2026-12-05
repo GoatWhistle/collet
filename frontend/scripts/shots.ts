@@ -22,6 +22,7 @@ const themes = list("themes", "light") as ("light" | "dark")[]
 const wait = Number(option("wait", "2500"))
 const out = resolve(import.meta.dirname, "..", option("out", "screenshots"))
 const full = process.argv.includes("--full")
+const scene = option("scene", "")
 
 function folder(route: string): string {
   const name = route.replace(/^\/+|\/+$/g, "").replace(/[^\w-]+/g, "_")
@@ -43,8 +44,9 @@ for (const route of routes)
           (choice) => {
             window.localStorage.setItem("locale", choice.language)
             window.localStorage.setItem("theme", choice.scheme)
+            if (choice.scene !== "") window.localStorage.setItem("scene", choice.scene)
           },
-          { language: locale, scheme: theme },
+          { language: locale, scheme: theme, scene },
         )
         const page = await context.newPage()
         const problems: string[] = []

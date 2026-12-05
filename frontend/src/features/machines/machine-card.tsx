@@ -1,7 +1,8 @@
 "use client"
 
-import { BoxIcon, Trash2Icon } from "lucide-react"
+import { Trash2Icon } from "lucide-react"
 import Link from "next/link"
+import { ModelImage } from "@/components/renders"
 import { ConfirmDelete } from "@/components/states/confirm-delete"
 import { machineKind } from "@/components/three"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,7 @@ export interface MachineCardProps {
   readonly machine: CatalogMachine
   readonly index: number
   readonly webgl: boolean
+  readonly flat: boolean
   readonly hot: boolean
   readonly dim: boolean
   readonly fresh: boolean
@@ -27,6 +29,7 @@ export function MachineCard({
   machine,
   index,
   webgl,
+  flat,
   hot,
   dim,
   fresh,
@@ -59,9 +62,16 @@ export function MachineCard({
             running={machine.available}
           />
         ) : (
-          <div className="grid size-full place-items-center text-muted-foreground">
-            <BoxIcon className="size-10" aria-hidden="true" />
-          </div>
+          flat && (
+            <ModelImage
+              name={`machine-${machineKind(machine)}`}
+              className={cn(
+                "px-8 pt-6 pb-2 transition-[opacity,scale] duration-300",
+                hot && "scale-[1.03]",
+                !machine.available && "opacity-60",
+              )}
+            />
+          )
         )}
       </div>
       <div className="flex items-end justify-between gap-4 px-5 pt-1 pb-4">

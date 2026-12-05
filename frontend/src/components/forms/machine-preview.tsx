@@ -1,6 +1,6 @@
 "use client"
 
-import { NoWebgl } from "@/components/states/no-webgl"
+import { ModelImage } from "@/components/renders"
 import { Floor, type MachineKind, MachineModel, SceneCanvas, useKit } from "@/components/three"
 
 function Model({ kind }: { readonly kind: MachineKind }) {
@@ -14,7 +14,14 @@ function Model({ kind }: { readonly kind: MachineKind }) {
 
 export function MachinePreview({ kind }: { readonly kind: MachineKind }) {
   return (
-    <SceneCanvas camera={{ position: [4.2, 2.4, 5.2], fov: 32 }} fallback={<NoWebgl />}>
+    <SceneCanvas
+      camera={{ position: [4.2, 2.4, 5.2], fov: 32 }}
+      fallback={
+        <div className="relative size-full">
+          <ModelImage name={`machine-${kind}`} className="p-6" />
+        </div>
+      }
+    >
       <Model kind={kind} />
       <Floor y={-1} size={14} cell={0.25} />
     </SceneCanvas>

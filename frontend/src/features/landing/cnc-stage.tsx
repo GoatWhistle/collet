@@ -1,6 +1,6 @@
 "use client"
 
-import { NoWebgl } from "@/components/states/no-webgl"
+import { ModelImage } from "@/components/renders"
 import { ContactShadow, Floor, Rig, SceneCanvas } from "@/components/three"
 import { useT } from "@/lib/i18n"
 import { useTheme } from "@/lib/theme"
@@ -13,7 +13,11 @@ export function CncStage() {
   return (
     <SceneCanvas
       camera={{ position: [4.18, 2.89, 5.87], fov: 30 }}
-      fallback={<NoWebgl />}
+      fallback={
+        <div className="absolute inset-x-6 top-[34%] bottom-6 md:top-[30%] lg:left-[12%]">
+          <ModelImage name="machine-mill" label={t("home.sceneLabel")} priority />
+        </div>
+      }
       label={t("home.sceneLabel")}
       post
     >

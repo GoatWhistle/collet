@@ -1,10 +1,10 @@
 "use client"
 
-import { NoWebgl } from "@/components/states/no-webgl"
 import { Floor, SceneCanvas } from "@/components/three"
 import { useT } from "@/lib/i18n"
 import type { RiskMachine } from "../machines"
 import { FocusCamera } from "./focus-camera"
+import { RiskFlat } from "./risk-flat"
 import { Station } from "./station"
 
 const SPACING = 3.4
@@ -25,7 +25,9 @@ export function RiskScene({ machines, focus, onSelect, inset = 0 }: RiskScenePro
   return (
     <SceneCanvas
       camera={{ position: [0, 6, halfWidth * 3.2], fov: 36 }}
-      fallback={<NoWebgl />}
+      fallback={
+        <RiskFlat machines={machines} focus={focus} inset={inset} label={t("risks.scene")} />
+      }
       label={t("risks.scene")}
       post
     >

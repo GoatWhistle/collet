@@ -76,6 +76,7 @@ export function ToolGallery() {
             family={family}
             tools={groups[family]}
             webgl={webgl === true}
+            flat={webgl === false}
             hovered={hovered}
             fresh={fresh}
             delay={delay}
