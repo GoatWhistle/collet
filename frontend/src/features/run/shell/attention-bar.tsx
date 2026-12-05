@@ -1,10 +1,13 @@
 "use client"
 
-import { TriangleAlertIcon } from "lucide-react"
+import { TriangleAlertIcon, XIcon } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
+import { Button } from "@/components/ui/button"
 import type { RunReport } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { useReasonLines } from "../pipeline/rejections"
 import { groupReasons } from "../pipeline/step-facts"
+import { useDismissed } from "./attention-dismiss"
 import { DecisionRow } from "./decision-row"
 import { DoubtRow, doubtGroups, isElementDoubt } from "./element-doubts"
 import { operationNumber } from "./operation-numbers"
@@ -45,22 +48,53 @@ export function AttentionBar({ report }: { readonly report: Report }) {
     (decision) =>
       decision.chosen === null || (decision.chosen_by === "default" && decision.blocking),
   )
-  if (decisions.length === 0 && report.blocked.length === 0) return null
+  const signature = [
+    report.run_id,
+    ...decisions.map((decision) => decision.decision_id),
+    ...report.blocked.map((operation) => operation.operation_id),
+  ].join(" ")
+  const [dismissed, dismiss] = useDismissed(signature)
+  const visible = dismissed === false && (decisions.length > 0 || report.blocked.length > 0)
   const groups = doubtGroups(report, decisions)
   return (
-    <section
-      aria-label={t("run.attention.title")}
-      className="mx-4 mt-3 grid gap-3 rounded-xl border border-line-strong bg-surface-1 px-4 py-3 md:mx-6"
-    >
-      {groups.map((group) => (
-        <DoubtRow key={group.kind} report={report} group={group} />
-      ))}
-      {decisions
-        .filter((decision) => !isElementDoubt(decision))
-        .map((decision) => (
-          <DecisionRow key={decision.decision_id} report={report} decision={decision} />
-        ))}
-      {report.blocked.length > 0 && <BlockedRow report={report} />}
-    </section>
+    <AnimatePresence initial={false}>
+      {visible && (
+        <motion.div
+          key="attention"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0, transition: { duration: 0.16 } }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="shrink-0 overflow-hidden"
+        >
+          <section
+            aria-label={t("run.attention.title")}
+            className="mx-4 mt-3 flex items-start gap-3 rounded-xl border border-line-strong bg-surface-1 py-3 pr-2 pl-4 md:mx-6"
+          >
+            <div className="grid min-w-0 flex-1 gap-3">
+              {groups.map((group) => (
+                <DoubtRow key={group.kind} report={report} group={group} />
+              ))}
+              {decisions
+                .filter((decision) => !isElementDoubt(decision))
+                .map((decision) => (
+                  <DecisionRow key={decision.decision_id} report={report} decision={decision} />
+                ))}
+              {report.blocked.length > 0 && <BlockedRow report={report} />}
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0"
+              aria-label={t("common.actions.close")}
+              title={t("common.actions.close")}
+              onClick={dismiss}
+            >
+              <XIcon />
+            </Button>
+          </section>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
