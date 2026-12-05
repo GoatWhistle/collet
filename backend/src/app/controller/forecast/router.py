@@ -23,6 +23,7 @@ class DayAheadFoldSchema(BaseModel):
     test_positive: int
     pr_auc: float
     roc_auc: float
+    threshold: float | None = None
 
 
 class DayAheadSchema(BaseModel):
@@ -37,6 +38,12 @@ class DayAheadSchema(BaseModel):
     test_size: int
     test_positive: int
     folds: list[DayAheadFoldSchema]
+    precision: float | None = None
+    recall: float | None = None
+    false_alarm_rate: float | None = None
+    failures_total: int | None = None
+    failures_warned: int | None = None
+    median_lead_h: float | None = None
 
 
 class MetricsSchema(BaseModel):

@@ -7,6 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
+from app.adapter.ml.day_ahead_alarms import summarize_alarms, validated_threshold
 from app.domain.day_ahead import LEAD, SPAN, DayAheadSample
 from app.domain.errors import ForecastNotTrained
 from app.domain.forecast import FEATURE_NAMES, LogisticModel, Sample
@@ -41,6 +42,7 @@ def _walk_forward(samples: list[DayAheadSample], starts: list[datetime]) -> DayA
     folds: list[DayAheadFold] = []
     predicted: list[np.ndarray] = []
     tested: list[np.ndarray] = []
+    alarms: list[np.ndarray] = []
     for start in starts:
         begin = start.timestamp()
         train = taken + horizon <= begin
@@ -51,6 +53,7 @@ def _walk_forward(samples: list[DayAheadSample], starts: list[datetime]) -> DayA
         classifier = LogisticRegression(C=DAY_AHEAD_C, class_weight="balanced", max_iter=5000)
         classifier.fit(scaler.transform(x[train]), y[train])
         probabilities = classifier.predict_proba(scaler.transform(x[test]))[:, 1]
+        threshold = validated_threshold(x[train], y[train], taken[train], horizon, DAY_AHEAD_C)
         folds.append(
             DayAheadFold(
                 test_from=start.isoformat(),
@@ -58,15 +61,18 @@ def _walk_forward(samples: list[DayAheadSample], starts: list[datetime]) -> DayA
                 test_positive=int(y[test].sum()),
                 pr_auc=round(float(average_precision_score(y[test], probabilities)), 4),
                 roc_auc=round(float(roc_auc_score(y[test], probabilities)), 4),
+                threshold=round(threshold, 4),
             )
         )
         predicted.append(probabilities)
+        alarms.append(probabilities >= threshold)
         tested.append(np.flatnonzero(test))
     if not folds:
         raise ForecastNotTrained("No day-ahead fold has both failure and normal windows")
     scores = np.concatenate(predicted)
     index = np.concatenate(tested)
     labels = y[index]
+    summary = summarize_alarms([samples[i] for i in index], np.concatenate(alarms).tolist())
     pr_auc = float(average_precision_score(labels, scores))
     generator = np.random.default_rng(0)
     null = [
@@ -84,6 +90,12 @@ def _walk_forward(samples: list[DayAheadSample], starts: list[datetime]) -> DayA
         test_size=len(labels),
         test_positive=int(labels.sum()),
         folds=tuple(folds),
+        precision=round(summary.precision, 4),
+        recall=round(summary.recall, 4),
+        false_alarm_rate=round(summary.false_alarm_rate, 4),
+        failures_total=summary.failures_total,
+        failures_warned=summary.failures_warned,
+        median_lead_h=summary.median_lead_h,
     )
 
 

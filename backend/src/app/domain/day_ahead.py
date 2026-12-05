@@ -18,6 +18,7 @@ class DayAheadSample:
     features: tuple[float, ...]
     label: int
     hours_since_failure: float
+    failure_at: datetime | None = None
 
 
 def day_ahead_samples(
@@ -32,12 +33,14 @@ def day_ahead_samples(
             if reading.state == FAILURE or at + LEAD + SPAN > known_until:
                 continue
             past = [s for s in starts if s <= at]
+            ahead = [s for s in starts if at + LEAD < s <= at + LEAD + SPAN]
             samples.append(
                 DayAheadSample(
                     machine_id=machine_id,
                     taken_at=at,
                     features=window_statistics(history, index),
-                    label=int(any(at + LEAD < s <= at + LEAD + SPAN for s in starts)),
+                    label=int(bool(ahead)),
+                    failure_at=ahead[0] if ahead else None,
                     hours_since_failure=(
                         (at - past[-1]).total_seconds() / 3600 if past else NO_FAILURE_YET_H
                     ),

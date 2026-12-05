@@ -70,5 +70,10 @@ class ForecastAgent:
             day_ahead_pr_auc=day_ahead.pr_auc if day_ahead else None,
             day_ahead_prevalence=day_ahead.prevalence if day_ahead else None,
             day_ahead_schedule_pr_auc=day_ahead.schedule_pr_auc if day_ahead else None,
+            day_ahead_precision=day_ahead.precision if day_ahead else None,
+            day_ahead_recall=day_ahead.recall if day_ahead else None,
+            day_ahead_false_alarm_rate=day_ahead.false_alarm_rate if day_ahead else None,
+            day_ahead_failures_total=day_ahead.failures_total if day_ahead else None,
+            day_ahead_failures_warned=day_ahead.failures_warned if day_ahead else None,
         )
         return report, tuple(questions)

@@ -56,6 +56,11 @@ class ForecastReport:
     day_ahead_pr_auc: float | None = None
     day_ahead_prevalence: float | None = None
     day_ahead_schedule_pr_auc: float | None = None
+    day_ahead_precision: float | None = None
+    day_ahead_recall: float | None = None
+    day_ahead_false_alarm_rate: float | None = None
+    day_ahead_failures_total: int | None = None
+    day_ahead_failures_warned: int | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

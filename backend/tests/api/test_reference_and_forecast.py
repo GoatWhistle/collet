@@ -46,6 +46,15 @@ def test_day_ahead_forecast_is_checked_week_by_week(client: TestClient) -> None:
     assert 0 <= day_ahead["schedule_pr_auc"] <= 1 and 0 <= day_ahead["pr_auc"] <= 1
 
 
+def test_day_ahead_alarms_use_a_threshold_from_training_data(client: TestClient) -> None:
+    day_ahead = client.get("/api/v1/forecast/model").json()["metrics"]["day_ahead"]
+    assert all(0 < f["threshold"] < 1 for f in day_ahead["folds"])
+    assert 0 < day_ahead["precision"] < 1 and 0 < day_ahead["recall"] < 1
+    assert 0 < day_ahead["false_alarm_rate"] < 1
+    assert 0 < day_ahead["failures_warned"] <= day_ahead["failures_total"]
+    assert day_ahead["lead_h"] <= day_ahead["median_lead_h"] <= day_ahead["lead_h"] + 24
+
+
 def test_readings_filter_by_machine(client: TestClient) -> None:
     body = client.get("/api/v1/forecast/readings", params={"machine": "M02"}).json()
     assert body["readings"]
