@@ -108,7 +108,8 @@
     "logreg": "Logistic regression",
     "baseline": "Vibration threshold",
     "data": "{{kind}}, A08 features, 24 h failure labels from A09",
-    "check": "Test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}",
-    "dayAhead": "Next-day forecast (failure in 24–48 h): {{metric}} {{value}} at a failure share of {{prevalence}}, failure schedule alone {{schedule}}"
+    "dayAhead": "Next-day forecast (failure in 24–48 h): {{metric}} {{value}} at a failure share of {{prevalence}}, failure schedule alone {{schedule}}",
+    "dayAheadAlarms": "Alarms at a threshold chosen on the training weeks: precision {{precision}}, recall {{recall}}, failures warned {{warned}} of {{total}}, false alarm in a {{falseAlarms}} share of calm windows",
+    "check": "Case task for 24 h, test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}. A08 is synthetic: its generator sets the failure precursor one day ahead, so the value is close to 1"
   }
 }

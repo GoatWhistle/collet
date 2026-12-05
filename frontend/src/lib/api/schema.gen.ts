@@ -4,57 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/vibration/recordings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Recordings */
-        get: operations["recordings_api_v1_vibration_recordings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vibration/recordings/{name}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Recording */
-        get: operations["recording_api_v1_vibration_recordings__name__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vibration/analyze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Analyze */
-        post: operations["analyze_api_v1_vibration_analyze_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -347,6 +296,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vibration/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recordings */
+        get: operations["recordings_api_v1_vibration_recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vibration/recordings/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recording */
+        get: operations["recording_api_v1_vibration_recordings__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vibration/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analyze */
+        post: operations["analyze_api_v1_vibration_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs": {
         parameters: {
             query?: never;
@@ -575,82 +575,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** VibrationRecordingsResponse */
-        VibrationRecordingsResponse: {
-            /** Names */
-            names: string[];
-        };
-        /** VibrationPointSchema */
-        VibrationPointSchema: {
-            /** Time S */
-            time_s: number;
-            /** Rms Mm S */
-            rms_mm_s: number;
-            /** Peak Mm S */
-            peak_mm_s: number;
-            /** Crest */
-            crest: number;
-            /** Anomaly */
-            anomaly: number | null;
-            /** Alarm */
-            alarm: boolean;
-        };
-        /** VibrationNormSchema */
-        VibrationNormSchema: {
-            /** Method */
-            method: string;
-            /** Reference */
-            reference: string | null;
-            /** Train Until S */
-            train_until_s: number;
-            /** Calibration Until S */
-            calibration_until_s: number;
-            /** Alarm Level */
-            alarm_level: number;
-            /** Expected Alarm Share */
-            expected_alarm_share: number;
-            /** Alarm Share */
-            alarm_share: number;
-        };
-        /** VibrationChannelSchema */
-        VibrationChannelSchema: {
-            /** Index */
-            index: number;
-            /** Rms Mm S */
-            rms_mm_s: number;
-            /** Peak Mm S */
-            peak_mm_s: number;
-            /** Crest */
-            crest: number;
-            /** Zone */
-            zone: string;
-            /** Points */
-            points: components["schemas"]["VibrationPointSchema"][];
-            norm: components["schemas"]["VibrationNormSchema"] | null;
-        };
-        /** VibrationAnalysisResponse */
-        VibrationAnalysisResponse: {
-            /** Name */
-            name: string;
-            /** Sample Rate Hz */
-            sample_rate_hz: number;
-            /** Duration S */
-            duration_s: number;
-            /** Window S */
-            window_s: number;
-            /** Band Hz */
-            band_hz: [
-                number,
-                number
-            ];
-            /** Channels */
-            channels: components["schemas"]["VibrationChannelSchema"][];
-        };
-        /** Body_analyze_api_v1_vibration_analyze_post */
-        Body_analyze_api_v1_vibration_analyze_post: {
-            /** File */
-            file: string;
-        };
         /** AgentStepSchema */
         AgentStepSchema: {
             /** Agent */
@@ -692,6 +616,11 @@ export interface components {
             /** Element Ids */
             element_ids: string[];
             reason: components["schemas"]["ReasonSchema"];
+        };
+        /** Body_analyze_api_v1_vibration_analyze_post */
+        Body_analyze_api_v1_vibration_analyze_post: {
+            /** File */
+            file: string;
         };
         /** Body_create_part_run_api_v1_parts__part_id__runs_post */
         Body_create_part_run_api_v1_parts__part_id__runs_post: {
@@ -961,6 +890,58 @@ export interface components {
             axis: string;
             box: components["schemas"]["BoxSchema"];
         };
+        /** DayAheadFoldSchema */
+        DayAheadFoldSchema: {
+            /** Test From */
+            test_from: string;
+            /** Test Size */
+            test_size: number;
+            /** Test Positive */
+            test_positive: number;
+            /** Pr Auc */
+            pr_auc: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** Threshold */
+            threshold?: number | null;
+        };
+        /** DayAheadSchema */
+        DayAheadSchema: {
+            /** Lead H */
+            lead_h: number;
+            /** Span H */
+            span_h: number;
+            /** Pr Auc */
+            pr_auc: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** Prevalence */
+            prevalence: number;
+            /** Permutation P95 */
+            permutation_p95: number;
+            /** Schedule Pr Auc */
+            schedule_pr_auc: number;
+            /** Schedule Roc Auc */
+            schedule_roc_auc: number;
+            /** Test Size */
+            test_size: number;
+            /** Test Positive */
+            test_positive: number;
+            /** Folds */
+            folds: components["schemas"]["DayAheadFoldSchema"][];
+            /** Precision */
+            precision?: number | null;
+            /** Recall */
+            recall?: number | null;
+            /** False Alarm Rate */
+            false_alarm_rate?: number | null;
+            /** Failures Total */
+            failures_total?: number | null;
+            /** Failures Warned */
+            failures_warned?: number | null;
+            /** Median Lead H */
+            median_lead_h?: number | null;
+        };
         /** DecisionAnswerRequest */
         DecisionAnswerRequest: {
             /** Decision Id */
@@ -1178,6 +1159,16 @@ export interface components {
             day_ahead_prevalence?: number | null;
             /** Day Ahead Schedule Pr Auc */
             day_ahead_schedule_pr_auc?: number | null;
+            /** Day Ahead Precision */
+            day_ahead_precision?: number | null;
+            /** Day Ahead Recall */
+            day_ahead_recall?: number | null;
+            /** Day Ahead False Alarm Rate */
+            day_ahead_false_alarm_rate?: number | null;
+            /** Day Ahead Failures Total */
+            day_ahead_failures_total?: number | null;
+            /** Day Ahead Failures Warned */
+            day_ahead_failures_warned?: number | null;
             /** Risks */
             risks: components["schemas"]["MachineRiskSchema"][];
             /** Hour Gaps */
@@ -1423,6 +1414,7 @@ export interface components {
             train_period: string;
             /** Test Period */
             test_period: string;
+            day_ahead: components["schemas"]["DayAheadSchema"] | null;
         };
         /** ModeSchema */
         ModeSchema: {
@@ -2030,6 +2022,77 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VibrationAnalysisResponse */
+        VibrationAnalysisResponse: {
+            /** Name */
+            name: string;
+            /** Sample Rate Hz */
+            sample_rate_hz: number;
+            /** Duration S */
+            duration_s: number;
+            /** Window S */
+            window_s: number;
+            /** Band Hz */
+            band_hz: [
+                number,
+                number
+            ];
+            /** Channels */
+            channels: components["schemas"]["VibrationChannelSchema"][];
+        };
+        /** VibrationChannelSchema */
+        VibrationChannelSchema: {
+            /** Index */
+            index: number;
+            /** Rms Mm S */
+            rms_mm_s: number;
+            /** Peak Mm S */
+            peak_mm_s: number;
+            /** Crest */
+            crest: number;
+            /** Zone */
+            zone: string;
+            /** Points */
+            points: components["schemas"]["VibrationPointSchema"][];
+            norm: components["schemas"]["VibrationNormSchema"] | null;
+        };
+        /** VibrationNormSchema */
+        VibrationNormSchema: {
+            /** Method */
+            method: string;
+            /** Reference */
+            reference: string | null;
+            /** Train Until S */
+            train_until_s: number;
+            /** Calibration Until S */
+            calibration_until_s: number;
+            /** Alarm Level */
+            alarm_level: number;
+            /** Expected Alarm Share */
+            expected_alarm_share: number;
+            /** Alarm Share */
+            alarm_share: number;
+        };
+        /** VibrationPointSchema */
+        VibrationPointSchema: {
+            /** Time S */
+            time_s: number;
+            /** Rms Mm S */
+            rms_mm_s: number;
+            /** Peak Mm S */
+            peak_mm_s: number;
+            /** Crest */
+            crest: number;
+            /** Anomaly */
+            anomaly: number | null;
+            /** Alarm */
+            alarm: boolean;
+        };
+        /** VibrationRecordingsResponse */
+        VibrationRecordingsResponse: {
+            /** Names */
+            names: string[];
+        };
         /** WeightSchema */
         WeightSchema: {
             /** Feature */
@@ -2050,112 +2113,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    recordings_api_v1_vibration_recordings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VibrationRecordingsResponse"];
-                };
-            };
-        };
-    };
-    recording_api_v1_vibration_recordings__name__get: {
-        parameters: {
-            query?: {
-                norm?: string | null;
-            };
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VibrationAnalysisResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    analyze_api_v1_vibration_analyze_post: {
-        parameters: {
-            query?: {
-                norm?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_analyze_api_v1_vibration_analyze_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VibrationAnalysisResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -3028,6 +2985,112 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    recordings_api_v1_vibration_recordings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VibrationRecordingsResponse"];
+                };
+            };
+        };
+    };
+    recording_api_v1_vibration_recordings__name__get: {
+        parameters: {
+            query?: {
+                norm?: string | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VibrationAnalysisResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analyze_api_v1_vibration_analyze_post: {
+        parameters: {
+            query?: {
+                norm?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_analyze_api_v1_vibration_analyze_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VibrationAnalysisResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
