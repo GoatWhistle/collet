@@ -1,12 +1,13 @@
 from pathlib import Path
 
 from OCP.BRep import BRep_Tool
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
 from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.Interface import Interface_Static
+from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
 from OCP.TopAbs import TopAbs_EDGE
 from OCP.TopExp import TopExp, TopExp_Explorer
@@ -27,7 +28,36 @@ def _cylinder(x: float, y: float, z: float, diameter: float, height: float) -> T
     return BRepPrimAPI_MakeCylinder(axis, diameter / 2, height).Shape()
 
 
+def _fuse(shape: TopoDS_Shape, tool: TopoDS_Shape) -> TopoDS_Shape:
+    operation = BRepAlgoAPI_Fuse(shape, tool)
+    operation.Build()
+    if not operation.IsDone():
+        raise RuntimeError("boolean fuse failed")
+    return operation.Shape()
+
+
+def _slot(pocket: Pocket, top: float) -> TopoDS_Shape:
+    bottom = top - pocket.depth
+    height = pocket.depth + OVERRUN
+    reach = (max(pocket.width, pocket.length) - 2 * pocket.radius) / 2
+    along_x = pocket.width >= pocket.length
+    dx, dy = (reach, 0.0) if along_x else (0.0, reach)
+    diameter = 2 * pocket.radius
+    shape = _cylinder(pocket.x - dx, pocket.y - dy, bottom, diameter, height)
+    if reach <= TOLERANCE:
+        return shape
+    shape = _fuse(shape, _cylinder(pocket.x + dx, pocket.y + dy, bottom, diameter, height))
+    half = (reach, pocket.radius) if along_x else (pocket.radius, reach)
+    low = (pocket.x - half[0], pocket.y - half[1], bottom)
+    high = (pocket.x + half[0], pocket.y + half[1], top + OVERRUN)
+    unify = ShapeUpgrade_UnifySameDomain(_fuse(shape, _box(low, high)), True, True, False)
+    unify.Build()
+    return unify.Shape()
+
+
 def _pocket(pocket: Pocket, top: float) -> TopoDS_Shape:
+    if 2 * pocket.radius >= min(pocket.width, pocket.length) - TOLERANCE:
+        return _slot(pocket, top)
     low = (pocket.x - pocket.width / 2, pocket.y - pocket.length / 2, top - pocket.depth)
     high = (pocket.x + pocket.width / 2, pocket.y + pocket.length / 2, top + OVERRUN)
     tool = _box(low, high)

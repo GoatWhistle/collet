@@ -1,9 +1,9 @@
 import argparse
 from pathlib import Path
 
+from benchs.parts.catalog import PARTS
 from benchs.parts.geometry import build_solid, write_step
 from benchs.parts.requirements import write_requirements
-from benchs.parts.spec import PARTS
 from benchs.parts.task import write_task
 
 

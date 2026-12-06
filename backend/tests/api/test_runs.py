@@ -53,7 +53,14 @@ def test_route_links_follow_order_and_cite_rules(
 
 
 def test_demo_parts_follow_the_work_envelopes(client: TestClient) -> None:
-    excluded = {"np-05": set(), "np-06": {"M03"}, "np-07": {"M02", "M03"}}
+    excluded = {
+        "np-05": set(),
+        "np-06": {"M03"},
+        "np-07": {"M02", "M03"},
+        "np-08": {"M03"},
+        "np-09": set(),
+        "np-10": {"M03"},
+    }
     for part, machines in excluded.items():
         response = client.post(f"/api/v1/runs/demo/{part}", json={"availability": {}})
         assert response.status_code == 201, response.text
@@ -65,7 +72,7 @@ def test_demo_parts_follow_the_work_envelopes(client: TestClient) -> None:
         rejected = {c["machine_id"] for c in drilling["candidates"] if not c["eligible"]}
         assert rejected == machines
         operations = {s["operation_id"] for s in report["steps"]}
-        assert ("OP70" in operations) == (part == "np-06")
+        assert ("OP70" in operations) == (part in {"np-06", "np-09"})
 
 
 def test_geometry_matches_model_size(client: TestClient, demo_runs: dict[str, str]) -> None:
