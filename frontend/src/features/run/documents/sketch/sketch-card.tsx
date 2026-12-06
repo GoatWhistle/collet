@@ -66,7 +66,7 @@ export function SketchCard({ report, onOpen }: SketchCardProps) {
     )
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {sketches.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("documents.sketch.references")}>
           {sketches.map((card) => (
@@ -75,7 +75,7 @@ export function SketchCard({ report, onOpen }: SketchCardProps) {
                 type="button"
                 onClick={() => onOpen(card.number)}
                 aria-label={t("documents.sketch.openCard", { number: card.number })}
-                className="group inline-flex h-10 max-w-full min-w-0 items-center gap-2.5 rounded-lg border border-line-strong bg-surface-1 px-3 text-sm outline-none transition-colors duration-150 hover:border-signal/60 hover:bg-signal/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group inline-flex h-10 max-w-full min-w-0 items-center gap-2.5 touch:h-11 rounded-lg border border-line-strong bg-surface-1 px-3 text-sm outline-none transition-colors duration-150 hover:border-signal/60 hover:bg-signal/10 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <ImageIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span className="font-medium">{card.sketch}</span>

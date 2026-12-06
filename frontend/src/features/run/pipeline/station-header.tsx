@@ -33,7 +33,7 @@ export function StationHeader({ machine, risk, active, onSelect }: StationHeader
       onClick={() => onSelect(machine)}
       className={cn(
         ROW,
-        "text-left outline-none transition-colors duration-150 hover:bg-surface-3/70 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "text-left outline-none transition-colors duration-150 touch:min-h-11 hover:bg-surface-3/70 focus-visible:ring-3 focus-visible:ring-ring/50",
         active && "bg-signal/12 ring-1 ring-signal/40",
       )}
     >

@@ -110,10 +110,10 @@ export function ZoneChart({
       </div>
       <ZoneLetters bands={bands} zone={zone} />
       <span />
-      <div className="flex items-center justify-between gap-4">
-        <span>{seconds(0)}</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <span className="whitespace-nowrap">{seconds(0)}</span>
         {flagged !== "" && flagLabel !== null && <Legend flagLabel={flagLabel} />}
-        <span>{seconds(trace.duration)}</span>
+        <span className="whitespace-nowrap">{seconds(trace.duration)}</span>
       </div>
       <span />
     </div>
@@ -123,12 +123,12 @@ export function ZoneChart({
 function Legend({ flagLabel }: { readonly flagLabel: MessageKey }) {
   const { t } = useT()
   return (
-    <span className="flex items-center gap-4">
-      <span className="flex items-center gap-1.5">
+    <span className="flex items-center gap-4 max-sm:order-last max-sm:w-full">
+      <span className="flex items-center gap-1.5 whitespace-nowrap">
         <span className="h-0.5 w-4 rounded-full bg-signal-ink" aria-hidden="true" />
         {t("vibration.legend.recording")}
       </span>
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-1.5 whitespace-nowrap">
         <span className="h-1 w-4 rounded-full bg-danger" aria-hidden="true" />
         {t(flagLabel)}
       </span>

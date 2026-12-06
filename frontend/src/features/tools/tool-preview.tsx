@@ -36,7 +36,7 @@ export function ToolPreview({ tool, family, webgl, flat, onDelete }: ToolPreview
   const shape = shapeOf(tool, family)
   return (
     <section aria-label={t("tools.scene", { id })} className="panel overflow-hidden rounded-xl">
-      <div className="relative aspect-[4/3] bg-[radial-gradient(ellipse_at_50%_60%,var(--color-muted),transparent_68%)] lg:aspect-square">
+      <div className="relative aspect-[4/3] max-h-[48dvh] w-full bg-[radial-gradient(ellipse_at_50%_60%,var(--color-muted),transparent_68%)] lg:aspect-square lg:max-h-none">
         {(webgl || flat) && (
           <ToolStage
             shape={shape}

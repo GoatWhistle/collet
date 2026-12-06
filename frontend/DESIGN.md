@@ -106,7 +106,11 @@ gloss.
 ## Components (`src/components/ui`)
 
 Buttons: `default` is `signal-fill`, `secondary` is `anodized`, `outline` is a bevelled surface,
-`ghost` is text until hover; sizes `lg` and `icon-lg` are 44 px on phones. Inputs, textarea, select
+`ghost` is text until hover. Under the `touch:` variant (`globals.css`: narrower than 48rem or a
+coarse pointer, so a phone in landscape counts too) controls get a minimum of 44 px: buttons other
+than `xs` and `icon-xs`, inputs, select, tabs, toggles and menu items; the switch widens its hit
+area instead. Below 40rem a dialog becomes a bottom sheet that rises from the bottom edge; the
+delete confirmation stays a centred alert. Inputs, textarea, select
 and input group are wells that light a signal edge on focus. Tabs, toggle and switch sit in a
 groove with a raised thumb. Badges are square chips: signal, anodized, outline, destructive.
 Dialog, alert dialog, sheet, menu and tooltip are raised panels over a blurred `--overlay`.
@@ -117,6 +121,13 @@ Skeletons shimmer (`animate-shimmer`); progress and slider tracks are grooves wi
 The header is exactly `--header-height`. The home page fits the viewport from `lg` up: the scene
 fills the left column, the right column holds the main action and the run history, and only the
 history list scrolls, with faded edges.
+
+Phones keep every desktop function and change only the arrangement. The run page is one screen at
+every width: on a phone the 3D scene sits on top and the route list scrolls below it; the operation
+card or machine forecast rises from the bottom over the list, never over the scene, and closes with
+its button or by dragging its header down. On the tool page below `lg`, a tap on a tile opens the
+tool's 3D preview in a bottom sheet; from `lg` up the preview is docked on the right. Tab rows that
+do not fit scroll sideways.
 
 ## 3D language
 

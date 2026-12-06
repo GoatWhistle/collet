@@ -3,7 +3,7 @@
   "description": "Route card, operation cards, inspection and sketches of the run",
   "tabs": {
     "route": {
-      "short": "Route card",
+      "short": "Route",
       "full": "Route card"
     },
     "operations": {

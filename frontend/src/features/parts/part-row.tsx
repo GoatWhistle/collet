@@ -75,7 +75,7 @@ export function PartRow(props: PartRowProps) {
           <Button
             variant="ghost"
             size="icon-lg"
-            className="text-muted-foreground hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+            className="text-muted-foreground hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 touch:opacity-100"
             aria-label={t("parts.delete", { name: part.designation })}
           >
             <Trash2Icon />

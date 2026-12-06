@@ -208,6 +208,9 @@ card of an operation by number or id, `?machine=M02` a machine forecast, `?agent
 sheet, `?graph=1` the operation graph (`?graph=OP30` with that operation, `?graph=FR01` with the
 links of that rule selected) and `?doc=route`, `operations`, `control` or `sketch` the documents sheet on the route card,
 operation cards, inspection card or sketch card (with `?op=`, the card of that operation).
+`/tools?id=T02` selects a tool; below 1024px it opens the tool sheet. The phone audit
+`node ../skills/mobile-adapt/phone-audit.mjs --routes "root,tools" --ready "main h1"` emulates
+touch phones and lists overflow and small targets.
 
 | Command or setting | When to use it |
 | --- | --- |

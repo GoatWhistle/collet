@@ -35,6 +35,7 @@ export function OperationNav({ cards, selected, onSelect }: OperationNavProps) {
     >
       <ol
         ref={list}
+        data-scroll-x
         className="flex gap-1 overflow-x-auto px-1 pb-1 @3xl:flex-col @3xl:overflow-visible @3xl:px-0 @3xl:pb-0"
       >
         {cards.map((card) => {

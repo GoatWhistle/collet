@@ -44,7 +44,7 @@ export function RunPage({ runId }: { readonly runId: string }) {
       at: (previous?.at ?? 0) + 1,
     }))
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-3.5rem)] lg:flex-none">
+    <div className="flex h-[calc(100dvh-var(--header-height))] min-h-0 flex-none flex-col">
       <RunHeader
         report={report}
         actions={
@@ -61,7 +61,7 @@ export function RunPage({ runId }: { readonly runId: string }) {
         }
       />
       <AttentionBar report={report} />
-      <div className="relative mt-3 flex min-h-0 flex-1 flex-col border-t border-line">
+      <div className="relative mt-3 flex min-h-0 flex-1 flex-col border-t border-line max-md:mt-2">
         <Pipeline
           key={report.run_id}
           report={report}

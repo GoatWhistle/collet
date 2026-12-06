@@ -21,7 +21,7 @@ export function UploadButton({
         ref={input}
         type="file"
         accept=".dat"
-        className="sr-only"
+        className="hidden"
         tabIndex={-1}
         aria-hidden="true"
         onChange={(event) => {

@@ -1,7 +1,7 @@
 "use client"
 
 import { SearchIcon, WrenchIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ErrorState } from "@/components/states/error-state"
 import { GalleryPort } from "@/components/three"
@@ -15,8 +15,10 @@ import { FAMILIES, type Family, groupTools } from "./tool-family"
 import { ToolGrid } from "./tool-grid"
 import { ToolPreview } from "./tool-preview"
 import { matchesTool } from "./tool-search"
+import { ToolSheet } from "./tool-sheet"
+import { isDocked, useDocked } from "./use-docked"
 import { useFresh } from "./use-fresh"
-import { useToolSelection } from "./use-tool-selection"
+import { linkedTool, useToolSelection } from "./use-tool-selection"
 import { useDelayed, useWebgl } from "./use-webgl"
 
 const SLOTS = ["one", "two", "three", "four", "five", "six"]
@@ -85,7 +87,13 @@ export function ToolGallery() {
   const webgl = useWebgl()
   const [query, setQuery] = useState("")
   const [tab, setTab] = useState<Family | null>(null)
-  const [chosen, select] = useToolSelection()
+  const [chosen, select, forget] = useToolSelection()
+  const docked = useDocked()
+  const [sheet, setSheet] = useState(false)
+  useEffect(() => setSheet(linkedTool() && !isDocked()), [])
+  useEffect(() => {
+    if (docked) setSheet(false)
+  }, [docked])
   const groups = useMemo(
     () => (catalog.data === undefined ? null : groupTools(catalog.data)),
     [catalog.data],
@@ -106,7 +114,11 @@ export function ToolGallery() {
 
   const onDelete = (id: string) =>
     remove.mutate(id, {
-      onSuccess: () => toast.success(t("tools.deleted", { id })),
+      onSuccess: () => {
+        setSheet(false)
+        forget()
+        toast.success(t("tools.deleted", { id }))
+      },
       onError: (error) => toast.error(t(errorKey(error))),
     })
   const onCreated = (id: string) => {
@@ -114,6 +126,7 @@ export function ToolGallery() {
     setQuery("")
     setTab(null)
     select(id)
+    setSheet(!isDocked())
   }
   const list = (tools: readonly CatalogResource[], label: string) =>
     tools.length === 0 ? (
@@ -128,11 +141,22 @@ export function ToolGallery() {
         webgl={webgl === true}
         flat={webgl === false}
         onSelect={select}
+        onOpen={() => setSheet(!isDocked())}
       />
     )
 
+  const preview = (tool: CatalogResource) => (
+    <ToolPreview
+      tool={tool}
+      family={families.get(tool.resource_id) ?? family}
+      webgl={webgl === true}
+      flat={webgl === false}
+      onDelete={() => onDelete(tool.resource_id)}
+    />
+  )
+
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-16 md:px-8 md:pt-14">
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 pt-10 pb-16 md:px-8 md:pt-14">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-headline">{t("tools.title")}</h1>
         {catalog.data !== undefined && <ToolDialog catalog={catalog.data} onCreated={onCreated} />}
@@ -141,21 +165,26 @@ export function ToolGallery() {
       {catalog.isError && <ErrorState error={catalog.error} onRetry={() => catalog.refetch()} />}
       {catalog.isSuccess && ids.length === 0 && <EmptyTools />}
       {groups !== null && ids.length > 0 && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
           <Tabs
             value={family}
             onValueChange={(value) => setTab(value as Family)}
-            className="grid min-w-0 content-start gap-4"
+            className="grid min-w-0 grid-cols-1 content-start gap-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               {!searching && (
-                <TabsList>
-                  {present.map((item) => (
-                    <TabsTrigger key={item} value={item}>
-                      {t(`tools.family.${item}`)}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
+                <div
+                  data-scroll-x
+                  className="-mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:px-0"
+                >
+                  <TabsList>
+                    {present.map((item) => (
+                      <TabsTrigger key={item} value={item}>
+                        {t(`tools.family.${item}`)}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </div>
               )}
               <div className="relative w-full sm:ml-auto sm:w-72">
                 <SearchIcon
@@ -180,18 +209,21 @@ export function ToolGallery() {
                   </TabsContent>
                 ))}
           </Tabs>
-          {selected !== undefined && (
-            <div className="order-first lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:order-none">
-              <ToolPreview
-                tool={selected}
-                family={families.get(selected.resource_id) ?? family}
-                webgl={webgl === true}
-                flat={webgl === false}
-                onDelete={() => onDelete(selected.resource_id)}
-              />
+          {selected !== undefined && docked && (
+            <div className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
+              {preview(selected)}
             </div>
           )}
         </div>
+      )}
+      {selected !== undefined && !docked && (
+        <ToolSheet
+          title={t("tools.scene", { id: selected.resource_id })}
+          open={sheet}
+          onOpenChange={setSheet}
+        >
+          {preview(selected)}
+        </ToolSheet>
       )}
       {webgl === true && ids.length > 0 && <GalleryPort />}
     </div>
