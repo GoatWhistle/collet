@@ -94,9 +94,7 @@ class ForecastTrainer(Protocol):
 
 
 class VelocityAnalyzer(Protocol):
-    async def analyze(
-        self, name: str, data: bytes, norm: tuple[str, bytes] | None = None
-    ) -> VelocityAnalysis: ...
+    async def analyze(self, name: str, data: bytes) -> VelocityAnalysis: ...
 
 
 class VibrationRecordings(Protocol):

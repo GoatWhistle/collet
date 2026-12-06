@@ -1,7 +1,7 @@
 from pathlib import PurePath
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel
 
 from app.controller import state
@@ -27,30 +27,42 @@ class VibrationPointSchema(BaseModel):
     rms_mm_s: float
     peak_mm_s: float
     crest: float
-    anomaly: float | None
-    alarm: bool
 
 
-class VibrationNormSchema(BaseModel):
-    method: str
-    reference: str | None
-    train_until_s: float
-    calibration_until_s: float
-    alarm_level: float
-    expected_alarm_share: float
-    alarm_share: float
+class VibrationSpectrumSchema(BaseModel):
+    frequency_hz: list[float]
+    amplitude: list[float]
+    resolution_hz: float
+
+
+class VibrationEnvelopeSchema(BaseModel):
+    band_hz: tuple[float, float]
+    frequency_hz: list[float]
+    amplitude: list[float]
+    resolution_hz: float
+    floor: float
+
+
+class VibrationZoneSharesSchema(BaseModel):
+    A: float
+    B: float
+    C: float
+    D: float
 
 
 class VibrationChannelSchema(BaseModel):
     index: int
-    rms_mm_s: float
-    peak_mm_s: float
-    crest: float
+    kind: Literal["vibration", "rev_mark"]
+    rpm: float | None
+    rms_mm_s: float | None
+    peak_mm_s: float | None
+    crest: float | None
     zone: Literal["A", "B", "C", "D"] | None
-    fault: Literal["adc_clipping", "implausible_level"] | None
-    clipped_share: float
+    fault: Literal["implausible_level"] | None
+    zone_shares: VibrationZoneSharesSchema | None
     points: list[VibrationPointSchema]
-    norm: VibrationNormSchema | None
+    spectrum: VibrationSpectrumSchema | None
+    envelope: VibrationEnvelopeSchema | None
 
 
 class VibrationAnalysisResponse(BaseModel):
@@ -79,19 +91,17 @@ async def recordings(
 async def recording(
     name: str,
     vibration: Annotated[VibrationAnalysis, Depends(state.vibration)],
-    norm: Annotated[str | None, Query(max_length=200)] = None,
 ) -> VibrationAnalysisResponse:
-    return VibrationAnalysisResponse.of(await vibration.stored(name, norm))
+    return VibrationAnalysisResponse.of(await vibration.stored(name))
 
 
 @router.post("/vibration/analyze", response_model=VibrationAnalysisResponse, responses=ERRORS)
 async def analyze(
     file: Annotated[UploadFile, File()],
     vibration: Annotated[VibrationAnalysis, Depends(state.vibration)],
-    norm: Annotated[str | None, Query(max_length=200)] = None,
 ) -> VibrationAnalysisResponse:
     data = await file.read(MAX_DAT_BYTES + 1)
     if len(data) > MAX_DAT_BYTES:
         raise InvalidVibrationFile("File is larger than 80 MB")
     name = PurePath(file.filename or "upload.dat").stem
-    return VibrationAnalysisResponse.of(await vibration.uploaded(name, data, norm))
+    return VibrationAnalysisResponse.of(await vibration.uploaded(name, data))
