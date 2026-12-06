@@ -1,4 +1,3 @@
-import enAgents from "./locales/en/agents.json"
 import enChanges from "./locales/en/changes.json"
 import enCommon from "./locales/en/common.json"
 import enDocuments from "./locales/en/documents.json"
@@ -13,7 +12,6 @@ import enRun from "./locales/en/run.json"
 import enTools from "./locales/en/tools.json"
 import enVibration from "./locales/en/vibration.json"
 import enWizard from "./locales/en/wizard.json"
-import ruAgents from "./locales/ru/agents.json"
 import ruChanges from "./locales/ru/changes.json"
 import ruCommon from "./locales/ru/common.json"
 import ruDocuments from "./locales/ru/documents.json"
@@ -30,7 +28,6 @@ import ruVibration from "./locales/ru/vibration.json"
 import ruWizard from "./locales/ru/wizard.json"
 
 const en = {
-  agents: enAgents,
   changes: enChanges,
   common: enCommon,
   documents: enDocuments,
@@ -50,7 +47,6 @@ const en = {
 export type Dictionary = typeof en
 
 const ru = {
-  agents: ruAgents,
   changes: ruChanges,
   common: ruCommon,
   documents: ruDocuments,

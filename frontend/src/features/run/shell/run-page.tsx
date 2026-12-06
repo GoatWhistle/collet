@@ -7,7 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useRun } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { Pipeline } from "../pipeline/pipeline"
-import { AgentsSheet } from "./agents-sheet"
 import { AttentionBar } from "./attention-bar"
 import { type CardRequest, DocumentsSheet } from "./documents-sheet"
 import { GraphSheet } from "./graph-sheet"
@@ -50,7 +49,6 @@ export function RunPage({ runId }: { readonly runId: string }) {
         actions={
           <>
             <GraphSheet report={report} initial={location.graph} />
-            <AgentsSheet report={report} initialOpen={location.agents} />
             <DocumentsSheet
               report={report}
               initialTab={location.document}
