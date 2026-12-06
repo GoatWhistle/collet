@@ -1,99 +1,71 @@
 "use client"
 
 import { useSearchParams } from "next/navigation"
-import { useState } from "react"
-import { toast } from "sonner"
+import { useEffect, useState } from "react"
 import { ErrorState } from "@/components/states/error-state"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  type Schemas,
-  useAnalyzeVibration,
-  useVibrationRecording,
-  useVibrationRecordings,
-} from "@/lib/api"
-import { errorKey, useDocumentTitle, useT } from "@/lib/i18n"
-import { AnalysisView } from "./analysis-view"
-import { NormPicker } from "./norm-picker"
-import { RecordingList } from "./recording-list"
+import { useVibrationRecordings } from "@/lib/api"
+import { useDocumentTitle, useT } from "@/lib/i18n"
+import { RecordingTable, RecordingTableSkeleton } from "./recording-table"
+import { ReferencePicker } from "./reference-picker"
 import { UploadButton } from "./upload-button"
-
-type Analysis = Omit<Schemas["VibrationAnalysisResponse"], "band_hz"> & {
-  readonly band_hz: readonly number[]
-}
+import { useComparison } from "./use-comparison"
+import { useUpload } from "./use-upload"
 
 export function VibrationScreen() {
   const { t } = useT()
   useDocumentTitle("vibration.title")
-  const recordings = useVibrationRecordings()
   const params = useSearchParams()
-  const [selected, setSelected] = useState<string | null>(params.get("recording"))
-  const [uploaded, setUploaded] = useState<Analysis | null>(null)
-  const [norm, setNorm] = useState<string | null>(params.get("norm"))
+  const recordings = useVibrationRecordings()
   const names = recordings.data?.names ?? []
-  const active = uploaded === null ? (selected ?? names[0] ?? null) : null
-  const stored = useVibrationRecording(active, norm)
-  const analyze = useAnalyzeVibration()
+  const [chosen, setChosen] = useState<string | null>(params.get("reference"))
+  const [picked, setPicked] = useState<string | null | undefined>(
+    params.get("recording") ?? undefined,
+  )
+  const upload = useUpload()
+  const comparison = useComparison(names, chosen, upload.upload)
+  const [revealed, setRevealed] = useState(false)
+  const ready = recordings.isSuccess && comparison.settled
+  useEffect(() => {
+    if (ready) setRevealed(true)
+  }, [ready])
+  const open = picked === undefined ? comparison.firstOpen : picked
 
-  const onUpload = (file: File) =>
-    analyze.mutate(
-      { file, norm },
-      {
-        onSuccess: (analysis) => setUploaded(analysis),
-        onError: (error) => toast.error(t(errorKey(error))),
-      },
-    )
-  const onSelect = (name: string) => {
-    setUploaded(null)
-    setSelected(name)
+  const onReference = (next: string) => {
+    setChosen(next)
+    setPicked(null)
+    upload.rebase(next, comparison.analyses.get(next) ?? null)
   }
-  const analysis = uploaded ?? stored.data ?? null
+  const onFile = (file: File) => {
+    setPicked(undefined)
+    void upload.add(file, comparison.reference, comparison.referenceAnalysis)
+  }
+  const empty = names.length === 0 && upload.upload === null
 
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-16 md:px-8 md:pt-14">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-2">
-          <h1 className="text-headline">{t("vibration.title")}</h1>
-          <p className="max-w-2xl text-sm text-pretty text-muted-foreground">
-            {t("vibration.lead")}
-          </p>
-        </div>
-        <UploadButton busy={analyze.isPending} onFile={onUpload} />
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-headline">{t("vibration.title")}</h1>
+        <UploadButton busy={upload.busy} onFile={onFile} />
       </header>
-      <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="grid min-w-0 content-start gap-6">
-          {recordings.isSuccess && names.length > 0 && (
-            <NormPicker
-              names={names}
-              value={norm}
-              onChange={(value) => {
-                setUploaded(null)
-                setNorm(value)
-              }}
-            />
-          )}
-          {recordings.isPending && <Skeleton className="h-64 w-full rounded-xl" />}
-          {recordings.isError && (
-            <ErrorState error={recordings.error} onRetry={() => recordings.refetch()} compact />
-          )}
-          {recordings.isSuccess && (
-            <RecordingList
-              names={names}
-              active={uploaded === null ? active : null}
-              uploaded={uploaded?.name ?? null}
-              onSelect={onSelect}
-            />
-          )}
-        </aside>
-        <div className="min-w-0">
-          {uploaded === null && stored.isPending && active !== null && (
-            <Skeleton className="h-96 w-full rounded-xl" />
-          )}
-          {uploaded === null && stored.isError && (
-            <ErrorState error={stored.error} onRetry={() => stored.refetch()} />
-          )}
-          {analysis !== null && <AnalysisView key={analysis.name} analysis={analysis} />}
+      {recordings.isError ? (
+        <ErrorState error={recordings.error} onRetry={() => recordings.refetch()} />
+      ) : !revealed ? (
+        <div className="grid gap-4">
+          <div className="h-11 md:h-9" />
+          <RecordingTableSkeleton count={names.length} />
         </div>
-      </div>
+      ) : empty ? (
+        <p className="text-muted-foreground">{t("vibration.empty")}</p>
+      ) : (
+        <div className="grid gap-4">
+          <ReferencePicker names={names} value={comparison.reference} onChange={onReference} />
+          <RecordingTable
+            comparison={comparison}
+            open={open}
+            onToggle={(id) => setPicked(open === id ? null : id)}
+          />
+        </div>
+      )}
     </div>
   )
 }

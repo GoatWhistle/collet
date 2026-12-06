@@ -1,110 +1,89 @@
 "use client"
 
-import { motion } from "motion/react"
-import type { Schemas } from "@/lib/api"
-import { formatNumber, useT } from "@/lib/i18n"
-import { ChannelStats } from "./channel-stats"
-import { NormSection } from "./norm-section"
-import { SeriesChart } from "./series-chart"
+import { useState } from "react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { type MessageKey, useT } from "@/lib/i18n"
+import type { Analysis, Channel, RowKind } from "./comparison"
+import { NormStatus } from "./norm-status"
+import { type Trace, ZoneChart } from "./zone-chart"
+import { ZONES } from "./zones"
 
-type Analysis = Omit<Schemas["VibrationAnalysisResponse"], "band_hz"> & {
-  readonly band_hz: readonly number[]
+const FLAG_LABEL: Record<RowKind, MessageKey | null> = {
+  reference: null,
+  peer: "vibration.legend.flagged",
+  self: "vibration.legend.flaggedSelf",
 }
-type Channel = Schemas["VibrationChannelSchema"]
 
-const ZONE_LIMITS = [1.1, 2.8, 7.1] as const
+function traceOf(channel: Channel, duration: number): Trace {
+  return {
+    values: channel.points.map((point) => point.rms_mm_s),
+    flags: channel.points.map((point) => point.alarm),
+    duration,
+  }
+}
 
-export function AnalysisView({ analysis }: { readonly analysis: Analysis }) {
-  const { t, locale } = useT()
-  const low = analysis.band_hz[0] ?? 0
-  const high = analysis.band_hz[1] ?? 0
-  return (
-    <motion.div
-      className="grid gap-8"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <div className="grid gap-1">
-        <h2 className="text-lg font-medium [overflow-wrap:anywhere]">{analysis.name}</h2>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {t("vibration.meta", {
-            rate: formatNumber(locale, analysis.sample_rate_hz / 1000, 1),
-            duration: formatNumber(locale, analysis.duration_s, 1),
-            window: formatNumber(locale, analysis.window_s, 2),
-            low: formatNumber(locale, low, 0),
-            high: formatNumber(locale, high, 0),
-          })}
-        </p>
-      </div>
-      {analysis.channels.map((channel) => (
-        <ChannelSection
-          key={channel.index}
-          channel={channel}
-          duration={analysis.duration_s}
-          many={analysis.channels.length > 1}
-        />
-      ))}
-    </motion.div>
+function weight(channel: Channel): number {
+  const zone = ZONES.findIndex((meta) => meta.name === channel.zone)
+  return (channel.norm?.alarm_share ?? 0) * 10 + zone
+}
+
+function worstOf(channels: readonly Channel[]): number {
+  const worst = channels.reduce<Channel | undefined>(
+    (best, channel) => (best === undefined || weight(channel) > weight(best) ? channel : best),
+    undefined,
   )
+  return worst?.index ?? 0
 }
 
-function ChannelSection({
-  channel,
-  duration,
-  many,
+export function AnalysisView({
+  analysis,
+  kind,
 }: {
-  readonly channel: Channel
-  readonly duration: number
-  readonly many: boolean
+  readonly analysis: Analysis
+  readonly kind: RowKind
 }) {
-  const { t, locale } = useT()
-  const unit = t("vibration.units.mmS")
-  const marks = ZONE_LIMITS.map((value, index) => ({
-    value,
-    label: t("vibration.zoneLimit", {
-      zone: ["A", "B", "C"][index] ?? "",
-      value: formatNumber(locale, value, 1),
-    }),
-  }))
+  const { t } = useT()
+  const [picked, setPicked] = useState<string>(() => String(worstOf(analysis.channels)))
+  const channels = analysis.channels
+  const active = channels.find((channel) => String(channel.index) === picked) ?? channels[0]
+  if (active === undefined) return null
+  const chart = (channel: Channel) => (
+    <ZoneChart
+      trace={traceOf(channel, analysis.duration_s)}
+      zone={channel.zone}
+      flagLabel={FLAG_LABEL[kind]}
+    />
+  )
+  const status =
+    kind === "reference" ? (
+      <span />
+    ) : (
+      <NormStatus norm={active.norm} mode={kind === "peer" ? "reference" : "self"} />
+    )
+  if (channels.length < 2)
+    return (
+      <div className="grid gap-4">
+        {status}
+        {chart(active)}
+      </div>
+    )
   return (
-    <section className="panel grid gap-6 rounded-xl p-4 md:p-6">
-      {many && <h3 className="eyebrow">{t("vibration.channel", { number: channel.index + 1 })}</h3>}
-      <ChannelStats channel={channel} />
-      <SeriesChart
-        title={t("vibration.velocity")}
-        unit={unit}
-        duration={duration}
-        label={t("vibration.velocityChart")}
-        marks={marks}
-        lines={[
-          {
-            label: t("vibration.peak"),
-            values: channel.points.map((p) => p.peak_mm_s),
-            className: "stroke-warning",
-            dashed: true,
-          },
-          {
-            label: t("vibration.rms"),
-            values: channel.points.map((p) => p.rms_mm_s),
-            className: "stroke-signal-ink",
-          },
-        ]}
-      />
-      <SeriesChart
-        title={t("vibration.crest")}
-        unit={t("vibration.units.ratio")}
-        duration={duration}
-        label={t("vibration.crestChart")}
-        lines={[
-          {
-            label: t("vibration.crest"),
-            values: channel.points.map((p) => p.crest),
-            className: "stroke-foreground",
-          },
-        ]}
-      />
-      <NormSection channel={channel} duration={duration} />
-    </section>
+    <Tabs value={picked} onValueChange={setPicked} className="grid gap-4">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
+        {status}
+        <TabsList>
+          {channels.map((channel) => (
+            <TabsTrigger key={channel.index} value={String(channel.index)}>
+              {t("vibration.channel", { number: channel.index + 1 })}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+      {channels.map((channel) => (
+        <TabsContent key={channel.index} value={String(channel.index)}>
+          {chart(channel)}
+        </TabsContent>
+      ))}
+    </Tabs>
   )
 }

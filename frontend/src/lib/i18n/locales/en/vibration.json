@@ -1,43 +1,38 @@
 {
   "title": "Spindle vibration",
-  "lead": "Telemetry acceleration is converted to velocity in the 10–1000 Hz band. RMS and peak velocity and the crest factor are shown per window.",
   "upload": "Upload .dat",
-  "empty": "No recordings in the kit. Upload a .dat file.",
+  "empty": "No recordings. Upload a .dat file.",
   "recordings": "Telemetry recordings",
-  "meta": "{{rate}} kHz, {{duration}} s, window {{window}} s, band {{low}}–{{high}} Hz",
-  "channel": "Channel {{number}}",
-  "velocity": "Vibration velocity",
-  "velocityChart": "RMS and peak velocity over time",
-  "crest": "Crest factor",
-  "crestChart": "Crest factor over time",
-  "rms": "RMS",
-  "peak": "Peak",
-  "zone": "Zone per GOST R 72040.1",
-  "zoneLimit": "{{zone}}: {{value}}",
-  "seconds": "{{value}} s",
-  "units": {
-    "mmS": "mm/s",
-    "ratio": "peak / RMS"
+  "reference": "Reference",
+  "isReference": "reference",
+  "otherSensors": "Other sensors",
+  "columns": {
+    "recording": "Recording",
+    "zone": "ISO zone",
+    "rms": "RMS",
+    "deviation": "Deviation from reference"
   },
+  "legend": {
+    "recording": "Recording",
+    "flagged": "Unlike the reference",
+    "flaggedSelf": "Unlike the start of the recording"
+  },
+  "percent": "{{value}} %",
+  "channel": "Channel {{number}}",
+  "value": "{{value}} mm/s",
+  "seconds": "{{value}} s",
+  "chart": "RMS vibration velocity over time with ISO/TR 17243-1 zones",
   "zones": {
-    "A": "A: like a new machine",
-    "B": "B: unrestricted operation",
-    "C": "C: not for long operation",
-    "D": "D: damaging level"
+    "A": "Like a new machine",
+    "B": "Unrestricted operation",
+    "C": "Not for long-term operation",
+    "D": "Dangerous level"
   },
   "norm": {
-    "pick": "Norm for the model",
-    "self": "Start of this recording",
-    "short": "The recording is too short to train and calibrate the norm model.",
-    "title": "Deviation from norm (ML)",
-    "trainedSelf": "IsolationForest trained on 0–{{train}} s of this recording and calibrated on {{train}}–{{calibration}} s.",
-    "trainedOn": "IsolationForest trained and calibrated on “{{name}}”.",
-    "steady": "{{share}} % of windows deviate; {{expected}} % expected if the state does not change.",
-    "raised": "{{share}} % of windows deviate; {{expected}} % expected if the state does not change: vibration has left the norm.",
-    "chart": "Deviation from norm",
-    "chartLabel": "Deviation score over time",
-    "unit": "score from 0 to 1",
-    "threshold": "alarm level",
-    "line": "Deviation"
+    "short": "Recording too short to compare",
+    "steady": "Like the reference: {{share}} % of windows",
+    "raised": "Differs from the reference: {{share}} % of windows",
+    "selfSteady": "Steady through the recording: {{share}} % of windows",
+    "selfRaised": "Changes through the recording: {{share}} % of windows"
   }
 }
