@@ -31,7 +31,12 @@ export function MachineForecast({ machine, report }: MachinePanelProps) {
         {percent === null ? (
           <span className="text-sm text-muted-foreground">{t("risks.level.none")}</span>
         ) : (
-          <span className={cn("text-headline tabular-nums", TONE_TEXT[machine.tone])}>
+          <span
+            className={cn(
+              "py-1 text-5xl leading-none font-semibold tracking-tight tabular-nums",
+              TONE_TEXT[machine.tone],
+            )}
+          >
             {percent.below && <span className="mr-1">&lt;</span>}
             {percent.value}
           </span>
