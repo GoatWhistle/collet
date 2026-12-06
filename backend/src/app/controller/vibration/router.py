@@ -36,7 +36,7 @@ class VibrationSpectrumSchema(BaseModel):
 
 
 class VibrationEnvelopeSchema(BaseModel):
-    band_hz: tuple[float, float]
+    band_hz: list[float]
     frequency_hz: list[float]
     amplitude: list[float]
     resolution_hz: float
