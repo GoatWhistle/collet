@@ -16,6 +16,7 @@ export interface ToolGridProps {
   readonly webgl: boolean
   readonly flat: boolean
   readonly onSelect: (id: string) => void
+  readonly onOpen: () => void
 }
 
 const STEP: Record<string, (columns: number) => number> = {
@@ -40,6 +41,7 @@ export function ToolGrid({
   webgl,
   flat,
   onSelect,
+  onOpen,
 }: ToolGridProps) {
   const grid = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -73,9 +75,15 @@ export function ToolGrid({
             role="option"
             aria-selected={active}
             tabIndex={active ? 0 : -1}
-            onClick={() => onSelect(id)}
+            onClick={() => {
+              onSelect(id)
+              onOpen()
+            }}
             onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") onSelect(id)
+              if (event.key !== "Enter" && event.key !== " ") return
+              event.preventDefault()
+              onSelect(id)
+              onOpen()
             }}
             onPointerEnter={() => setHovered(id)}
             onPointerLeave={() => setHovered(null)}

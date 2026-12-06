@@ -148,6 +148,50 @@
     }
   }
 
+  kit.runners = (group, items) => {
+    const dots = items.map((item) => {
+      const circle = kit.svg("circle", { r: item.r ?? 7, class: item.cls ?? "" }, group)
+      circle.style.opacity = "0"
+      return { ...item, circle, len: item.path.getTotalLength() }
+    })
+    let frame = 0
+    let begin = 0
+    const place = (dot, p) => {
+      const point = dot.path.getPointAtLength(p * dot.len)
+      dot.circle.setAttribute("cx", point.x.toFixed(2))
+      dot.circle.setAttribute("cy", point.y.toFixed(2))
+    }
+    const tick = (now) => {
+      if (!begin) begin = now
+      const time = (now - begin) / 1000
+      for (const dot of dots) {
+        const local = (time - dot.delay) / dot.dur
+        if (local < 0 || (!dot.loop && local >= 1)) {
+          dot.circle.style.opacity = "0"
+          continue
+        }
+        const phase = dot.loop ? local % 1 : local
+        place(dot, 0.5 - Math.cos(Math.PI * phase) / 2)
+        dot.circle.style.opacity = String(Math.min(1, phase / 0.1, (1 - phase) / 0.1))
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      for (const dot of dots) dot.circle.style.opacity = "0"
+    }
+    return {
+      play: () => {
+        stop()
+        if (kit.reduced) return
+        begin = 0
+        frame = requestAnimationFrame(tick)
+      },
+      stop,
+    }
+  }
+
   kit.followPath = (runner, path) => {
     if (runner && path) runner.style.offsetPath = `path("${path.getAttribute("d")}")`
   }

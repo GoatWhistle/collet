@@ -15,5 +15,8 @@
   "keys.presenter": "ыЫ",
   "keys.fullscreen": "аА",
   "keys.replay": "кК",
-  "keys.blackout": "иИю"
+  "keys.blackout": "иИю",
+  "factor.geometry": "Геометрия",
+  "factor.gost": "ГОСТы и требования",
+  "factor.machine": "Состояние станков"
 }

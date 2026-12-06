@@ -91,7 +91,7 @@ export function RunWizard() {
 
   return (
     <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
-      <section className="relative h-[38svh] min-h-64 overflow-hidden lg:sticky lg:top-14 lg:h-[calc(100svh-3.5rem)]">
+      <section className="relative h-[32svh] min-h-56 overflow-hidden lg:sticky lg:top-14 lg:h-[calc(100svh-3.5rem)]">
         <WizardStage
           step={step}
           partKey={wizard.part?.part_id ?? null}

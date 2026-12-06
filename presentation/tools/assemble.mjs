@@ -119,14 +119,25 @@ const loadSlides = (dir) => {
 }
 
 const loadNumbers = () => {
-  const file = path.join(SRC, "data", "numbers.json")
+  const dir = path.join(SRC, "data")
+  const file = path.join(dir, "numbers.json")
   if (!exists(file)) return { file, raw: "", data: {} }
-  const raw = read(file)
-  try {
-    return { file, raw, data: JSON.parse(raw) }
-  } catch (error) {
-    return fail(`${rel(file)}: invalid JSON (${error.message})`)
+  const extra = fs.readdirSync(dir).filter((name) => /^numbers\.[a-z0-9-]+\.json$/.test(name)).sort()
+  const data = {}
+  let raw = ""
+  for (const target of [file, ...extra.map((name) => path.join(dir, name))]) {
+    const text = read(target)
+    raw += text
+    try {
+      for (const [key, value] of Object.entries(JSON.parse(text))) {
+        if (key in data) return fail(`${rel(target)}: key "${key}" is already defined in another numbers file`)
+        data[key] = value
+      }
+    } catch (error) {
+      return fail(`${rel(target)}: invalid JSON (${error.message})`)
+    }
   }
+  return { file, raw, data }
 }
 
 const sourceProblem = (key, entry) => {

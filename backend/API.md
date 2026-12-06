@@ -60,6 +60,6 @@ failures know no HTTP status; controller error mapping assigns it.
 - Implement `GET /api/v1/health` for the Compose healthcheck. Report the actual health policy;
   document in `RUNNING.md` whether it represents process liveness or dependency readiness.
 - Configuration is validated at startup and fails with a safe, actionable error naming the
-  setting. An unconfigured provider follows «Providers and fallback» in [AGENTS.md](AGENTS.md).
-- Clients and use cases are constructed in the composition root; routers read use cases as
-  described in «Composition» in [AGENTS.md](AGENTS.md) and never create connections or SDK clients.
+  setting. An unconfigured provider falls back to the built-in rules or answers 503 with a named reason.
+- Clients and use cases are constructed in the composition root; routers read use cases from the
+  composition root and never create connections or SDK clients.

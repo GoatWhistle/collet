@@ -208,13 +208,14 @@ card of an operation by number or id, `?machine=M02` a machine forecast, `?agent
 sheet, `?graph=1` the operation graph (`?graph=OP30` with that operation, `?graph=FR01` with the
 links of that rule selected) and `?doc=route`, `operations`, `control` or `sketch` the documents sheet on the route card,
 operation cards, inspection card or sketch card (with `?op=`, the card of that operation).
+`/tools?id=T02` selects a tool; below 1024px it opens the tool sheet.
 
 | Command or setting | When to use it |
 | --- | --- |
 | `API_UPSTREAM` | Point the local Next.js proxy at an existing backend |
-| `npx playwright install chromium` | Browser binary for `npm run shots` and the phone audit |
+| `npx playwright install chromium` | Browser binary for `npm run shots` |
 
-## Backend and presentation checks
+## Backend checks
 
 In `backend/`, with the database seeded:
 
@@ -248,7 +249,6 @@ thickness is along Z and moved to the origin) and a block with a narrow pocket
 coarse positioning, an extra machine, untidy numbers and a three-slot tool magazine on M01 (the
 verifier moves work to M02), and restores the reference afterwards.
 
-In `presentation/` run `npm ci` and `npm run build`.
 
 ## Configuration and troubleshooting
 

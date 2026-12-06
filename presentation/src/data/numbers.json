@@ -1,37 +1,141 @@
 {
-  "problem_cost": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#problem-cost}}",
-    "note": "{{population, unit, date}}"
+  "live_pr_auc": {
+    "value": 1,
+    "source": "presentation/src/data/live.json",
+    "note": "PR-AUC on the later test period, 227 windows, 32 with failure",
+    "digits": 3
   },
-  "baseline_metric": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#baseline}}",
-    "note": "{{metric name, sample size, split}}"
+  "live_baseline_pr_auc": {
+    "value": 0.9303,
+    "source": "presentation/src/data/live.json",
+    "note": "PR-AUC of the vibration threshold on the same test period",
+    "digits": 3
   },
-  "ours_metric": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#ours}}",
-    "note": "{{metric name, sample size, split}}"
+  "live_precision": {
+    "value": 100,
+    "source": "presentation/src/data/live.json",
+    "note": "Precision at threshold 0.5 on the test period",
+    "digits": 0,
+    "unit": " %"
   },
-  "funnel_in": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#funnel}}",
-    "note": "{{what is counted, on which example}}"
+  "live_recall": {
+    "value": 100,
+    "source": "presentation/src/data/live.json",
+    "note": "Recall at threshold 0.5 on the test period",
+    "digits": 0,
+    "unit": " %"
   },
-  "funnel_out": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#funnel}}",
-    "note": "{{what is counted, on which example}}"
+  "live_train_windows": {
+    "value": 1097,
+    "source": "presentation/src/data/live.json",
+    "note": "Training windows before the test period"
   },
-  "impact_before": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#impact}}",
-    "note": "{{metric, unit, sample, date}}"
+  "live_train_failures": {
+    "value": 168,
+    "source": "presentation/src/data/live.json",
+    "note": "Training windows with a failure in the next 24 h"
   },
-  "impact_after": {
-    "value": "{{N}}",
-    "source": "{{shipped report or URL#impact}}",
-    "note": "{{metric, unit, same sample, date}}"
+  "live_test_windows": {
+    "value": 227,
+    "source": "presentation/src/data/live.json",
+    "note": "Test windows"
+  },
+  "live_test_failures": {
+    "value": 32,
+    "source": "presentation/src/data/live.json",
+    "note": "Test windows with a failure in the next 24 h"
+  },
+  "live_features": {
+    "value": 14,
+    "source": "presentation/src/data/live.json",
+    "note": "Sensor features of the logistic regression"
+  },
+  "live_parts": {
+    "value": 4,
+    "source": "presentation/src/data/live.json",
+    "note": "Case parts run through the stand"
+  },
+  "live_ops_np01": {
+    "value": 10,
+    "source": "presentation/src/data/live.json",
+    "note": "Operations in the NP-01 route with all machines available"
+  },
+  "live_elements_matched": {
+    "value": 40,
+    "source": "presentation/src/data/live.json",
+    "note": "A02 elements matched to STEP faces across the case parts"
+  },
+  "live_elements_total": {
+    "value": 40,
+    "source": "presentation/src/data/live.json",
+    "note": "A02 elements across the case parts"
+  },
+  "live_blocked_all": {
+    "value": 0,
+    "source": "presentation/src/data/live.json",
+    "note": "Operations without a machine across the case parts, all machines available"
+  },
+  "live_checks": {
+    "value": 10,
+    "source": "presentation/src/data/live.json",
+    "note": "Verifier checks per run"
+  },
+  "live_checks_passed": {
+    "value": 40,
+    "source": "presentation/src/data/live.json",
+    "note": "Verifier checks passed on the first draft across the case parts"
+  },
+  "live_checks_total": {
+    "value": 40,
+    "source": "presentation/src/data/live.json",
+    "note": "Verifier checks run across the case parts"
+  },
+  "live_agents_ms_min": {
+    "value": 167,
+    "source": "presentation/src/data/live.json",
+    "note": "Fastest agent pipeline across the case parts, without document rendering",
+    "unit": " мс"
+  },
+  "live_agents_ms_max": {
+    "value": 229,
+    "source": "presentation/src/data/live.json",
+    "note": "Slowest agent pipeline across the case parts, without document rendering",
+    "unit": " мс"
+  },
+  "live_moved_no_m01": {
+    "value": 8,
+    "source": "presentation/src/data/live.json",
+    "note": "NP-01 operations that changed machine when M01 is unavailable"
+  },
+  "live_blocked_no_mills": {
+    "value": 4,
+    "source": "presentation/src/data/live.json",
+    "note": "NP-01 operations without a machine when M01 and M02 are unavailable"
+  },
+  "live_npk_ops": {
+    "value": 11,
+    "source": "presentation/src/data/live.json",
+    "note": "Operations in the NP-K route before the condition change"
+  },
+  "live_npk_status": {
+    "value": "ждёт решения",
+    "source": "presentation/src/data/live.json",
+    "note": "NP-K run status after the condition change in ask mode"
+  },
+  "live_npk_m02_risk": {
+    "value": 1,
+    "source": "presentation/src/data/live.json",
+    "note": "Failure risk of M02 in 24 h for NP-K with the A10_01 readings",
+    "digits": 2
+  },
+  "live_machines": {
+    "value": 5,
+    "source": "presentation/src/data/live.json",
+    "note": "Workplaces in A05_01"
+  },
+  "live_api_tests": {
+    "value": 51,
+    "source": "presentation/src/data/live.json",
+    "note": "API tests in backend/tests/api"
   }
 }

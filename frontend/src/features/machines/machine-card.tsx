@@ -99,7 +99,7 @@ export function MachineCard({
         <Button
           variant="ghost"
           size="icon-lg"
-          className="absolute top-2 right-2 z-10 size-11 text-muted-foreground hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          className="absolute top-2 right-2 z-10 size-11 text-muted-foreground hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 touch:opacity-100"
           aria-label={t("machines.delete", { id })}
         >
           <Trash2Icon />

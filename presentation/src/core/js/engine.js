@@ -69,6 +69,7 @@
     kit.count(s.el)
     kit.qr?.play(s.el)
     call(s, "enter", step, dir)
+    window.dispatchEvent(new CustomEvent("deck:play", { detail: { id: s.id, el: s.el, dir } }))
   }
 
   const syncHash = () => {
@@ -238,7 +239,12 @@
 
   const fit = () => {
     const scale = Math.min(window.innerWidth / W, window.innerHeight / H)
-    stage.style.transform = `translate(-50%, -50%) scale(${scale})`
+    const left = Math.round((window.innerWidth - W * scale) / 2)
+    const top = Math.round((window.innerHeight - H * scale) / 2)
+    stage.style.left = `${left}px`
+    stage.style.top = `${top}px`
+    stage.style.transformOrigin = "0 0"
+    stage.style.transform = `scale(${scale})`
   }
 
   const expose = () => {

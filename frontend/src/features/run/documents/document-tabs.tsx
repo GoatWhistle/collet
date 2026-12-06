@@ -17,7 +17,10 @@ export function DocumentTabs({ value, className }: DocumentTabsProps) {
   return (
     <TabsPrimitive.List
       aria-label={t("documents.open")}
-      className={cn("well inline-flex h-9 items-center gap-0.5 rounded-md p-0.5", className)}
+      className={cn(
+        "well inline-flex h-9 items-center gap-0.5 rounded-md p-0.5 touch:h-auto",
+        className,
+      )}
     >
       {DOCUMENT_TABS.map((tab) => {
         const active = tab === value
@@ -27,7 +30,7 @@ export function DocumentTabs({ value, className }: DocumentTabsProps) {
             value={tab}
             title={t(documentTabTitle[tab])}
             className={cn(
-              "relative inline-flex h-full flex-1 items-center justify-center rounded-sm px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--duration-fast)",
+              "relative inline-flex h-full flex-1 items-center justify-center rounded-sm px-3 touch:min-h-11 max-sm:px-2 text-sm font-medium whitespace-nowrap transition-colors duration-(--duration-fast)",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >

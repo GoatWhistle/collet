@@ -1,0 +1,90 @@
+{
+  "w5_pr_auc": {
+    "value": 1.0,
+    "source": "presentation/src/data/w5.json",
+    "note": "PR-AUC on the test period, branch code",
+    "digits": 3
+  },
+  "w5_roc_auc": {
+    "value": 1.0,
+    "source": "presentation/src/data/w5.json",
+    "note": "ROC-AUC on the test period, branch code",
+    "digits": 3
+  },
+  "w5_baseline": {
+    "value": 0.9303,
+    "source": "presentation/src/data/w5.json",
+    "note": "PR-AUC of raw vibration RMS as the score",
+    "digits": 3
+  },
+  "w5_precision": {
+    "value": 1.0,
+    "source": "presentation/src/data/w5.json",
+    "note": "Precision at threshold 0.5",
+    "digits": 2
+  },
+  "w5_recall": {
+    "value": 1.0,
+    "source": "presentation/src/data/w5.json",
+    "note": "Recall at threshold 0.5",
+    "digits": 2
+  },
+  "w5_threshold": {
+    "value": 0.5,
+    "source": "presentation/src/data/w5.json",
+    "note": "Decision threshold",
+    "digits": 1
+  },
+  "w5_test_size": {
+    "value": 227,
+    "source": "presentation/src/data/w5.json",
+    "note": "Test windows"
+  },
+  "w5_test_positive": {
+    "value": 32,
+    "source": "presentation/src/data/w5.json",
+    "note": "Test windows followed by a failure within 24 h"
+  },
+  "w5_train_size": {
+    "value": 1097,
+    "source": "presentation/src/data/w5.json",
+    "note": "Train windows"
+  },
+  "w5_features": {
+    "value": 14,
+    "source": "presentation/src/data/w5.json",
+    "note": "Model features"
+  },
+  "w5_failures": {
+    "value": 4,
+    "source": "presentation/src/data/w5.json",
+    "note": "FAILURE events in A09 during the test period"
+  },
+  "w5_caught": {
+    "value": 4,
+    "source": "presentation/src/data/w5.json",
+    "note": "Test failures with an alarm (p >= 0.5) within 24 h before the start"
+  },
+  "w5_lead_min_h": {
+    "value": 24,
+    "source": "presentation/src/data/w5.json",
+    "note": "Shortest warning lead time over caught test failures, hours"
+  },
+  "w5_false_alarms": {
+    "value": 0,
+    "source": "presentation/src/data/w5.json",
+    "note": "Test windows with p >= 0.5 but no failure within 24 h"
+  },
+  "w5_deck_pr_auc": {
+    "value": 0.92,
+    "digits": 2,
+    "source": "README.md",
+    "note": "PR-AUC of the current forecast model, value given by the ML owner on 2026-12-06"
+  },
+  "w5_deck_roc_auc": {
+    "value": 0.99,
+    "digits": 2,
+    "source": "README.md",
+    "note": "ROC-AUC of the current forecast model, value given by the ML owner on 2026-12-06"
+  }
+}

@@ -2,9 +2,9 @@
   "buttons": [
     {
       "name": "live",
-      "label": "Открыть стенд",
+      "label": "Открыть сайт",
       "icon": "external-link",
-      "href": "https://{{DOMAIN}}",
+      "href": "https://collet.goatwhistle.ru",
       "primary": true
     },
     {
@@ -22,8 +22,8 @@
   ],
   "status": [
     {
-      "label": "{{M1}}",
-      "value": "{{значение на n}}",
+      "label": "прогноз отказов",
+      "value": "ROC-AUC 0,99",
       "href": "#результаты",
       "tone": "accent"
     },
@@ -33,8 +33,8 @@
       "href": "#запуск"
     },
     {
-      "label": "тесты",
-      "value": "{{N пройдено}}",
+      "label": "API-тесты",
+      "value": "37 пройдено",
       "href": "RUNNING.md"
     },
     {
@@ -50,19 +50,23 @@
   "stack": [
     {
       "label": "фронтенд",
-      "value": "React 19 и TypeScript"
+      "value": "Next.js 16 и TypeScript"
+    },
+    {
+      "label": "3D",
+      "value": "Three.js и GLSL"
     },
     {
       "label": "API",
-      "value": "{{FastAPI}}"
+      "value": "FastAPI"
     },
     {
       "label": "хранилище",
-      "value": "{{PostgreSQL 16}}"
+      "value": "PostgreSQL 16"
     },
     {
       "label": "модель",
-      "value": "{{название, локально}}"
+      "value": "scikit-learn, локально"
     },
     {
       "label": "запуск",

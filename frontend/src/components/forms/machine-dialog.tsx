@@ -63,11 +63,11 @@ function Form({
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="relative hidden aspect-square well overflow-hidden rounded-lg md:block">
         <MachinePreview kind={draft.kind} />
       </div>
-      <div className="grid content-start gap-4">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
         <Field>
           <FieldLabel>{t("forms.machine.kind")}</FieldLabel>
           <Select

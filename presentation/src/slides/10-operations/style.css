@@ -1,0 +1,151 @@
+#operations .op-leads {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#operations .op-pin-disc {
+  fill: var(--surface-raised);
+  stroke: var(--signal);
+  stroke-width: 3;
+}
+
+#operations .op-pin.is-hot .op-pin-disc {
+  fill: var(--signal);
+}
+
+#operations .op-pin-text {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: var(--weight-strong);
+  text-anchor: middle;
+  fill: var(--signal-ink);
+}
+
+#operations .op-pin.is-hot .op-pin-text {
+  fill: var(--signal-foreground);
+}
+
+#operations .op-halo {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+#operations.play .op-halo {
+  animation: operations-ping 2.2s var(--ease-out) var(--d, 1s) infinite none;
+}
+
+#operations .op-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 12px;
+  flex: none;
+  border: 2.5px solid var(--signal);
+  border-radius: 50%;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-style: normal;
+  font-weight: var(--weight-strong);
+  color: var(--signal-ink);
+}
+
+#operations .op-call.is-hot .op-num {
+  background: var(--signal);
+  color: var(--signal-foreground);
+}
+
+#operations .op-top b {
+  margin-right: auto;
+}
+
+#operations .op-call {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 360px;
+  padding: 16px 20px 18px;
+  border: 1px solid var(--deck-line);
+  border-radius: var(--radius-lg);
+  background: var(--deck-raised);
+  box-shadow: var(--elevation-2);
+}
+
+#operations .op-call.is-bottom {
+  width: 360px;
+}
+
+#operations .op-call.is-hot {
+  border-color: var(--signal-line);
+  box-shadow: var(--elevation-2), inset 0 0 0 3px var(--signal-soft);
+}
+
+#operations .op-call p {
+  margin: 0;
+}
+
+#operations .op-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#operations .op-top b {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: var(--weight-strong);
+  color: var(--signal-ink);
+}
+
+#operations .op-top i {
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-style: normal;
+  color: var(--deck-fg-2);
+}
+
+#operations .op-name {
+  margin-top: 6px !important;
+  font-size: 26px;
+  font-weight: var(--weight-strong);
+  color: var(--deck-fg);
+}
+
+#operations .op-els {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px !important;
+}
+
+#operations .op-els span {
+  padding: 2px 10px;
+  border: 1px solid var(--signal-line);
+  border-radius: var(--radius-sm);
+  background: var(--signal-soft);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--signal-ink);
+}
+
+@keyframes operations-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}

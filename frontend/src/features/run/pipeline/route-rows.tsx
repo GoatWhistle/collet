@@ -27,7 +27,7 @@ function Shell({
       aria-current={active ? "step" : undefined}
       onClick={() => onSelect(stage.index)}
       className={cn(
-        "grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-2 rounded-lg px-2.5 text-left outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "grid w-full grid-cols-[2.5rem_minmax(0,1fr)] content-center items-baseline gap-x-2 rounded-lg px-2.5 text-left outline-none touch:min-h-11 transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50",
         "hover:bg-surface-3/70",
         active && "bg-signal/12 ring-1 ring-signal/40",
         className,

@@ -107,3 +107,47 @@
     transform: translateY(-4px);
   }
 }
+
+.brand-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.mark-tile {
+  fill: var(--surface-3);
+  stroke: var(--line-loud);
+  stroke-width: 1;
+}
+
+.mark-bevel {
+  fill: none;
+  stroke: color-mix(in oklch, var(--ink) 20%, transparent);
+  stroke-width: 1;
+}
+
+.mark-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark-dot {
+  fill: var(--signal);
+}
+
+.mark-ring {
+  fill: none;
+  stroke: color-mix(in oklch, var(--signal) 40%, transparent);
+  stroke-width: 1;
+}
+
+.brand-name {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--deck-fg);
+}

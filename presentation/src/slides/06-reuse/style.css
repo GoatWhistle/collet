@@ -1,0 +1,404 @@
+#reuse .ru-old,
+#reuse .ru-web {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+}
+
+#reuse .ru-in,
+#reuse .ru-out {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+#reuse .ru-in {
+  stroke: var(--line-loud);
+}
+
+#reuse .ru-out {
+  stroke: var(--signal);
+}
+
+#reuse.play .ru-in,
+#reuse.play .ru-out {
+  animation: reuse-gone 0.5s var(--ease-out) 0.1s backwards;
+}
+
+#reuse .ru-factor {
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+#reuse .ru-factor .factor-label {
+  transform: scale(1.43);
+  transform-origin: 50% 0;
+}
+
+#reuse .ru-factor[data-factor="geometry"] {
+  --tx: -206px;
+  --ty: -106px;
+  --ox: 90px;
+  --oy: 226px;
+}
+
+#reuse .ru-factor[data-factor="gost"] {
+  --tx: -606px;
+  --ty: 124px;
+  --ox: 90px;
+  --oy: 0px;
+}
+
+#reuse .ru-factor[data-factor="machine"] {
+  --tx: -1006px;
+  --ty: 354px;
+  --ox: 90px;
+  --oy: -226px;
+}
+
+#reuse.play .ru-factor {
+  animation: reuse-gather 0.75s var(--ease-in-out) calc(0.3s + var(--i) * 0.06s) backwards;
+}
+
+#reuse .ru-docs {
+  position: absolute;
+  left: 1400px;
+  top: 0;
+}
+
+#reuse .ru-docs li {
+  position: absolute;
+  left: 0;
+  top: calc(307px + var(--i) * 165.3px);
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: 440px;
+  font-size: 30px;
+  font-weight: var(--weight-strong);
+  opacity: 0;
+}
+
+#reuse.play .ru-docs li {
+  animation: reuse-leave 0.55s var(--ease-in-out) calc(0.08s + var(--i) * 0.05s) backwards;
+}
+
+#reuse .ru-docs svg {
+  width: 96px;
+  height: 118px;
+  overflow: visible;
+}
+
+#reuse .ru-paper {
+  fill: var(--surface-raised);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+}
+
+#reuse .ru-ink {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+}
+
+#reuse .ru-core {
+  position: absolute;
+  left: 760px;
+  top: 414px;
+  width: 400px;
+  height: 400px;
+}
+
+#reuse .ru-collet {
+  position: absolute;
+  inset: 0;
+  width: 400px;
+  height: 400px;
+  overflow: visible;
+}
+
+#reuse .ru-halo {
+  fill: var(--signal-soft);
+}
+
+#reuse .ru-jaw {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+#reuse .ru-jaw.is-lit {
+  fill: color-mix(in oklab, var(--signal) 22%, var(--surface-1));
+  stroke: var(--signal-deep);
+}
+
+#reuse.play .ru-jaw {
+  animation: reuse-open 0.6s var(--ease-in-out) calc(0.15s + var(--j) * 0.03s) backwards;
+}
+
+#reuse .ru-bore,
+#reuse .ru-mark,
+#reuse .ru-name {
+  opacity: 0;
+}
+
+#reuse .ru-bore {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+#reuse.play .ru-bore,
+#reuse.play .ru-mark,
+#reuse.play .ru-name {
+  animation: reuse-shrink 0.5s var(--ease-in-out) 0.25s backwards;
+}
+
+#reuse .ru-halo {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+#reuse.play .ru-halo {
+  animation: reuse-halo 0.9s var(--ease-in-out) 0.2s both;
+}
+
+#reuse .ru-mark {
+  position: absolute;
+  left: 135px;
+  top: 135px;
+  width: 130px;
+  transform-origin: center;
+}
+
+#reuse .ru-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 410px;
+  font-size: 40px;
+  font-weight: var(--weight-strong);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+#reuse .ru-orbit {
+  fill: none;
+  stroke: var(--signal-line);
+  stroke-width: 2;
+}
+
+#reuse .ru-link {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+#reuse .ru-db {
+  position: absolute;
+  left: 810px;
+  top: 428px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+#reuse .ru-can {
+  width: 240px;
+  height: 250px;
+  overflow: visible;
+}
+
+#reuse .ru-side {
+  fill: var(--surface-raised);
+  stroke: var(--text-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+#reuse .ru-rim {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2.5;
+}
+
+#reuse .ru-top {
+  fill: color-mix(in oklab, var(--signal) 45%, var(--surface-1));
+  stroke: var(--text-primary);
+  stroke-width: 2.5;
+}
+
+#reuse .ru-led {
+  fill: var(--signal);
+}
+
+#reuse.play .ru-disk {
+  animation: reuse-stack 0.6s var(--ease-out) calc(0.6s + (2 - var(--k)) * 0.12s) both;
+}
+
+#reuse .ru-db-name {
+  margin-top: 10px;
+  font-size: 38px;
+  font-weight: var(--weight-strong);
+  letter-spacing: -0.02em;
+}
+
+#reuse .ru-db-count {
+  font-size: 28px;
+  color: var(--text-secondary);
+}
+
+#reuse .ru-chips {
+  position: absolute;
+  inset: 0;
+}
+
+#reuse .ru-chips li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  font-size: 26px;
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+#reuse .ru-chips .ico {
+  width: 30px;
+  height: 30px;
+  color: var(--signal-ink);
+}
+
+#reuse.play .ru-chips li {
+  animation: reuse-bloom 0.5s var(--ease-out) var(--d, 0.6s) both;
+}
+
+#reuse .ru-track {
+  fill: none;
+  stroke: none;
+}
+
+#reuse .ru-flow {
+  fill: var(--signal);
+}
+
+#reuse .ru-pulse {
+  fill: var(--signal-deep);
+}
+
+@keyframes reuse-gone {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes reuse-gather {
+  from {
+    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) scale(0.56);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--tx) + var(--ox)), calc(var(--ty) + var(--oy))) scale(0.12);
+  }
+}
+
+@keyframes reuse-leave {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(120px);
+  }
+}
+
+@keyframes reuse-open {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--jx), var(--jy)) rotate(20deg);
+  }
+}
+
+@keyframes reuse-shrink {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes reuse-halo {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes reuse-stack {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+
+@keyframes reuse-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes reuse-bloom {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+
+#reuse .ru-factor {
+  display: none;
+}

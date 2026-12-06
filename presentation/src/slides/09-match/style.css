@@ -1,0 +1,401 @@
+#match .mt-art {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+}
+
+#match .mt-head {
+  position: absolute;
+  top: 244px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-strong);
+  color: var(--ink-muted);
+}
+
+#match .mt-head .num {
+  color: var(--ink);
+}
+
+#match .mt-head-rows {
+  left: 120px;
+}
+
+#match .mt-head-part {
+  left: 1200px;
+}
+
+#match .mt-arrow {
+  width: 26px;
+  height: 26px;
+  color: var(--signal-ink);
+}
+
+#match .mt-chips,
+#match .mt-cards,
+#match .mt-runners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#match .mt-fly {
+  position: absolute;
+  width: 96px;
+  height: 40px;
+  opacity: 0;
+}
+
+#match .mt-chip {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: var(--weight-strong);
+  color: var(--ink);
+}
+
+#match.play .mt-fly {
+  animation: match-fly 0.62s var(--ease-in-out) var(--md) both;
+}
+
+#match.play .mt-chip {
+  animation: match-chip-in 0.32s var(--ease-out) var(--ad) both;
+}
+
+@keyframes match-fly {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.14);
+  }
+}
+
+@keyframes match-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+#match .mt-card {
+  position: absolute;
+  left: 120px;
+  width: 660px;
+  height: 58px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--elevation-2);
+}
+
+#match .mt-id {
+  position: absolute;
+  left: 20px;
+  top: 12px;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: var(--weight-strong);
+  color: var(--ink);
+}
+
+#match .mt-type {
+  position: absolute;
+  left: 96px;
+  top: 14px;
+  width: 224px;
+  overflow: hidden;
+  font-size: var(--fs-micro);
+  line-height: 30px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-muted);
+}
+
+#match .mt-tick {
+  position: absolute;
+  top: 23px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--ink-subtle);
+}
+
+#match .mt-strat,
+#match .mt-face-chip {
+  position: absolute;
+  top: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: var(--weight-strong);
+}
+
+#match .mt-strat {
+  left: 450px;
+  width: 108px;
+  background: var(--signal-soft);
+  color: var(--signal-ink);
+}
+
+#match .mt-face-chip {
+  left: 564px;
+  width: 84px;
+  border: 1.5px solid var(--signal-line);
+  color: var(--ink);
+}
+
+#match .mt-face-chip .ico {
+  width: 18px;
+  height: 18px;
+  color: var(--success);
+}
+
+#match .mt-face-chip .ico svg {
+  stroke-width: 3;
+}
+
+#match .mt-llm {
+  position: absolute;
+  left: 850px;
+  top: 455px;
+  width: 270px;
+  height: 290px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--signal-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--elevation-3);
+}
+
+#match .mt-llm-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  line-height: 36px;
+  color: var(--ink);
+}
+
+#match .mt-llm-head .ico {
+  width: 30px;
+  height: 30px;
+  color: var(--signal-ink);
+}
+
+#match .mt-llm-kind {
+  margin-left: auto;
+  font-size: var(--fs-micro);
+  color: var(--ink-subtle);
+}
+
+#match .mt-llm-key {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 24px;
+  color: var(--ink-subtle);
+}
+
+#match .mt-enum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#match .mt-enum li {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 26px;
+  color: var(--ink);
+}
+
+#match .mt-ids {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 26px;
+  color: var(--signal-ink);
+}
+
+#match .mt-reject {
+  position: absolute;
+  left: 850px;
+  top: 766px;
+  width: 260px;
+  display: flex;
+  gap: 8px;
+  font-size: var(--fs-micro);
+  line-height: 26px;
+  color: var(--ink-muted);
+}
+
+#match .mt-reject .ico {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--ink-subtle);
+}
+
+#match .mt-face {
+  stroke: var(--line-loud);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+
+#match .mt-face.is-top {
+  fill: var(--surface-1);
+}
+
+#match .mt-face.is-side {
+  fill: var(--surface-3);
+}
+
+#match .mt-face.is-wall {
+  fill: var(--surface-4);
+}
+
+#match .mt-face.is-pit {
+  fill: var(--surface-4);
+}
+
+#match .mt-face.is-floor {
+  fill: var(--surface-2);
+}
+
+#match .mt-face.is-hole {
+  fill: var(--scene-graphite);
+  stroke: var(--scene-graphite);
+}
+
+#match.play .mt-face {
+  animation:
+    deck-draw 0.8s var(--ease-in-out) var(--d) both,
+    match-fill 0.5s var(--ease-out) calc(var(--d) + 0.3s) both;
+}
+
+@keyframes match-fill {
+  from {
+    fill-opacity: 0;
+  }
+}
+
+#match .mt-hidden {
+  fill: none;
+  stroke: var(--line-loud);
+  stroke-width: 1.5px;
+  stroke-dasharray: 0.012 0.008;
+}
+
+#match.play .mt-hidden {
+  animation: deck-fade 0.5s var(--ease-out) var(--d) both;
+}
+
+#match .mt-hit {
+  fill: color-mix(in oklab, var(--signal) 16%, transparent);
+  stroke: var(--signal-deep);
+  stroke-width: 1.75px;
+  stroke-linejoin: round;
+}
+
+#match .mt-hit.is-hidden {
+  fill: none;
+  stroke-dasharray: 0.012 0.008;
+}
+
+#match .mt-hit.is-hull {
+  fill: none;
+}
+
+#match.play .mt-hit {
+  animation: deck-fade 0.4s var(--ease-out) var(--h) both;
+}
+
+#match .mt-link {
+  fill: none;
+  stroke-width: 2px;
+}
+
+#match .mt-link.is-in {
+  stroke: var(--line-loud);
+}
+
+#match .mt-link.is-out {
+  stroke: var(--signal-deep);
+  stroke-opacity: 0.5;
+  stroke-width: 1.75px;
+}
+
+#match .mt-dot {
+  fill: var(--signal);
+  stroke: var(--surface-1);
+  stroke-width: 2.5px;
+}
+
+#match .mt-label {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: var(--weight-strong);
+  fill: var(--signal-ink);
+  stroke: var(--canvas);
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+
+#match .mt-run {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--signal);
+  opacity: 0;
+}
+
+#match.play .mt-run {
+  animation: deck-run 2.6s var(--ease-in-out) var(--d) infinite both;
+}
+
+#match .mt-ping {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5px;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#match.play .mt-ping {
+  animation: deck-ping 1.6s var(--ease-out) var(--d) 3;
+}
+
+#match .mt-card.is-accent {
+  border-color: var(--signal-line);
+  box-shadow: var(--glow-signal), var(--elevation-2);
+}

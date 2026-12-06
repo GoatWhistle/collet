@@ -1,0 +1,411 @@
+#machine .mc-gates {
+  position: absolute;
+  left: 506px;
+  top: 244px;
+  display: flex;
+  gap: 18px;
+}
+
+#machine .mc-gate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 14px 0 20px;
+  border: 1px solid var(--deck-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--deck-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+#machine .mc-gate .ico {
+  color: var(--signal-ink);
+}
+
+#machine .mc-gate-text {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+#machine .mc-gate-text b {
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-strong);
+}
+
+#machine .mc-gate-text i {
+  font-style: normal;
+  font-size: var(--fs-micro);
+  color: var(--deck-fg-3);
+}
+
+#machine .mc-gate-out {
+  display: inline-grid;
+  place-items: center;
+  min-width: 52px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--deck-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: var(--weight-strong);
+  color: var(--deck-fg);
+}
+
+#machine .mc-gate-out.is-zero {
+  color: var(--deck-fg-3);
+}
+
+#machine.play .mc-gate-out {
+  animation: deck-pop 0.4s var(--ease-out) var(--hit, 0s) both;
+}
+
+#machine .mc-machines li {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(440px + var(--r) * 110px - 34px);
+  display: grid;
+  line-height: 1.1;
+}
+
+#machine .mc-machines b {
+  font-size: var(--fs-body);
+  font-weight: var(--weight-strong);
+}
+
+#machine .mc-machines span {
+  font-size: var(--fs-micro);
+  color: var(--deck-fg-3);
+}
+
+#machine .mc-art {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#machine .mc-lane {
+  stroke: var(--deck-line);
+  stroke-width: 2;
+}
+
+#machine .mc-op.is-label {
+  text-anchor: start;
+  fill: var(--deck-fg);
+}
+
+#machine .mc-op {
+  font-size: 22px;
+  font-weight: var(--weight-strong);
+  fill: var(--deck-fg-2);
+  text-anchor: middle;
+}
+
+#machine .mc-scan {
+  opacity: 0;
+}
+
+#machine.play .mc-scan {
+  animation: machine-scan var(--t) linear var(--d) both;
+}
+
+#machine .mc-scan-line {
+  fill: var(--signal);
+}
+
+#machine .mc-cell-body {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#machine.play .mc-cell-body {
+  animation: machine-in 0.45s var(--ease-out) var(--d) both;
+}
+
+#machine.play .is-out .mc-cell-body {
+  animation:
+    machine-in 0.45s var(--ease-out) var(--d) both,
+    machine-out 0.35s var(--ease-out) var(--out) forwards;
+}
+
+#machine .mc-box {
+  fill: var(--deck-raised);
+  stroke: var(--deck-line-strong);
+  stroke-width: 2;
+  rx: var(--radius-md);
+}
+
+#machine .is-out .mc-box {
+  fill: var(--deck-sunken);
+  stroke: var(--deck-line);
+}
+
+#machine.play .is-out .mc-box {
+  animation: machine-box-out 0.35s var(--ease-out) var(--out) backwards;
+}
+
+#machine .mc-x {
+  fill: none;
+  stroke: var(--deck-fg-3);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#machine.play .mc-x {
+  animation: deck-fade 0.3s var(--ease-out) var(--out) both;
+}
+
+#machine .mc-cost {
+  font-size: 26px;
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  fill: var(--deck-fg);
+  text-anchor: middle;
+}
+
+#machine.play .mc-cost {
+  animation: machine-cost 0.4s var(--ease-out) var(--dp) both;
+}
+
+#machine.play .mc-cell:not(.is-out) .mc-box {
+  animation: machine-eval 0.4s var(--ease-out) var(--dp) backwards;
+}
+
+#machine .is-chosen .mc-box {
+  fill: var(--signal);
+  stroke: var(--signal-deep);
+}
+
+#machine .is-chosen .mc-cost {
+  fill: var(--signal-foreground);
+}
+
+#machine.play .mc-cell.is-chosen:not(.is-out) .mc-box {
+  animation:
+    machine-eval 0.4s var(--ease-out) var(--dp) backwards,
+    machine-pick 0.35s var(--ease-out) var(--pick) backwards;
+}
+
+#machine.play .is-chosen .mc-cost {
+  animation:
+    machine-cost 0.4s var(--ease-out) var(--dp) both,
+    machine-pick-text 0.35s var(--ease-out) var(--pick) backwards;
+}
+
+#machine .mc-edge {
+  fill: none;
+  stroke: var(--deck-line-strong);
+  stroke-width: 2;
+}
+
+#machine .mc-chosen {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#machine .mc-tie-band {
+  fill: none;
+  stroke: var(--deck-fg-3);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+  rx: var(--radius-lg);
+}
+
+#machine.play .mc-tie-band {
+  animation: deck-fade 0.5s var(--ease-out) var(--d) both;
+}
+
+#machine .mc-run {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+#machine .mc-run .runner {
+  width: 18px;
+  height: 18px;
+  background: var(--signal-foreground);
+  box-shadow: 0 0 0 5px var(--signal-soft);
+}
+
+#machine .mc-notes {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: 850px;
+  display: flex;
+  gap: 44px;
+  align-items: center;
+  font-size: var(--fs-caption);
+  color: var(--deck-fg-2);
+}
+
+#machine .mc-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+#machine .mc-note b {
+  font-weight: var(--weight-strong);
+  color: var(--deck-fg);
+}
+
+#machine .mc-note .ico {
+  color: var(--signal-ink);
+}
+
+#machine .mc-key {
+  flex: none;
+  width: 44px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--signal);
+}
+
+#machine .mc-key.is-tie {
+  height: 32px;
+  border: 2px dashed var(--deck-fg-3);
+  border-radius: var(--radius-sm);
+  background: none;
+}
+
+@keyframes machine-scan {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--span));
+  }
+}
+
+@keyframes machine-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes machine-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes machine-box-out {
+  from {
+    fill: var(--deck-raised);
+    stroke: var(--deck-line-strong);
+  }
+}
+
+@keyframes machine-eval {
+  from {
+    stroke: var(--deck-line-strong);
+  }
+  40% {
+    stroke: var(--signal);
+  }
+}
+
+@keyframes machine-cost {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes machine-pick {
+  from {
+    fill: var(--deck-raised);
+    stroke: var(--deck-line-strong);
+  }
+}
+
+@keyframes machine-pick-text {
+  from {
+    fill: var(--deck-fg);
+  }
+}
+
+#machine .mc-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#machine .mc-ghost {
+  position: absolute;
+  top: 756px;
+  width: 172px;
+  height: 116px;
+  border: 1.5px solid var(--signal-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--elevation-3);
+  opacity: 0;
+}
+
+#machine.play .mc-ghost {
+  animation: machine-ghost 0.45s var(--ease-out) var(--d) both;
+}
+
+#machine .mc-fly {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#machine.play .mc-fly {
+  animation: machine-fly 0.95s var(--ease-in-out) var(--d) both;
+}
+
+@keyframes machine-ghost {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes machine-fly {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(1.3);
+  }
+}
+
+#machine > :not(.title):not(.slide-chrome):not(svg):not(.mc-ghosts):not(.mc-run) {
+  translate: 0 70px;
+}
+
+#machine > svg > *,
+#machine > .mc-ghosts > *,
+#machine > .mc-run > * {
+  translate: 0 70px;
+}

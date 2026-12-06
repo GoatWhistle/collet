@@ -95,7 +95,7 @@ export function DocumentsSheet({
             <SheetTitle className="text-title max-sm:flex-1">{t("documents.open")}</SheetTitle>
             {!pending && (
               <>
-                <DocumentTabs value={tab} className="max-sm:order-last max-sm:h-11 max-sm:w-full" />
+                <DocumentTabs value={tab} className="max-sm:order-last max-sm:w-full" />
                 <div className="sm:ml-auto">
                   <Files runId={report.run_id} />
                 </div>

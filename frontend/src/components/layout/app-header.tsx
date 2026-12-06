@@ -4,6 +4,7 @@ import { MenuIcon } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { type MessageKey, useT } from "@/lib/i18n"
@@ -20,7 +21,13 @@ const LINKS: readonly { readonly href: string; readonly key: MessageKey }[] = [
   { href: "/vibration", key: "common.nav.vibration" },
 ]
 
-function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
+function NavLinks({
+  vertical = false,
+  onNavigate,
+}: {
+  readonly vertical?: boolean
+  readonly onNavigate?: () => void
+}) {
   const { t } = useT()
   const pathname = usePathname()
   return (
@@ -32,8 +39,9 @@ function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
             className={cn(
-              "relative inline-flex h-11 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground md:h-9",
+              "relative inline-flex h-11 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground md:h-9 touch:h-11",
               active && "text-foreground",
             )}
           >
@@ -61,12 +69,13 @@ function NavLinks({ vertical = false }: { readonly vertical?: boolean }) {
 
 export function AppHeader() {
   const { t } = useT()
+  const [menu, setMenu] = useState(false)
   return (
     <header className="sticky top-0 z-40 h-(--header-height) border-b border-line bg-canvas/75 inset-shadow-bevel backdrop-blur-xl backdrop-saturate-150">
       <div className="flex h-full items-center gap-4 px-4 md:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-md font-heading font-medium tracking-[-0.02em]"
+          className="-ml-1.5 flex min-h-11 items-center gap-2.5 rounded-md px-1.5 font-heading font-medium tracking-[-0.02em] md:ml-0 md:min-h-0 md:px-0 touch:min-h-11"
         >
           <BrandMark className="size-8" />
           <span className="hidden sm:inline">{t("common.product")}</span>
@@ -80,7 +89,7 @@ export function AppHeader() {
             <ThemeSwitch />
             <LocaleSwitch />
           </div>
-          <Sheet>
+          <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
@@ -93,7 +102,7 @@ export function AppHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-72 gap-6 p-6">
               <SheetTitle>{t("common.nav.menu")}</SheetTitle>
-              <NavLinks vertical />
+              <NavLinks vertical onNavigate={() => setMenu(false)} />
               <div className="flex items-center gap-2">
                 <LocaleSwitch />
                 <ThemeSwitch />

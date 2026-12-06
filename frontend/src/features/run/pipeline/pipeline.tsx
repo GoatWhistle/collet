@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence } from "motion/react"
-import { useEffect, useMemo, useRef } from "react"
+import { useMemo } from "react"
 import { useChanges } from "@/features/run/changes"
 import { type RiskMachine, routeMachines } from "@/features/run/risks"
 import { type CatalogMachine, type RunReport, useCatalog, useRunGeometry } from "@/lib/api"
@@ -84,11 +84,6 @@ export function Pipeline({
   )
   const changes = useChanges(report)
   const wide = useWide()
-  const inline = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!wide && (focus !== null || machine !== null))
-      inline.current?.scrollIntoView({ block: "start", behavior: "smooth" })
-  }, [wide, focus, machine])
   const riskMachines = useMemo(
     () => routeMachines(report, catalog.data?.machines),
     [report, catalog.data],
@@ -108,7 +103,7 @@ export function Pipeline({
   return (
     <div className="@container relative flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
-        <div className="relative order-1 h-[46svh] min-h-72 @3xl:order-2 @3xl:h-auto @3xl:min-w-0 @3xl:flex-1">
+        <div className="relative order-1 min-h-24 basis-[36svh] @3xl:order-2 @3xl:h-auto @3xl:min-h-56 @3xl:min-w-0 @3xl:flex-1">
           <RunScene
             report={report}
             machines={riskMachines}
@@ -121,32 +116,33 @@ export function Pipeline({
             inset={wide && aside !== null ? PANEL_INSET : 0}
           />
           {wide && (
-            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem] items-start">
+            <div className="pointer-events-none absolute top-4 right-4 bottom-24 flex w-[28rem] items-start [@media(max-height:34rem)]:top-2 [@media(max-height:34rem)]:bottom-2">
               <AnimatePresence mode="popLayout" initial={false}>
                 {aside}
               </AnimatePresence>
             </div>
           )}
         </div>
-        <div
-          data-route-scroll
-          className="relative order-2 border-line @3xl:order-1 @3xl:w-80 @3xl:shrink-0 @3xl:overflow-y-auto @3xl:border-r"
-        >
-          {!wide && aside !== null && (
-            <div ref={inline} className="scroll-mt-16 px-4 pt-3">
-              {aside}
+        <div className="relative order-2 flex min-h-40 flex-1 flex-col border-line @3xl:order-1 @3xl:min-h-0 @3xl:w-80 @3xl:flex-none @3xl:border-r">
+          <div data-route-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <RouteList
+              stages={stages}
+              risks={risks}
+              changes={changes}
+              rerun={report.parent_run_id != null}
+              focus={focus}
+              machine={chosen?.id ?? null}
+              onSelect={toggle}
+              onMachine={chooseMachine}
+            />
+          </div>
+          {!wide && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[max(100%,16rem)] items-end p-2">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {aside}
+              </AnimatePresence>
             </div>
           )}
-          <RouteList
-            stages={stages}
-            risks={risks}
-            changes={changes}
-            rerun={report.parent_run_id != null}
-            focus={focus}
-            machine={chosen?.id ?? null}
-            onSelect={toggle}
-            onMachine={chooseMachine}
-          />
         </div>
       </div>
     </div>

@@ -12,7 +12,7 @@ export function LocaleSwitch() {
     <div
       role="radiogroup"
       aria-label={t("common.language")}
-      className="well inline-flex h-9 items-center gap-0.5 rounded-md p-0.5"
+      className="well inline-flex h-9 items-center gap-0.5 rounded-md p-0.5 touch:h-auto"
     >
       {(Object.keys(LABELS) as Locale[]).map((item) => {
         const active = item === locale
@@ -25,7 +25,7 @@ export function LocaleSwitch() {
             aria-checked={active}
             onClick={() => setLocale(item)}
             className={cn(
-              "relative inline-flex h-full min-w-10 items-center justify-center rounded-sm px-2 text-xs font-medium tracking-[0.06em] transition-colors duration-(--duration-fast)",
+              "relative inline-flex h-full min-w-10 items-center justify-center rounded-sm px-2 text-xs touch:min-h-11 touch:min-w-11 font-medium tracking-[0.06em] transition-colors duration-(--duration-fast)",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >

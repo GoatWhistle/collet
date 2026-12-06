@@ -1,6 +1,7 @@
 "use client"
 
 import { motion } from "motion/react"
+import { useState } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { CatalogMachine, CatalogOperation } from "@/lib/api"
 import { formatNumber, formatSize, type MessageKey, useT } from "@/lib/i18n"
@@ -76,7 +77,13 @@ export function OperationChips({
   readonly operations: readonly CatalogOperation[]
 }) {
   const { t } = useT()
+  const [shown, setShown] = useState<string | null>(null)
   const sorted = [...ids].sort()
+  const follow = (id: string) => (open: boolean) =>
+    setShown((current) => {
+      if (open) return id
+      return current === id ? null : current
+    })
   return (
     <motion.section variants={ITEM} className="grid gap-3">
       <h2 className="eyebrow">{t("machines.operations")}</h2>
@@ -85,11 +92,15 @@ export function OperationChips({
           const name = operations.find((operation) => operation.operation_id === id)?.name
           return (
             <li key={id}>
-              <Tooltip>
+              <Tooltip open={shown === id} onOpenChange={follow(id)}>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-7 items-center rounded-sm border border-line-strong bg-surface-2 px-2 text-xs inset-shadow-bevel transition-colors duration-(--duration-fast) hover:border-line-loud outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      setShown(id)
+                    }}
+                    className="inline-flex h-7 items-center rounded-sm touch:h-11 touch:px-3 touch:text-sm border border-line-strong bg-surface-2 px-2 text-xs inset-shadow-bevel transition-colors duration-(--duration-fast) hover:border-line-loud outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {id}
                   </button>

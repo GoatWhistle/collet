@@ -121,8 +121,8 @@ export function ZoneChart({ trace, zone }: { readonly trace: Trace; readonly zon
       <ZoneLetters bands={bands} zone={zone} />
       <span />
       <div className="flex items-center justify-between gap-4">
-        <span>{seconds(0)}</span>
-        <span>{seconds(trace.duration)}</span>
+        <span className="whitespace-nowrap">{seconds(0)}</span>
+        <span className="whitespace-nowrap">{seconds(trace.duration)}</span>
       </div>
       <span />
       <span />

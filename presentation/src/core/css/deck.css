@@ -162,6 +162,10 @@ body {
   break-after: page;
 }
 
+.is-print .slide:last-of-type {
+  break-after: auto;
+}
+
 .is-print .blackout {
   display: none;
 }

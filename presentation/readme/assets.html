@@ -188,6 +188,11 @@ body {
   line-height: 1;
   text-box: trim-both cap alphabetic;
 }
+.mark-tile { fill: var(--surface-3); stroke: var(--line-loud); stroke-width: 1; }
+.mark-bevel { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.mark-path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark-dot { fill: var(--signal); }
+.mark-ring { fill: none; stroke: var(--signal-line); stroke-width: 1; }
 </style>
 </head>
 <body>
@@ -195,9 +200,9 @@ body {
 <div class="banner" data-asset="banner">
   <div class="lockup">
     <span class="mark" data-mark></span>
-    <span class="wordmark">{{PRODUCT}}</span>
+    <span class="wordmark">Collet</span>
   </div>
-  <p class="promise">{{Обещание одной фразой}}, <em>{{вторая половина тезиса}}</em></p>
+  <p class="promise">От STEP-модели до маршрута, <em>карт и прогноза отказов</em></p>
 </div>
 
 <span class="mark" data-asset="mark" data-mark style="width: 32px; height: 32px"></span>

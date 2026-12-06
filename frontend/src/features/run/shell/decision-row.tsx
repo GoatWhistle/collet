@@ -95,7 +95,7 @@ export function DecisionRow({
             key={option.option_id}
             variant={chosen === undefined && option.recommended ? "default" : "outline"}
             size="sm"
-            className="h-auto min-h-8 max-w-full shrink py-1.5 text-left whitespace-normal"
+            className="h-auto min-h-8 max-w-full shrink py-1.5 text-left whitespace-normal touch:min-h-11"
             title={why(numberedText(report, option.label))}
             disabled={answer.isPending}
             aria-busy={pending === option.option_id}

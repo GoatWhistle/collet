@@ -1,56 +1,47 @@
-#cover .cover-trace {
+#cover .cv-lockup {
   position: absolute;
-  left: 0;
-  top: 470px;
-  width: 1920px;
-  height: 120px;
-  overflow: visible;
-}
-
-#cover .cover-lockup {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 250px;
-  --mark-size: 220px;
-  --word-size: 200px;
-}
-
-#cover .cover-lockup .wordmark {
-  translate: 0 -6px;
-}
-
-#cover .cover-promise {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  top: 610px;
-  text-align: center;
-}
-
-#cover .cover-team {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 740px;
+  left: 1080px;
+  top: 330px;
   display: flex;
-  justify-content: center;
-  gap: 12px;
-  font-size: var(--fs-body);
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+#cover .cv-name {
+  display: flex;
+  margin: 0 0 0 -16px;
+  font-size: 290px;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+#cover .cv-name span {
+  display: inline-block;
+}
+
+#cover .cv-promise {
+  margin: 40px 0 0;
+  font-size: 44px;
+  letter-spacing: -0.015em;
   color: var(--deck-fg-2);
 }
 
-#cover .cover-team b {
-  font-weight: var(--weight-strong);
-  color: var(--deck-fg);
+#cover.play .cv-name span {
+  animation: cover-letter 0.9s var(--ease-out) calc(1.2s + var(--i) * 0.09s) both;
 }
 
-#cover .cover-event {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 96px;
-  text-align: center;
-  font-family: var(--font-mono);
-  color: var(--deck-fg-3);
+#cover.play .cv-promise {
+  animation: deck-rise 0.9s var(--ease-out) 2.2s both;
+}
+
+@keyframes cover-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+  }
 }

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Motion Specification"
-  short_description: "Specify, preview and verify motion for each product interaction"
-  default_prompt: "Use $motion-spec to document and demonstrate the timings and interruption behavior of our interface."

@@ -1,0 +1,121 @@
+#final .fn-lockup {
+  position: absolute;
+  left: var(--gutter);
+  top: 150px;
+  display: flex;
+  align-items: center;
+  gap: 56px;
+}
+
+#final .fn-mark {
+  width: 300px;
+  height: 300px;
+  overflow: visible;
+}
+
+#final .fn-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#final .fn-ring,
+#final .fn-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#final.play .fn-tile {
+  animation: deck-scale 0.6s var(--ease-out) 0.1s both;
+}
+
+#final.play .fn-bevel {
+  animation: deck-fade 0.5s var(--ease-out) 0.3s both;
+}
+
+#final .fn-path {
+  stroke-dasharray: 1 0;
+}
+
+#final.play .fn-path {
+  stroke-dasharray: 1 1;
+  animation: deck-draw 1s var(--ease-in-out) 0.35s both;
+}
+
+#final.play .fn-dot {
+  animation: deck-pop 0.45s var(--ease-out) 1.3s both;
+}
+
+#final.play .fn-ring {
+  animation: fn-ring 0.7s var(--ease-out) 1.45s both;
+}
+
+@keyframes fn-ring {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+#final .fn-name {
+  --word-size: 230px;
+  --word-d: 0.45s;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+#final .fn-line {
+  position: absolute;
+  left: 0;
+  top: 520px;
+  width: 1920px;
+  height: 20px;
+}
+
+#final .fn-line path {
+  fill: none;
+  stroke: var(--deck-line-strong);
+  stroke-width: 2px;
+}
+
+#final .fn-ask {
+  position: absolute;
+  left: var(--gutter);
+  top: 700px;
+  font-size: 76px;
+  font-weight: var(--weight-strong);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-title);
+}
+
+#final .fn-cards {
+  position: absolute;
+  left: 1140px;
+  top: 580px;
+  display: flex;
+  gap: 60px;
+}
+
+#final .fn-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 300px;
+}
+
+#final .fn-card .qr {
+  width: 280px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--deck-line-strong), var(--elevation-2);
+}
+
+#final .fn-card b {
+  margin-top: 16px;
+  font-size: 30px;
+  font-weight: var(--weight-strong);
+}
+
+#final .fn-url {
+  font-size: 22px;
+  color: var(--deck-fg-2);
+  white-space: nowrap;
+}

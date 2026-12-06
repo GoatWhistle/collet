@@ -34,7 +34,7 @@
 
 .slide em {
   font-style: normal;
-  color: var(--deck-accent);
+  color: var(--text-accent);
 }
 
 .display {

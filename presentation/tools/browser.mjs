@@ -27,5 +27,9 @@ export const requireDeck = (file = DECK) => {
 
 export const deckUrl = (query = "", hash = "", file = DECK) => `${pathToFileURL(file).href}${query}${hash}`
 
-export const waitReady = (page) =>
-  page.waitForFunction(() => document.documentElement.classList.contains("is-ready"), null, { timeout: 15000 })
+export const waitReady = async (page) => {
+  await page.waitForFunction(() => document.documentElement.classList.contains("is-ready"), null, { timeout: 15000 })
+  await page
+    .waitForFunction(() => !window.deckWorld || window.deckWorld.ready, null, { timeout: 20000 })
+    .catch(() => console.error("3D world did not start in 20 s, capturing without it"))
+}

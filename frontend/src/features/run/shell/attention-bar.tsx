@@ -73,7 +73,7 @@ export function AttentionBar({ report }: { readonly report: Report }) {
         >
           <section
             aria-label={t("run.attention.title")}
-            className="mx-4 mt-2 flex items-start gap-2 rounded-lg border border-line bg-surface-1 py-1.5 pr-1.5 pl-3 text-sm md:mx-6"
+            className="mx-4 mt-2 flex items-start gap-2 rounded-lg border border-line bg-surface-1 py-1.5 pr-1.5 pl-3 text-sm max-h-[30svh] overflow-y-auto overscroll-contain md:mx-6"
           >
             <div className="grid min-w-0 flex-1 gap-1.5">
               {groups.map((group) => (
@@ -89,7 +89,7 @@ export function AttentionBar({ report }: { readonly report: Report }) {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="shrink-0"
+              className="sticky top-0 shrink-0"
               aria-label={t("common.actions.close")}
               title={t("common.actions.close")}
               onClick={dismiss}
