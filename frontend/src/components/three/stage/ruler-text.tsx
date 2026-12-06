@@ -16,7 +16,7 @@ import { type Glyph, glyphOf, useFontReady } from "./ruler-glyphs"
 
 export const RulerFades = createContext<ReadonlyMap<string, number> | null>(null)
 
-export const TEXT_HEIGHT = 0.15
+export const TEXT_HEIGHT = 0.12
 const anchor = new Vector3()
 const screenUp = new Vector3()
 const size = new Vector3()
@@ -50,14 +50,14 @@ function dressText(
 ): Glyph {
   const palette = scenePalette()
   const dark = sceneDark()
-  const glyph = glyphOf(text, signal || dark ? 600 : 500)
+  const glyph = glyphOf(text, signal ? 500 : 400)
   if (material.map !== glyph.texture) {
     material.map = glyph.texture
     material.needsUpdate = true
   }
   const plain = dark ? palette.ink : palette.muted
   material.color.copy(signal ? palette.signal : plain)
-  material.opacity = (signal || !dark ? 1 : 0.86) * fade
+  material.opacity = (signal ? 0.88 : dark ? 0.7 : 0.78) * fade
   return glyph
 }
 

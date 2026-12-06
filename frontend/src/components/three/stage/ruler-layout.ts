@@ -30,10 +30,14 @@ export function labelsOf(
   gap: number,
 ): number[] {
   const room = Math.max(step * 0.4, gap)
-  return ticksOf(length, step)
+  const candidates = ticksOf(length, step)
     .filter((value) => Math.abs(value / step - Math.round(value / step)) < 1e-6)
     .filter((value) => zero || value > 0)
     .filter((value) => marks.every((mark) => Math.abs(mark - value) > room))
+  const kept: number[] = []
+  for (const value of candidates.reverse())
+    if (kept.every((other) => Math.abs(other - value) >= gap * 1.2)) kept.push(value)
+  return kept.reverse()
 }
 
 export function spacedValues(values: readonly number[], gap: number): number[] {

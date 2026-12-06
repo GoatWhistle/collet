@@ -31,7 +31,7 @@ export interface RulerScaleProps {
 
 export function RulerScale(props: RulerScaleProps) {
   const { name, length, scale, step, zero, unit, flat, format, steel, signal } = props
-  const gap = (TEXT_HEIGHT * 1.8) / scale
+  const gap = (TEXT_HEIGHT * 2.2) / scale
   const marks = useMemo(() => spacedValues(props.marks, gap), [props.marks, gap])
   const lines = useMemo(
     () => linesOf(flat ? axisLine(length, scale) : tickLines(length, step, scale, MAJOR), steel),
