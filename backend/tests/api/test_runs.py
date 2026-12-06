@@ -52,6 +52,22 @@ def test_route_links_follow_order_and_cite_rules(
     assert any(link["rule"]["kind"] == "rule" and link["rule"]["text"] for link in links)
 
 
+def test_demo_parts_follow_the_work_envelopes(client: TestClient) -> None:
+    excluded = {"np-05": set(), "np-06": {"M03"}, "np-07": {"M02", "M03"}}
+    for part, machines in excluded.items():
+        response = client.post(f"/api/v1/runs/demo/{part}", json={"availability": {}})
+        assert response.status_code == 201, response.text
+        report = client.get(f"/api/v1/runs/{response.json()['run_id']}").json()
+        assert report["status"] == "completed" and not report["blocked"]
+        assert all(m["status"] == "matched" for m in report["geometry"]["matches"])
+        assert all(c["status"] == "passed" for c in report["checks"])
+        drilling = next(s for s in report["steps"] if s["operation_id"] == "OP40")
+        rejected = {c["machine_id"] for c in drilling["candidates"] if not c["eligible"]}
+        assert rejected == machines
+        operations = {s["operation_id"] for s in report["steps"]}
+        assert ("OP70" in operations) == (part == "np-06")
+
+
 def test_geometry_matches_model_size(client: TestClient, demo_runs: dict[str, str]) -> None:
     body = client.get(f"/api/v1/runs/{demo_runs['np-01']}/geometry").json()
     low, high = body["box"]["low"], body["box"]["high"]

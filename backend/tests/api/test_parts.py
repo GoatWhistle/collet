@@ -39,7 +39,7 @@ def uploaded(client: TestClient) -> Iterator[dict[str, Any]]:
 def test_case_parts_are_listed_first(client: TestClient) -> None:
     parts = client.get("/api/v1/parts").json()["parts"]
     case = [p for p in parts if p["source"] == "case"]
-    assert [p["part_id"] for p in case] == ["np-01", "np-02", "np-03", "np-04"]
+    assert [p["part_id"] for p in case] == [f"np-0{n}" for n in range(1, 8)]
     assert parts[: len(case)] == case
     first = case[0]
     assert first["designation"] == "NP-01" and first["has_task"]
