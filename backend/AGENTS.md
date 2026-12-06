@@ -65,8 +65,8 @@ Ports in `usecase/interface.py` and their implementations:
 Planning is a deterministic plan, verify and repair loop:
 
 - `usecase/pipeline.py` (`RunPipeline`): `plan` computes a run without saving it, `save` stores
-  it (`replace_existing` continues an awaiting run in place), `execute` does both. Requirements,
-  geometry and forecast agents run first, then `usecase/planner.py` (`RoutePlanner`) repeats
+  it (`replace_existing` continues an awaiting run in place), `execute` does both. The machines step
+  (forecast risk and machine load) runs first, then requirements and geometry, then `usecase/planner.py` (`RoutePlanner`) repeats
   route (`agents/route.py`), transitions (`agents/transitions.py`) and verifier
   (`agents/verifier.py`) until no check yields a new repair. Documents render only when no
   blocking decision is pending (`status` `completed`, otherwise `awaiting_decision`).
