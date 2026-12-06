@@ -56,17 +56,19 @@ export interface PartRunInput {
   readonly partId: string
   readonly task: File | null
   readonly machineIds: readonly string[]
+  readonly load: Readonly<Record<string, number>>
   readonly mode: "auto" | "interactive"
 }
 
 export function useStartPartRun() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ partId, task, machineIds, mode }: PartRunInput) => {
+    mutationFn: ({ partId, task, machineIds, load, mode }: PartRunInput) => {
       const body = new FormData()
       if (task !== null) body.append("task", task)
       for (const id of machineIds) body.append("machine_ids", id)
       body.append("mode", mode)
+      if (Object.keys(load).length > 0) body.append("load", JSON.stringify(load))
       return send<{ run_id: string }>(`/api/v1/parts/${encodeURIComponent(partId)}/runs`, {
         method: "POST",
         body,

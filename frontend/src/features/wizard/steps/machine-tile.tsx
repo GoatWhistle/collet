@@ -1,30 +1,37 @@
 "use client"
 
 import { CheckIcon } from "lucide-react"
-import { motion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { machineKind } from "@/components/three"
+import { Slider } from "@/components/ui/slider"
 import type { CatalogMachine } from "@/lib/api"
-import { useT } from "@/lib/i18n"
+import { formatNumber, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+
+const EASE = [0.22, 1, 0.36, 1] as const
 
 export interface MachineTileProps {
   readonly machine: CatalogMachine
   readonly selected: boolean
+  readonly load: number
   readonly order: number
   readonly stagger: boolean
   readonly onToggle: () => void
+  readonly onLoad: (value: number) => void
   readonly onFocus: (id: string | null) => void
 }
 
 export function MachineTile({
   machine,
   selected,
+  load,
   order,
   stagger,
   onToggle,
+  onLoad,
   onFocus,
 }: MachineTileProps) {
-  const { t } = useT()
+  const { t, locale } = useT()
   const kind = machineKind(machine)
   const enter = () => onFocus(machine.machine_id)
   const leave = () => onFocus(null)
@@ -33,21 +40,24 @@ export function MachineTile({
       layout
       initial={stagger ? { opacity: 0, y: 12 } : { opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1], delay: stagger ? 0.04 * order : 0 }}
+      transition={{ duration: 0.28, ease: EASE, delay: stagger ? 0.04 * order : 0 }}
+      onPointerEnter={enter}
+      onPointerLeave={leave}
+      className={cn(
+        "grid overflow-hidden rounded-lg border border-line-strong bg-surface-1 inset-shadow-bevel shadow-e1",
+        "transition-[border-color,background-color,box-shadow] duration-200 hover:border-line-loud",
+        selected && "border-signal/70 bg-signal/5 shadow-glow",
+      )}
     >
       <button
         type="button"
         aria-pressed={selected}
         onClick={onToggle}
-        onPointerEnter={enter}
-        onPointerLeave={leave}
         onFocus={enter}
         onBlur={leave}
         className={cn(
-          "grid min-h-20 w-full content-between gap-2 rounded-lg border border-line-strong bg-surface-1 inset-shadow-bevel shadow-e1 p-3.5 text-left outline-none",
-          "transition-[border-color,background-color,box-shadow,opacity] duration-200",
-          "hover:border-line-loud focus-visible:ring-3 focus-visible:ring-ring/50",
-          selected ? "border-signal/70 bg-signal/5 shadow-glow" : "text-muted-foreground",
+          "grid min-h-20 w-full content-between gap-2 p-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+          !selected && "text-muted-foreground",
         )}
       >
         <span className="flex items-center justify-between gap-2">
@@ -75,6 +85,32 @@ export function MachineTile({
           )}
         </span>
       </button>
+      <AnimatePresence initial={false}>
+        {selected && (
+          <motion.div
+            key="load"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.24, ease: EASE }}
+          >
+            <div className="grid gap-2 px-3.5 pb-3.5">
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t("wizard.machines.load", { value: formatNumber(locale, load, 0) })}
+              </span>
+              <Slider
+                value={[load]}
+                min={0}
+                max={100}
+                step={5}
+                aria-label={t("wizard.machines.loadLabel", { machine: machine.machine_id })}
+                onValueChange={(value) => onLoad(value[0] ?? load)}
+                className="py-2"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.li>
   )
 }

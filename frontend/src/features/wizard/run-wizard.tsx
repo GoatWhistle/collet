@@ -20,10 +20,15 @@ export function RunWizard() {
   const { t } = useT()
   useDocumentTitle("wizard.title")
   const router = useRouter()
-  const preset = useSearchParams().get("part")
+  const params = useSearchParams()
+  const preset = params.get("part")
   const parts = useParts()
   const catalog = useCatalog()
-  const wizard = useWizard(preset, parts.data?.parts, catalog.data?.machines)
+  const wizard = useWizard(
+    { part: preset, step: params.get("step") },
+    parts.data?.parts,
+    catalog.data?.machines,
+  )
   const geometry = usePartGeometry(wizard.part?.part_id ?? null)
   const start = useStartPartRun()
   const [focus, setFocus] = useState<string | null>(null)
@@ -54,6 +59,7 @@ export function RunWizard() {
         partId: wizard.part.part_id,
         task: wizard.useStored ? null : wizard.taskFile,
         machineIds: wizard.selected,
+        load: wizard.loadChanges,
         mode: "interactive",
       },
       {

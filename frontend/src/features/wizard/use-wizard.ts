@@ -20,6 +20,7 @@ interface State {
   readonly useStored: boolean
   readonly taskFile: File | null
   readonly machineIds: readonly string[] | null
+  readonly loads: Readonly<Record<string, number>>
 }
 
 type Action =
@@ -28,6 +29,7 @@ type Action =
   | { readonly type: "stored"; readonly value: boolean }
   | { readonly type: "file"; readonly file: File | null }
   | { readonly type: "machines"; readonly ids: readonly string[] }
+  | { readonly type: "load"; readonly id: string; readonly value: number }
 
 function reduce(state: State, action: Action): State {
   switch (action.type) {
@@ -42,26 +44,35 @@ function reduce(state: State, action: Action): State {
       return { ...state, taskFile: action.file }
     case "machines":
       return { ...state, machineIds: action.ids }
+    case "load":
+      return { ...state, loads: { ...state.loads, [action.id]: action.value } }
   }
 }
 
-function initial(partId: string | null): State {
+export interface Preset {
+  readonly part: string | null
+  readonly step: string | null
+}
+
+function initial({ part: partId, step }: Preset): State {
+  const asked = STEPS.indexOf(step as StepId)
   return {
-    step: partId === null ? 0 : 1,
+    step: partId === null ? 0 : Math.max(asked, 1),
     direction: 1,
     partId,
     useStored: true,
     taskFile: null,
     machineIds: null,
+    loads: {},
   }
 }
 
 export function useWizard(
-  presetPart: string | null,
+  preset: Preset,
   parts: readonly PartChoice[] | undefined,
   machines: readonly CatalogMachine[] | undefined,
 ) {
-  const [state, dispatch] = useReducer(reduce, presetPart, initial)
+  const [state, dispatch] = useReducer(reduce, preset, initial)
   const part = parts?.find((item) => item.part_id === state.partId) ?? null
   const missingPart = parts !== undefined && state.partId !== null && part === null
 
@@ -70,6 +81,29 @@ export function useWizard(
     if (state.machineIds !== null) return state.machineIds.filter((id) => known.has(id))
     return machines?.filter((machine) => machine.available).map((m) => m.machine_id) ?? []
   }, [machines, state.machineIds])
+
+  const loads = useMemo(
+    () =>
+      Object.fromEntries(
+        (machines ?? []).map((machine) => [
+          machine.machine_id,
+          state.loads[machine.machine_id] ?? machine.load_pct,
+        ]),
+      ),
+    [machines, state.loads],
+  )
+  const loadChanges = useMemo(
+    () =>
+      Object.fromEntries(
+        (machines ?? []).flatMap((machine) => {
+          const value = state.loads[machine.machine_id]
+          return value === undefined || value === machine.load_pct
+            ? []
+            : [[machine.machine_id, value]]
+        }),
+      ),
+    [machines, state.loads],
+  )
 
   const useStored = part?.has_task === true && state.useStored
   const ready = [
@@ -90,6 +124,8 @@ export function useWizard(
     useStored,
     taskFile: state.taskFile,
     selected,
+    loads,
+    loadChanges,
     ready,
     furthest,
     go,
@@ -97,6 +133,7 @@ export function useWizard(
     setStored: (value: boolean) => dispatch({ type: "stored", value }),
     setFile: (file: File | null) => dispatch({ type: "file", file }),
     setMachines: (ids: readonly string[]) => dispatch({ type: "machines", ids }),
+    setLoad: (id: string, value: number) => dispatch({ type: "load", id, value }),
   }
 }
 

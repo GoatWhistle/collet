@@ -638,6 +638,8 @@ export interface components {
              * @enum {string}
              */
             mode: "auto" | "interactive";
+            /** Load */
+            load?: string | null;
         };
         /** Body_create_run_api_v1_runs_post */
         Body_create_run_api_v1_runs_post: {

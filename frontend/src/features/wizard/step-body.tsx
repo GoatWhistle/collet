@@ -62,8 +62,10 @@ function Content(props: StepBodyProps) {
     <div className="grid gap-4">
       <MachineStep
         selected={wizard.selected}
+        loads={wizard.loads}
         stagger={stagger}
         onChange={wizard.setMachines}
+        onLoad={wizard.setLoad}
         onFocus={onFocusMachine}
       />
       <LaunchError error={error} onToTask={() => wizard.go(1)} />

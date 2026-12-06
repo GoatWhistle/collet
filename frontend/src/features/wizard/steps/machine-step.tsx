@@ -12,12 +12,21 @@ import { MachineTile } from "./machine-tile"
 
 export interface MachineStepProps {
   readonly selected: readonly string[]
+  readonly loads: Readonly<Record<string, number>>
   readonly stagger: boolean
   readonly onChange: (ids: readonly string[]) => void
+  readonly onLoad: (id: string, value: number) => void
   readonly onFocus: (id: string | null) => void
 }
 
-export function MachineStep({ selected, stagger, onChange, onFocus }: MachineStepProps) {
+export function MachineStep({
+  selected,
+  loads,
+  stagger,
+  onChange,
+  onLoad,
+  onFocus,
+}: MachineStepProps) {
   const { t } = useT()
   const catalog = useCatalog()
 
@@ -49,7 +58,9 @@ export function MachineStep({ selected, stagger, onChange, onFocus }: MachineSte
             order={index}
             stagger={stagger}
             selected={chosen.has(machine.machine_id)}
+            load={loads[machine.machine_id] ?? machine.load_pct}
             onToggle={() => toggle(machine.machine_id)}
+            onLoad={(value) => onLoad(machine.machine_id, value)}
             onFocus={onFocus}
           />
         ))}

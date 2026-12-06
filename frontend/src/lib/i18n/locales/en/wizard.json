@@ -63,7 +63,7 @@
   },
   "machines": {
     "title": "Which machines?",
-    "hint": "Machines left out count as unavailable.",
+    "hint": "Unselected machines count as unavailable. Machine load counts in the choice together with failure risk.",
     "add": "New machine",
     "off": "off",
     "missing": "Some operations will be blocked",
@@ -80,7 +80,9 @@
       "drill": "Drilling",
       "inspection": "Inspection",
       "transport": "Transport"
-    }
+    },
+    "load": "Load {{value}} %",
+    "loadLabel": "Load of {{machine}}"
   },
   "launch": {
     "submit": "Build the route",
