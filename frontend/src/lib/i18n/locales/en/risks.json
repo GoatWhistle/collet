@@ -27,7 +27,9 @@
       "vibration_mean_12h": "Mean vibration, 12 h",
       "warnings_mean_12h": "Warnings, 12 h",
       "vibration_min_12h": "Minimum vibration, 12 h",
-      "warnings_min_12h": "Minimum warnings, 12 h"
+      "warnings_min_12h": "Minimum warnings, 12 h",
+      "level_last_log": "Vibration now against the starting level",
+      "level_mean_12h_log": "Mean vibration over 12 h against the starting level"
     }
   },
   "readings": {
@@ -106,10 +108,13 @@
   "avoided": "Because of the risk, operations {{operations}} went to another machine.",
   "model": {
     "logreg": "Logistic regression",
+    "ims": "Logistic regression",
     "baseline": "Vibration threshold",
     "data": "{{kind}}, A08 features, 24 h failure labels from A09",
-    "dayAhead": "Next-day forecast (failure in 24–48 h): {{metric}} {{value}} at a failure share of {{prevalence}}, failure schedule alone {{schedule}}",
+    "dataReal": "{{kind}}, trained on real bearing failures from the open NASA IMS data; no case CSV rows in training",
+    "dayAhead": "Comparison on the synthetic case data, model trained on A08 (failure in 24–48 h): {{metric}} {{value}} at failure share {{prevalence}}, failure schedule alone {{schedule}}",
     "dayAheadAlarms": "Alarms at a threshold chosen on the training weeks: precision {{precision}}, recall {{recall}}, failures warned {{warned}} of {{total}}, false alarm in a {{falseAlarms}} share of calm windows",
-    "check": "Case task for 24 h, test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}. A08 is synthetic: its generator sets the failure precursor one day ahead, so the value is close to 1"
+    "check": "Case task for 24 h, test {{from}}–{{to}}: {{metric}} {{value}}, baseline {{baseline}}. A08 is synthetic: its generator sets the failure precursor one day ahead, so the value is close to 1",
+    "checkReal": "Check on the case failures within 24 h, {{from}}–{{to}}: {{metric}} {{value}}, current vibration alone {{baseline}}. A09 failures are synthetic and were not seen in training"
   }
 }
