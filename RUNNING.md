@@ -66,7 +66,7 @@ All routes are under `/api/v1`; Swagger at `/docs` is generated from the code.
 | `GET /runs/demo`, `POST /runs/demo/{part}` | Case parts in `data/parts/`; run one with an availability override and `mode` (`auto` or `interactive`) |
 | `POST /runs` | Run on uploaded files (multipart: `step`, `requirements`, `task`, optional `readings`, `availability`, `mode`) |
 | `POST /runs/availability` | Parse an A10_03 file into machine availability |
-| `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/geometry` | Run list, full report, STEP geometry for the part view |
+| `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/geometry` | Run list, full report, STEP geometry for the part view; `links` in the report lists the operation precedences (`requires` or `order`, `datum`, reason) with the rule each follows from (feature rule, A04 norm, A05_02 operation note, part order or engineer directive); runs stored before this field have none |
 | `POST /runs/{id}/rerun`, `GET /runs/{id}/compare/{other}` | Rerun with changed availability, keeping the engineer directives and mode; diff of two runs |
 | `GET /runs/{id}/messages`, `POST /runs/{id}/messages` | Chat thread of the run lineage; a message `{text}` becomes directives, a replan and, when the directives change, a child run (`run_id` in the answer) |
 | `POST /runs/{id}/decisions` | Answer a pending decision `{decision_id, option_id}`; the same run is replanned and, when nothing blocking is left, gets its documents |

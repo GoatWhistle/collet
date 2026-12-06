@@ -8,10 +8,9 @@ from app.domain.needs import AGENT_RULE, ElementChain
 from app.domain.part import Element
 from app.domain.policy import OrderKind, OrderRule, ToolKind
 from app.domain.reference import Catalog
+from app.domain.route_graph import PART_SOURCE
 from app.usecase.interface import LanguageModel, Logger
 from app.usecase.process_prompt import PROCESS_SCHEMA, SYSTEM, process_prompt
-
-PART_SOURCE = "part"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

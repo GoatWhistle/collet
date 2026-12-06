@@ -7,6 +7,8 @@ from app.domain.policy import OrderKind, OrderRule, ShopPolicy
 from app.domain.reference import Catalog
 from app.domain.route import OperationNeed
 
+ENGINEER_SOURCE = "engineer"
+
 
 class PrecedenceKind(StrEnum):
     REQUIRES = "requires"
@@ -19,6 +21,7 @@ class Precedence:
     after: str
     kind: PrecedenceKind
     source: str
+    reason: str = ""
     datum: bool = False
 
 
@@ -46,7 +49,7 @@ def precedence(
     present = {n.operation_id for n in needs}
     edges = [_edge(rule) for rule in (*catalog.policy.order, *part_order)]
     for before, after in ordered_by_engineer:
-        edges.append(_order(before, after, "engineer"))
+        edges.append(_order(before, after, ENGINEER_SOURCE))
     return tuple(
         e
         for e in _unique(edges)
@@ -93,7 +96,12 @@ def violations(sequence: Iterable[str], edges: Iterable[Precedence]) -> tuple[Pr
 def _edge(rule: OrderRule) -> Precedence:
     kind = PrecedenceKind.REQUIRES if rule.kind == OrderKind.REQUIRES else PrecedenceKind.ORDER
     return Precedence(
-        before=rule.before, after=rule.after, kind=kind, source=rule.source, datum=rule.datum
+        before=rule.before,
+        after=rule.after,
+        kind=kind,
+        source=rule.source,
+        reason=rule.reason,
+        datum=rule.datum,
     )
 
 

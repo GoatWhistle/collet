@@ -12,7 +12,7 @@ from app.domain.needs import ElementChain, ElementPlan, build_needs
 from app.domain.outcome import directive_outcomes
 from app.domain.part import Element, PartTask
 from app.domain.policy import OrderRule
-from app.domain.precedence import Ordering, order_needs, precedence
+from app.domain.precedence import Ordering, Precedence, order_needs, precedence
 from app.domain.question import Question
 from app.domain.reference import Catalog
 from app.domain.repair import PlanState, check_summary
@@ -49,6 +49,7 @@ class PlanResult:
     outcomes: tuple[DirectiveOutcome, ...]
     questions: tuple[Question, ...]
     answers: dict[str, str]
+    links: tuple[Precedence, ...] = ()
 
 
 class RoutePlanner:
@@ -150,6 +151,7 @@ class RoutePlanner:
             ),
             questions=(*plan_questions, *self._route.questions(draft.route, data.catalog)),
             answers=_answers(wanted, decisions),
+            links=draft.ordering.edges,
         )
 
     def _routed(

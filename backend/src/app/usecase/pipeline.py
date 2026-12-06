@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from app.domain.decision import resolve
 from app.domain.errors import ReferenceNotSeeded
 from app.domain.report import RunReport
+from app.domain.route_graph import operation_links
 from app.usecase.agents.documents import DocumentAgent
 from app.usecase.agents.forecast import ForecastAgent
 from app.usecase.case_folders import CaseFolders
@@ -181,6 +182,7 @@ class RunPipeline:
             repairs=tuple(planned.state.events),
             directives=planned.outcomes,
             decisions=decisions,
+            links=operation_links(planned.links, catalog),
         )
         documents: tuple[DocumentFile, ...] = ()
         if status == COMPLETED:

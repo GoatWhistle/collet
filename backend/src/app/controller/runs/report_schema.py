@@ -218,6 +218,23 @@ class TraceLinkSchema(BaseModel):
     detail: ReasonSchema | None = None
 
 
+class RuleRefSchema(BaseModel):
+    kind: Literal["rule", "norm", "operation", "part", "engineer", "other"]
+    rule_id: str
+    title: str
+    text: str
+    table: str
+
+
+class OperationLinkSchema(BaseModel):
+    before: str
+    after: str
+    kind: Literal["requires", "order"]
+    datum: bool
+    reason: str
+    rule: RuleRefSchema
+
+
 class RunReportSchema(BaseModel):
     run_id: str
     parent_run_id: str | None
@@ -241,3 +258,4 @@ class RunReportSchema(BaseModel):
     repairs: list[RepairEventSchema] = []
     directives: list[DirectiveOutcomeSchema] = []
     decisions: list[DecisionSchema] = []
+    links: list[OperationLinkSchema] = []

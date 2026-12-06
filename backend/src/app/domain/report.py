@@ -11,6 +11,7 @@ from app.domain.part import PartTask, Requirement
 from app.domain.question import Question
 from app.domain.reasons import Reason
 from app.domain.route import BlockedOperation, RouteStep
+from app.domain.route_graph import OperationLink
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -130,3 +131,4 @@ class RunReport:
     repairs: tuple[RepairEvent, ...]
     directives: tuple[DirectiveOutcome, ...]
     decisions: tuple[Decision, ...]
+    links: tuple[OperationLink, ...] = ()

@@ -71,7 +71,8 @@ Planning is a deterministic plan, verify and repair loop:
   blocking decision is pending (`status` `completed`, otherwise `awaiting_decision`).
 - Domain: `directive.py` (engineer directives and their merge), `needs.py` (element chains with
   alternative rules), `precedence.py` (operation order from rules, notes, bases and element
-  mentions), `assignment.py` and `routing.py` (candidates and the cost search), `cards.py`
+  mentions), `route_graph.py` (the final precedences with the rule each cites, stored as
+  `links` in the report), `assignment.py` and `routing.py` (candidates and the cost search), `cards.py`
   (transition cards), `verification.py` and `finding.py` (ten checks with a repair kind),
   `repair.py` (nogoods, restores, chain switches, dropped orders), `doubts.py` and `decision.py`
   (forks the engineer decides), `outcome.py` (applied or rejected directives), `feedback_schema.py` and `vocabulary.py` (the

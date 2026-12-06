@@ -41,6 +41,17 @@ def test_demo_runs_build_full_route(client: TestClient, demo_runs: dict[str, str
         assert all(c["status"] == "passed" for c in report["checks"])
 
 
+def test_route_links_follow_order_and_cite_rules(
+    client: TestClient, demo_runs: dict[str, str]
+) -> None:
+    report = client.get(f"/api/v1/runs/{demo_runs['np-01']}").json()
+    position = {s["operation_id"]: i for i, s in enumerate(report["steps"])}
+    links = report["links"]
+    assert links
+    assert all(position[link["before"]] < position[link["after"]] for link in links)
+    assert any(link["rule"]["kind"] == "rule" and link["rule"]["text"] for link in links)
+
+
 def test_geometry_matches_model_size(client: TestClient, demo_runs: dict[str, str]) -> None:
     body = client.get(f"/api/v1/runs/{demo_runs['np-01']}/geometry").json()
     low, high = body["box"]["low"], body["box"]["high"]
