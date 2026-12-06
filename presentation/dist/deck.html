@@ -5185,6 +5185,21 @@ html.is-print .slide[data-world] {
   translate: 0 70px;
 }
 
+.is-reduced #sort.play .st-edge {
+  animation: none;
+  opacity: 1;
+}
+
+.is-reduced #sort.play .st-node {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.is-reduced #sort .st-queue {
+  display: none;
+}
+
 </style>
 <style>
 #machine .mc-gates {
@@ -15212,6 +15227,7 @@ deckNotes("sort", {
       }
       const start = graph.nodes.map((n) => n.operation_id).filter((id) => graph.indegree[id] === 0)
       this.queue(start, [])
+      if (deckKit.reduced) return
       this.stops = graph.trace.map((t, k) =>
         deckKit.tween({
           from: 0,

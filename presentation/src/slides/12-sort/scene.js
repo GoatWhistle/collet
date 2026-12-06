@@ -125,6 +125,7 @@
       }
       const start = graph.nodes.map((n) => n.operation_id).filter((id) => graph.indegree[id] === 0)
       this.queue(start, [])
+      if (deckKit.reduced) return
       this.stops = graph.trace.map((t, k) =>
         deckKit.tween({
           from: 0,

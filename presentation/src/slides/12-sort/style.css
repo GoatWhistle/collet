@@ -288,3 +288,18 @@
 #sort > .st-slots > * {
   translate: 0 70px;
 }
+
+.is-reduced #sort.play .st-edge {
+  animation: none;
+  opacity: 1;
+}
+
+.is-reduced #sort.play .st-node {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.is-reduced #sort .st-queue {
+  display: none;
+}
