@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePath
 
@@ -155,6 +155,7 @@ class StartPartRun:
         task: bytes | None,
         machine_ids: Sequence[str] | None,
         mode: str,
+        load: Mapping[str, float] | None = None,
     ) -> str:
         async with self._uow() as uow:
             files = await uow.parts.files(part_id)
@@ -173,6 +174,10 @@ class StartPartRun:
             if unknown:
                 raise UnknownMachine(f"Machine not found: {', '.join(unknown)}")
             availability = {m.machine_id: m.machine_id in machine_ids for m in catalog.machines}
+        loads = dict(load or {})
+        missing = sorted(set(loads) - {m.machine_id for m in catalog.machines})
+        if missing:
+            raise UnknownMachine(f"Machine not found: {', '.join(missing)}")
         inputs = RunInputs(
             source=files.part_id,
             step_name=files.step_name,
@@ -181,6 +186,7 @@ class StartPartRun:
             task=chosen_task,
             readings=None,
             availability=availability,
+            load=loads,
             mode=mode,
             stored_part_id=files.part_id,
         )

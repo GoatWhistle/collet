@@ -7,10 +7,12 @@ from app.domain.geometry import Shape
 from app.usecase.dto import DocumentInfo, RunSummary, StoredBriefing
 from app.usecase.runs import RunComparison
 
+LoadPercent = Annotated[float, Field(ge=0, le=100)]
+
 
 class AvailabilityRequest(BaseModel):
     availability: dict[str, bool] = Field(default_factory=dict)
-    load: dict[str, Annotated[float, Field(ge=0, le=100)]] = Field(default_factory=dict)
+    load: dict[str, LoadPercent] = Field(default_factory=dict)
 
 
 class DemoRunRequest(AvailabilityRequest):

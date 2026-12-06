@@ -1,12 +1,13 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
+from pydantic import Json
 
 from app.controller import state
 from app.controller.errors import ErrorResponse
 from app.controller.parts.schemas import PartListResponse, PartSummarySchema
 from app.controller.runs.report_schema import TaskSchema
-from app.controller.runs.schemas import PartGeometryResponse, RunCreated
+from app.controller.runs.schemas import LoadPercent, PartGeometryResponse, RunCreated
 from app.controller.uploads import read_upload
 from app.usecase.parts import PartLibrary, PartUpload, StartPartRun
 
@@ -79,6 +80,7 @@ async def create_part_run(
     task: Annotated[UploadFile | None, File()] = None,
     machine_ids: Annotated[list[str] | None, Form()] = None,
     mode: Annotated[Literal["auto", "interactive"], Form()] = "auto",
+    load: Annotated[Json[dict[str, LoadPercent]] | None, Form()] = None,
 ) -> RunCreated:
     task_data = await read_upload(task, "task") if task else None
-    return RunCreated(run_id=await start.execute(part_id, task_data, machine_ids, mode))
+    return RunCreated(run_id=await start.execute(part_id, task_data, machine_ids, mode, load or {}))

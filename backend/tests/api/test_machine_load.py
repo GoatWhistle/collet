@@ -69,3 +69,21 @@ def test_machine_load_is_stored_and_used(client: TestClient) -> None:
         assert ["M02", 60.0, False] in report["load"]
     finally:
         client.patch("/api/v1/reference/machines/M02", json={"load_pct": 0})
+
+
+def test_part_run_takes_load_from_the_wizard(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/parts/np-01/runs",
+        data={"load": '{"M01": 100}', "machine_ids": ["M01", "M02", "M03", "Q01", "LOG01"]},
+    )
+    assert response.status_code == 201, response.text
+    report = _report(client, response.json()["run_id"])
+    assert ["M01", 100.0, True] in report["load"]
+    assert all(s["machine_id"] != "M01" for s in report["steps"])
+
+
+def test_part_run_rejects_bad_load(client: TestClient) -> None:
+    too_high = client.post("/api/v1/parts/np-01/runs", data={"load": '{"M01": 140}'})
+    assert too_high.status_code == 422
+    unknown = client.post("/api/v1/parts/np-01/runs", data={"load": '{"X99": 10}'})
+    assert unknown.json()["code"] == "machine_not_found"
