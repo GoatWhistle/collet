@@ -9,7 +9,7 @@ Paths below are relative to `backend/`. Create subject modules as the real scena
 
 ```text
 backend/
-  AGENTS.md  ARCHITECTURE.md  API.md  DATABASE.md
+  ARCHITECTURE.md  API.md  DATABASE.md
   Dockerfile  pyproject.toml  uv.lock
   src/app/
     main.py  settings.py

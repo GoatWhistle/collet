@@ -46,3 +46,12 @@ var/
 
 .local/jury/
 .local/archives/
+
+.agents/
+.claude/
+skills/
+presentation/
+.mcp.json
+AGENTS.md
+CLAUDE.md
+assets/readme/README.md

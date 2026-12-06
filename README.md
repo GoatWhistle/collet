@@ -1,4 +1,60 @@
-# Collet
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner.dark.png">
+    <img src="assets/readme/banner.light.png" alt="Collet: от STEP-модели до маршрута, карт и прогноза отказов" width="880" height="200">
+  </picture>
+</p>
+
+<p align="center">
+  Технолог загружает STEP-модель, требования и задание и получает маршрут обработки по станкам
+  с ЧПУ, комплект карт и прогноз отказов, а при поломке станка маршрут пересобирается сам.
+</p>
+
+<p align="center">
+  <!-- readme:buttons -->
+  <a href="https://collet.goatwhistle.ru"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-live.dark.png"><img src="assets/readme/cta-live.light.png" alt="Открыть сайт" width="172" height="44"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-run.dark.png"><img src="assets/readme/cta-run.light.png" alt="Запустить локально" width="223" height="44"></picture></a>
+  <a href="RUNNING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-docs.dark.png"><img src="assets/readme/cta-docs.light.png" alt="Документация" width="179" height="44"></picture></a>
+  <!-- /readme:buttons -->
+</p>
+
+<p align="center">
+  <a href="https://collet.goatwhistle.ru"><b>collet.goatwhistle.ru</b></a>
+</p>
+
+<p align="center">
+  <!-- readme:status -->
+  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-1.dark.png"><img src="assets/readme/badge-status-1.light.png" alt="прогноз отказов: ROC-AUC 0,99" width="235" height="28"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-2.dark.png"><img src="assets/readme/badge-status-2.light.png" alt="офлайн: без ключей" width="164" height="28"></picture></a>
+  <br>
+  <a href="RUNNING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-3.dark.png"><img src="assets/readme/badge-status-3.light.png" alt="API-тесты: 37 пройдено" width="186" height="28"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-4.dark.png"><img src="assets/readme/badge-status-4.light.png" alt="интерфейс: RU и EN" width="159" height="28"></picture>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-status-5.dark.png"><img src="assets/readme/badge-status-5.light.png" alt="лицензия: MIT" width="124" height="28"></picture></a>
+  <!-- /readme:status -->
+  <br>
+  <!-- readme:stack -->
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-1.dark.png"><img src="assets/readme/badge-stack-1.light.png" alt="фронтенд: Next.js 16 и TypeScript" width="248" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-2.dark.png"><img src="assets/readme/badge-stack-2.light.png" alt="3D: Three.js и GLSL" width="155" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-3.dark.png"><img src="assets/readme/badge-stack-3.light.png" alt="API: FastAPI" width="111" height="28"></picture>
+  <br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-4.dark.png"><img src="assets/readme/badge-stack-4.light.png" alt="хранилище: PostgreSQL 16" width="206" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-5.dark.png"><img src="assets/readme/badge-stack-5.light.png" alt="модель: scikit-learn, локально" width="227" height="28"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-stack-6.dark.png"><img src="assets/readme/badge-stack-6.light.png" alt="запуск: Docker Compose" width="191" height="28"></picture>
+  <!-- /readme:stack -->
+</p>
+
+<p align="center">
+  <!-- readme:nav -->
+  <a href="#зачем-это"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-1.dark.png"><img src="assets/readme/badge-nav-1.light.png" alt="Зачем это" width="90" height="26"></picture></a>
+  <a href="#как-это-работает"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-2.dark.png"><img src="assets/readme/badge-nav-2.light.png" alt="Как это работает" width="135" height="26"></picture></a>
+  <a href="#попробовать-за-две-минуты"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-3.dark.png"><img src="assets/readme/badge-nav-3.light.png" alt="Попробовать" width="109" height="26"></picture></a>
+  <br>
+  <a href="#результаты"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-4.dark.png"><img src="assets/readme/badge-nav-4.light.png" alt="Результаты" width="100" height="26"></picture></a>
+  <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-5.dark.png"><img src="assets/readme/badge-nav-5.light.png" alt="Запуск" width="70" height="26"></picture></a>
+  <a href="#устройство"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-6.dark.png"><img src="assets/readme/badge-nav-6.light.png" alt="Устройство" width="99" height="26"></picture></a>
+  <a href="#ограничения"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/badge-nav-7.dark.png"><img src="assets/readme/badge-nav-7.light.png" alt="Ограничения" width="110" height="26"></picture></a>
+  <!-- /readme:nav -->
+</p>
 
 Технолог загружает STEP-модель детали, требования и задание. Шесть агентов строят маршрут
 обработки по станкам с ЧПУ и комплект карт: МК, ОК, ОК-ТК, КЭ, сводку прогноза и вопросы.
@@ -14,6 +70,7 @@ Three.js (WebGL2, собственные GLSL-шейдеры): деталь из
 Решения технолога принимает Claude (Opus) через прокси: он читает задание A03, нормы A04 и правила
 цеха, сопоставляет A02 с гранями STEP, выбирает операции и наладку, разбирает чат и пишет пояснение
 маршрута. Без языковой модели маршрут не строится.
+
 
 <p align="center">
   <img src="assets/images/hero.png" alt="Страница прогона NP-01: выбрана операция 040 «Обработка верхнего кармана», деталь после этой операции выдвинута вперёд, карман P01 подсвечен; справа панель операции: станок M01 с низким риском, наладка 5 мин, штучное 3,8 мин, переходы с инструментом и режимами" width="880">
@@ -39,6 +96,7 @@ Three.js (WebGL2, собственные GLSL-шейдеры): деталь из
 ## Как это работает
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#14191f","primaryBorderColor":"#06bfde","secondaryColor":"#eef0f3","tertiaryColor":"#f5f7f9","lineColor":"#6a6f76","textColor":"#14191f","noteBkgColor":"#eef0f3","noteTextColor":"#535860","actorBkg":"#ffffff","actorBorder":"#06bfde","fontFamily":"Geist Variable"}}}%%
 flowchart LR
     IN["STEP, A02, A03"] --> G["Геометрия<br/>грани STEP ↔ элементы A02"]
     IN --> R["Нормативы<br/>пункты A04"]
@@ -168,6 +226,7 @@ docker compose up
 ## Детерминированное ядро, контролёр и диалог
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryTextColor":"#14191f","primaryBorderColor":"#06bfde","secondaryColor":"#eef0f3","tertiaryColor":"#f5f7f9","lineColor":"#6a6f76","textColor":"#14191f","noteBkgColor":"#eef0f3","noteTextColor":"#535860","actorBkg":"#ffffff","actorBorder":"#06bfde","fontFamily":"Geist Variable"}}}%%
 flowchart LR
     G["Геометрия, нормативы,<br/>прогноз"] --> RT["Маршрут<br/>порядок и станки"]
     D["Указания технолога<br/>из API и развилок"] --> RT
@@ -271,3 +330,9 @@ scikit-learn подключены как адаптеры за портами. �
   прогнозе станка.
 
 [Запуск и проверки](RUNNING.md)
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/mark.dark.png"><img src="assets/readme/mark.light.png" alt="" width="32" height="32"></picture>
+  <br>
+  <sub>Collet, хакатон T1, 4–6 декабря 2026.</sub>
+</p>
