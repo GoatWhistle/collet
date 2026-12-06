@@ -1,6 +1,6 @@
 "use client"
 
-import { MachineForecast, ModelLine, type RiskMachine } from "@/features/run/risks"
+import { MachineForecast, type RiskMachine } from "@/features/run/risks"
 import type { RunReport } from "@/lib/api"
 import { SidePanel } from "./side-panel"
 
@@ -25,7 +25,6 @@ export function MachineAside({ report, machine, onClose }: MachineAsideProps) {
       }
     >
       <MachineForecast machine={machine} report={report} />
-      <ModelLine report={report} />
     </SidePanel>
   )
 }

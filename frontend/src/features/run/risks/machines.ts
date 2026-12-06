@@ -57,14 +57,3 @@ export function defaultFocus(machines: readonly RiskMachine[]): string | null {
       best = machine
   return best?.id ?? machines[0]?.id ?? null
 }
-
-export function avoidedSteps(report: RunReport, machineId: string): string[] {
-  return report.steps
-    .filter(
-      (step) =>
-        step.machine_id !== machineId &&
-        step.reason.code.startsWith("min_risk") &&
-        step.candidates.some((item) => item.machine_id === machineId && item.eligible),
-    )
-    .map((step) => step.number)
-}
