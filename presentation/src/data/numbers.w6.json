@@ -1,0 +1,8 @@
+{
+  "w6_zone_b": {
+    "value": 2.8,
+    "digits": 1,
+    "source": "presentation/src/data/w6.json",
+    "note": "Upper bound of zone B, GOST R 72040.1, mm/s (backend ZONE_LIMITS_MM_S)"
+  }
+}

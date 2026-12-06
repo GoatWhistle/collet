@@ -1,0 +1,85 @@
+.paper[data-fold="z"] .team-wordmark {
+  font-size: calc(8.4 * var(--unit));
+}
+.paper[data-fold="z"] .team-mark {
+  height: calc(103 * var(--unit));
+}
+.paper[data-fold="z"] .cover-artwork {
+  margin-block: calc(5 * var(--unit)) 0;
+  justify-content: space-evenly;
+}
+.paper[data-fold="z"] .role-cover h1 {
+  font-size: calc(13 * var(--unit));
+}
+.paper[data-fold="z"] .role-cover .fold-caption {
+  border-top: var(--brochure-rule) solid var(--border-subtle);
+}
+.paper[data-fold="z"] .role-business .comparison,
+.paper[data-fold="z"] .build-flow,
+.paper[data-fold="z"] .sheet-map,
+.paper[data-fold="z"] .real-screen {
+  margin-block: auto;
+}
+.paper[data-fold="z"] .case-result {
+  margin-bottom: auto;
+}
+.paper .revision-proof p {
+  margin-top: calc(5 * var(--unit));
+  font-size: var(--panel-small);
+  color: var(--text-secondary);
+}
+.paper[data-fold="z"] .case-result > p {
+  margin-top: calc(2 * var(--unit));
+  line-height: 1.45;
+}
+.paper[data-fold="z"] .revision-proof {
+  position: relative;
+  padding: calc(5 * var(--unit)) 0;
+  margin: auto 0 calc(6 * var(--unit));
+  border-block: var(--brochure-rule) solid var(--border-strong);
+}
+.revision-proof figcaption {
+  color: var(--ink-shade);
+  font-size: var(--panel-small);
+}
+.revision-proof del,
+.revision-proof ins {
+  display: block;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.revision-proof del {
+  position: relative;
+  width: fit-content;
+  margin-block: calc(7 * var(--unit)) calc(3 * var(--unit));
+  font-size: calc(6.2 * var(--unit));
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.revision-proof del::after {
+  content: "";
+  position: absolute;
+  top: 52%;
+  left: 0;
+  right: calc(-1 * var(--unit));
+  height: calc(0.55 * var(--unit));
+  background: var(--action-primary);
+  transform: rotate(-3deg);
+}
+.revision-proof ins {
+  color: var(--ink-shade);
+  font-size: calc(9.9 * var(--unit));
+  text-decoration: none;
+  letter-spacing: -0.04em;
+}
+.z-access {
+  border-top: var(--brochure-rule) solid var(--border-strong);
+  padding-top: calc(3 * var(--unit));
+}
+.paper[data-fold="z"] .role-technical .technical-notes {
+  margin-bottom: calc(4 * var(--unit));
+}
+.paper[data-fold="z"] .edition-form {
+  height: calc(23 * var(--unit));
+}

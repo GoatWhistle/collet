@@ -1,0 +1,329 @@
+#pipeline .cv-art {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+}
+
+#pipeline .cv-floor {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+#pipeline .cv-leg,
+#pipeline .cv-foot {
+  fill: var(--surface-3);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+}
+
+#pipeline .cv-belt {
+  fill: var(--ink);
+}
+
+#pipeline .cv-cleats {
+  fill: none;
+  stroke: var(--ink-subtle);
+  stroke-width: 3;
+  stroke-dasharray: 22 18;
+}
+
+#pipeline .cv-rail {
+  fill: var(--surface-3);
+}
+
+#pipeline .cv-bolt {
+  fill: var(--line-loud);
+}
+
+#pipeline .cv-wheel {
+  fill: var(--surface-raised);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+#pipeline .cv-spoke {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#pipeline .cv-axle {
+  fill: var(--signal);
+}
+
+#pipeline .cv-post {
+  fill: var(--surface-3);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+}
+
+#pipeline .cv-house {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+#pipeline .cv-lamp {
+  fill: var(--line-strong);
+  transition: fill 0.2s var(--ease-out);
+}
+
+#pipeline .cv-lamp.is-on {
+  fill: var(--signal);
+}
+
+#pipeline .cv-carriage {
+  fill: var(--ink-subtle);
+}
+
+#pipeline .cv-spindle {
+  fill: var(--surface-raised);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+}
+
+#pipeline .cv-collar {
+  fill: var(--ink);
+}
+
+#pipeline .cv-tool {
+  fill: var(--signal-deep);
+}
+
+#pipeline .cv-flash {
+  fill: var(--signal);
+  opacity: 0;
+}
+
+#pipeline .cv-beam {
+  fill: url(#cv-beam-fill);
+  opacity: 0;
+}
+
+#pipeline .cv-beam-top {
+  stop-color: var(--signal);
+  stop-opacity: 0.55;
+}
+
+#pipeline .cv-beam-bottom {
+  stop-color: var(--signal);
+  stop-opacity: 0.06;
+}
+
+#pipeline.play .cv-station {
+  animation: pipeline-drop 0.7s var(--ease-out) calc(0.35s + var(--k) * 0.07s) both;
+}
+
+#pipeline.play .cv-row {
+  animation: deck-fade 0.6s var(--ease-out) 0.9s both;
+}
+
+#pipeline .it-state {
+  opacity: 0;
+  transition: opacity 0.16s var(--ease-out);
+}
+
+#pipeline .it-state.is-on {
+  opacity: 1;
+  transition: opacity 0.3s var(--ease-out) 0.1s;
+}
+
+#pipeline .it-shadow {
+  fill: var(--ink);
+  opacity: 0.12;
+}
+
+#pipeline .it-top {
+  fill: var(--surface-1);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+#pipeline .it-front {
+  fill: var(--surface-3);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+}
+
+#pipeline .it-side {
+  fill: var(--surface-4);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+#pipeline .it-top.is-raw,
+#pipeline .it-front.is-raw,
+#pipeline .it-side.is-raw {
+  fill: var(--surface-4);
+}
+
+#pipeline .it-wire {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+#pipeline .it-net {
+  fill: none;
+  stroke: var(--signal-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+#pipeline .it-dot {
+  fill: var(--signal);
+  stroke: var(--surface-raised);
+  stroke-width: 2;
+}
+
+#pipeline .it-ghost {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+#pipeline .it-dim,
+#pipeline .it-lead,
+#pipeline .it-arrow {
+  fill: none;
+  stroke: var(--signal-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#pipeline .it-pocket {
+  fill: var(--ink-subtle);
+}
+
+#pipeline .it-hole {
+  fill: var(--ink);
+}
+
+#pipeline .it-chip rect {
+  fill: var(--surface-raised);
+  stroke: var(--signal-line);
+  stroke-width: 1.5;
+}
+
+#pipeline .it-chip text {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: var(--weight-strong);
+  text-anchor: middle;
+  fill: var(--signal-ink);
+}
+
+#pipeline .it-chip.is-hot rect {
+  fill: var(--signal);
+  stroke: var(--signal);
+}
+
+#pipeline .it-chip.is-hot text {
+  fill: var(--signal-foreground);
+}
+
+#pipeline .it-node {
+  fill: var(--surface-raised);
+  stroke: var(--signal-ink);
+  stroke-width: 2.5;
+}
+
+#pipeline .it-node.is-hot {
+  fill: var(--signal);
+  stroke: var(--signal);
+}
+
+#pipeline .it-ok-bg {
+  fill: var(--success);
+}
+
+#pipeline .it-ok {
+  fill: none;
+  stroke: var(--surface-raised);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#pipeline .it-sheet {
+  fill: var(--surface-raised);
+  stroke: var(--line-loud);
+  stroke-width: 1.5;
+}
+
+#pipeline .it-band {
+  fill: var(--signal);
+}
+
+#pipeline .it-lines {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#pipeline .cv-labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#pipeline .cv-labels li {
+  position: absolute;
+  left: calc(260px + var(--k) * 200px - 86px);
+  top: 304px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 172px;
+  height: 150px;
+  text-align: center;
+}
+
+#pipeline.play .cv-labels li {
+  animation: deck-rise 0.6s var(--ease-out) calc(0.5s + var(--k) * 0.07s) both;
+}
+
+#pipeline .cv-labels .ico {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  color: var(--signal-ink);
+  transition: transform 0.25s var(--ease-out);
+}
+
+#pipeline .cv-labels li.is-busy .ico {
+  transform: scale(1.15);
+}
+
+#pipeline .cv-labels b {
+  font-size: 24px;
+  font-weight: var(--weight-strong);
+  line-height: 1.1;
+  color: var(--deck-fg);
+}
+
+#pipeline .cv-labels li > span:last-child {
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--deck-fg-2);
+}
+
+@keyframes pipeline-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
+  to {
+    opacity: 1;
+  }
+}

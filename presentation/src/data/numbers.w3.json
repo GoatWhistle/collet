@@ -1,0 +1,7 @@
+{
+  "w3_np01_matched": {
+    "value": 10,
+    "source": "presentation/src/data/w3.json",
+    "note": "NP-01 elements whose faces the code re-measure accepts against A02 limits"
+  }
+}

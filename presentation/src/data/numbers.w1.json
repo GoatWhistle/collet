@@ -1,0 +1,7 @@
+{
+  "w1_np01_size": {
+    "value": "104 × 68 × 16 мм",
+    "source": "presentation/src/data/tech.json",
+    "note": "parts[NP-01].box: OpenCascade STEP reader on the case file NP-01.step, captured 2026-12-05"
+  }
+}

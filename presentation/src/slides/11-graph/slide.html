@@ -1,0 +1,28 @@
+<section class="slide" id="graph" data-title="Граф зависимостей">
+  <h2 class="title a">Шаги связаны <em>в граф зависимостей</em></h2>
+  <p class="gr-top a" style="--d:0.15s"><span class="num" data-num="tech_graph_nodes"></span> операций, <span class="num" data-num="tech_graph_edges"></span> рёбер из документов цеха</p>
+  <svg class="gr-art" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g class="gr-edges"></g>
+    <g class="gr-heads"></g>
+  </svg>
+  <div class="gr-nodes"></div>
+  <div class="gr-tags"></div>
+  <div class="gr-runners only-motion"></div>
+  <p class="gr-legend a" style="--d:2.9s"><i class="gr-legend-badge" data-plain>2</i>входящих рёбер: столько шагов идёт раньше</p>
+  <template class="gr-words">
+    <p data-op="OP10">Выровнять нижнюю базу</p>
+    <p data-op="OP20">Контур 104 × 68</p>
+    <p data-op="OP25">Уступ 6 мм глубиной 2</p>
+    <p data-op="OP30">Карман 46 × 24 глубиной 5</p>
+    <p data-op="OP40">Три отверстия Ø6,6</p>
+    <p data-op="OP50">Сверлить Ø10 под развёртку</p>
+    <p data-op="OP60">Развернуть Ø10 точно</p>
+    <p data-op="OP75">Снять заусенцы</p>
+    <p data-op="OP80">Проверить размеры</p>
+    <p data-src="FR01, N06">сначала базы</p>
+    <p data-src="FR02">контур даёт базы</p>
+    <p data-src="A05_02 OP60">после сверления</p>
+    <p data-src="A05_02 OP75">заусенцы после резания</p>
+    <p data-src="A05_02 OP80, N04">контроль в конце</p>
+  </template>
+</section>

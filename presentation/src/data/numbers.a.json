@@ -1,0 +1,124 @@
+{
+  "a_np01_requirements": {
+    "value": 30,
+    "source": "presentation/src/data/live.json",
+    "note": "A02 requirement rows of NP-01 (np01.requirements)"
+  },
+  "a_cat_norms": {
+    "value": 17,
+    "source": "presentation/src/data/live.json",
+    "note": "A04 norm rows in the stand catalog (catalog.counts.norms)"
+  },
+  "a_cat_operations": {
+    "value": 11,
+    "source": "presentation/src/data/live.json",
+    "note": "A05_02 operation rows in the stand catalog (catalog.counts.operations)"
+  },
+  "a_cat_transitions": {
+    "value": 15,
+    "source": "presentation/src/data/live.json",
+    "note": "A05_03 transition rows in the stand catalog (catalog.counts.transitions)"
+  },
+  "a_cat_resources": {
+    "value": 18,
+    "source": "presentation/src/data/live.json",
+    "note": "A06_01 tool and fixture rows in the stand catalog (catalog.counts.resources)"
+  },
+  "a_cat_modes": {
+    "value": 8,
+    "source": "presentation/src/data/live.json",
+    "note": "A06_02 cutting mode rows in the stand catalog (catalog.counts.modes)"
+  },
+  "a_rows_total": {
+    "value": 104,
+    "source": "presentation/src/data/live.json",
+    "note": "Rows to cross-check for NP-01: 30 A02 rows plus catalog rows A04 17, A05_01 5, A05_02 11, A05_03 15, A06_01 18, A06_02 8"
+  },
+  "a_np01_elements": {
+    "value": 10,
+    "source": "presentation/src/data/live.json",
+    "note": "A02 elements of NP-01 (np01.geometry_report.matches)"
+  },
+  "a_np01_matched": {
+    "value": 10,
+    "source": "presentation/src/data/live.json",
+    "note": "NP-01 elements matched to STEP faces (status matched in np01.geometry_report.matches)"
+  },
+  "a_np01_extras": {
+    "value": 4,
+    "source": "presentation/src/data/live.json",
+    "note": "STEP faces of NP-01 without an A02 row, each explained as a pocket corner fillet (np01.geometry_report.extras)"
+  },
+  "a_np01_cards": {
+    "value": 10,
+    "source": "presentation/src/data/live.json",
+    "note": "Operation cards made by the transitions agent for NP-01 (np01.agents, metric cards)"
+  },
+  "a_np01_findings": {
+    "value": 0,
+    "source": "presentation/src/data/live.json",
+    "note": "Verifier findings on the NP-01 draft (np01.agents, metric findings)"
+  },
+  "a_np01_documents": {
+    "value": 6,
+    "source": "presentation/src/data/live.json",
+    "note": "Documents produced for NP-01 (np01.agents, documents agent metric documents)"
+  },
+  "a_np01_tie_ops": {
+    "value": 8,
+    "source": "presentation/src/data/live.json",
+    "note": "NP-01 operations where M02 ties M01 on risk and machine changes (np01.decisions tie:M02)"
+  },
+  "a_ream_rpm": {
+    "value": 1200,
+    "source": "presentation/src/data/live.json",
+    "note": "Spindle speed of RES_REAM on the NP-01 reaming card OP60 (np01.ream_card.transitions[0].mode.rpm)",
+    "unit": " об/мин"
+  },
+  "a_ream_rpm_lo": {
+    "value": 800,
+    "source": "presentation/src/data/live.json",
+    "note": "Lower A06_02 spindle speed of RES_REAM (mode.rpm_range)"
+  },
+  "a_ream_rpm_hi": {
+    "value": 1600,
+    "source": "presentation/src/data/live.json",
+    "note": "Upper A06_02 spindle speed of RES_REAM (mode.rpm_range)"
+  },
+  "a_ream_feed": {
+    "value": 130,
+    "source": "presentation/src/data/live.json",
+    "note": "Feed of RES_REAM on the NP-01 reaming card OP60 (np01.ream_card.transitions[0].mode.feed)",
+    "unit": " мм/мин"
+  },
+  "a_ream_feed_lo": {
+    "value": 75,
+    "source": "presentation/src/data/live.json",
+    "note": "Lower A06_02 feed of RES_REAM (mode.feed_range)"
+  },
+  "a_ream_feed_hi": {
+    "value": 180,
+    "source": "presentation/src/data/live.json",
+    "note": "Upper A06_02 feed of RES_REAM (mode.feed_range)"
+  },
+  "a_nomills_checks_passed": {
+    "value": 9,
+    "source": "presentation/src/data/live.json",
+    "note": "Verifier checks passed for NP-01 with M01 and M02 unavailable (condition_change.no_mills.summary)"
+  },
+  "a_nomills_questions": {
+    "value": 6,
+    "source": "presentation/src/data/live.json",
+    "note": "Questions to the engineer for NP-01 with M01 and M02 unavailable (condition_change.no_mills.summary)"
+  },
+  "a_agents": {
+    "value": 6,
+    "source": "presentation/src/data/live.json",
+    "note": "Agents in np01.agents other than the verifier: requirements, geometry, forecast, route, transitions, documents"
+  },
+  "a_horizon_h": {
+    "value": 24,
+    "source": "presentation/src/data/live.json",
+    "note": "Forecast horizon of the NP-01 task in hours (np01.task.horizon_h)"
+  }
+}

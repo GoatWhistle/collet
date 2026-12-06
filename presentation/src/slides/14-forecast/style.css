@@ -1,0 +1,203 @@
+#forecast .fc-panel {
+  position: absolute;
+  left: 912px;
+  top: 96px;
+  width: 936px;
+  height: 920px;
+  border: 1px solid var(--deck-line);
+  border-radius: var(--radius-lg);
+  background: var(--deck-raised);
+  box-shadow: var(--shadow-float);
+}
+
+#forecast .fc-title {
+  left: 960px;
+  width: 860px;
+}
+
+#forecast .fc-gost {
+  position: absolute;
+  left: 960px;
+  top: 240px;
+  width: 840px;
+  height: 360px;
+  overflow: visible;
+}
+
+#forecast .fc-band {
+  opacity: 0.16;
+}
+
+#forecast .fc-band.is-a,
+#forecast .fc-band.is-b {
+  fill: var(--success);
+}
+
+#forecast .fc-band.is-a {
+  opacity: 0.1;
+}
+
+#forecast .fc-band.is-c {
+  fill: var(--warning);
+}
+
+#forecast .fc-band.is-d {
+  fill: var(--danger);
+}
+
+#forecast .fc-zone {
+  font-size: 22px;
+  font-weight: var(--weight-strong);
+  text-anchor: end;
+}
+
+#forecast .fc-zone.is-a,
+#forecast .fc-zone.is-b {
+  fill: var(--success);
+}
+
+#forecast .fc-zone.is-c {
+  fill: var(--warning);
+}
+
+#forecast .fc-zone.is-d {
+  fill: var(--danger);
+}
+
+#forecast .fc-tick {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  fill: var(--deck-fg-3);
+}
+
+#forecast .fc-tick.is-left {
+  text-anchor: end;
+}
+
+#forecast .fc-line {
+  fill: none;
+  stroke: var(--deck-fg);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+#forecast .fc-line.is-idle {
+  stroke: var(--deck-fg-3);
+}
+
+#forecast .fc-out {
+  fill: var(--danger);
+  stroke: var(--surface-raised);
+  stroke-width: 1.5;
+}
+
+#forecast .fc-tag {
+  font-size: 22px;
+  font-weight: var(--weight-strong);
+  fill: var(--deck-fg);
+}
+
+#forecast .fc-tag.is-idle {
+  fill: var(--deck-fg-3);
+}
+
+#forecast .fc-trends {
+  position: absolute;
+  left: 960px;
+  top: 680px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  width: 840px;
+}
+
+#forecast .fc-trend {
+  padding: 18px 20px 14px;
+  border: 1px solid var(--deck-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-base);
+}
+
+#forecast .fc-trend-name {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: var(--weight-strong);
+  color: var(--deck-fg);
+}
+
+#forecast .fc-trend-value {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+}
+
+#forecast .fc-trend-value b {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--danger);
+}
+
+#forecast .fc-trend-value span {
+  white-space: nowrap;
+  font-size: 20px;
+  color: var(--deck-fg-3);
+}
+
+#forecast .fc-trend.is-weak .fc-trend-value b {
+  color: var(--warning);
+}
+
+#forecast .fc-trend svg {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin-top: 6px;
+  overflow: visible;
+}
+
+#forecast .fc-area {
+  fill: var(--danger);
+  opacity: 0.12;
+}
+
+#forecast .fc-trend.is-weak .fc-area {
+  fill: var(--warning);
+}
+
+#forecast .fc-curve {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+#forecast .fc-trend.is-weak .fc-curve {
+  stroke: var(--warning);
+}
+
+#forecast .fc-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+#forecast .fc-end {
+  fill: var(--danger);
+  stroke: var(--surface-raised);
+  stroke-width: 3;
+}
+
+#forecast .fc-trend.is-weak .fc-end {
+  fill: var(--warning);
+}
+
+#forecast.play .fc-trend {
+  animation: deck-rise 0.6s var(--ease-out) var(--d) both;
+}
+
+#forecast.play .fc-area {
+  animation: deck-fade 0.7s var(--ease-out) var(--d) both;
+}
