@@ -11,15 +11,15 @@ interface Point {
   readonly y: number
 }
 
-function niceCeil(value: number): number {
+export function niceCeil(value: number): number {
   const power = 10 ** Math.floor(Math.log10(value))
   const step = NICE_STEPS.find((candidate) => candidate * power >= value) ?? 10
   return step * power
 }
 
-export function topOf(values: readonly number[]): number {
+export function topOf(values: readonly number[], least = MIN_TOP): number {
   const peak = values.reduce((max, value) => Math.max(max, value), 0)
-  return niceCeil(Math.max(peak * 1.05, MIN_TOP))
+  return niceCeil(Math.max(peak * 1.05, least))
 }
 
 function buckets<T, R>(items: readonly T[], reduce: (slice: readonly T[]) => R): R[] {

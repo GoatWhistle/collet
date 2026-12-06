@@ -2110,38 +2110,41 @@ export interface components {
         VibrationChannelSchema: {
             /** Index */
             index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "vibration" | "rev_mark";
+            /** Rpm */
+            rpm: number | null;
             /** Rms Mm S */
-            rms_mm_s: number;
+            rms_mm_s: number | null;
             /** Peak Mm S */
-            peak_mm_s: number;
+            peak_mm_s: number | null;
             /** Crest */
-            crest: number;
+            crest: number | null;
             /** Zone */
             zone: ("A" | "B" | "C" | "D") | null;
             /** Fault */
-            fault: ("adc_clipping" | "implausible_level") | null;
-            /** Clipped Share */
-            clipped_share: number;
+            fault: "implausible_level" | null;
+            zone_shares: components["schemas"]["VibrationZoneSharesSchema"] | null;
             /** Points */
             points: components["schemas"]["VibrationPointSchema"][];
-            norm: components["schemas"]["VibrationNormSchema"] | null;
+            spectrum: components["schemas"]["VibrationSpectrumSchema"] | null;
+            envelope: components["schemas"]["VibrationEnvelopeSchema"] | null;
         };
-        /** VibrationNormSchema */
-        VibrationNormSchema: {
-            /** Method */
-            method: string;
-            /** Reference */
-            reference: string | null;
-            /** Train Until S */
-            train_until_s: number;
-            /** Calibration Until S */
-            calibration_until_s: number;
-            /** Alarm Level */
-            alarm_level: number;
-            /** Expected Alarm Share */
-            expected_alarm_share: number;
-            /** Alarm Share */
-            alarm_share: number;
+        /** VibrationEnvelopeSchema */
+        VibrationEnvelopeSchema: {
+            /** Band Hz */
+            band_hz: number[];
+            /** Frequency Hz */
+            frequency_hz: number[];
+            /** Amplitude */
+            amplitude: number[];
+            /** Resolution Hz */
+            resolution_hz: number;
+            /** Floor */
+            floor: number;
         };
         /** VibrationPointSchema */
         VibrationPointSchema: {
@@ -2153,15 +2156,31 @@ export interface components {
             peak_mm_s: number;
             /** Crest */
             crest: number;
-            /** Anomaly */
-            anomaly: number | null;
-            /** Alarm */
-            alarm: boolean;
         };
         /** VibrationRecordingsResponse */
         VibrationRecordingsResponse: {
             /** Names */
             names: string[];
+        };
+        /** VibrationSpectrumSchema */
+        VibrationSpectrumSchema: {
+            /** Frequency Hz */
+            frequency_hz: number[];
+            /** Amplitude */
+            amplitude: number[];
+            /** Resolution Hz */
+            resolution_hz: number;
+        };
+        /** VibrationZoneSharesSchema */
+        VibrationZoneSharesSchema: {
+            /** A */
+            A: number;
+            /** B */
+            B: number;
+            /** C */
+            C: number;
+            /** D */
+            D: number;
         };
         /** WeightSchema */
         WeightSchema: {
@@ -3086,9 +3105,7 @@ export interface operations {
     };
     recording_api_v1_vibration_recordings__name__get: {
         parameters: {
-            query?: {
-                norm?: string | null;
-            };
+            query?: never;
             header?: never;
             path: {
                 name: string;
@@ -3128,9 +3145,7 @@ export interface operations {
     };
     analyze_api_v1_vibration_analyze_post: {
         parameters: {
-            query?: {
-                norm?: string | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;

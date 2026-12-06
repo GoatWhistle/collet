@@ -3,24 +3,30 @@
   "upload": "Upload .dat",
   "empty": "No recordings. Upload a .dat file.",
   "recordings": "Telemetry recordings",
-  "reference": "Reference",
-  "isReference": "reference",
-  "otherSensors": "Other sensors",
   "columns": {
     "recording": "Recording",
     "zone": "ISO zone",
     "rms": "RMS",
-    "deviation": "Deviation from reference"
+    "outliers": "Beyond ISO limits"
   },
   "legend": {
-    "recording": "Recording",
-    "flagged": "Unlike the reference",
-    "flaggedSelf": "Unlike the start of the recording"
+    "recording": "RMS per window",
+    "zoneC": "Above 2.8 mm/s, zone C",
+    "zoneD": "Above 7.1 mm/s, zone D"
+  },
+  "outliers": {
+    "none": "None"
+  },
+  "views": {
+    "time": "Time",
+    "spectrum": "Spectrum",
+    "envelope": "Envelope"
   },
   "percent": "{{value}} %",
   "channel": "Channel {{number}}",
   "value": "{{value}} mm/s",
   "seconds": "{{value}} s",
+  "hz": "{{value}} Hz",
   "chart": "RMS vibration velocity over time with ISO/TR 17243-1 zones",
   "zones": {
     "A": "Like a new machine",
@@ -28,16 +34,26 @@
     "C": "Not for long-term operation",
     "D": "Dangerous level"
   },
-  "norm": {
-    "short": "Recording too short to compare",
-    "steady": "Like the reference: {{share}} % of windows",
-    "raised": "Differs from the reference: {{share}} % of windows",
-    "selfSteady": "Steady through the recording: {{share}} % of windows",
-    "selfRaised": "Changes through the recording: {{share}} % of windows"
+  "spectrum": {
+    "chart": "Vibration velocity spectrum 10–1000 Hz, coloured by ISO zones",
+    "peak": "Peak {{value}} at {{frequency}} Hz",
+    "good": "Zone A",
+    "bad": "Zone D"
+  },
+  "envelope": {
+    "chart": "Envelope spectrum of acceleration in the {{low}}–{{high}} Hz band",
+    "value": "{{value}} m/s²",
+    "peak": "Peak {{value}} at {{frequency}} Hz, {{ratio}} times the floor",
+    "floor": "Floor",
+    "good": "Floor",
+    "bad": "6 times higher",
+    "slow": "Sample rate is too low for an envelope spectrum"
+  },
+  "revMark": {
+    "notice": "This channel records once-per-revolution pulses, not vibration: {{value}} rpm at one mark per revolution"
   },
   "fault": {
     "label": "Sensor fault",
-    "adc_clipping": "The signal hits the ADC limits in {{share}} % of samples. This is a sensor fault, not vibration, so no zone is given",
     "implausible_level": "RMS {{value}} mm/s is physically impossible. This is a sensor fault, not vibration, so no zone is given"
   }
 }

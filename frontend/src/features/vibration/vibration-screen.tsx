@@ -6,9 +6,8 @@ import { ErrorState } from "@/components/states/error-state"
 import { useVibrationRecordings } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { RecordingTable, RecordingTableSkeleton } from "./recording-table"
-import { ReferencePicker } from "./reference-picker"
 import { UploadButton } from "./upload-button"
-import { useComparison } from "./use-comparison"
+import { useRecordings } from "./use-recordings"
 import { useUpload } from "./use-upload"
 
 export function VibrationScreen() {
@@ -17,27 +16,21 @@ export function VibrationScreen() {
   const params = useSearchParams()
   const recordings = useVibrationRecordings()
   const names = recordings.data?.names ?? []
-  const [chosen, setChosen] = useState<string | null>(params.get("reference"))
   const [picked, setPicked] = useState<string | null | undefined>(
     params.get("recording") ?? undefined,
   )
   const upload = useUpload()
-  const comparison = useComparison(names, chosen, upload.upload)
+  const table = useRecordings(names, upload.upload)
   const [revealed, setRevealed] = useState(false)
-  const ready = recordings.isSuccess && comparison.settled
+  const ready = recordings.isSuccess && table.settled
   useEffect(() => {
     if (ready) setRevealed(true)
   }, [ready])
-  const open = picked === undefined ? comparison.firstOpen : picked
+  const open = picked === undefined ? table.firstOpen : picked
 
-  const onReference = (next: string) => {
-    setChosen(next)
-    setPicked(null)
-    upload.rebase(next, comparison.analyses.get(next) ?? null)
-  }
   const onFile = (file: File) => {
     setPicked(undefined)
-    void upload.add(file, comparison.reference, comparison.referenceAnalysis)
+    void upload.add(file)
   }
   const empty = names.length === 0 && upload.upload === null
 
@@ -50,21 +43,15 @@ export function VibrationScreen() {
       {recordings.isError ? (
         <ErrorState error={recordings.error} onRetry={() => recordings.refetch()} />
       ) : !revealed ? (
-        <div className="grid gap-4">
-          <div className="h-11 md:h-9" />
-          <RecordingTableSkeleton count={names.length} />
-        </div>
+        <RecordingTableSkeleton count={names.length} />
       ) : empty ? (
         <p className="text-muted-foreground">{t("vibration.empty")}</p>
       ) : (
-        <div className="grid gap-4">
-          <ReferencePicker names={names} value={comparison.reference} onChange={onReference} />
-          <RecordingTable
-            comparison={comparison}
-            open={open}
-            onToggle={(id) => setPicked(open === id ? null : id)}
-          />
-        </div>
+        <RecordingTable
+          rows={table.rows}
+          open={open}
+          onToggle={(id) => setPicked(open === id ? null : id)}
+        />
       )}
     </div>
   )

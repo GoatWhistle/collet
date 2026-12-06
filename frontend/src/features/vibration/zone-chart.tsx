@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react"
 import { useId } from "react"
-import { formatNumber, type MessageKey, useT } from "@/lib/i18n"
+import { formatNumber, useT } from "@/lib/i18n"
 import { areaPath, CHART_HEIGHT, CHART_WIDTH, flaggedPath, linePath, topOf } from "./chart-path"
 import { type ZoneBand, ZoneLetters, ZoneScale } from "./zone-scale"
 import { ZONES } from "./zones"
@@ -11,27 +11,31 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 export interface Trace {
   readonly values: readonly number[]
-  readonly flags: readonly boolean[]
   readonly duration: number
 }
+
+const [, LIMIT_C, LIMIT_D] = ZONES.map((meta) => meta.to)
 
 function share(value: number, top: number): number {
   return Math.min(value, top) / top
 }
 
-export function ZoneChart({
-  trace,
-  zone,
-  flagLabel,
-}: {
-  readonly trace: Trace
-  readonly zone: string
-  readonly flagLabel: MessageKey | null
-}) {
+export function ZoneChart({ trace, zone }: { readonly trace: Trace; readonly zone: string }) {
   const { t, locale } = useT()
   const gradient = useId()
   const top = topOf(trace.values)
-  const flagged = flagLabel === null ? "" : flaggedPath(trace.values, trace.flags, top)
+  const limitC = LIMIT_C ?? Number.POSITIVE_INFINITY
+  const limitD = LIMIT_D ?? Number.POSITIVE_INFINITY
+  const warned = flaggedPath(
+    trace.values,
+    trace.values.map((value) => value > limitC),
+    top,
+  )
+  const danger = flaggedPath(
+    trace.values,
+    trace.values.map((value) => value > limitD),
+    top,
+  )
   const bands: ZoneBand[] = ZONES.map((meta) => ({
     meta,
     low: share(meta.from, top),
@@ -95,16 +99,22 @@ export function ZoneChart({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.24, ease: EASE }}
           />
-          {flagged !== "" && (
-            <path
-              d={flagged}
-              fill="none"
-              className="stroke-danger"
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
+          {[
+            { path: warned, tone: "stroke-warning" },
+            { path: danger, tone: "stroke-danger" },
+          ].map(({ path, tone }) =>
+            path === "" ? null : (
+              <path
+                key={tone}
+                d={path}
+                fill="none"
+                className={tone}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ),
           )}
         </svg>
       </div>
@@ -112,26 +122,36 @@ export function ZoneChart({
       <span />
       <div className="flex items-center justify-between gap-4">
         <span>{seconds(0)}</span>
-        {flagged !== "" && flagLabel !== null && <Legend flagLabel={flagLabel} />}
         <span>{seconds(trace.duration)}</span>
       </div>
+      <span />
+      <span />
+      <Legend warned={warned !== ""} danger={danger !== ""} />
       <span />
     </div>
   )
 }
 
-function Legend({ flagLabel }: { readonly flagLabel: MessageKey }) {
+function Legend({ warned, danger }: { readonly warned: boolean; readonly danger: boolean }) {
   const { t } = useT()
   return (
-    <span className="flex items-center gap-4">
+    <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
       <span className="flex items-center gap-1.5">
         <span className="h-0.5 w-4 rounded-full bg-signal-ink" aria-hidden="true" />
         {t("vibration.legend.recording")}
       </span>
-      <span className="flex items-center gap-1.5">
-        <span className="h-1 w-4 rounded-full bg-danger" aria-hidden="true" />
-        {t(flagLabel)}
-      </span>
+      {warned && (
+        <span className="flex items-center gap-1.5">
+          <span className="h-1 w-4 rounded-full bg-warning" aria-hidden="true" />
+          {t("vibration.legend.zoneC")}
+        </span>
+      )}
+      {danger && (
+        <span className="flex items-center gap-1.5">
+          <span className="h-1 w-4 rounded-full bg-danger" aria-hidden="true" />
+          {t("vibration.legend.zoneD")}
+        </span>
+      )}
     </span>
   )
 }

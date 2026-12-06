@@ -6,9 +6,9 @@ import { ErrorState } from "@/components/states/error-state"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { AnalysisView } from "./analysis-view"
-import { DeviationCell, RmsCell, ZoneCell } from "./recording-cells"
+import { OutlierCell, RmsCell, ZoneCell } from "./recording-cells"
 import { recordingName } from "./recording-name"
-import type { Row } from "./use-comparison"
+import type { Row } from "./use-recordings"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -46,7 +46,7 @@ export function RecordingRow({
         </span>
         <ZoneCell summary={row.summary} failed={row.error !== null} />
         <RmsCell summary={row.summary} />
-        <DeviationCell deviation={row.deviation} />
+        <OutlierCell summary={row.summary} />
         <ChevronDownIcon
           className={cn(
             "size-4 text-muted-foreground transition-transform duration-(--duration-fast)",
@@ -78,5 +78,5 @@ function Detail({ row }: { readonly row: Row }) {
   if (row.error !== null && row.analysis === null)
     return <ErrorState error={row.error} onRetry={row.retry} compact />
   if (row.analysis === null) return <Skeleton className="h-72 w-full rounded-lg" />
-  return <AnalysisView analysis={row.analysis} kind={row.kind} />
+  return <AnalysisView analysis={row.analysis} />
 }

@@ -1,10 +1,10 @@
 "use client"
 
-import { TriangleAlertIcon } from "lucide-react"
+import { CircleCheckIcon, OctagonAlertIcon, TriangleAlertIcon } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatNumber, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { Deviation, Summary } from "./comparison"
+import type { Summary } from "./analysis"
 import { zoneOf } from "./zones"
 
 export function ZoneCell({
@@ -54,30 +54,36 @@ export function RmsCell({ summary }: { readonly summary: Summary | null }) {
   )
 }
 
-export function DeviationCell({ deviation }: { readonly deviation: Deviation }) {
+export function OutlierCell({ summary }: { readonly summary: Summary | null }) {
   const { t, locale } = useT()
-  if (deviation.kind === "reference")
-    return <span className="text-sm text-muted-foreground">{t("vibration.isReference")}</span>
-  if (deviation.kind === "pending") return <Skeleton className="h-2 w-full" />
-  if (deviation.kind === "none") return <span />
+  const outliers = summary?.outliers
+  if (summary === null) return <Skeleton className="h-2 w-full" />
+  if (outliers === null || outliers === undefined) return <span />
+  const total = outliers.c + outliers.d
+  const Icon =
+    outliers.d > 0 ? OctagonAlertIcon : outliers.c > 0 ? TriangleAlertIcon : CircleCheckIcon
+  const tone = outliers.d > 0 ? "text-danger" : outliers.c > 0 ? "text-warning" : "text-success"
   return (
     <span className="flex min-w-0 items-center gap-3">
-      <span className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-sunken">
-        <span
-          className="absolute inset-y-0 left-0 rounded-full bg-signal"
-          style={{ width: `${Math.max(deviation.share * 100, 1)}%` }}
-        />
+      <span
+        className="relative flex h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-sunken"
+        aria-hidden="true"
+      >
+        <span className="h-full bg-warning" style={{ width: `${outliers.c * 100}%` }} />
+        <span className="h-full bg-danger" style={{ width: `${outliers.d * 100}%` }} />
       </span>
       <span
         className={cn(
-          "flex w-16 shrink-0 items-center justify-end gap-1 tabular-nums",
-          deviation.raised ? "font-medium" : "text-muted-foreground",
+          "flex w-20 shrink-0 items-center justify-end gap-1.5 tabular-nums",
+          total > 0 ? "font-medium" : "text-muted-foreground",
         )}
       >
-        {deviation.raised && (
-          <TriangleAlertIcon className="size-3.5 text-danger" aria-hidden="true" />
-        )}
-        {t("vibration.percent", { value: formatNumber(locale, deviation.share * 100, 0) })}
+        <Icon className={cn("size-3.5 shrink-0", tone)} aria-hidden="true" />
+        {total > 0
+          ? t("vibration.percent", {
+              value: formatNumber(locale, total * 100, total < 0.01 ? 1 : 0),
+            })
+          : t("vibration.outliers.none")}
       </span>
     </span>
   )

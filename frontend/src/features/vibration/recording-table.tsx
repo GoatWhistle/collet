@@ -4,41 +4,33 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { RecordingRow, ROW_GRID } from "./recording-row"
-import type { Comparison, Row } from "./use-comparison"
+import type { Row } from "./use-recordings"
 
 const SKELETON_ROWS = 6
 
 export function RecordingTable({
-  comparison,
+  rows,
   open,
   onToggle,
 }: {
-  readonly comparison: Comparison
+  readonly rows: readonly Row[]
   readonly open: string | null
   readonly onToggle: (id: string) => void
 }) {
   const { t } = useT()
-  const rows = (items: readonly Row[]) =>
-    items.map((row) => (
-      <RecordingRow
-        key={row.id}
-        row={row}
-        open={row.id === open}
-        onToggle={() => onToggle(row.id)}
-      />
-    ))
   return (
     <section aria-label={t("vibration.recordings")} className="panel overflow-hidden rounded-xl">
       <Header />
-      <ul>{rows(comparison.same)}</ul>
-      {comparison.other.length > 0 && (
-        <>
-          <h2 className="border-t border-line px-4 pt-8 pb-3 eyebrow md:px-6">
-            {t("vibration.otherSensors")}
-          </h2>
-          <ul>{rows(comparison.other)}</ul>
-        </>
-      )}
+      <ul>
+        {rows.map((row) => (
+          <RecordingRow
+            key={row.id}
+            row={row}
+            open={row.id === open}
+            onToggle={() => onToggle(row.id)}
+          />
+        ))}
+      </ul>
     </section>
   )
 }
@@ -50,7 +42,7 @@ function Header() {
       <span>{t("vibration.columns.recording")}</span>
       <span>{t("vibration.columns.zone")}</span>
       <span>{t("vibration.columns.rms")}</span>
-      <span>{t("vibration.columns.deviation")}</span>
+      <span>{t("vibration.columns.outliers")}</span>
       <span />
     </div>
   )

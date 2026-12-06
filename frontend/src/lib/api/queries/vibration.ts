@@ -11,35 +11,25 @@ export function useVibrationRecordings() {
   })
 }
 
-export interface VibrationRequest {
-  readonly name: string
-  readonly norm: string | null
-}
-
-function vibrationRecording({ name, norm }: VibrationRequest) {
+function vibrationRecording(name: string) {
   return queryOptions({
-    queryKey: keys.vibrationRecording(name, norm),
+    queryKey: keys.vibrationRecording(name),
     queryFn: () =>
-      unwrap(
-        api.GET("/api/v1/vibration/recordings/{name}", {
-          params: { path: { name }, query: norm === null ? {} : { norm } },
-        }),
-      ),
+      unwrap(api.GET("/api/v1/vibration/recordings/{name}", { params: { path: { name } } })),
     staleTime: Number.POSITIVE_INFINITY,
   })
 }
 
-export function useVibrationAnalyses(requests: readonly VibrationRequest[]) {
-  return useQueries({ queries: requests.map(vibrationRecording) })
+export function useVibrationAnalyses(names: readonly string[]) {
+  return useQueries({ queries: names.map(vibrationRecording) })
 }
 
 export function useAnalyzeVibration() {
   return useMutation({
-    mutationFn: ({ file, norm }: { readonly file: File; readonly norm: string | null }) => {
+    mutationFn: (file: File) => {
       const body = new FormData()
       body.append("file", file)
-      const query = norm === null ? "" : `?norm=${encodeURIComponent(norm)}`
-      return send<Schemas["VibrationAnalysisResponse"]>(`/api/v1/vibration/analyze${query}`, {
+      return send<Schemas["VibrationAnalysisResponse"]>("/api/v1/vibration/analyze", {
         method: "POST",
         body,
       })
