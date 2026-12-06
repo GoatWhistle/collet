@@ -8,7 +8,7 @@ from app.domain.errors import (
     ResourceNotFound,
     UnknownMachine,
 )
-from app.domain.reference import Catalog, Machine, Resource, is_equipment_id
+from app.domain.reference import Catalog, Machine, Resource, clamp_load, is_equipment_id
 from app.usecase.equipment_kinds import EquipmentClassifier
 from app.usecase.interface import UnitOfWork, UnitOfWorkFactory
 
@@ -45,9 +45,16 @@ class EquipmentEditor:
         await self._classify()
         return machine
 
-    async def set_available(self, machine_id: str, available: bool) -> Machine:
+    async def update_machine(
+        self, machine_id: str, available: bool | None, load_pct: float | None
+    ) -> Machine:
         async with self._uow() as uow:
-            if not await uow.equipment.set_available(machine_id, available):
+            found = True
+            if available is not None:
+                found = await uow.equipment.set_available(machine_id, available)
+            if found and load_pct is not None:
+                found = await uow.equipment.set_load(machine_id, clamp_load(load_pct))
+            if not found:
                 raise MachineNotFound()
             machine = (await _catalog(uow)).machine(machine_id)
             await uow.commit()

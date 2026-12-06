@@ -27,6 +27,7 @@ class MachineInput(BaseModel):
     equipment_type: str
     cnc_type: str
     available: bool = True
+    load_pct: float = Field(default=0.0, ge=0, le=100)
     operation_ids: list[str]
     capacity_mm: tuple[PositiveFloat, PositiveFloat, PositiveFloat]
     tool_slots: int = Field(ge=1)
@@ -50,11 +51,13 @@ class MachineInput(BaseModel):
             max_feed_mm_min=self.max_feed_mm_min,
             positioning_limit_mm=self.positioning_limit_mm,
             constraints=self.constraints,
+            load_pct=self.load_pct,
         )
 
 
-class MachineAvailability(BaseModel):
-    available: bool
+class MachineUpdate(BaseModel):
+    available: bool | None = None
+    load_pct: float | None = Field(default=None, ge=0, le=100)
 
 
 class ResourceInput(BaseModel):
@@ -87,12 +90,12 @@ async def add_machine(
 
 
 @router.patch("/reference/machines/{machine_id}", response_model=MachineSchema, responses=ERRORS)
-async def set_machine_availability(
+async def update_machine(
     machine_id: str,
-    body: MachineAvailability,
+    body: MachineUpdate,
     editor: Annotated[EquipmentEditor, Depends(state.equipment)],
 ) -> MachineSchema:
-    machine = await editor.set_available(machine_id, body.available)
+    machine = await editor.update_machine(machine_id, body.available, body.load_pct)
     return MachineSchema.model_validate(machine, from_attributes=True)
 
 

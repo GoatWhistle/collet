@@ -7,6 +7,8 @@ from app.domain.reference import Catalog, Machine, Operation
 from app.domain.route import Candidate
 
 SWITCH_PENALTY = {Objective.BALANCED: 0.1, Objective.RISK: 0.01, Objective.SETUPS: 1.0}
+LOAD_WEIGHT = 0.5
+FULL_LOAD_PCT = 100.0
 FORBIDDEN = "forbidden_by_engineer"
 
 
@@ -56,6 +58,7 @@ def candidates_for(
                 eligible=reason is None,
                 risk=risks.get(machine_id),
                 rejected_because=reason,
+                load_pct=_load_of(catalog, machine_id),
             )
         )
     for machine in catalog.machines:
@@ -67,9 +70,19 @@ def candidates_for(
                     eligible=False,
                     risk=risks.get(machine.machine_id),
                     rejected_because=because("machine_not_listed_for_operation_in_A05_02"),
+                    load_pct=machine.load_pct,
                 )
             )
     return tuple(result)
+
+
+def machine_cost(candidate: Candidate) -> float:
+    return (candidate.risk or 0.0) + LOAD_WEIGHT * candidate.load_pct / 100.0
+
+
+def _load_of(catalog: Catalog, machine_id: str) -> float:
+    machine = catalog.machine(machine_id)
+    return machine.load_pct if machine is not None else 0.0
 
 
 def hard_rejection(
@@ -92,6 +105,8 @@ def _rejection(
         return because("machine_missing_in_catalog")
     if not machine.available:
         return because("machine_unavailable")
+    if machine.load_pct >= FULL_LOAD_PCT:
+        return because("machine_fully_loaded")
     if operation.operation_id not in machine.operation_ids:
         return because("operation_not_in_machine_list")
     capacity = machine.capacity_mm
@@ -146,7 +161,7 @@ def _solve(
                 continue
             if forced is not None and forced[0] == index and candidate.machine_id != forced[1]:
                 continue
-            own = candidate.risk or 0.0
+            own = machine_cost(candidate)
             if not layers or not layers[-1]:
                 layer[candidate.machine_id] = (own, [candidate.machine_id])
                 continue
@@ -164,17 +179,23 @@ def explain_choice(chosen: str, candidates: tuple[Candidate, ...]) -> Reason:
     if len(eligible) == 1:
         return because("only_eligible", text=f"only_eligible:{chosen}", machine=chosen)
     risks = ", ".join(
-        f"{c.machine_id}={c.risk:.2f}" if c.risk is not None else f"{c.machine_id}=n/a"
+        (f"{c.machine_id}={c.risk:.2f}" if c.risk is not None else f"{c.machine_id}=n/a")
+        + f"/{c.load_pct:.0f}"
         for c in eligible
     )
     return because(
-        "min_risk_and_setups",
+        "min_risk_load_and_setups",
         *(
-            because("machine_risk", machine=c.machine_id, percent=round(c.risk * 100))
+            because(
+                "machine_risk",
+                machine=c.machine_id,
+                percent=round(c.risk * 100),
+                load=round(c.load_pct),
+            )
             if c.risk is not None
-            else because("machine_no_risk", machine=c.machine_id)
+            else because("machine_no_risk", machine=c.machine_id, load=round(c.load_pct))
             for c in eligible
         ),
-        text=f"min_risk_and_setups:{chosen} ({risks})",
+        text=f"min_risk_load_and_setups:{chosen} ({risks})",
         machine=chosen,
     )

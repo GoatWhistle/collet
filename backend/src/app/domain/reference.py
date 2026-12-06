@@ -25,6 +25,7 @@ class Machine:
     max_feed_mm_min: float | None
     positioning_limit_mm: float | None
     constraints: str
+    load_pct: float = 0.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -149,6 +150,19 @@ class Catalog:
             for m in self.machines
         )
         return replace(self, machines=machines)
+
+    def with_load(self, overrides: dict[str, float]) -> "Catalog":
+        machines = tuple(
+            replace(m, load_pct=clamp_load(overrides[m.machine_id]))
+            if m.machine_id in overrides
+            else m
+            for m in self.machines
+        )
+        return replace(self, machines=machines)
+
+
+def clamp_load(value: float) -> float:
+    return min(max(float(value), 0.0), 100.0)
 
 
 def _with_available(machine: Machine, available: bool) -> Machine:

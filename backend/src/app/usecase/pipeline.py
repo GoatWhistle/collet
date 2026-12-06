@@ -94,7 +94,7 @@ class RunPipeline:
             raise ReferenceNotSeeded()
         if stored is None:
             stored = await self._train.execute()
-        catalog = base_catalog.with_availability(inputs.availability)
+        catalog = base_catalog.with_availability(inputs.availability).with_load(inputs.load)
         task = await self._tasks.read(inputs.task)
         requirements = self._files.requirements(
             await self._folders.table("requirements", inputs.requirements)
@@ -107,24 +107,25 @@ class RunPipeline:
         log = StepLog()
         questions = unknown_machines(base_catalog, inputs.availability)
 
-        part = await self._analysis.run(inputs, catalog, task, requirements, log)
-        catalog, elements, norms, geometry = part.catalog, part.elements, part.norms, part.geometry
-        process = part.process
-        questions.extend(part.questions)
-
         fc, ms = log.timed(
             lambda: ForecastAgent().run(stored, history, extra, task, base_catalog.machines)
         )
         forecast, fc_questions = fc
         questions.extend(fc_questions)
         log.add(
-            "forecast",
+            "machines",
             ms,
             {f"risk_{r.machine_id}": f"{r.probability:.2f}" for r in forecast.risks}
+            | {f"load_{m.machine_id}": f"{m.load_pct:.0f}" for m in catalog.machines}
             | {"model": forecast.model_version},
-            ("A08", "A09", "A10_01") if extra else ("A08", "A09"),
-            ("machine_risks",),
+            ("A08", "A09", "A10_01", "load") if extra else ("A08", "A09", "load"),
+            ("machine_risks", "machine_load"),
         )
+
+        part = await self._analysis.run(inputs, catalog, task, requirements, log)
+        catalog, elements, norms, geometry = part.catalog, part.elements, part.norms, part.geometry
+        process = part.process
+        questions.extend(part.questions)
 
         planned = RoutePlanner().plan(
             PlanningInput(
@@ -167,6 +168,9 @@ class RunPipeline:
             availability=tuple(
                 (m.machine_id, m.available, m.machine_id in inputs.availability)
                 for m in catalog.machines
+            ),
+            load=tuple(
+                (m.machine_id, m.load_pct, m.machine_id in inputs.load) for m in catalog.machines
             ),
             agents=(),
             norms=norms,

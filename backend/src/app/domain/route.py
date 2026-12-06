@@ -19,6 +19,7 @@ class Candidate:
     risk: float | None
     rejected_because: Reason | None
     cost_delta: float | None = None
+    load_pct: float = 0.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

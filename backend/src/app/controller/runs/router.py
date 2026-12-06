@@ -87,7 +87,7 @@ async def create_demo_run(
     body: DemoRunRequest,
     demo: Annotated[StartDemoRun, Depends(state.demo)],
 ) -> RunCreated:
-    return RunCreated(run_id=await demo.execute(part, body.availability, body.mode))
+    return RunCreated(run_id=await demo.execute(part, body.availability, body.mode, body.load))
 
 
 @router.get("/runs", response_model=RunListResponse)
@@ -116,7 +116,7 @@ async def rerun(
     body: AvailabilityRequest,
     rerun: Annotated[RerunPipeline, Depends(state.rerun)],
 ) -> RunCreated:
-    return RunCreated(run_id=await rerun.execute(run_id, body.availability))
+    return RunCreated(run_id=await rerun.execute(run_id, body.availability, body.load))
 
 
 @router.get(

@@ -9,8 +9,9 @@ from app.usecase.dto import DocumentFile, DocumentInfo, JsonObject, RunInputs, R
 
 INSERT_RUN = """
 INSERT INTO run (run_id, parent_run_id, created_at, part_id, source, step_name, step_text,
-    requirements, task, readings, availability, report, status, mode, directives, stored_part_id)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    requirements, task, readings, availability, load, report, status, mode, directives,
+    stored_part_id)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
 UPDATE_RUN = """
 UPDATE run SET created_at = %s, report = %s, status = %s, mode = %s, directives = %s
@@ -32,7 +33,7 @@ VALUES (%s, %s, %s, %s, %s)
 """
 SELECT_RUN = """
 SELECT run_id, parent_run_id, created_at, part_id, source, step_name, step_text, requirements,
-    task, readings, availability, report, status, mode, directives, stored_part_id
+    task, readings, availability, load, report, status, mode, directives, stored_part_id
 FROM run WHERE run_id = %s
 """
 SELECT_REPORT = "SELECT report FROM run WHERE run_id = %s"
@@ -73,6 +74,7 @@ class PostgresRunRepository:
                     inputs.task,
                     inputs.readings,
                     Jsonb(inputs.availability),
+                    Jsonb(inputs.load),
                     Jsonb(record.report),
                     record.status,
                     inputs.mode,
@@ -130,6 +132,7 @@ class PostgresRunRepository:
                 task=bytes(row["task"]),
                 readings=bytes(row["readings"]) if row["readings"] is not None else None,
                 availability={str(k): bool(v) for k, v in row["availability"].items()},
+                load={str(k): float(v) for k, v in row["load"].items()},
                 directives=directives_from_json(row["directives"]),
                 mode=row["mode"],
                 stored_part_id=row["stored_part_id"],

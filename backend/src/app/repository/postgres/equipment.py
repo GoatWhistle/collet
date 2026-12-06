@@ -6,8 +6,8 @@ from app.domain.reference import Machine, Resource
 INSERT_MACHINE = """
 INSERT INTO machine (machine_id, position, model, equipment_type, cnc_type, available,
     operation_ids, capacity_x_mm, capacity_y_mm, capacity_z_mm, tool_slots, max_spindle_rpm,
-    max_feed_mm_min, positioning_limit_mm, constraints)
-SELECT %s, coalesce(max(position), -1) + 1, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+    max_feed_mm_min, positioning_limit_mm, constraints, load_pct)
+SELECT %s, coalesce(max(position), -1) + 1, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
 FROM machine
 ON CONFLICT (machine_id) DO NOTHING
 RETURNING machine_id
@@ -27,6 +27,7 @@ WHERE %(like)s = ANY(machine_ids) AND NOT %(machine)s = ANY(machine_ids)
 """,
 )
 SET_AVAILABLE = "UPDATE machine SET available = %s WHERE machine_id = %s RETURNING machine_id"
+SET_LOAD = "UPDATE machine SET load_pct = %s WHERE machine_id = %s RETURNING machine_id"
 DELETE_MACHINE = "DELETE FROM machine WHERE machine_id = %s RETURNING machine_id"
 UNLIST_MACHINE = tuple(
     f"UPDATE {table} SET machine_ids = array_remove(machine_ids, %(machine)s) "
@@ -65,6 +66,7 @@ class PostgresEquipmentRepository:
                     machine.max_feed_mm_min,
                     machine.positioning_limit_mm,
                     machine.constraints,
+                    machine.load_pct,
                 ),
             )
             if await cur.fetchone() is None:
@@ -79,6 +81,11 @@ class PostgresEquipmentRepository:
     async def set_available(self, machine_id: str, available: bool) -> bool:
         async with self._db.cursor() as cur:
             await cur.execute(SET_AVAILABLE, (available, machine_id))
+            return await cur.fetchone() is not None
+
+    async def set_load(self, machine_id: str, load_pct: float) -> bool:
+        async with self._db.cursor() as cur:
+            await cur.execute(SET_LOAD, (load_pct, machine_id))
             return await cur.fetchone() is not None
 
     async def delete_machine(self, machine_id: str) -> bool:

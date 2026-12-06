@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from app.domain.briefing import Briefing
@@ -109,6 +109,7 @@ class RunInputs:
     task: bytes
     readings: bytes | None
     availability: dict[str, bool]
+    load: dict[str, float] = field(default_factory=dict)
     directives: tuple[Directive, ...] = ()
     mode: str = "auto"
     stored_part_id: str | None = None

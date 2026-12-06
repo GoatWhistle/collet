@@ -117,6 +117,7 @@ class RunReport:
     task: PartTask
     requirements: tuple[Requirement, ...]
     availability: tuple[tuple[str, bool, bool], ...]
+    load: tuple[tuple[str, float, bool], ...] = ()
     agents: tuple[AgentStep, ...]
     norms: tuple[NormUse, ...]
     geometry: GeometryReport

@@ -86,13 +86,16 @@ class RerunPipeline:
         self._uow = uow
         self._pipeline = pipeline
 
-    async def execute(self, run_id: str, availability: dict[str, bool]) -> str:
+    async def execute(
+        self, run_id: str, availability: dict[str, bool], load: dict[str, float] | None = None
+    ) -> str:
         async with self._uow() as uow:
             record = await uow.runs.get(run_id)
         if record is None:
             raise RunNotFound()
         merged = {**record.inputs.availability, **availability}
-        inputs: RunInputs = replace(record.inputs, availability=merged)
+        loads = {**record.inputs.load, **(load or {})}
+        inputs: RunInputs = replace(record.inputs, availability=merged, load=loads)
         return await self._pipeline.execute(inputs, parent_run_id=run_id)
 
 
@@ -125,7 +128,13 @@ class StartDemoRun:
     def parts(self) -> tuple[str, ...]:
         return self._library.parts()
 
-    async def execute(self, part: str, availability: dict[str, bool], mode: str = "auto") -> str:
+    async def execute(
+        self,
+        part: str,
+        availability: dict[str, bool],
+        mode: str = "auto",
+        load: dict[str, float] | None = None,
+    ) -> str:
         found = self._library.part_files(part)
         if found is None:
             raise DemoPartNotFound()
@@ -134,7 +143,13 @@ class StartDemoRun:
             stored = await uow.parts.get(part)
         stored_part_id = stored.part_id if stored is not None and stored.source == "case" else None
         return await self._pipeline.execute(
-            replace(inputs, availability=availability, mode=mode, stored_part_id=stored_part_id)
+            replace(
+                inputs,
+                availability=availability,
+                load=load or {},
+                mode=mode,
+                stored_part_id=stored_part_id,
+            )
         )
 
 

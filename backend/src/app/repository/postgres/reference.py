@@ -25,8 +25,8 @@ CLEAR = (
 INSERT_MACHINE = """
 INSERT INTO machine (machine_id, position, model, equipment_type, cnc_type, available,
     operation_ids, capacity_x_mm, capacity_y_mm, capacity_z_mm, tool_slots, max_spindle_rpm,
-    max_feed_mm_min, positioning_limit_mm, constraints)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    max_feed_mm_min, positioning_limit_mm, constraints, load_pct)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
 INSERT_OPERATION = """
 INSERT INTO operation (operation_id, position, name, method, machine_ids, transition_ids, control,
@@ -51,7 +51,7 @@ VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 SELECT_MACHINES = """
 SELECT machine_id, model, equipment_type, cnc_type, available, operation_ids, capacity_x_mm,
     capacity_y_mm, capacity_z_mm, tool_slots, max_spindle_rpm, max_feed_mm_min,
-    positioning_limit_mm, constraints
+    positioning_limit_mm, constraints, load_pct
 FROM machine ORDER BY position
 """
 SELECT_OPERATIONS = """
@@ -104,6 +104,7 @@ class PostgresReferenceRepository:
                         m.max_feed_mm_min,
                         m.positioning_limit_mm,
                         m.constraints,
+                        m.load_pct,
                     )
                     for i, m in enumerate(catalog.machines)
                 ],

@@ -27,6 +27,7 @@ class MachineSchema(BaseModel):
     max_feed_mm_min: float | None
     positioning_limit_mm: float | None
     constraints: str
+    load_pct: float
     kind: str | None = None
 
 

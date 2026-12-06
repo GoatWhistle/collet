@@ -17,6 +17,7 @@ def machine_row(r: DictRow) -> Machine:
         max_feed_mm_min=r["max_feed_mm_min"],
         positioning_limit_mm=r["positioning_limit_mm"],
         constraints=r["constraints"],
+        load_pct=r["load_pct"],
     )
 
 

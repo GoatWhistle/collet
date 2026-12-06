@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -10,6 +10,7 @@ from app.usecase.runs import RunComparison
 
 class AvailabilityRequest(BaseModel):
     availability: dict[str, bool] = Field(default_factory=dict)
+    load: dict[str, Annotated[float, Field(ge=0, le=100)]] = Field(default_factory=dict)
 
 
 class DemoRunRequest(AvailabilityRequest):

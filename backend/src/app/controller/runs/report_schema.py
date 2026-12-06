@@ -126,6 +126,7 @@ class CandidateSchema(BaseModel):
     risk: float | None
     rejected_because: ReasonSchema | None
     cost_delta: float | None = None
+    load_pct: float = 0.0
 
 
 class RouteStepSchema(BaseModel):
@@ -244,6 +245,7 @@ class RunReportSchema(BaseModel):
     task: TaskSchema
     requirements: list[RequirementSchema]
     availability: list[tuple[str, bool, bool]]
+    load: list[tuple[str, float, bool]] = Field(default_factory=list)
     agents: list[AgentStepSchema]
     norms: list[NormUseSchema]
     geometry: GeometryReportSchema

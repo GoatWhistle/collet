@@ -28,10 +28,11 @@ def test_demo_runs_build_full_route(client: TestClient, demo_runs: dict[str, str
         assert statuses["H04"] == "matched" and statuses["P01"] == "matched"
         assert [r["machine_id"] for r in report["forecast"]["risks"]] == ["M01", "M02", "M03"]
         assert report["control"]["controls"]
+        assert report["agents"][0]["agent"] == "machines"
         assert {a["agent"] for a in report["agents"]} == {
+            "machines",
             "requirements",
             "geometry",
-            "forecast",
             "route",
             "transitions",
             "verifier",
