@@ -1,19 +1,22 @@
+import asyncio
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from app.domain.day_ahead import day_ahead_samples
 from app.domain.errors import ForecastNotTrained
-from app.domain.forecast import (
-    build_samples,
-    by_machine,
-    features_at,
-    level_of,
-)
+from app.domain.forecast import by_machine, level_of
 from app.domain.reference import Reading
 from app.domain.report import MachineRisk
+from app.domain.vibration_level import level_features_at, level_samples
 from app.usecase.dto import StoredModel
-from app.usecase.interface import Clock, ForecastTrainer, Logger, UnitOfWorkFactory
+from app.usecase.interface import (
+    Clock,
+    FailureExamples,
+    ForecastTrainer,
+    Logger,
+    UnitOfWorkFactory,
+)
 
 SPLIT_AT = datetime(2026, 11, 19, tzinfo=timezone(timedelta(hours=3)))
 HORIZON = timedelta(hours=24)
@@ -22,10 +25,16 @@ DAY_AHEAD_FOLDS = tuple(SPLIT_AT - timedelta(days=7 * n) for n in (3, 2, 1, 0))
 
 class TrainForecast:
     def __init__(
-        self, uow: UnitOfWorkFactory, trainer: ForecastTrainer, clock: Clock, logger: Logger
+        self,
+        uow: UnitOfWorkFactory,
+        trainer: ForecastTrainer,
+        examples: FailureExamples,
+        clock: Clock,
+        logger: Logger,
     ) -> None:
         self._uow = uow
         self._trainer = trainer
+        self._examples = examples
         self._clock = clock
         self._logger = logger
 
@@ -35,16 +44,16 @@ class TrainForecast:
         if not history.readings:
             raise ForecastNotTrained("No machine readings loaded; run the seed command")
         known_until = max(r.taken_at for r in history.readings)
-        samples = build_samples(history.readings, history.events, HORIZON, known_until)
-        train = [s for s in samples if s.label is not None and s.taken_at + HORIZON <= SPLIT_AT]
-        test = [s for s in samples if s.label is not None and s.taken_at >= SPLIT_AT]
+        train = await asyncio.to_thread(self._examples.examples)
+        samples = level_samples(history.readings, history.events, HORIZON, known_until)
+        test = [s for s in samples if s.label is not None]
         trained = await self._trainer.fit(train, test)
         day_ahead = await self._trainer.walk_forward(
             day_ahead_samples(history.readings, history.events, known_until), DAY_AHEAD_FOLDS
         )
         now = self._clock()
         stored = StoredModel(
-            version=f"logreg-{now:%Y%m%d%H%M%S}",
+            version=f"ims-{now:%Y%m%d%H%M%S}",
             trained_at=now,
             model=trained.model,
             metrics=replace(trained.metrics, day_ahead=day_ahead),
@@ -87,7 +96,9 @@ def predict_risks(
         history = grouped[machine_id]
         if not history:
             continue
-        features = features_at(history, len(history) - 1)
+        features = level_features_at(history, len(history) - 1)
+        if features is None:
+            continue
         probability = stored.model.probability(features)
         drivers = tuple(
             (name, round(value, 3))

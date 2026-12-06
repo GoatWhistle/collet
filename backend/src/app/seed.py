@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from app.domain.errors import DomainError, ForecastNotTrained
-from app.domain.forecast import FEATURE_NAMES
+from app.domain.vibration_level import LEVEL_FEATURES
 from app.main import Services, build_services
 from app.settings import load_settings
 from app.usecase.parts import CasePart, PartUpload
@@ -46,7 +46,7 @@ async def seed(source: Path) -> None:
             print(f"parts: {await services.parts.replace_case_parts(parts)} case parts")
         try:
             model = await services.forecast.latest()
-            if model.model.feature_names != FEATURE_NAMES:
+            if model.model.feature_names != LEVEL_FEATURES:
                 model = await services.train.execute()
         except ForecastNotTrained:
             model = await services.train.execute()

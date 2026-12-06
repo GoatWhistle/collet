@@ -16,6 +16,7 @@ from app.adapter.casefiles.reader import CaseFiles
 from app.adapter.log.stdlib import StdlibLogger
 from app.adapter.ml.sklearn_forecast import SklearnForecastTrainer
 from app.adapter.office.renderer import OfficeRenderer
+from app.adapter.opendata.bearing_examples import BearingFailureExamples
 from app.adapter.step.occt_reader import OcctStepReader
 from app.adapter.vibration.folder import FolderVibrationRecordings
 from app.adapter.vibration.velocity import NumpyVelocityAnalyzer
@@ -130,7 +131,13 @@ async def build_services(settings: Settings) -> Services:
     logger = StdlibLogger("app")
     files = CaseFiles()
     step_reader = OcctStepReader()
-    train = TrainForecast(uow, SklearnForecastTrainer(), utc_now, logger)
+    train = TrainForecast(
+        uow,
+        SklearnForecastTrainer(),
+        BearingFailureExamples(Path(settings.data_dir)),
+        utc_now,
+        logger,
+    )
     language_model = build_language_model(settings)
     shop_policy = ShopPolicyReader(language_model, logger)
     equipment_kinds = EquipmentClassifier(language_model)

@@ -24,17 +24,19 @@ def test_links_connect_known_tables(client: TestClient) -> None:
     assert all(link["target_table"] in tables for link in body["links"])
 
 
-def test_model_is_evaluated_after_split(client: TestClient) -> None:
+def test_model_is_trained_on_real_failures_and_checked_on_the_case(client: TestClient) -> None:
     body = client.get("/api/v1/forecast/model").json()
     metrics = body["metrics"]
-    start = datetime.fromisoformat(metrics["test_period"].split("/")[0])
-    assert start >= datetime.fromisoformat("2026-11-19T00:00:00+03:00")
+    trained_until = datetime.fromisoformat(metrics["train_period"].split("/")[1])
+    checked_from = datetime.fromisoformat(metrics["test_period"].split("/")[0])
+    assert trained_until.year == 2004
+    assert checked_from >= datetime.fromisoformat("2026-10-01T00:00:00+03:00")
     assert metrics["metric_name"] == "pr_auc"
+    assert metrics["train_size"] > 30000
     assert metrics["test_positive"] > 0 and metrics["train_positive"] > 0
     assert 0 <= metrics["metric_value"] <= 1
     features = {w["feature"] for w in body["weights"]}
-    assert len(features) == 14
-    assert not features & {"days_since_failure", "days_since_maintenance"}
+    assert features == {"level_last_log", "level_mean_12h_log"}
 
 
 def test_day_ahead_forecast_is_checked_week_by_week(client: TestClient) -> None:

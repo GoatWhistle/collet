@@ -81,6 +81,10 @@ class CaseFileReader(Protocol):
     def document_text(self, data: bytes) -> str: ...
 
 
+class FailureExamples(Protocol):
+    def examples(self) -> Sequence[Sample]: ...
+
+
 class ForecastTrainer(Protocol):
     async def fit(self, train: Sequence[Sample], test: Sequence[Sample]) -> TrainedModel: ...
 
