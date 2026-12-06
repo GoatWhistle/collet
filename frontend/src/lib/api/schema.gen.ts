@@ -2089,7 +2089,11 @@ export interface components {
             /** Crest */
             crest: number;
             /** Zone */
-            zone: string;
+            zone: ("A" | "B" | "C" | "D") | null;
+            /** Fault */
+            fault: ("adc_clipping" | "implausible_level") | null;
+            /** Clipped Share */
+            clipped_share: number;
             /** Points */
             points: components["schemas"]["VibrationPointSchema"][];
             norm: components["schemas"]["VibrationNormSchema"] | null;

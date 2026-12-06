@@ -1,12 +1,12 @@
 "use client"
 
+import { TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { type MessageKey, useT } from "@/lib/i18n"
-import type { Analysis, Channel, RowKind } from "./comparison"
+import { formatNumber, type MessageKey, useT } from "@/lib/i18n"
+import { type Analysis, type Channel, isFaulty, type RowKind, zoneRank } from "./comparison"
 import { NormStatus } from "./norm-status"
 import { type Trace, ZoneChart } from "./zone-chart"
-import { ZONES } from "./zones"
 
 const FLAG_LABEL: Record<RowKind, MessageKey | null> = {
   reference: null,
@@ -23,8 +23,8 @@ function traceOf(channel: Channel, duration: number): Trace {
 }
 
 function weight(channel: Channel): number {
-  const zone = ZONES.findIndex((meta) => meta.name === channel.zone)
-  return (channel.norm?.alarm_share ?? 0) * 10 + zone
+  if (isFaulty(channel)) return -1
+  return (channel.norm?.alarm_share ?? 0) * 10 + zoneRank(channel.zone)
 }
 
 function worstOf(channels: readonly Channel[]): number {
@@ -50,16 +50,17 @@ export function AnalysisView({
   const chart = (channel: Channel) => (
     <ZoneChart
       trace={traceOf(channel, analysis.duration_s)}
-      zone={channel.zone}
+      zone={channel.zone ?? ""}
       flagLabel={FLAG_LABEL[kind]}
     />
   )
-  const status =
-    kind === "reference" ? (
-      <span />
-    ) : (
-      <NormStatus norm={active.norm} mode={kind === "peer" ? "reference" : "self"} />
-    )
+  const status = isFaulty(active) ? (
+    <FaultNotice channel={active} />
+  ) : kind === "reference" ? (
+    <span />
+  ) : (
+    <NormStatus norm={active.norm} mode={kind === "peer" ? "reference" : "self"} />
+  )
   if (channels.length < 2)
     return (
       <div className="grid gap-4">
@@ -85,5 +86,23 @@ export function AnalysisView({
         </TabsContent>
       ))}
     </Tabs>
+  )
+}
+
+function FaultNotice({ channel }: { readonly channel: Channel }) {
+  const { t, locale } = useT()
+  const text =
+    channel.fault === "adc_clipping"
+      ? t("vibration.fault.adc_clipping", {
+          share: formatNumber(locale, channel.clipped_share * 100, 1),
+        })
+      : t("vibration.fault.implausible_level", {
+          value: formatNumber(locale, channel.rms_mm_s, 0),
+        })
+  return (
+    <p className="flex items-center gap-2 text-sm">
+      <TriangleAlertIcon className="size-4 shrink-0 text-warning" aria-hidden="true" />
+      {text}
+    </p>
   )
 }

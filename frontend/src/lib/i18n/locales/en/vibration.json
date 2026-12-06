@@ -34,5 +34,10 @@
     "raised": "Differs from the reference: {{share}} % of windows",
     "selfSteady": "Steady through the recording: {{share}} % of windows",
     "selfRaised": "Changes through the recording: {{share}} % of windows"
+  },
+  "fault": {
+    "label": "Sensor fault",
+    "adc_clipping": "The signal hits the ADC limits in {{share}} % of samples. This is a sensor fault, not vibration, so no zone is given",
+    "implausible_level": "RMS {{value}} mm/s is physically impossible. This is a sensor fault, not vibration, so no zone is given"
   }
 }

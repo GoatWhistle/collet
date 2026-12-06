@@ -12,6 +12,7 @@ from app.domain.vibration import (
     VelocityAnalysis,
     VelocityChannel,
     VelocityPoint,
+    fault_of,
     zone_of,
 )
 
@@ -102,6 +103,8 @@ def _channel(
     peak = np.max(np.abs(frames), axis=1)
     total_rms = float(np.sqrt(np.mean(velocity**2)))
     total_peak = float(np.max(np.abs(velocity)))
+    clipped = float(np.mean((volts == volts.max()) | (volts == volts.min())))
+    fault = fault_of(clipped, total_rms)
     points = tuple(
         VelocityPoint(
             time_s=round((i + 0.5) * window / rate, 4),
@@ -118,7 +121,9 @@ def _channel(
         rms_mm_s=round(total_rms, 4),
         peak_mm_s=round(total_peak, 4),
         crest=round(total_peak / total_rms, 3) if total_rms > 0 else 0.0,
-        zone=zone_of(total_rms),
+        zone=zone_of(total_rms) if fault is None else None,
+        fault=fault,
+        clipped_share=round(clipped, 4),
         points=points,
         norm=None
         if fit is None

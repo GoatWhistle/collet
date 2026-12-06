@@ -1,5 +1,5 @@
 from pathlib import PurePath
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from pydantic import BaseModel
@@ -46,7 +46,9 @@ class VibrationChannelSchema(BaseModel):
     rms_mm_s: float
     peak_mm_s: float
     crest: float
-    zone: str
+    zone: Literal["A", "B", "C", "D"] | None
+    fault: Literal["adc_clipping", "implausible_level"] | None
+    clipped_share: float
     points: list[VibrationPointSchema]
     norm: VibrationNormSchema | None
 
@@ -71,7 +73,9 @@ async def recordings(
     return VibrationRecordingsResponse(names=list(vibration.names()))
 
 
-@router.get("/vibration/recordings/{name}", response_model=VibrationAnalysisResponse, responses=ERRORS)
+@router.get(
+    "/vibration/recordings/{name}", response_model=VibrationAnalysisResponse, responses=ERRORS
+)
 async def recording(
     name: str,
     vibration: Annotated[VibrationAnalysis, Depends(state.vibration)],

@@ -20,6 +20,7 @@ export function ZoneCell({
     ) : (
       <Skeleton className="h-5 w-10" />
     )
+  if (summary.zone === null) return <FaultLabel />
   const zone = zoneOf(summary.zone)
   if (zone === undefined) return <span />
   return (
@@ -30,13 +31,24 @@ export function ZoneCell({
   )
 }
 
+function FaultLabel() {
+  const { t } = useT()
+  return (
+    <span className="flex items-center gap-2 font-medium whitespace-nowrap text-warning">
+      <TriangleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
+      {t("vibration.fault.label")}
+    </span>
+  )
+}
+
 export function RmsCell({ summary }: { readonly summary: Summary | null }) {
   const { t, locale } = useT()
-  if (summary === null) return <span />
+  if (summary === null || summary.rms === null) return <span />
+  const rms = summary.rms
   return (
     <span className="whitespace-nowrap tabular-nums">
       {t("vibration.value", {
-        value: formatNumber(locale, summary.rms, summary.rms >= 100 ? 0 : 1),
+        value: formatNumber(locale, rms, rms >= 100 ? 0 : 1),
       })}
     </span>
   )

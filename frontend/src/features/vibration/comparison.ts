@@ -19,8 +19,16 @@ export type Deviation =
   | { readonly kind: "share"; readonly share: number; readonly raised: boolean }
 
 export interface Summary {
-  readonly zone: string
-  readonly rms: number
+  readonly zone: string | null
+  readonly rms: number | null
+}
+
+export function isFaulty(channel: Channel): boolean {
+  return channel.fault !== null && channel.fault !== undefined
+}
+
+function sound(channels: readonly Channel[]): Channel[] {
+  return channels.filter((channel) => !isFaulty(channel))
 }
 
 export function isRaised(norm: Norm): boolean {
@@ -55,12 +63,12 @@ export function defaultReference(
   return best[0] ?? null
 }
 
-function zoneRank(zone: string): number {
+export function zoneRank(zone: string | null | undefined): number {
   return ZONES.findIndex((meta) => meta.name === zone)
 }
 
 export function summaryOf(analysis: Analysis): Summary {
-  const worst = analysis.channels.reduce<Channel | undefined>(
+  const worst = sound(analysis.channels).reduce<Channel | undefined>(
     (current, channel) =>
       current === undefined ||
       zoneRank(channel.zone) > zoneRank(current.zone) ||
@@ -69,11 +77,11 @@ export function summaryOf(analysis: Analysis): Summary {
         : current,
     undefined,
   )
-  return { zone: worst?.zone ?? "", rms: worst?.rms_mm_s ?? 0 }
+  return { zone: worst?.zone ?? null, rms: worst?.rms_mm_s ?? null }
 }
 
 export function deviationOf(analysis: Analysis): Deviation {
-  const norms = analysis.channels.flatMap((channel) =>
+  const norms = sound(analysis.channels).flatMap((channel) =>
     channel.norm === null || channel.norm === undefined ? [] : [channel.norm],
   )
   if (norms.length === 0) return { kind: "none" }
