@@ -120,8 +120,8 @@ export interface paths {
         delete: operations["delete_machine_api_v1_reference_machines__machine_id__delete"];
         options?: never;
         head?: never;
-        /** Set Machine Availability */
-        patch: operations["set_machine_availability_api_v1_reference_machines__machine_id__patch"];
+        /** Update Machine */
+        patch: operations["update_machine_api_v1_reference_machines__machine_id__patch"];
         trace?: never;
     };
     "/api/v1/reference/resources": {
@@ -599,6 +599,10 @@ export interface components {
             availability?: {
                 [key: string]: boolean;
             };
+            /** Load */
+            load?: {
+                [key: string]: number;
+            };
         };
         /** AvailabilityResponse */
         AvailabilityResponse: {
@@ -726,6 +730,11 @@ export interface components {
             rejected_because: components["schemas"]["ReasonSchema"] | null;
             /** Cost Delta */
             cost_delta?: number | null;
+            /**
+             * Load Pct
+             * @default 0
+             */
+            load_pct: number;
         };
         /** CatalogResourceSchema */
         CatalogResourceSchema: {
@@ -993,6 +1002,10 @@ export interface components {
             availability?: {
                 [key: string]: boolean;
             };
+            /** Load */
+            load?: {
+                [key: string]: number;
+            };
             /**
              * Mode
              * @default auto
@@ -1218,11 +1231,6 @@ export interface components {
             /** Links */
             links: components["schemas"]["ColumnLinkSchema"][];
         };
-        /** MachineAvailability */
-        MachineAvailability: {
-            /** Available */
-            available: boolean;
-        };
         /** MachineInput */
         MachineInput: {
             /** Machine Id */
@@ -1238,6 +1246,11 @@ export interface components {
              * @default true
              */
             available: boolean;
+            /**
+             * Load Pct
+             * @default 0
+             */
+            load_pct: number;
             /** Operation Ids */
             operation_ids: string[];
             /** Capacity Mm */
@@ -1317,8 +1330,17 @@ export interface components {
             positioning_limit_mm: number | null;
             /** Constraints */
             constraints: string;
+            /** Load Pct */
+            load_pct: number;
             /** Kind */
             kind?: string | null;
+        };
+        /** MachineUpdate */
+        MachineUpdate: {
+            /** Available */
+            available?: boolean | null;
+            /** Load Pct */
+            load_pct?: number | null;
         };
         /** MessageListResponse */
         MessageListResponse: {
@@ -1856,6 +1878,12 @@ export interface components {
             availability: [
                 string,
                 boolean,
+                boolean
+            ][];
+            /** Load */
+            load?: [
+                string,
+                number,
                 boolean
             ][];
             /** Agents */
@@ -2424,7 +2452,7 @@ export interface operations {
             };
         };
     };
-    set_machine_availability_api_v1_reference_machines__machine_id__patch: {
+    update_machine_api_v1_reference_machines__machine_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -2435,7 +2463,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MachineAvailability"];
+                "application/json": components["schemas"]["MachineUpdate"];
             };
         };
         responses: {

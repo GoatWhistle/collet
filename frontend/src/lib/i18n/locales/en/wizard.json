@@ -85,14 +85,6 @@
   "launch": {
     "submit": "Build the route",
     "building": "Agents are building the route",
-    "toTask": "To the task",
-    "agents": {
-      "requirements": "Requirements",
-      "geometry": "Geometry",
-      "forecast": "Forecast",
-      "route": "Route",
-      "transitions": "Transitions",
-      "verification": "Verification"
-    }
+    "toTask": "To the task"
   }
 }

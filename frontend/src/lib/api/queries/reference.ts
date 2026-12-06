@@ -34,6 +34,20 @@ export function useSetMachineAvailable() {
   })
 }
 
+export function useSetMachineLoad() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, load }: { readonly id: string; readonly load: number }) =>
+      unwrap(
+        api.PATCH("/api/v1/reference/machines/{machine_id}", {
+          params: { path: { machine_id: id } },
+          body: { load_pct: load },
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.catalog }),
+  })
+}
+
 export function useDeleteMachine() {
   const client = useQueryClient()
   return useMutation({

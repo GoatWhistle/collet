@@ -54,5 +54,13 @@
   "scene": {
     "flat": "Flat view without 3D",
     "solid": "3D view"
+  },
+  "pipeline": {
+    "machines": "Machines: risk and load",
+    "requirements": "Requirements",
+    "geometry": "Geometry",
+    "route": "Route",
+    "transitions": "Transitions",
+    "verification": "Verification"
   }
 }

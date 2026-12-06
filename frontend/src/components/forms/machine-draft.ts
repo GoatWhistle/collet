@@ -66,6 +66,7 @@ export function draftPayload(draft: MachineDraft, equipmentType: string): Schema
     equipment_type: equipmentType,
     cnc_type: CNC_CODES[draft.kind],
     available: true,
+    load_pct: 0,
     operation_ids: [...draft.operations],
     capacity_mm: [x ?? 1, y ?? 1, z ?? 1],
     tool_slots: Math.max(1, Math.round(positive(draft.toolSlots) ?? 1)),

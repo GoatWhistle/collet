@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion, type Variants } from "motion/react"
 import { useRef } from "react"
+import { AgentSequence } from "@/components/states/agent-sequence"
 import { type MessageKey, useT } from "@/lib/i18n"
-import { AgentSequence } from "./steps/agent-sequence"
 import { LaunchError } from "./steps/launch-error"
 import { MachineStep } from "./steps/machine-step"
 import { PartStep } from "./steps/part-step"

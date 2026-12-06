@@ -6,9 +6,9 @@ import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 const AGENTS = [
+  "machines",
   "requirements",
   "geometry",
-  "forecast",
   "route",
   "transitions",
   "verification",
@@ -16,7 +16,7 @@ const AGENTS = [
 
 const BEAT = 850
 
-export function AgentSequence() {
+export function AgentSequence({ className }: { readonly className?: string }) {
   const { t } = useT()
   const [active, setActive] = useState(0)
 
@@ -30,7 +30,7 @@ export function AgentSequence() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="grid gap-6"
+      className={cn("grid gap-6", className)}
       role="status"
       aria-live="polite"
     >
@@ -66,7 +66,7 @@ export function AgentSequence() {
               <span
                 className={cn("text-lg tracking-tight transition-colors", on && "text-foreground")}
               >
-                {t(`wizard.launch.agents.${agent}`)}
+                {t(`common.pipeline.${agent}`)}
               </span>
             </motion.li>
           )

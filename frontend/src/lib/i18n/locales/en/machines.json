@@ -36,5 +36,9 @@
     "celsius": "°C",
     "percent": "%"
   },
-  "scene": "3D model of machine {{id}} with its work envelope"
+  "scene": "3D model of machine {{id}} with its work envelope",
+  "load": {
+    "title": "Machine load",
+    "saved": "{{id}} load: {{value}} %"
+  }
 }

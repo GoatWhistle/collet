@@ -85,14 +85,6 @@
   "launch": {
     "submit": "Построить маршрут",
     "building": "Агенты строят маршрут",
-    "toTask": "К заданию",
-    "agents": {
-      "requirements": "Требования",
-      "geometry": "Геометрия",
-      "forecast": "Прогноз",
-      "route": "Маршрут",
-      "transitions": "Переходы",
-      "verification": "Проверка"
-    }
+    "toTask": "К заданию"
   }
 }

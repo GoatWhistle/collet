@@ -2,9 +2,6 @@
   "title": "Run {{part}}",
   "back": "All runs",
   "sceneLabel": "The part after each route operation",
-  "tabs": {
-    "agents": "Agents"
-  },
   "pipeline": {
     "steps": "Route operations",
     "blocked": "No machine",
@@ -30,10 +27,12 @@
   },
   "conditions": {
     "open": "Change conditions",
-    "title": "Machine availability",
-    "description": "Switch a machine off and the agents rebuild the route.",
+    "title": "Machines",
+    "description": "Change machine availability or load. The rebuild starts with the machines, then the agents rebuild the route.",
+    "load": "Load {{value}} %",
+    "loadLabel": "Load of {{machine}}",
     "submit": "Rebuild the route",
-    "unchanged": "Change the availability of at least one machine",
+    "unchanged": "Change a machine's availability or load",
     "done": "Route rebuilt"
   },
   "why": {
@@ -68,7 +67,11 @@
     "riskLower": "failure risk {{risk}}, {{otherRisk}} on {{other}}",
     "riskSame": "failure risk {{risk}}, same as {{others}}, with fewer workplace changes",
     "riskHigher": "fewer workplace changes, though failure risk is {{risk}} against {{otherRisk}} on {{other}}",
-    "riskAlone": "failure risk {{risk}}"
+    "riskAlone": "failure risk {{risk}}",
+    "loadLower": "lower risk and load: risk {{risk}}, load {{load}}; {{other}} has {{otherRisk}} and {{otherLoad}}",
+    "loadHigher": "fewer workplace changes at risk {{risk}} and load {{load}}; {{other}} has {{otherRisk}} and {{otherLoad}}",
+    "loadAlone": "risk {{risk}}, load {{load}}",
+    "fullyLoaded": "fully loaded"
   },
   "attention": {
     "title": "Needs attention",
@@ -101,9 +104,6 @@
     "keepA02": "Machine per A02",
     "confirm": "Confirm",
     "exclude": "Exclude"
-  },
-  "agents": {
-    "description": "What each agent received, produced and handed on"
   },
   "station": {
     "risk": "risk {{value}}"

@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ApiError, type Catalog, type CatalogMachine, useCatalog, useReadings } from "@/lib/api"
 import { useDocumentTitle, useT } from "@/lib/i18n"
 import { FACT_ITEM, MachineFacts, OperationChips } from "./machine-facts"
+import { MachineLoad } from "./machine-load"
 import { MachineStage } from "./machine-stage"
 import { Availability } from "./machine-status"
 import { ReadingsChart } from "./readings-chart"
@@ -60,6 +61,9 @@ function Panel({
           available={machine.available}
           onChange={(on) => actions.setAvailable(id, on)}
         />
+      </motion.div>
+      <motion.div variants={FACT_ITEM}>
+        <MachineLoad id={id} load={machine.load_pct} />
       </motion.div>
       <MachineFacts machine={machine} />
       <OperationChips ids={machine.operation_ids} operations={catalog.operations} />

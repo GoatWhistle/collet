@@ -76,14 +76,19 @@ export function useStartPartRun() {
   })
 }
 
+export interface RerunChanges {
+  readonly availability: Record<string, boolean>
+  readonly load: Record<string, number>
+}
+
 export function useRerun(id: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (availability: Record<string, boolean>) =>
+    mutationFn: ({ availability, load }: RerunChanges) =>
       unwrap(
         api.POST("/api/v1/runs/{run_id}/rerun", {
           params: { path: { run_id: id } },
-          body: { availability },
+          body: { availability, load },
         }),
       ),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
