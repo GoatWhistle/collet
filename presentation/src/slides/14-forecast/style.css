@@ -201,3 +201,14 @@
 #forecast.play .fc-area {
   animation: deck-fade 0.7s var(--ease-out) var(--d) both;
 }
+
+#forecast.play .fc-panel {
+  animation: forecast-panel 0.8s var(--ease-out) 0.15s both;
+}
+
+@keyframes forecast-panel {
+  from {
+    opacity: 0;
+    transform: translateX(80px);
+  }
+}

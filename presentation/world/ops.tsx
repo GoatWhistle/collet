@@ -1,7 +1,8 @@
 import { useFrame, useThree } from "@react-three/fiber"
 import { useLayoutEffect, useMemo, useRef } from "react"
-import { Euler, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three"
+import { Euler, type Group, type Material, MeshBasicMaterial, type PerspectiveCamera, Quaternion, Vector3 } from "three"
 import type { MaterialKit } from "@/components/three/materials/kit"
+import { scenePalette } from "@/components/three/materials/palette"
 import { Block } from "@/components/three/models/primitives"
 import { PartModel } from "@/components/three/part/part-model"
 import { geometryOf } from "./catalog"
@@ -14,7 +15,7 @@ const W = 1920
 const H = 1080
 const SPAN = 104
 const LIFT = -0.08
-const LINE = 0.0055
+const LINE = 0.0026
 const AT: readonly [number, number] = [960, 600]
 const FROM: readonly [number, number] = [1480, 660]
 const DEPTH = 3
@@ -38,7 +39,7 @@ export const anchors: Record<string, [number, number]> = {}
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const out = (x: number) => 1 - (1 - x) ** 3
 
-function Segment({ from, to, material }: { readonly from: Vec; readonly to: Vec; readonly material: MaterialKit["lamp"] }) {
+function Segment({ from, to, material }: { readonly from: Vec; readonly to: Vec; readonly material: Material }) {
   const dx = to[0] - from[0]
   const dy = to[1] - from[1]
   const dz = to[2] - from[2]
@@ -46,7 +47,7 @@ function Segment({ from, to, material }: { readonly from: Vec; readonly to: Vec;
   return <Block size={size} at={[(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2]} material={material} />
 }
 
-function Frame({ x0, y0, x1, y1, z, material }: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number; readonly z: number; readonly material: MaterialKit["lamp"] }) {
+function Frame({ x0, y0, x1, y1, z, material }: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number; readonly z: number; readonly material: Material }) {
   return (
     <group>
       <Segment from={m(x0, y0, z)} to={m(x1, y0, z)} material={material} />
@@ -57,7 +58,7 @@ function Frame({ x0, y0, x1, y1, z, material }: { readonly x0: number; readonly 
   )
 }
 
-function Ring({ at, radius, material, tube = 0.0035 }: { readonly at: Vec; readonly radius: number; readonly material: MaterialKit["lamp"]; readonly tube?: number }) {
+function Ring({ at, radius, material, tube = 0.0022 }: { readonly at: Vec; readonly radius: number; readonly material: Material; readonly tube?: number }) {
   return (
     <mesh position={[...at]} rotation={[Math.PI / 2, 0, 0]} material={material}>
       <torusGeometry args={[radius / SPAN, tube, 10, 56]} />
@@ -73,7 +74,7 @@ export function OpsPart({ kit }: { readonly kit: MaterialKit }) {
   const node = useRef<Group>(null)
   const marks = useRef<Record<string, Group | null>>({})
   const temp = useMemo(() => ({ v: new Vector3(), q: new Quaternion(), e: new Euler() }), [])
-  const lamp = kit.lamp
+  const lamp = useMemo(() => new MeshBasicMaterial({ color: scenePalette().signal.clone().multiplyScalar(0.55).convertLinearToSRGB() }), [])
 
   useLayoutEffect(() => {
     root.current?.traverse((child) => child.layers.set(SHOWCASE_LAYER))
@@ -142,8 +143,8 @@ export function OpsPart({ kit }: { readonly kit: MaterialKit }) {
           <Ring at={m(16, 56, 16.3)} radius={4.2} material={lamp} />
         </group>
         <group ref={mark("h04")}>
-          <Ring at={m(88, 56, 16.3)} radius={5.8} material={lamp} tube={0.005} />
-          <Ring at={m(88, 56, 16.3)} radius={8.4} material={lamp} tube={0.0028} />
+          <Ring at={m(88, 56, 16.3)} radius={5.8} material={lamp} tube={0.003} />
+          <Ring at={m(88, 56, 16.3)} radius={8.4} material={lamp} tube={0.0018} />
         </group>
       </group>
     </group>

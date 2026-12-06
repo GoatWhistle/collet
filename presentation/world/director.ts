@@ -93,9 +93,9 @@ export const STATES: Record<WorldState, StateSpec> = {
     drift: 0.02,
   },
   health: {
-    pose: { ...BASE, target: [0.05, 1.25, 0], radius: 6.3, theta: 0.66, phi: 0.2, fov: 30, shift: 0, cut: 0, blur: 1, drill: 1 },
-    intro: { radius: 6.8, theta: 0.5, phi: 0.24, drill: 0, blur: 1 },
-    timing: { camera: [0, 2.4], drill: [0, 4] },
+    pose: { ...BASE, target: [0.05, 1.25, 0], radius: 6.3, theta: 0.66, phi: 0.2, fov: 30, shift: 0, cut: 0, blur: 1, veil: 1, drill: 1 },
+    intro: { radius: 6.8, theta: 0.5, phi: 0.24, drill: 0, blur: 1, veil: 1 },
+    timing: { camera: [0, 2.4], drill: [0, 4.5] },
     drift: 0.025,
   },
 }
