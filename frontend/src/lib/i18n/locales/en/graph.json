@@ -1,0 +1,58 @@
+{
+  "open": "Operation graph",
+  "description": "Dependencies between route operations and the rules they follow from",
+  "hint": "Select an operation or a rule on a link",
+  "empty": "Links are stored in runs after the update. Rerun to see the dependencies.",
+  "legend": {
+    "requires": "hard dependency",
+    "order": "machining order"
+  },
+  "kind": {
+    "machining": "Machining",
+    "transport": "Transfer",
+    "control": "Inspection",
+    "other": "Operation"
+  },
+  "node": {
+    "eyebrow": "Shop operation",
+    "machine": "Machine",
+    "elements": "Elements",
+    "params": "Transitions and modes",
+    "noParams": "The operation has no transitions with cutting modes",
+    "after": "Runs after",
+    "before": "Needed for",
+    "none": "No dependencies",
+    "blocked": "Not assigned: no machine fits",
+    "allElements": "all part elements"
+  },
+  "link": {
+    "eyebrow": "Link",
+    "eyebrowMany": {
+      "one": "{{count}} link by the rule",
+      "few": "{{count}} links by the rule",
+      "many": "{{count}} links by the rule",
+      "other": "{{count}} links by the rule"
+    },
+    "requires": "Hard dependency: the second operation cannot run without the first",
+    "order": "Machining order",
+    "datum": "The first operation creates a datum for the second",
+    "operation": "To operation {{id}}"
+  },
+  "rule": {
+    "rule": "Rule {{id}}",
+    "norm": "Norm {{id}}",
+    "operation": "Note to {{id}}",
+    "part": "Order for the part",
+    "engineer": "Engineer directive",
+    "other": "Source {{id}}",
+    "partShort": "part",
+    "engineerShort": "engineer",
+    "partText": "The order was set while reading this part",
+    "engineerText": "The order was set by the engineer in the chat",
+    "table": {
+      "RULES": "Rules by element type",
+      "A04": "Shop norms, A04",
+      "A05_02": "Shop operations, A05_02"
+    }
+  }
+}

@@ -10,6 +10,7 @@ import { Pipeline } from "../pipeline/pipeline"
 import { AgentsSheet } from "./agents-sheet"
 import { AttentionBar } from "./attention-bar"
 import { type CardRequest, DocumentsSheet } from "./documents-sheet"
+import { GraphSheet } from "./graph-sheet"
 import { RunHeader } from "./run-header"
 import { readLocation } from "./run-route"
 
@@ -48,6 +49,7 @@ export function RunPage({ runId }: { readonly runId: string }) {
         report={report}
         actions={
           <>
+            <GraphSheet report={report} initial={location.graph} />
             <AgentsSheet report={report} initialOpen={location.agents} />
             <DocumentsSheet
               report={report}

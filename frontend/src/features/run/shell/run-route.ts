@@ -5,6 +5,7 @@ export interface RunLocation {
   readonly step: number | null
   readonly machine: string | null
   readonly agents: boolean
+  readonly graph: string | null
   readonly document: DocumentTab | null
   readonly operation: string | null
 }
@@ -25,6 +26,7 @@ export function readLocation(params: URLSearchParams, report: RunReport): RunLoc
     step: machine === null ? stepIndex(report, params) : null,
     machine,
     agents: params.get("agents") === "1",
+    graph: params.get("graph"),
     document: documentTab(params.get("doc")),
     operation: params.get("op"),
   }

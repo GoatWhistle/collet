@@ -205,7 +205,8 @@ from the running dev server (`--base`, default `http://localhost:5173`; `--local
 named `<width>-<locale>-<theme>.png`. Run pages need a run id, for example
 `--routes "/runs/<id>,/runs/<id>?step=2"`; `?step=` opens that operation's card, `?op=OP30` the
 card of an operation by number or id, `?machine=M02` a machine forecast, `?agents=1` the agents
-sheet and `?doc=route`, `operations`, `control` or `sketch` the documents sheet on the route card,
+sheet, `?graph=1` the operation graph (`?graph=OP30` with that operation, `?graph=FR01` with the
+links of that rule selected) and `?doc=route`, `operations`, `control` or `sketch` the documents sheet on the route card,
 operation cards, inspection card or sketch card (with `?op=`, the card of that operation).
 
 | Command or setting | When to use it |

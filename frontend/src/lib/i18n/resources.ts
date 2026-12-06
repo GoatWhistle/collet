@@ -4,6 +4,7 @@ import enCommon from "./locales/en/common.json"
 import enDocuments from "./locales/en/documents.json"
 import enErrors from "./locales/en/errors.json"
 import enForms from "./locales/en/forms.json"
+import enGraph from "./locales/en/graph.json"
 import enHome from "./locales/en/home.json"
 import enMachines from "./locales/en/machines.json"
 import enParts from "./locales/en/parts.json"
@@ -18,6 +19,7 @@ import ruCommon from "./locales/ru/common.json"
 import ruDocuments from "./locales/ru/documents.json"
 import ruErrors from "./locales/ru/errors.json"
 import ruForms from "./locales/ru/forms.json"
+import ruGraph from "./locales/ru/graph.json"
 import ruHome from "./locales/ru/home.json"
 import ruMachines from "./locales/ru/machines.json"
 import ruParts from "./locales/ru/parts.json"
@@ -34,6 +36,7 @@ const en = {
   documents: enDocuments,
   errors: enErrors,
   forms: enForms,
+  graph: enGraph,
   home: enHome,
   machines: enMachines,
   parts: enParts,
@@ -53,6 +56,7 @@ const ru = {
   documents: ruDocuments,
   errors: ruErrors,
   forms: ruForms,
+  graph: ruGraph,
   home: ruHome,
   machines: ruMachines,
   parts: ruParts,

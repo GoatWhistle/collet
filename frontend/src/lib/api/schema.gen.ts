@@ -1502,6 +1502,23 @@ export interface components {
             /** Sketch */
             sketch: string | null;
         };
+        /** OperationLinkSchema */
+        OperationLinkSchema: {
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "requires" | "order";
+            /** Datum */
+            datum: boolean;
+            /** Reason */
+            reason: string;
+            rule: components["schemas"]["RuleRefSchema"];
+        };
         /** OperationSchema */
         OperationSchema: {
             /** Operation Id */
@@ -1783,6 +1800,22 @@ export interface components {
             candidates: components["schemas"]["CandidateSchema"][];
             reason: components["schemas"]["ReasonSchema"];
         };
+        /** RuleRefSchema */
+        RuleRefSchema: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rule" | "norm" | "operation" | "part" | "engineer" | "other";
+            /** Rule Id */
+            rule_id: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            /** Table */
+            table: string;
+        };
         /** RunCreated */
         RunCreated: {
             /** Run Id */
@@ -1862,6 +1895,11 @@ export interface components {
              * @default []
              */
             decisions: components["schemas"]["DecisionSchema"][];
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["OperationLinkSchema"][];
         };
         /** RunSummarySchema */
         RunSummarySchema: {
