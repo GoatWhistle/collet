@@ -1,7 +1,0 @@
-{
-  "d_llm_retries": {
-    "value": 3,
-    "source": "backend/src/app/adapter/llm/claude_agent.py",
-    "note": "Retries of a throttled Claude request: RETRY_PAUSES_S = (5, 15, 30) in backend/src/app/adapter/llm/claude_agent.py"
-  }
-}

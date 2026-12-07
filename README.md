@@ -12,7 +12,6 @@
 
 <p align="center">
   <!-- readme:buttons -->
-  <a href="https://collet.goatwhistle.ru"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-live.dark.png"><img src="assets/readme/cta-live.light.png" alt="Открыть сайт" width="172" height="44"></picture></a>
   <a href="#запуск"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-run.dark.png"><img src="assets/readme/cta-run.light.png" alt="Запустить локально" width="223" height="44"></picture></a>
   <a href="RUNNING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/cta-docs.dark.png"><img src="assets/readme/cta-docs.light.png" alt="Документация" width="179" height="44"></picture></a>
   <!-- /readme:buttons -->
@@ -100,7 +99,7 @@ flowchart LR
 
 ## Попробовать за две минуты
 
-После [запуска](#запуск) откройте http://localhost:8080 или [collet.goatwhistle.ru](https://collet.goatwhistle.ru).
+После [запуска](#запуск) откройте http://localhost:8080.
 
 1. «+» в шапке → NP-01 → на шаге «Станки» выберите станки и их загрузку → «Построить маршрут».
 2. Нажмите на операцию: деталь после неё в 3D, станок, переходы и режимы.

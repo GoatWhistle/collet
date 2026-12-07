@@ -50,8 +50,7 @@ var/
 .agents/
 .claude/
 skills/
-presentation/plan.md
-presentation/pitch-evidence.md
+presentation/
 .mcp.json
 AGENTS.md
 CLAUDE.md

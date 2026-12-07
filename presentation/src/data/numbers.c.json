@@ -1,9 +1,0 @@
-{
-  "c_tol_mm": {
-    "value": 0.05,
-    "digits": 2,
-    "unit": " мм",
-    "source": "backend/src/app/domain/element_match.py",
-    "note": "SIZE_TOLERANCE_MM and POSITION_TOLERANCE_MM: margin added to A02 limits when code re-measures a face"
-  }
-}
